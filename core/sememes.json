@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3637,
+  "count": 3654,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -46399,6 +46399,348 @@
         "perp_ll(?cd, ?ef)"
       ],
       "for_calc": "plane_perp_same_line_para"
+    },
+    "plane_tri_exterior_ang|三角形外角等于不相邻两内角之和": {
+      "zh": "三角形外角等于不相邻两内角之和",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "exterior_angle_theorem",
+      "up": [
+        "exterior_angle|外角"
+      ],
+      "note": "三角形的一个外角等于与它不相邻的两个内角之和。用三点共线表达「外角」：A、C、D 共线且 C 在中间，则 ∠BCD 是 △ABC 在 C 处的外角，它等于 ∠A + ∠B。这里结论写成「外角 = ∠A + ∠B」的两角相加，用 ang_add 表达，因为我们的 ang 只有三点的形式，不能直接做减法。",
+      "form": "A、C、D 共线，△ABC  =>  ∠BCD = ∠A + ∠B",
+      "concludes": "ang_add(?b,?c,?d, ?a,?b,?c, ?a,?c,?d)",
+      "premises": [
+        "collinear(?a,?c,?d)",
+        "tri(?a,?b,?c)"
+      ],
+      "for_calc": "plane_tri_exterior_ang"
+    },
+    "plane_iso_tri_base_ang|等边对等角": {
+      "zh": "等边对等角",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "isosceles_triangle_base_angles_equal",
+      "up": [
+        "isosceles_triangle|等腰三角形"
+      ],
+      "note": "等腰三角形的两个底角相等。前提用 sq 表达两腰相等（AB = AC），结论是底角相等 ∠B = ∠C。注意顶角是 A，底边是 BC。",
+      "form": "AB = AC  =>  ∠ABC = ∠ACB",
+      "concludes": "ang_eq(?a,?b,?c, ?a,?c,?b)",
+      "premises": [
+        "sq(?a,?b, ?v1)",
+        "sq(?a,?c, ?v1)"
+      ],
+      "for_calc": "plane_iso_tri_base_ang"
+    },
+    "plane_iso_tri_converse|等角对等边": {
+      "zh": "等角对等边",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "isosceles_triangle_converse",
+      "up": [
+        "isosceles_triangle|等腰三角形"
+      ],
+      "note": "有两个角相等的三角形是等腰三角形。这是「等边对等角」的逆定理，八上判定等腰三角形就用它。",
+      "form": "∠ABC = ∠ACB  =>  AB = AC",
+      "concludes": "sq(?a,?b, ?v)",
+      "premises": [
+        "ang_eq(?a,?b,?c, ?a,?c,?b)",
+        "sq(?a,?c, ?v)"
+      ],
+      "for_calc": "plane_iso_tri_converse"
+    },
+    "plane_iso_tri_three_in_one|等腰三角形三线合一": {
+      "zh": "等腰三角形三线合一",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "isosceles_triangle_three_lines",
+      "up": [
+        "isosceles_triangle|等腰三角形"
+      ],
+      "note": "等腰三角形顶角的平分线、底边上的中线、底边上的高互相重合。这条只给「中线即高」这一半：M 是 BC 中点且 AB = AC，则 AM ⊥ BC。另外两半（平分线即高、高即中线）需要角平分线的谓词，等补了再写。",
+      "form": "AB = AC，M 是 BC 中点  =>  AM ⊥ BC",
+      "concludes": "perp_ll(?am, ?bc)",
+      "premises": [
+        "sq(?a,?b, ?v1)",
+        "sq(?a,?c, ?v1)",
+        "midpoint(?m,?b,?c)"
+      ],
+      "build": {
+        "?am": "line_of(?a,?m)",
+        "?bc": "line_of(?b,?c)"
+      },
+      "for_calc": "plane_iso_tri_three_in_one"
+    },
+    "plane_perp_bisector_prop|线段垂直平分线上的点到两端距离相等": {
+      "zh": "线段垂直平分线上的点到两端距离相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "perpendicular_bisector_property",
+      "up": [
+        "perpendicular_bisector|垂直平分线"
+      ],
+      "note": "线段垂直平分线上的任意一点，到线段两个端点的距离相等。用「P 在 AB 的垂直平分线上」这个谓词表达位置，比用「过中点且垂直」两条前提更贴近课本的写法。",
+      "form": "P 在 AB 的垂直平分线上  =>  PA = PB",
+      "concludes": "sq(?p,?a, ?v)",
+      "premises": [
+        "perp_bisector(?p, ?ab)",
+        "sq(?p,?b, ?v)"
+      ],
+      "build": {
+        "?ab": "line_of(?a,?b)"
+      },
+      "for_calc": "plane_perp_bisector_prop"
+    },
+    "plane_perp_bisector_judge|到两端距离相等的点在垂直平分线上": {
+      "zh": "到两端距离相等的点在垂直平分线上",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "perpendicular_bisector_converse",
+      "up": [
+        "perpendicular_bisector|垂直平分线"
+      ],
+      "note": "到线段两个端点距离相等的点，在这条线段的垂直平分线上。这是垂直平分线的判定，做图题和证明题都用它定位。",
+      "form": "PA = PB  =>  P 在 AB 的垂直平分线上",
+      "concludes": "perp_bisector(?p, ?ab)",
+      "premises": [
+        "sq(?p,?a, ?v)",
+        "sq(?p,?b, ?v)"
+      ],
+      "build": {
+        "?ab": "line_of(?a,?b)"
+      },
+      "for_calc": "plane_perp_bisector_judge"
+    },
+    "plane_ang_bisector_prop|角平分线上的点到两边距离相等": {
+      "zh": "角平分线上的点到两边距离相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "angle_bisector_property",
+      "up": [
+        "angle_bisector|角平分线"
+      ],
+      "note": "角平分线上的点到角两边的距离相等。「距离」是垂线段的长，所以结论给的是「从 P 向两边作的垂线段相等」—— 这里用 sq 存垂线段的平方，前提里必须同时声明这两条垂线分别垂直于两条边，否则长度相等说明不了距离相等。",
+      "form": "P 在 ∠AOB 的平分线上，PM ⊥ OA，PN ⊥ OB  =>  PM = PN",
+      "concludes": "sq(?p,?m, ?v)",
+      "premises": [
+        "ang_bisector(?p, ?a,?o,?b)",
+        "perp_ll(?pm, ?oa)",
+        "perp_ll(?pn, ?ob)",
+        "sq(?p,?n, ?v)"
+      ],
+      "build": {
+        "?pm": "line_of(?p,?m)",
+        "?pn": "line_of(?p,?n)",
+        "?oa": "line_of(?o,?a)",
+        "?ob": "line_of(?o,?b)"
+      },
+      "for_calc": "plane_ang_bisector_prop"
+    },
+    "plane_ang_bisector_judge|到两边距离相等的点在角平分线上": {
+      "zh": "到两边距离相等的点在角平分线上",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "angle_bisector_converse",
+      "up": [
+        "angle_bisector|角平分线"
+      ],
+      "note": "到角的两边距离相等的点，在这个角的平分线上。",
+      "form": "PM ⊥ OA，PN ⊥ OB，PM = PN  =>  P 在 ∠AOB 的平分线上",
+      "concludes": "ang_bisector(?p, ?a,?o,?b)",
+      "premises": [
+        "perp_ll(?pm, ?oa)",
+        "perp_ll(?pn, ?ob)",
+        "sq(?p,?m, ?v)",
+        "sq(?p,?n, ?v)"
+      ],
+      "build": {
+        "?pm": "line_of(?p,?m)",
+        "?pn": "line_of(?p,?n)",
+        "?oa": "line_of(?o,?a)",
+        "?ob": "line_of(?o,?b)"
+      },
+      "for_calc": "plane_ang_bisector_judge"
+    },
+    "plane_para_quad_opp_sides_eq|平行四边形对边相等": {
+      "zh": "平行四边形对边相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "parallelogram_opposite_sides_equal",
+      "up": [
+        "parallelogram|平行四边形"
+      ],
+      "note": "平行四边形的两组对边分别相等。已有 thm_para_quad_sides 给的是「对边平行」，这条给「对边相等」，两条合起来才是完整的定义性质。",
+      "form": "四边形 PQRS 是平行四边形  =>  PQ = SR",
+      "concludes": "sq(?p,?q, ?v)",
+      "premises": [
+        "para_quad(?p,?q,?r,?s)",
+        "sq(?r,?s, ?v)"
+      ],
+      "for_calc": "plane_para_quad_opp_sides_eq"
+    },
+    "plane_para_quad_opp_ang_eq|平行四边形对角相等": {
+      "zh": "平行四边形对角相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "parallelogram_opposite_angles_equal",
+      "up": [
+        "parallelogram|平行四边形"
+      ],
+      "note": "平行四边形的两组对角分别相等。顶点 P 处的角（∠PQR）等于顶点 R 处的角（∠RSP）。",
+      "form": "四边形 PQRS 是平行四边形  =>  ∠PQR = ∠RSP",
+      "concludes": "ang_eq(?p,?q,?r, ?r,?s,?p)",
+      "premises": [
+        "para_quad(?p,?q,?r,?s)"
+      ],
+      "for_calc": "plane_para_quad_opp_ang_eq"
+    },
+    "plane_rect_diag_eq|矩形对角线相等": {
+      "zh": "矩形对角线相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "rectangle_diagonals_equal",
+      "up": [
+        "rectangle|矩形"
+      ],
+      "note": "矩形的两条对角线相等。这是矩形区别于一般平行四边形的核心性质，也是「矩形」判定里最常用的一条。",
+      "form": "四边形 PQRS 是矩形  =>  PR = QS",
+      "concludes": "sq(?p,?r, ?v)",
+      "premises": [
+        "rect_quad(?p,?q,?r,?s)",
+        "sq(?q,?s, ?v)"
+      ],
+      "for_calc": "plane_rect_diag_eq"
+    },
+    "plane_rhombus_sides_eq|菱形四条边相等": {
+      "zh": "菱形四条边相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "rhombus_all_sides_equal",
+      "up": [
+        "rhombus|菱形"
+      ],
+      "note": "菱形的四条边都相等。已有 prop_rhombus_diag_perp 给的是对角线垂直，这条给边相等。",
+      "form": "四边形 PQRS 是菱形  =>  PQ = QR",
+      "concludes": "sq(?p,?q, ?v)",
+      "premises": [
+        "rhombus_quad(?p,?q,?r,?s)",
+        "sq(?q,?r, ?v)"
+      ],
+      "for_calc": "plane_rhombus_sides_eq"
+    },
+    "plane_para_quad_judge_sides_eq|两组对边分别相等判定平行四边形": {
+      "zh": "两组对边分别相等判定平行四边形",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "parallelogram_judgment_two_pairs_sides_equal",
+      "up": [
+        "parallelogram|平行四边形"
+      ],
+      "note": "两组对边分别相等的四边形是平行四边形。注意必须是「两组」—— 只有一组对边相等说明不了什么（等腰梯形就是反例）。",
+      "form": "PQ = SR，QR = SP  =>  四边形 PQRS 是平行四边形",
+      "concludes": "para_quad(?p,?q,?r,?s)",
+      "premises": [
+        "sq(?p,?q, ?v1)",
+        "sq(?r,?s, ?v1)",
+        "sq(?q,?r, ?v2)",
+        "sq(?s,?p, ?v2)"
+      ],
+      "for_calc": "plane_para_quad_judge_sides_eq"
+    },
+    "plane_para_quad_judge_one_side|一组对边平行且相等判定平行四边形": {
+      "zh": "一组对边平行且相等判定平行四边形",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "parallelogram_judgment_one_pair_parallel_equal",
+      "up": [
+        "parallelogram|平行四边形"
+      ],
+      "note": "一组对边平行且相等的四边形是平行四边形。这条判定最好用 —— 平行和相等各给一半，合起来就够，不用管另一组对边。",
+      "form": "PQ ∥ SR，PQ = SR  =>  四边形 PQRS 是平行四边形",
+      "concludes": "para_quad(?p,?q,?r,?s)",
+      "premises": [
+        "para_ll(?pq, ?rs)",
+        "sq(?p,?q, ?v)",
+        "sq(?r,?s, ?v)"
+      ],
+      "build": {
+        "?pq": "line_of(?p,?q)",
+        "?rs": "line_of(?r,?s)"
+      },
+      "for_calc": "plane_para_quad_judge_one_side"
+    },
+    "plane_para_quad_judge_opp_ang|两组对角分别相等判定平行四边形": {
+      "zh": "两组对角分别相等判定平行四边形",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "parallelogram_judgment_two_pairs_angles_equal",
+      "up": [
+        "parallelogram|平行四边形"
+      ],
+      "note": "两组对角分别相等的四边形是平行四边形。",
+      "form": "∠PQR = ∠RSP，∠QRS = ∠SPQ  =>  四边形 PQRS 是平行四边形",
+      "concludes": "para_quad(?p,?q,?r,?s)",
+      "premises": [
+        "ang_eq(?p,?q,?r, ?r,?s,?p)",
+        "ang_eq(?q,?r,?s, ?s,?p,?q)"
+      ],
+      "for_calc": "plane_para_quad_judge_opp_ang"
+    },
+    "plane_rect_judge_diag_eq|对角线相等的平行四边形是矩形": {
+      "zh": "对角线相等的平行四边形是矩形",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "rectangle_judgment_diagonals_equal",
+      "up": [
+        "rectangle|矩形"
+      ],
+      "note": "对角线相等的平行四边形是矩形。前提里必须先有「平行四边形」—— 一般四边形对角线相等（等腰梯形）不是矩形。",
+      "form": "四边形 PQRS 是平行四边形，PR = QS  =>  四边形 PQRS 是矩形",
+      "concludes": "rect_quad(?p,?q,?r,?s)",
+      "premises": [
+        "para_quad(?p,?q,?r,?s)",
+        "sq(?p,?r, ?v)",
+        "sq(?q,?s, ?v)"
+      ],
+      "for_calc": "plane_rect_judge_diag_eq"
+    },
+    "plane_rhombus_judge_sides_eq|四条边相等的四边形是菱形": {
+      "zh": "四条边相等的四边形是菱形",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "rhombus_judgment_all_sides_equal",
+      "up": [
+        "rhombus|菱形"
+      ],
+      "note": "四条边都相等的四边形是菱形。",
+      "form": "PQ = QR = RS = SP  =>  四边形 PQRS 是菱形",
+      "concludes": "rhombus_quad(?p,?q,?r,?s)",
+      "premises": [
+        "sq(?p,?q, ?v1)",
+        "sq(?q,?r, ?v1)",
+        "sq(?r,?s, ?v1)",
+        "sq(?s,?p, ?v1)"
+      ],
+      "for_calc": "plane_rhombus_judge_sides_eq"
     }
   }
 }

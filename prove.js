@@ -136,6 +136,17 @@ function buildTypes(facts) {
       case 'ang_right':
         set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
 
+      // 三角形与轴对称那一族：
+      //   ang_add 是三个角打包（外角 = 两内角之和），九个点；
+      //   perp_bisector(P, AB) 是「点在垂直平分线上」，一个点一条线；
+      //   ang_bisector(P, A, O, B) 是「点在 ∠AOB 的平分线上」，四个点。
+      case 'ang_add':
+        for (let i = 0; i < 9; i++) set(a[i], 'point'); break;
+      case 'perp_bisector':
+        set(a[0], 'point'); set(a[1], 'line'); break;
+      case 'ang_bisector':
+        for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
+
       // 度量的第三个参数是数值，不是点名。
       //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
       //   推出 sq(A,B,A) 这种没有意义的东西，还把真正的 4、9、16 排在后面。
