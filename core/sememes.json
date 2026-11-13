@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3654,
+  "count": 3660,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -46741,6 +46741,121 @@
         "sq(?s,?p, ?v1)"
       ],
       "for_calc": "plane_rhombus_judge_sides_eq"
+    },
+    "plane_circle_inscribed_eq|同弧所对的圆周角相等": {
+      "zh": "同弧所对的圆周角相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "inscribed_angles_same_arc_equal",
+      "up": [
+        "inscribed_angle|圆周角"
+      ],
+      "note": "同弧所对的圆周角相等。两个角的顶点 P、Q 都在圆上，都对着同一段弧 AB —— 这是圆里用得最多的一条，几乎所有角度相等的题最后都落到它身上。",
+      "form": "∠APB 与 ∠AQB 都是圆 O 的圆周角，对着同一段弧 AB  =>  ∠APB = ∠AQB",
+      "concludes": "ang_eq(?a,?p,?b, ?a,?q,?b)",
+      "premises": [
+        "inscribed_ang(?p,?a,?b,?o)",
+        "inscribed_ang(?q,?a,?b,?o)"
+      ],
+      "for_calc": "plane_circle_inscribed_eq"
+    },
+    "plane_circle_central_double|同弧所对圆心角是圆周角的两倍": {
+      "zh": "同弧所对圆心角是圆周角的两倍",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "central_angle_double_inscribed",
+      "up": [
+        "central_angle|圆心角"
+      ],
+      "note": "同弧所对的圆心角等于圆周角的两倍。这是圆周角定理的本体，上面那条「圆周角相等」是它的推论。角度关系用 ang_double 表达 —— 我们没有角的数值，只能记「谁是谁的两倍」这个关系。",
+      "form": "∠AOB 是圆心角，∠APB 是对同弧的圆周角  =>  ∠AOB = 2∠APB",
+      "concludes": "ang_double(?a,?o,?b, ?a,?p,?b)",
+      "premises": [
+        "central_ang(?a,?b,?o)",
+        "inscribed_ang(?p,?a,?b,?o)"
+      ],
+      "for_calc": "plane_circle_central_double"
+    },
+    "plane_circle_diameter_right|直径所对的圆周角是直角": {
+      "zh": "直径所对的圆周角是直角",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "angle_in_semicircle_right",
+      "up": [
+        "diameter|直径"
+      ],
+      "note": "半圆（或直径）所对的圆周角是直角。这是圆周角定理最常用的推论，也是把「圆」和「直角」连起来的唯一一条路 —— 题里见到直径，第一反应就该是找直角。",
+      "form": "AB 是圆 O 的直径，∠APB 是圆周角  =>  ∠APB = 90°",
+      "concludes": "ang_right(?a,?p,?b)",
+      "premises": [
+        "diameter(?a,?b,?o)",
+        "inscribed_ang(?p,?a,?b,?o)"
+      ],
+      "for_calc": "plane_circle_diameter_right"
+    },
+    "plane_circle_right_diameter|90°的圆周角所对的弦是直径": {
+      "zh": "90°的圆周角所对的弦是直径",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "semicircle_converse_diameter",
+      "up": [
+        "diameter|直径"
+      ],
+      "note": "90° 的圆周角所对的弦是直径。上一条的逆定理，用来从直角反推直径。",
+      "form": "∠APB = 90°，P、A、B 都在圆 O 上  =>  AB 是圆 O 的直径",
+      "concludes": "diameter(?a,?b,?o)",
+      "premises": [
+        "ang_right(?a,?p,?b)",
+        "on_circle(?p,?o)",
+        "on_circle(?a,?o)",
+        "on_circle(?b,?o)"
+      ],
+      "for_calc": "plane_circle_right_diameter"
+    },
+    "plane_circle_tangent_perp|切线垂直于过切点的半径": {
+      "zh": "切线垂直于过切点的半径",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "tangent_perpendicular_radius",
+      "up": [
+        "tangent_line|切线"
+      ],
+      "note": "圆的切线垂直于经过切点的半径。这是切线的核心性质 —— 见到切线就作半径，见到半径就找垂直。",
+      "form": "直线 L 在 P 处与圆 O 相切  =>  L ⊥ OP",
+      "concludes": "perp_ll(?l, ?op)",
+      "premises": [
+        "tangent_at(?l, ?o, ?p)"
+      ],
+      "build": {
+        "?op": "line_of(?o,?p)"
+      },
+      "for_calc": "plane_circle_tangent_perp"
+    },
+    "plane_circle_tangent_judge|过半径外端且垂直的直线是切线": {
+      "zh": "过半径外端且垂直的直线是切线",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "tangent_judgment_perpendicular_radius",
+      "up": [
+        "tangent_line|切线"
+      ],
+      "note": "经过半径的外端并且垂直于这条半径的直线是圆的切线。判定的关键是「外端」—— 必须点在圆上，只说垂直不够。",
+      "form": "P 在圆 O 上，L ⊥ OP  =>  L 在 P 处与圆 O 相切",
+      "concludes": "tangent_at(?l, ?o, ?p)",
+      "premises": [
+        "on_circle(?p,?o)",
+        "perp_ll(?l, ?op)"
+      ],
+      "build": {
+        "?op": "line_of(?o,?p)"
+      },
+      "for_calc": "plane_circle_tangent_judge"
     }
   }
 }

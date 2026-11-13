@@ -147,6 +147,21 @@ function buildTypes(facts) {
       case 'ang_bisector':
         for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
 
+      // 圆那一族。圆心 O 也是点 —— 不单独造「圆心」类型，
+      //   因为圆心在几何上就是一个点，只是它在 on_circle 里从不出现。
+      case 'on_circle':
+        set(a[0], 'point'); set(a[1], 'point'); break;
+      case 'diameter':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
+      case 'inscribed_ang':
+        for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
+      case 'central_ang':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
+      case 'tangent_at':
+        set(a[0], 'line'); set(a[1], 'point'); set(a[2], 'point'); break;
+      case 'ang_double':
+        for (let i = 0; i < 6; i++) set(a[i], 'point'); break;
+
       // 度量的第三个参数是数值，不是点名。
       //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
       //   推出 sq(A,B,A) 这种没有意义的东西，还把真正的 4、9、16 排在后面。
