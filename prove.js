@@ -172,6 +172,10 @@ function buildTypes(facts) {
         for (let i = 0; i < 8; i++) set(a[i], 'point'); break;
       case 'concyclic':
         for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
+      // 弧相等。圆心 O 也写进参数，是为了区分「同圆」和「等圆」——
+      //   两段弧是不是同一个圆的，看 O 是不是同一个就够，不用另立 same_circle。
+      case 'arc_eq':
+        for (let i = 0; i < 5; i++) set(a[i], 'point'); break;
 
       // 度量的第三个参数是数值，不是点名。
       //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
