@@ -31,7 +31,8 @@ const warns = [];
 const oks = [];
 
 const ls = (d) => { try { return readdirSync(d); } catch { return []; } };
-const top = ls(ROOT);
+// 隐藏文件（.git / .gitignore / .DS_Store）不算污染 —— 它们是工程设施，不是内容
+const top = ls(ROOT).filter(f => !f.startsWith('.'));
 
 /* ── 1. 一次性脚本冻结 ── */
 const scratch = top.filter(f => /^_.*\.(m?js|py)$/.test(f));
