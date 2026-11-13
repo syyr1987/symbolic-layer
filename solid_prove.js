@@ -542,6 +542,42 @@ function structureFacts(C, opts = {}) {
     }
   }
 
+  // 棱垂直平面 —— 正方体侧棱垂直底面这种，是图形定义给的，不是要证的定理。
+  //
+  //   为什么必须在这里给：零前提法则 cube_edge_perp_base 只能写一条结论
+  //   （perp_lp(AA1, ABCD)），BB1 / CC1 / DD1 全得靠「一垂则全垂」绕，
+  //   而它的前提是 para_ll(AA1, BB1) —— 链一长就断。
+  //   和 para_ll、sq 同一个原则：定义给事实，要算的才留给推理。
+  //
+  //   判据是坐标，不是名字：棱方向若与平面内两条不共线方向都垂直，
+  //   这条棱就垂直于这个面。正方体里竖直的四条棱对上下两个面各成立一次，
+  //   所以每个面都能拿到自己的垂棱。
+  if (edges.length) {
+    const dirv = (u, v) => [C[v][0] - C[u][0], C[v][1] - C[u][1], C[v][2] - C[u][2]];
+    const unit = v => { const l = Math.hypot(...v); return l ? v.map(x => x / l) : null; };
+    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    for (const s of sections) {
+      const ps = s.pts;
+      if (ps.length < 3) continue;
+      const o = C[ps[0]];
+      const d1 = unit([C[ps[1]][0] - o[0], C[ps[1]][1] - o[1], C[ps[1]][2] - o[2]]);
+      if (!d1) continue;
+      // 再找一条与 d1 垂直的方向 —— 平面内的第二条基
+      let d2 = null;
+      for (let i = 2; i < ps.length; i++) {
+        const t = unit([C[ps[i]][0] - o[0], C[ps[i]][1] - o[1], C[ps[i]][2] - o[2]]);
+        if (t && Math.abs(dot(d1, t)) < 1e-9) { d2 = t; break; }
+      }
+      if (!d2) continue;
+      for (const [u, v] of edges) {
+        const e = unit(dirv(u, v));
+        if (e && Math.abs(dot(e, d1)) < 1e-9 && Math.abs(dot(e, d2)) < 1e-9) {
+          facts.push(`perp_lp(${normLine(u, v)}, ${s.name})`);
+        }
+      }
+    }
+  }
+
   // 棱长的平方 —— 只给 12 条棱，其余（面对角线、体对角线）交给勾股定理推。
   //   为什么不 28 个点对全给：全给了勾股定理就成了摆设，结论早就躺在事实里，
   //   闭包不会记第二次，proofMap 里永远看不到「它是怎么算出来的」——

@@ -907,7 +907,22 @@ export function prove(goal, facts, laws, opts = {}) {
     return null;
   }
 
-  const steps = solve([String(goal).trim()], maxDepth);
+  // 迭代加深 —— 从浅到深逐层试，第一次成功就返回。
+  //
+  // 为什么不能直接拿 maxDepth 跑一次：depth 是「剩余深度」，给 5 就是允许五层推导，
+  //   搜索空间随层数指数膨胀。实测「A1C1 ⊥ 平面 BB1D1D」在 depth 4 只要 2539 个节点、
+  //   696ms 就证出来；给到 5 反而 50046 个节点、11 秒后撑爆 maxNodes 失败 ——
+  //   浅层早就解出来了，深层只是在替别的死路做无谓展开。
+  //   逐层加一，成功的层数就是最短证明链，顺带还是最省事的。
+  //
+  // 每层要清 nodes 和 cache：nodes 是这一层的预算，cache 里存的是上一层按不同
+  //   深度得出的「证不出」，跨层复用会把上一层的失败当成这一层的结论。
+  let steps = null;
+  for (let d = 1; d <= maxDepth && !steps; d++) {
+    nodes = 0;
+    if (cache) cache.clear();
+    steps = solve([String(goal).trim()], d);
+  }
   if (!steps) {
     // depth 越大越靠近顶层 —— 顶层先失败，说明缺口就在主目标上；
     //   顶层能分解、深处才失败，说明缺的是一条更基础的定理。
