@@ -150,6 +150,28 @@ export function findContradiction(facts, origin = null) {
 export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = null) {
   const set = new Set(facts);
 
+  // 规范化写法 —— 只用于「前提已经完全实例化」时的存在性判断。
+  //
+  //   为什么要单独建一个：前提全实例化时没有变量可绑，只能问「这条事实在不在库里」，
+  //   而这一步原来是拿字符串直接比。字符串的格式不统一：
+  //     instantiate 生成  sq(D,A, 1)     —— 逗号后无空格
+  //     事实层生成        sq(D, A, 1)    —— 逗号后有空格
+  //   语义完全一样，字符串比对却是 false。
+  //
+  //   代价是实打实的：plane_rhombus_judge_sides_eq（四条边相等 ⇒ 菱形）的第四个前提
+  //   sq(?s,?p,?v1) 绑完之后必然全实例化，于是这条判定定理从来没推出过任何东西 ——
+  //   不是知识没写，是引擎比对不上，而且不报错、不报警，静默跳过。
+  //   菱形底棱锥的「AC ⊥ BD」就是这么断的：没有 rhombus_quad，prop_rhombus_diag_perp
+  //   就无从触发，整条链在第一步就没了。
+  //
+  //   不改成「事实统一用某种格式」的原因：事实有手工写的、有生成的、有从题面抽的，
+  //   格式统一只能靠约定，约定就会破。按 parse 结果比，是唯一不看书写习惯的办法。
+  const canon = f => {
+    const p = parse(f);
+    return p ? `${p.pred}(${p.args.join(',')})` : f;
+  };
+  const normSet = new Set(facts.map(canon));
+
   // 按谓词建索引。不建的话每个前提都要把所有事实 parse 一遍，
   //   `criterion_lpp` 有 5 个前提、每轮新增三四百条事实，光 parse 就吃掉大半时间。
   const byPred = new Map();
@@ -174,7 +196,7 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
       for (const b of binds) {
         const inst = instantiate([prem], b)[0];
         if (!varsOf(inst).length) {
-          if (set.has(inst)) next.push(b);
+          if (normSet.has(canon(inst))) next.push(b);
           continue;
         }
         const sp = parse(inst);
@@ -216,6 +238,14 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
       //   那是绑定的退化，不是逻辑矛盾。收进来会把假矛盾当成真矛盾。
       const cp = parse(concl);
       if (cp && SYM.has(cp.pred) && cp.args.length === 2 && cp.args[0] === cp.args[1]) continue;
+
+      // 四边形的四个顶点必须互不相同 —— 和上一条同源：这不是推出了新东西，
+      //   是绑定退化了。sq 事实是双向的（sq(P,B) 和 sq(B,P) 都有），
+      //   于是「四条边相等 ⇒ 菱形」能绑出 P,B,P,D 这种只有三个点的东西，
+      //   甚至 B,P,B,P 这种只有两个点的。它们不是四边形，却被塞进闭包，
+      //   再被下游当成前提，一路污染。
+      //   实测：菱形底棱锥加这条判定法则后，垃圾 quad 比真 quad 多一个量级。
+      if (cp && /_quad$/.test(cp.pred) && new Set(cp.args).size !== cp.args.length) continue;
 
       for (const c of withSym(concl)) {
         if (!set.has(c)) {
