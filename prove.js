@@ -123,6 +123,19 @@ function buildTypes(facts) {
       case 'eq_len':
         for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
 
+      // 平行线那一章的三件套：
+      //   collinear 是三点共线（用点表达「两条直线」时必须有它），
+      //   ang_supp2 是两角互补（六参，跟 ang_comp2 的三参互余不是一回事 ——
+      //   ang_comp2 说的是「直角三角形的两个锐角互余」，是打包关系，不是两角相等关系）。
+      case 'collinear':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
+      case 'ang_supp2':
+        for (let i = 0; i < 6; i++) set(a[i], 'point'); break;
+      case 'ang_comp2':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
+      case 'ang_right':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
+
       // 度量的第三个参数是数值，不是点名。
       //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
       //   推出 sq(A,B,A) 这种没有意义的东西，还把真正的 4、9、16 排在后面。
@@ -162,6 +175,9 @@ const VAR_TYPE = {
   //   登记成 num 之后，枚举只会从「在 sq/ang 里当过数值位」的候选里挑，
   //   不会再拿点名去填 —— 那既错又慢。
   v: 'num', v1: 'num', v2: 'num', v3: 'num', value: 'num',
+
+  // 平行线那章的中间点：?g/?h/?i 是「同一个角」的三个顶点占位。
+  h: 'point', i: 'point',
 };
 
 function candidatesFor(v, names, types) {
