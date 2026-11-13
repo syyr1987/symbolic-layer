@@ -1,0 +1,12 @@
+import { createSemanticLayer } from './loader.js';
+const sl = createSemanticLayer();
+console.log('body|身体 还在吗:', !!sl.sememes['body|身体']);
+console.log('body|身 链:', sl.sememeAncestors('body|身').map(x=>sl.label(x)).join(' > '));
+console.log('器官 链:', sl.sememeAncestors('organ|器官').map(x=>sl.label(x)).join(' > '));
+console.log('感官 链:', sl.sememeAncestors('sense|感官').map(x=>sl.label(x)).join(' > '));
+console.log('身体 的义原:', (sl.sememesOfText ? '' : ''));
+const ss = sl.lookup('身体');
+console.log('词「身体」→', JSON.stringify(ss));
+console.log('');
+const c = sl.childrenOf('body|身');
+console.log('身 的 children('+c.children.length+'):', c.children.map(x=>x.label).join(' '));

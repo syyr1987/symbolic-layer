@@ -1,0 +1,1265 @@
+{
+ "meta": {
+  "source": "人教版初高中生物课本骨架",
+  "verified_by": "GBIF species API",
+  "built": "2026-11-07",
+  "count": 66,
+  "note": "层级以课本为准；GBIF 用于校验拉丁名存在性与 key"
+ },
+ "nodes": [
+  {
+   "id": "life",
+   "cn": "生物",
+   "latin": null,
+   "rank": "ROOT",
+   "parent": null,
+   "gbif_key": null,
+   "gbif_name": null,
+   "gbif_rank": null,
+   "kingdom": null,
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "animate|生物",
+   "dialect": {
+    "folk_zh": "animate|生物"
+   }
+  },
+  {
+   "id": "virus",
+   "cn": "病毒",
+   "latin": "Viruses",
+   "rank": "KINGDOM",
+   "parent": "life",
+   "gbif_key": 8,
+   "gbif_name": "Viruses",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Viruses",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "viruses|病毒",
+   "dialect": {
+    "folk_zh": "animate|生物"
+   }
+  },
+  {
+   "id": "bacteria",
+   "cn": "细菌",
+   "latin": "Bacteria",
+   "rank": "KINGDOM",
+   "parent": "life",
+   "gbif_key": 315532145,
+   "gbif_name": "Bacteria",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Bacteria",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "bacteria|细菌",
+   "dialect": {
+    "folk_zh": "bacteria|微生物"
+   }
+  },
+  {
+   "id": "archaea",
+   "cn": "古菌",
+   "latin": "Archaea",
+   "rank": "KINGDOM",
+   "parent": "life",
+   "gbif_key": 336088565,
+   "gbif_name": "Archaea",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Archaea",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "archaea|古菌",
+   "dialect": {
+    "folk_zh": "bacteria|微生物"
+   }
+  },
+  {
+   "id": "eukaryota",
+   "cn": "真核生物",
+   "latin": "Eukaryota",
+   "rank": "KINGDOM",
+   "parent": "life",
+   "gbif_key": 100986003,
+   "gbif_name": "Eukaryota (Chatton, 1925)",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Eukaryota",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "eukaryota|真核生物",
+   "dialect": {
+    "folk_zh": "animate|生物"
+   }
+  },
+  {
+   "id": "protista",
+   "cn": "原生生物",
+   "latin": "Protista",
+   "rank": "KINGDOM",
+   "parent": "eukaryota",
+   "gbif_key": 341773519,
+   "gbif_name": "Protista",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Protista",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "protista|原生生物",
+   "dialect": {
+    "folk_zh": "AlgaeFungi|低植"
+   }
+  },
+  {
+   "id": "fungi",
+   "cn": "真菌界",
+   "latin": "Fungi",
+   "rank": "KINGDOM",
+   "parent": "eukaryota",
+   "gbif_key": 5,
+   "gbif_name": "Fungi",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Fungi",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "fungi|真菌界",
+   "dialect": {
+    "folk_zh": "AlgaeFungi|低植"
+   }
+  },
+  {
+   "id": "plantae",
+   "cn": "植物界",
+   "latin": "Plantae",
+   "rank": "KINGDOM",
+   "parent": "eukaryota",
+   "gbif_key": 6,
+   "gbif_name": "Plantae",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Plantae",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "plantae|植物界",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "animalia",
+   "cn": "动物界",
+   "latin": "Animalia",
+   "rank": "KINGDOM",
+   "parent": "eukaryota",
+   "gbif_key": 1,
+   "gbif_name": "Animalia",
+   "gbif_rank": "KINGDOM",
+   "kingdom": "Animalia",
+   "phylum": null,
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "animalia|动物界",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "tracheophyta",
+   "cn": "维管植物门",
+   "latin": "Tracheophyta",
+   "rank": "PHYLUM",
+   "parent": "plantae",
+   "gbif_key": 7707728,
+   "gbif_name": "Tracheophyta",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "tracheophyta|维管植物门",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "bryophyta",
+   "cn": "苔藓植物门",
+   "latin": "Bryophyta",
+   "rank": "PHYLUM",
+   "parent": "plantae",
+   "gbif_key": 35,
+   "gbif_name": "Bryophyta",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Plantae",
+   "phylum": "Bryophyta",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "bryophyta|苔藓植物门",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "chlorophyta",
+   "cn": "绿藻门",
+   "latin": "Chlorophyta",
+   "rank": "PHYLUM",
+   "parent": "plantae",
+   "gbif_key": 36,
+   "gbif_name": "Chlorophyta",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Plantae",
+   "phylum": "Chlorophyta",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "chlorophyta|绿藻门",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "polypodiopsida",
+   "cn": "蕨类植物",
+   "latin": "Polypodiopsida",
+   "rank": "CLASS",
+   "parent": "tracheophyta",
+   "gbif_key": 7228684,
+   "gbif_name": "Polypodiopsida",
+   "gbif_rank": "CLASS",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Polypodiopsida",
+   "order": null,
+   "family": null,
+   "sememe_id": "polypodiopsida|蕨类植物",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "pinopsida",
+   "cn": "裸子植物",
+   "latin": "Pinopsida",
+   "rank": "CLASS",
+   "parent": "tracheophyta",
+   "gbif_key": 194,
+   "gbif_name": "Pinopsida",
+   "gbif_rank": "CLASS",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Pinopsida",
+   "order": null,
+   "family": null,
+   "sememe_id": "pinopsida|裸子植物",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "magnoliopsida",
+   "cn": "双子叶植物",
+   "latin": "Magnoliopsida",
+   "rank": "CLASS",
+   "parent": "tracheophyta",
+   "gbif_key": 220,
+   "gbif_name": "Magnoliopsida",
+   "gbif_rank": "CLASS",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": null,
+   "family": null,
+   "sememe_id": "magnoliopsida|双子叶植物",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "liliopsida",
+   "cn": "单子叶植物",
+   "latin": "Liliopsida",
+   "rank": "CLASS",
+   "parent": "tracheophyta",
+   "gbif_key": 196,
+   "gbif_name": "Liliopsida",
+   "gbif_rank": "CLASS",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Liliopsida",
+   "order": null,
+   "family": null,
+   "sememe_id": "liliopsida|单子叶植物",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "brassicaceae",
+   "cn": "十字花科",
+   "latin": "Brassicaceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 3112,
+   "gbif_name": "Brassicaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Brassicales",
+   "family": "Brassicaceae",
+   "sememe_id": "brassicaceae|十字花科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "rosaceae",
+   "cn": "蔷薇科",
+   "latin": "Rosaceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 5015,
+   "gbif_name": "Rosaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Rosales",
+   "family": "Rosaceae",
+   "sememe_id": "rosaceae|蔷薇科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "fabaceae",
+   "cn": "豆科",
+   "latin": "Fabaceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 5386,
+   "gbif_name": "Fabaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Fabales",
+   "family": "Fabaceae",
+   "sememe_id": "fabaceae|豆科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "asteraceae",
+   "cn": "菊科",
+   "latin": "Asteraceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 3065,
+   "gbif_name": "Asteraceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Asterales",
+   "family": "Asteraceae",
+   "sememe_id": "asteraceae|菊科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "solanaceae",
+   "cn": "茄科",
+   "latin": "Solanaceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 7717,
+   "gbif_name": "Solanaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Solanales",
+   "family": "Solanaceae",
+   "sememe_id": "solanaceae|茄科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "cucurbitaceae",
+   "cn": "葫芦科",
+   "latin": "Cucurbitaceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 6634,
+   "gbif_name": "Cucurbitaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Cucurbitales",
+   "family": "Cucurbitaceae",
+   "sememe_id": "cucurbitaceae|葫芦科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "rutaceae",
+   "cn": "芸香科",
+   "latin": "Rutaceae",
+   "rank": "FAMILY",
+   "parent": "magnoliopsida",
+   "gbif_key": 2396,
+   "gbif_name": "Rutaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Magnoliopsida",
+   "order": "Sapindales",
+   "family": "Rutaceae",
+   "sememe_id": "rutaceae|芸香科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "poaceae",
+   "cn": "禾本科",
+   "latin": "Poaceae",
+   "rank": "FAMILY",
+   "parent": "liliopsida",
+   "gbif_key": 3073,
+   "gbif_name": "Poaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Liliopsida",
+   "order": "Poales",
+   "family": "Poaceae",
+   "sememe_id": "poaceae|禾本科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "liliaceae",
+   "cn": "百合科",
+   "latin": "Liliaceae",
+   "rank": "FAMILY",
+   "parent": "liliopsida",
+   "gbif_key": 7699,
+   "gbif_name": "Liliaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Liliopsida",
+   "order": "Liliales",
+   "family": "Liliaceae",
+   "sememe_id": "liliaceae|百合科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "orchidaceae",
+   "cn": "兰科",
+   "latin": "Orchidaceae",
+   "rank": "FAMILY",
+   "parent": "liliopsida",
+   "gbif_key": 7689,
+   "gbif_name": "Orchidaceae",
+   "gbif_rank": "FAMILY",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Liliopsida",
+   "order": "Asparagales",
+   "family": "Orchidaceae",
+   "sememe_id": "orchidaceae|兰科",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "ginkgo",
+   "cn": "银杏",
+   "latin": "Ginkgo biloba",
+   "rank": "SPECIES",
+   "parent": "pinopsida",
+   "gbif_key": 2687885,
+   "gbif_name": "Ginkgo biloba L.",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Ginkgoopsida",
+   "order": "Ginkgoales",
+   "family": "Ginkgoaceae",
+   "sememe_id": "ginkgo_biloba|银杏",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "cycas",
+   "cn": "苏铁",
+   "latin": "Cycas revoluta",
+   "rank": "SPECIES",
+   "parent": "pinopsida",
+   "gbif_key": 2683217,
+   "gbif_name": "Cycas revoluta Thunb.",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Cycadopsida",
+   "order": "Cycadales",
+   "family": "Cycadaceae",
+   "sememe_id": "cycas_revoluta|苏铁",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "pinus",
+   "cn": "马尾松",
+   "latin": "Pinus massoniana",
+   "rank": "SPECIES",
+   "parent": "pinopsida",
+   "gbif_key": 5285215,
+   "gbif_name": "Pinus massoniana Lamb.",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Plantae",
+   "phylum": "Tracheophyta",
+   "class": "Pinopsida",
+   "order": "Pinales",
+   "family": "Pinaceae",
+   "sememe_id": "pinus_massoniana|马尾松",
+   "dialect": {
+    "folk_zh": "plant|植物"
+   }
+  },
+  {
+   "id": "cnidaria",
+   "cn": "刺胞动物门",
+   "latin": "Cnidaria",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 43,
+   "gbif_name": "Cnidaria",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "cnidaria|刺胞动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "platyhelminthes",
+   "cn": "扁形动物门",
+   "latin": "Platyhelminthes",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 108,
+   "gbif_name": "Platyhelminthes",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Platyhelminthes",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "platyhelminthes|扁形动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "nematoda",
+   "cn": "线形动物门",
+   "latin": "Nematoda",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 5967481,
+   "gbif_name": "Nematoda",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Nematoda",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "nematoda|线形动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "annelida",
+   "cn": "环节动物门",
+   "latin": "Annelida",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 42,
+   "gbif_name": "Annelida",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Annelida",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "annelida|环节动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "mollusca",
+   "cn": "软体动物门",
+   "latin": "Mollusca",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 52,
+   "gbif_name": "Mollusca",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "mollusca|软体动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "arthropoda",
+   "cn": "节肢动物门",
+   "latin": "Arthropoda",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 54,
+   "gbif_name": "Arthropoda",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "arthropoda|节肢动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "echinodermata",
+   "cn": "棘皮动物门",
+   "latin": "Echinodermata",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 50,
+   "gbif_name": "Echinodermata",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "echinodermata|棘皮动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "insecta",
+   "cn": "昆虫纲",
+   "latin": "Insecta",
+   "rank": "CLASS",
+   "parent": "arthropoda",
+   "gbif_key": 216,
+   "gbif_name": "Insecta",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Insecta",
+   "order": null,
+   "family": null,
+   "sememe_id": "insecta|昆虫纲",
+   "dialect": {
+    "folk_zh": "InsectWorm|虫"
+   }
+  },
+  {
+   "id": "malacostraca",
+   "cn": "甲壳纲",
+   "latin": "Malacostraca",
+   "rank": "CLASS",
+   "parent": "arthropoda",
+   "gbif_key": 229,
+   "gbif_name": "Malacostraca",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": null,
+   "family": null,
+   "sememe_id": "malacostraca|甲壳纲",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "arachnida",
+   "cn": "蛛形纲",
+   "latin": "Arachnida",
+   "rank": "CLASS",
+   "parent": "arthropoda",
+   "gbif_key": 367,
+   "gbif_name": "Arachnida",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Arachnida",
+   "order": null,
+   "family": null,
+   "sememe_id": "arachnida|蛛形纲",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "chilopoda",
+   "cn": "唇足纲",
+   "latin": "Chilopoda",
+   "rank": "CLASS",
+   "parent": "arthropoda",
+   "gbif_key": 360,
+   "gbif_name": "Chilopoda",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Chilopoda",
+   "order": null,
+   "family": null,
+   "sememe_id": "chilopoda|唇足纲",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "diplopoda",
+   "cn": "倍足纲",
+   "latin": "Diplopoda",
+   "rank": "CLASS",
+   "parent": "arthropoda",
+   "gbif_key": 361,
+   "gbif_name": "Diplopoda",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Diplopoda",
+   "order": null,
+   "family": null,
+   "sememe_id": "diplopoda|倍足纲",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "chordata",
+   "cn": "脊索动物门",
+   "latin": "Chordata",
+   "rank": "PHYLUM",
+   "parent": "animalia",
+   "gbif_key": 44,
+   "gbif_name": "Chordata",
+   "gbif_rank": "PHYLUM",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": null,
+   "family": null,
+   "sememe_id": "chordata|脊索动物门",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "chondrichthyes",
+   "cn": "软骨鱼纲",
+   "latin": "Chondrichthyes",
+   "rank": "CLASS",
+   "parent": "chordata",
+   "gbif_key": 319588630,
+   "gbif_name": "Chondrichthyes",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Chondrichthyes",
+   "order": null,
+   "family": null,
+   "sememe_id": "chondrichthyes|软骨鱼纲",
+   "dialect": {
+    "folk_zh": "fish|鱼"
+   }
+  },
+  {
+   "id": "actinopterygii",
+   "cn": "硬骨鱼纲",
+   "latin": "Actinopterygii",
+   "rank": "CLASS",
+   "parent": "chordata",
+   "gbif_key": 317631962,
+   "gbif_name": "Actinopterygii",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Actinopterygii",
+   "order": null,
+   "family": null,
+   "sememe_id": "actinopterygii|硬骨鱼纲",
+   "dialect": {
+    "folk_zh": "fish|鱼"
+   }
+  },
+  {
+   "id": "amphibia",
+   "cn": "两栖纲",
+   "latin": "Amphibia",
+   "rank": "CLASS",
+   "parent": "chordata",
+   "gbif_key": 317638150,
+   "gbif_name": "Amphibia",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Amphibia",
+   "order": null,
+   "family": null,
+   "sememe_id": "amphibia|两栖纲",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "reptilia",
+   "cn": "爬行纲",
+   "latin": "Reptilia",
+   "rank": "CLASS",
+   "parent": "chordata",
+   "gbif_key": 252709925,
+   "gbif_name": "Reptilia",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Reptilia",
+   "order": null,
+   "family": null,
+   "sememe_id": "reptilia|爬行纲",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "aves",
+   "cn": "鸟纲",
+   "latin": "Aves",
+   "rank": "CLASS",
+   "parent": "chordata",
+   "gbif_key": 212,
+   "gbif_name": "Aves",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Aves",
+   "order": null,
+   "family": null,
+   "sememe_id": "aves|鸟纲",
+   "dialect": {
+    "folk_zh": "bird|禽"
+   }
+  },
+  {
+   "id": "mammalia",
+   "cn": "哺乳纲",
+   "latin": "Mammalia",
+   "rank": "CLASS",
+   "parent": "chordata",
+   "gbif_key": 359,
+   "gbif_name": "Mammalia",
+   "gbif_rank": "CLASS",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": null,
+   "family": null,
+   "sememe_id": "mammalia|哺乳纲",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "primates",
+   "cn": "灵长目",
+   "latin": "Primates",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 798,
+   "gbif_name": "Primates",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Primates",
+   "family": null,
+   "sememe_id": "primates|灵长目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "carnivora",
+   "cn": "食肉目",
+   "latin": "Carnivora",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 732,
+   "gbif_name": "Carnivora",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Carnivora",
+   "family": null,
+   "sememe_id": "carnivora|食肉目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "artiodactyla",
+   "cn": "偶蹄目",
+   "latin": "Artiodactyla",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 731,
+   "gbif_name": "Artiodactyla",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Artiodactyla",
+   "family": null,
+   "sememe_id": "artiodactyla|偶蹄目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "perissodactyla",
+   "cn": "奇蹄目",
+   "latin": "Perissodactyla",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 795,
+   "gbif_name": "Perissodactyla",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Perissodactyla",
+   "family": null,
+   "sememe_id": "perissodactyla|奇蹄目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "rodentia",
+   "cn": "啮齿目",
+   "latin": "Rodentia",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 1459,
+   "gbif_name": "Rodentia",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Rodentia",
+   "family": null,
+   "sememe_id": "rodentia|啮齿目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "lagomorpha",
+   "cn": "兔形目",
+   "latin": "Lagomorpha",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 785,
+   "gbif_name": "Lagomorpha",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Lagomorpha",
+   "family": null,
+   "sememe_id": "lagomorpha|兔形目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "chiroptera",
+   "cn": "翼手目",
+   "latin": "Chiroptera",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 734,
+   "gbif_name": "Chiroptera",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Chiroptera",
+   "family": null,
+   "sememe_id": "chiroptera|翼手目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "cetacea",
+   "cn": "鲸目",
+   "latin": "Cetacea",
+   "rank": "ORDER",
+   "parent": "mammalia",
+   "gbif_key": 733,
+   "gbif_name": "Cetacea",
+   "gbif_rank": "ORDER",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Cetacea",
+   "family": null,
+   "sememe_id": "cetacea|鲸目",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "homo_sapiens",
+   "cn": "人",
+   "latin": "Homo sapiens",
+   "rank": "SPECIES",
+   "parent": "primates",
+   "gbif_key": 2436436,
+   "gbif_name": "Homo sapiens Linnaeus, 1758",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Primates",
+   "family": "Hominidae",
+   "sememe_id": "homo_sapiens|人",
+   "dialect": {
+    "folk_zh": "human|人"
+   }
+  },
+  {
+   "id": "panthera_tigris",
+   "cn": "虎",
+   "latin": "Panthera tigris",
+   "rank": "SPECIES",
+   "parent": "carnivora",
+   "gbif_key": 5219416,
+   "gbif_name": "Panthera tigris (Linnaeus, 1758)",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Carnivora",
+   "family": "Felidae",
+   "sememe_id": "panthera_tigris|虎",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "ailuropoda",
+   "cn": "大熊猫",
+   "latin": "Ailuropoda melanoleuca",
+   "rank": "SPECIES",
+   "parent": "carnivora",
+   "gbif_key": 2433399,
+   "gbif_name": "Ailuropoda melanoleuca (David, 1869)",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Carnivora",
+   "family": "Ursidae",
+   "sememe_id": "ailuropoda_melanoleuca|大熊猫",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "bos_taurus",
+   "cn": "牛",
+   "latin": "Bos taurus",
+   "rank": "SPECIES",
+   "parent": "artiodactyla",
+   "gbif_key": 2441022,
+   "gbif_name": "Bos taurus Linnaeus, 1758",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Artiodactyla",
+   "family": "Bovidae",
+   "sememe_id": "bos_taurus|牛",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "sus_scrofa",
+   "cn": "猪",
+   "latin": "Sus scrofa",
+   "rank": "SPECIES",
+   "parent": "artiodactyla",
+   "gbif_key": 7705930,
+   "gbif_name": "Sus scrofa Linnaeus, 1758",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Artiodactyla",
+   "family": "Suidae",
+   "sememe_id": "sus_scrofa|猪",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "mus_musculus",
+   "cn": "小鼠",
+   "latin": "Mus musculus",
+   "rank": "SPECIES",
+   "parent": "rodentia",
+   "gbif_key": 7429082,
+   "gbif_name": "Mus musculus Linnaeus, 1758",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Mammalia",
+   "order": "Rodentia",
+   "family": "Muridae",
+   "sememe_id": "mus_musculus|小鼠",
+   "dialect": {
+    "folk_zh": "beast|走兽"
+   }
+  },
+  {
+   "id": "gallus",
+   "cn": "鸡",
+   "latin": "Gallus gallus",
+   "rank": "SPECIES",
+   "parent": "aves",
+   "gbif_key": 9326020,
+   "gbif_name": "Gallus gallus (Linnaeus, 1758)",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Aves",
+   "order": "Galliformes",
+   "family": "Phasianidae",
+   "sememe_id": "gallus_gallus|鸡",
+   "dialect": {
+    "folk_zh": "bird|禽"
+   }
+  },
+  {
+   "id": "danio",
+   "cn": "斑马鱼",
+   "latin": "Danio rerio",
+   "rank": "SPECIES",
+   "parent": "actinopterygii",
+   "gbif_key": 9797255,
+   "gbif_name": "Danio rerio (Hamilton, 1822)",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": "Cypriniformes",
+   "family": "Cyprinidae",
+   "sememe_id": "danio_rerio|斑马鱼",
+   "dialect": {
+    "folk_zh": "fish|鱼"
+   }
+  },
+  {
+   "id": "xenopus",
+   "cn": "非洲爪蟾",
+   "latin": "Xenopus laevis",
+   "rank": "SPECIES",
+   "parent": "amphibia",
+   "gbif_key": 5217334,
+   "gbif_name": "Xenopus laevis (Daudin, 1802)",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Amphibia",
+   "order": "Anura",
+   "family": "Pipidae",
+   "sememe_id": "xenopus_laevis|非洲爪蟾",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  },
+  {
+   "id": "pelodiscus",
+   "cn": "中华鳖",
+   "latin": "Pelodiscus sinensis",
+   "rank": "SPECIES",
+   "parent": "reptilia",
+   "gbif_key": 5220435,
+   "gbif_name": "Pelodiscus sinensis Wiegmann, 1835",
+   "gbif_rank": "SPECIES",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Testudines",
+   "order": null,
+   "family": "Trionychidae",
+   "sememe_id": "pelodiscus_sinensis|中华鳖",
+   "dialect": {
+    "folk_zh": "AnimalHuman|动物"
+   }
+  }
+ ]
+}

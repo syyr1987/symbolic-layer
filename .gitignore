@@ -1,0 +1,22 @@
+# ── 数据：体积大、可由 build/ 重建，不进版本控制 ──
+core/senses.json
+core/sememe_index.json
+core/xinhua_chars.json
+core/sememe_roles.json
+raw/
+lexicon/
+domain/
+_history/
+
+# ── 备份：用 git 历史代替，或进 archive/ ──
+*.bak
+*.bak_*
+archive/
+
+# ── 一次性脚本：用完即弃 ──
+scratch/
+
+# ── 系统 ──
+node_modules/
+.DS_Store
+*.log

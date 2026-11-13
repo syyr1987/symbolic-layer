@@ -1,0 +1,1292 @@
+/**
+ * 中文数学入口 —— 义原在这里真正起作用的那一层
+ *
+ * 分工：
+ *   义原：既听懂「导数」「积分」「极限」「切线」「极值」是什么意思，
+ *         也装着「怎么算」—— 每条法则的 form 就是它的代数形式。
+ *   引擎：执行。读 form、解析成模板、代入实际子树、化简、印出来。
+ *
+ * ── 这里原来写的是另一套话，2026-11-12 改掉 ──
+ * 原话：「义原不参与计算，参与的是把中文翻成结构化查询……让义原自己算是不可能的：
+ *        义原是分类网（isA/has），运算是变换（f: A→B），表达力根本不在一个层次上。」
+ * 那句话当时是对的：写它的时候求导还全是 calculus.js 里的 if-else，
+ *   义原只负责把「导数」这个词认对，确实一点计算都不碰。
+ * 后来十二轮把法则一条条搬进了义原的 form 字段，义原就成了规则本身，那句话跟着失效了。
+ * 验证方式很直接：抽掉 power_rule 的 form，x^2 立刻求不了导；
+ *   抽掉 sine_rule 的 form，sin(x) 立刻报错。义原是计算的必要条件，不是旁观者。
+ *
+ * 所以准确的说法是：义原不自己执行计算（它不是解释器，没有执行语义），
+ *   但它携带计算规则。引擎没有规则不能算，规则没有引擎不会跑 ——
+ *   这是同一件事的两半，不是两个层次。
+ *
+ * 支持的问法：
+ *   x的立方加2x的导数                    → 符号微分
+ *   x平方在 0 到 1 的积分                 → 定积分（Simpson 数值对照）
+ *   x平方的积分                          → 不定积分
+ *   x趋于0时sin(x)/x的极限                → 极限
+ *   x的立方减3x 在 x=2 处的切线斜率         → 导数在某点求值
+ *   x的立方减3x 在 x=2 处的切线方程         → y = k(x-a) + f(a)
+ *   x的立方减3x 的极值点                   → 求导 → 解多项式
+ *   f(x)=x的立方减3x，求 f(2) 的函数值       → 代入求值
+ */
+
+import { createSemanticLayer } from './loader.js';
+import { parse, simp, show, diff, d, prove, evalAt, setSememes as setCalculusSememes, setMemoryHooks, setDefinitionHooks, ADD, NEG, MUL, POW, FN, N } from './calculus.js';
+import { integ, integrateChecked, setSememes as setIntegrateSememes } from './integrate.js';
+import { limitChecked } from './limit.js';
+import * as MEM from './memory.js';
+import * as DEF from './definition.js';
+import { trySchool, setSolveSememes, setSchoolSememes } from './school.js';
+import { solveEquation, labelOf, ratOf, numOf, withK, rootsIn } from './solve.js';
+
+const sl = createSemanticLayer();
+// 把义原库交给两个引擎，各取所需：
+//   calculus  —— 求导法则（power_rule / sine_rule 这些节点），不接就全回落 if-else
+//   integrate —— 不可初等积分清单（gaussian_integral 这些），不接就分不清「不可能」和「没找到」
+setCalculusSememes(sl.sememes);
+setIntegrateSememes(sl.sememes);
+// 求根的变形法则（eq_move_add / eq_exponential / eq_quadratic …）也挂在义原上，
+//   和求导是同一套 form 机制 —— 不接的话求根一条规则都找不到。
+setSolveSememes(sl.sememes);
+// 中学那几块里的三角（trig_double_sin / trig_law_cosines / trig_aux_angle …）
+//   同样走 form 机制。不接的话 lawOf 全返回 null，二倍角、辅助角、解三角形
+//   会全部报「义原库里缺这条法则」—— 那个报错是真的，但原因在上层漏了注入。
+setSchoolSememes(sl.sememes);
+
+// 演算记忆接进求导引擎。不接也能跑 —— 只是每次都当第一次算。
+//   接了之后：算过的会记下来，下次重算比对，对不上就报冲突，不静默采信任何一边。
+const MEM_PATH = new URL('./core/calc_memory.json', import.meta.url).pathname;
+const memData = sl.calcMemory || MEM.loadMemory(MEM_PATH) || { records: {}, stats: {} };
+MEM.setMemory(memData, MEM_PATH);
+setMemoryHooks(MEM);
+
+// 从定义推也接上。不接的话证明链只到「依据某法则」，落不到 f'(x)=lim[...]/h。
+DEF.setDefinitionSememes(sl.sememes);
+setDefinitionHooks(DEF);
+
+/* ══════════ 任务词 → 义原 → 引擎 ══════════ */
+
+const TASKS = [
+  { sem: 'directional_derivative|方向导数', engine: 'directional', words: ['方向导数'] },
+  { sem: 'gradient|梯度', engine: 'gradient', words: ['梯度'] },
+  { sem: 'partial_derivative|偏导数', engine: 'partial', words: ['偏导数', '偏微分', '偏导'] },
+  { sem: 'tangent_line|切线', engine: 'tangent', words: ['切线方程', '切线斜率', '切线'] },
+  { sem: 'extremum|极值', engine: 'extremum', words: ['极值点', '极值', '驻点'] },
+  // 最值和极值是两件事：极值只看驻点，最值还要跟端点比。
+  //   混成一个 engine 会让「在 [0,1] 上的最大值」漏掉端点，答案直接错。
+  { sem: 'extremum|极值', engine: 'range', words: ['最大值', '最小值', '最值', '值域'] },
+  { sem: 'function_value|函数值', engine: 'eval', words: ['函数值'] },
+  // 加词就是加一行 —— 不用碰任何逻辑。「微商」「导函数」「变化率」都是求导的老说法，
+  //   义原里 differentiation|求导 本来就该认得它们。
+  { sem: 'differentiation|求导', engine: 'd', words: ['求导', '导数', '微分', '微商', '导函数', '变化率'] },
+  // 符号写法也要认：真题里「∫x²dx」「lim sinx/x」比「求积分」「求极限」更常见。
+  //   不认符号，等于默认所有学生都写中文 —— 那是照着自己的实现出题，不是照着考卷。
+  { sem: 'integration|积分', engine: 'integrate', words: ['不定积分', '定积分', '积分', '原函数', '∫'] },
+  { sem: 'limit|极限', engine: 'limit', words: ['极限', 'lim'] },
+  { sem: 'inequality|不等式', engine: 'inequality', words: ['解集', '不等式'] },
+  // 定义域不是「算一个值」，是「找出所有让式子有意义的 x」——
+  //   它是集合题，不是函数值题，所以要单独一个 engine。
+  { sem: 'domain|定义域', engine: 'domain', words: ['定义域'] },
+  // 单调区间：判据是导数的符号，不是函数值本身。
+  { sem: 'monotonic|单调性', engine: 'monotonic', words: ['单调区间', '单调性', '单调递增', '单调递减', '增区间', '减区间'] },
+];
+
+/**
+ * 义原层确认这个词真的是那个义原，不是碰巧同字。
+ *
+ * 允许走上位链：「导数」对应 derivative|导数，而 differentiation|求导 的 up 就是
+ *   derivative|导数 —— 导数是结果、求导是过程，说「x²的导数」和「对x²求导」
+ *   是同一件事。走 up 链能认，但同音不同义的词认不上。
+ */
+// 义原确认的结果只取决于 (任务词, 目标义原) 这一对，而这两个都是任务表里的常量 ——
+//   查一次就该记住。原来每问一次都重走 lookup + 收集祖先链，是白花的时间。
+const CONFIRM_CACHE = new Map();
+
+function confirmSememe(word, semKey) {
+  const ck = word + '\u0000' + semKey;
+  if (CONFIRM_CACHE.has(ck)) return CONFIRM_CACHE.get(ck);
+  const v = confirmSememeSlow(word, semKey);
+  CONFIRM_CACHE.set(ck, v);
+  return v;
+}
+
+function confirmSememeSlow(word, semKey) {
+  const r = sl.lookup(word);
+  if (!r || !r.sememes) return false;
+
+  const allowed = new Set([semKey]);
+  const walk = k => {
+    if (allowed.has(k)) return;
+    allowed.add(k);
+    const s = sl.sememes[k];
+    if (s && s.up) for (const u of s.up) walk(u);
+  };
+  const target = sl.sememes[semKey];
+  if (target && target.up) for (const u of target.up) walk(u);
+
+  const zh = semKey.split('|')[1];
+  return r.sememes.some(s => allowed.has(s) || s.split('|')[1] === zh);
+}
+
+/* ══════════ 中文表达式 → 数学表达式 ══════════ */
+
+const POWER_WORDS = {
+  '平方': '^2', '二次方': '^2', '立方': '^3', '三次方': '^3',
+  '四次方': '^4', '五次方': '^5', '六次方': '^6',
+  '开平方': '^(1/2)', '开方': '^(1/2)', '根号': 'sqrt',
+};
+
+const INEQ_WORDS = [
+  ['大于或等于', '>='], ['小于或等于', '<='],
+  ['大于等于', '>='], ['小于等于', '<='],
+  ['不小于', '>='], ['不大于', '<='],
+  ['不等于', '!='],
+  ['大于', '>'], ['小于', '<'],
+];
+
+const OP_WORDS = [
+  ['加上', '+'], ['加', '+'],
+  ['减去', '-'], ['减', '-'],
+  ['乘以', '*'], ['乘', '*'],
+  ['除以', '/'], ['除', '/'],
+];
+
+const NOISE = [
+  '请', '帮我', '计算', '求', '一下', '是多少', '等于多少', '等于', '多少',
+  '？', '?', '，', ',', '。', '；', ';',
+  '在', '当', '时', '处', '点', '的',
+];
+
+function toExpr(s) {
+  let t = String(s);
+
+  // 不等号必须最先处理：NOISE 里有「等于」，先去掉它会把「大于等于」拆成「大于」
+  for (const [w, r] of INEQ_WORDS) t = t.split(w).join(r);
+
+  // 去噪（「的」也去，但「e的x次方」要在去「的」之前处理）
+  for (const n of NOISE) if (n !== '的') t = t.split(n).join('');
+
+  // 全角
+  t = t.replace(/（/g, '(').replace(/）/g, ')').replace(/＋/g, '+').replace(/－/g, '-');
+  // 中点当乘号：x·e^x、x²·lnx 是教材的标准写法，不认就等于不认教材。
+  t = t.replace(/[·⋅×]/g, '*');
+  // 根号符号和绝对值竖线 —— 中考卷面上就是这么写的，不认等于不认卷子。
+  //   先做绝对值再做根号：两者可能嵌套，但竖线成对出现，先剥外层更稳。
+  t = t.replace(/√\s*(\([^()]*\)|[a-zA-Z]|\d+(?:\.\d+)?)/g, 'sqrt($1)');
+  t = t.replace(/\|([^|]+)\|/g, 'abs($1)');
+  // 幂词
+  for (const [w, r] of Object.entries(POWER_WORDS)) t = t.split(w).join(r);
+  // 「根号x」→「sqrt(x)」，「根号(x)」保持原样。
+  //   不补括号的话 sqrtx 会被当成变量名，求导静默得 0 —— 算错还不报错，比报错更坏。
+  t = t.replace(/sqrt\s*([a-zA-Z]|\d+(?:\.\d+)?|\([^()]*\))/g, (_, a) =>
+    a.startsWith('(') ? `sqrt${a}` : `sqrt(${a})`);
+  // 「sinx」「lnx」「cos2x」→ 补括号。
+  //   和 sqrt 那条同一个理由：不补的话 sinx 会被当成变量名 sin 乘 x，
+  //   求导静默给出错的式子 —— 算错还不报错，比报错更坏。
+  t = t.replace(/\b(sin|cos|tan|ln|log|exp|arcsin|arccos|arctan)\s*(\d*)\s*([a-zA-Z])(?![a-zA-Z(])/g,
+    (_, fn, k, v) => `${fn}(${k}${v})`);
+  // 「e的x次方」→「e^x」
+  t = t.replace(/的([a-zA-Z])次方/g, '^$1');
+  // 「e的负x^2」→「e^(-x^2)」—— 指数是复合的时候必须带括号，不然 e^-x^2 会被读成 (e^-x)^2
+  t = t.replace(/的(负?)([a-zA-Z])\^(\d+)/g, (_, neg, v, n) => `^(${neg}${v}^${n})`);
+  // 「x的^2」→「x^2」
+  t = t.replace(/的(?=\^)/g, '');
+  // 剩下的「的」直接去掉（中文里就是连接词，不带运算含义）
+  t = t.split('的').join('');
+  // 运算词（长词优先）
+  for (const [w, r] of OP_WORDS) t = t.split(w).join(r);
+  // 中文数字
+  const NUM = { 零: '0', 一: '1', 二: '2', 两: '2', 三: '3', 四: '4', 五: '5', 六: '6', 七: '7', 八: '8', 九: '9', 十: '10' };
+  for (const [w, r] of Object.entries(NUM)) t = t.split(w).join(r);
+  // 空白
+  t = t.replace(/\s+/g, '');
+  // 首尾残留：只剥 + * / ^，不剥 - ——
+  //   开头的减号是合法的一元负号，「-x²+4x」剥掉就成了「x²+4x」，
+  //   开口方向反了，最大值变最小值。这个错不报错，只给错答案。
+  t = t.replace(/^[+*/^]+/, '').replace(/[+\-*/^]+$/, '');
+  // 「负」→「-」
+  t = t.replace(/负/g, '-');
+  // 「趋于」「趋近于」「→」都是极限里的「趋向」，等价于取点。
+  //   不换的话「lim sinx/x 当x趋于0」里那个 0 根本进不了 parsePoint。
+  t = t.replace(/趋于|趋近于|趋向于|→/g, '=');
+
+  return t;
+}
+
+/* ══════════ 抽点 / 区间 / 函数定义 ══════════ */
+
+/** 「在 x=2 处」「当 x=2」「x=2 时」「x 等于 2」 */
+function parsePoint(s) {
+  // 「在点(1,1)处」—— 坐标写法，切线题最标准的问法。
+  //   只认「x=1」的话，这类题会报「切线要指定在哪一点」，而题面明明给了点。
+  const c = /在\s*点\s*[（(]\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*[）)]/.exec(s);
+  if (c) return { v: 'x', at: Number(c[1]), y: Number(c[2]), matched: c[0] };
+  const pats = [
+    /(?:在|当)\s*([a-zA-Z])\s*[=＝]\s*(-?\d+(?:\.\d+)?)/,
+    /([a-zA-Z])\s*[=＝]\s*(-?\d+(?:\.\d+)?)\s*(?:处|时|点)?/,
+    /([a-zA-Z])\s*(?:等于|是)\s*(-?\d+(?:\.\d+)?)/,
+    /([a-zA-Z])\s*\(\s*(-?\d+(?:\.\d+)?)\s*\)/,   // f(2) → 在 x=2 处求值
+  ];
+  for (let i = 0; i < pats.length; i++) {
+    const m = s.match(pats[i]);
+    // f(2) 这种写法里括号前的字母是函数名，不是自变量名 —— 不能拿它覆盖变量
+    if (m) return { v: i === pats.length - 1 ? null : m[1], at: Number(m[2]), matched: m[0] };
+  }
+  return null;
+}
+
+/** 「0 到 1」「从0到1」「0~1」 */
+function parseRange(s) {
+  // 括号区间：[0,1]、(0,2)、(0,pi] —— 中学题里「在 [a,b] 上」是最标准的写法，
+  //   口语的「从 0 到 1」反而少见。两种都认，括号优先。
+  const br = s.replace(/π/g, 'pi')
+    .replace(/［/g, '[').replace(/］/g, ']')
+    .replace(/（/g, '(').replace(/）/g, ')')
+    .replace(/，/g, ',')
+    .match(/([\[\(])\s*([^,()\[\]]+?)\s*,\s*([^,()\[\]]+?)\s*([\]\)])/);
+  if (br) {
+    const read = src => {
+      try { return evalAt(parse(src), { e: Math.E, pi: Math.PI }); } catch { return NaN; }
+    };
+    const a = read(br[2]), b = read(br[3]);
+    if (isFinite(a) && isFinite(b) && b > a) {
+      return { a, b, closedLo: br[1] === '[', closedHi: br[4] === ']', matched: br[0] };
+    }
+  }
+  const END = '(-?\\d+(?:\\.\\d+)?|无穷大?|∞|e)';
+  const m = s.match(new RegExp(`(?:从|在)?\\s*${END}\\s*(?:到|至|~|～)\\s*${END}`));
+  if (!m) return null;
+  const toNum = t => {
+    const neg = t.startsWith('-');
+    if (/无穷|∞/.test(t)) return neg ? -Infinity : Infinity;
+    if (t === 'e') return Math.E;
+    return Number(t);
+  };
+  return { a: toNum(m[1]), b: toNum(m[2]), matched: m[0] };
+}
+
+/** 「f(x)=x^3-3x」「y=x²」 */
+function parseDef(s) {
+  const m = s.match(/[a-zA-Z]\s*\(\s*([a-zA-Z])\s*\)\s*[=＝]\s*([^=＝在当求时]+)/);
+  if (m) return { v: m[1], body: m[2], matched: m[0] };
+  const m2 = s.match(/^\s*y\s*[=＝]\s*([^=＝在当求时]+)/);
+  if (m2) return { v: 'x', body: m2[1], matched: m2[0] };
+  return null;
+}
+
+/* ══════════ 多变量：坐标 / 方向 / 梯度 ══════════ */
+
+/** 从 AST 收集自变量名（e 不算） */
+function varsOf(n, out = new Set()) {
+  if (!n) return out;
+  if (n.t === 'v' && n.n !== 'e') out.add(n.n);
+  if (n.t === 'f') varsOf(n.a, out);
+  if (n.t === '^' || n.t === '+' || n.t === '*') { varsOf(n.a, out); varsOf(n.b, out); }
+  return out;
+}
+
+/** 「在(1,2)处」「在点(1,2)」「x=1,y=2」 */
+function parseMultiPoint(s) {
+  const m = s.match(/[（(]\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*[）)]/);
+  if (m) return { coords: [Number(m[1]), Number(m[2])], matched: m[0] };
+  const m2 = s.match(/([a-zA-Z])\s*[=＝]\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*([a-zA-Z])\s*[=＝]\s*(-?\d+(?:\.\d+)?)/);
+  if (m2) return { named: { [m2[1]]: Number(m2[2]), [m2[3]]: Number(m2[4]) }, matched: m2[0] };
+  return null;
+}
+
+/** 「沿(3,4)方向」「沿3,4方向」 */
+function parseDir(s) {
+  const m = s.match(/沿\s*[（(]?\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*[）)]?\s*方向/);
+  if (m) return { vec: [Number(m[1]), Number(m[2])], matched: m[0] };
+  return null;
+}
+
+/** 梯度：每个变量求偏导，在点上求值；每个分量都用中心偏导验 */
+function runGradient(f, vars, env) {
+  const comps = [];
+  const h = 1e-6;
+  for (const v of vars) {
+    const g = simp(diff(f, v));
+    let val;
+    try { val = evalAt(g, env); } catch (e) {
+      return { ok: false, reason: `对 ${v} 求偏导后求值失败：${e.message}` };
+    }
+    let num = null;
+    try {
+      num = (evalAt(f, { ...env, [v]: env[v] + h }) - evalAt(f, { ...env, [v]: env[v] - h })) / (2 * h);
+    } catch { num = null; }
+    if (num !== null && Math.abs(num - val) > 1e-4 * Math.max(1, Math.abs(val))) {
+      return { ok: false, reason: `对 ${v} 的偏导数值对不上（解析 ${fmt(val)}，差分 ${fmt(num)}）` };
+    }
+    comps.push({ v, val });
+  }
+  return {
+    ok: true, comps,
+    text: '(' + comps.map(c => fmt(c.val)).join(', ') + ')',
+  };
+}
+
+/** 方向导数：∇f · û。u 必须单位化，不单位化算出来的是倍率不是导数 */
+function runDirectional(f, vars, env, vec) {
+  const gr = runGradient(f, vars, env);
+  if (!gr.ok) return gr;
+
+  const norm = Math.hypot(...vec);
+  if (norm < 1e-12) return { ok: false, reason: '方向向量是零向量，没有方向' };
+  const u = vec.map(x => x / norm);
+
+  const val = gr.comps.reduce((s, c, i) => s + c.val * u[i], 0);
+
+  // 验算：沿方向的中心差分
+  const h = 1e-6;
+  const e1 = {}, e2 = {};
+  vars.forEach((v, i) => { e1[v] = env[v] + h * u[i]; e2[v] = env[v] - h * u[i]; });
+  let num = null;
+  try { num = (evalAt(f, e1) - evalAt(f, e2)) / (2 * h); } catch { num = null; }
+  if (num !== null && Math.abs(num - val) > 1e-4 * Math.max(1, Math.abs(val))) {
+    return { ok: false, reason: `方向导数值对不上（解析 ${fmt(val)}，差分 ${fmt(num)}）` };
+  }
+
+  return {
+    ok: true, text: fmt(val), value: val, grad: gr,
+    unit: u, norm, numeric: num,
+  };
+}
+
+/* ══════════ 不等式 ══════════ */
+
+function parseIneq(s) {
+  const m = String(s).match(/^(.+?)(>=|<=|!=|>|<)(.+)$/);
+  if (!m) return null;
+  return { L: m[1], op: m[2], R: m[3] };
+}
+
+/**
+ * 解多项式不等式。f 是「左边 - 右边」。
+ *
+ * 逻辑只有一条：先求根，再看开口方向，决定解在根外还是根内。
+ *   ⚠ 不等式没有「反验」这条路 —— 解集就是从根和开口方向推出来的，
+ *     不存在第二条独立算法。能验的只有一件事：根代回去必须等于 0。
+ */
+function runInequality(f, v, op) {
+  if (op === '!=') return { ok: false, reason: '不等于的情况暂不处理' };
+
+  const c = polyCoeffs(f, v);
+  if (!c) return { ok: false, reason: '不是多项式不等式，当前只做一次和二次' };
+
+  const deg = c.length - 1;
+  const strict = op === '>' || op === '<';
+  const wantPos = op === '>' || op === '>=';
+
+  if (deg === 0) {
+    const val = c[0];
+    const yes = wantPos ? (strict ? val > 0 : val >= 0) : (strict ? val < 0 : val <= 0);
+    return { ok: true, text: yes ? '全体实数' : '空集', roots: [], degree: 0 };
+  }
+
+  const roots = solvePoly(c);
+  if (roots === null) return { ok: false, reason: `${deg} 次多项式，当前只解一次和二次` };
+
+  // 根代回去必须是 0 —— 这是唯一能验的地方
+  for (const r of roots) {
+    let y;
+    try { y = evalAt(f, { [v]: r, e: Math.E }); } catch { y = null; }
+    if (y === null || Math.abs(y) > 1e-6 * Math.max(1, Math.abs(r))) {
+      return { ok: false, reason: `求出的根 ${fmt(r)} 代回去不等于 0（得到 ${y}），根算错了` };
+    }
+  }
+
+  const a = c[c.length - 1];
+  const openUp = a > 0;
+  const outside = openUp === wantPos;   // 解在两根外侧？
+
+  const LT = strict ? '<' : '≤';
+  const GT = strict ? '>' : '≥';
+
+  // 一次不等式：只有一个根，解一定是一侧的半轴 —— 不能套「重根」那套
+  if (deg === 1) {
+    const r = roots[0];
+    const flip = { '>': '<', '>=': '<=', '<': '>', '<=': '>=' };
+    const realOp = a > 0 ? op : flip[op];
+    const sym = { '>': '>', '>=': '≥', '<': '<', '<=': '≤' }[realOp];
+    return { ok: true, text: `${v}${sym}${fmt(r)}`, roots, degree: deg, openUp };
+  }
+
+  if (roots.length === 0) {
+    const alwaysPos = openUp;
+    const yes = alwaysPos === wantPos;
+    return { ok: true, text: yes ? '全体实数' : '空集', roots, degree: deg, openUp };
+  }
+
+  if (roots.length === 1) {
+    const r = fmt(roots[0]);
+    if (outside) return { ok: true, text: strict ? `${v}≠${r}` : '全体实数', roots, degree: deg, openUp };
+    return { ok: true, text: strict ? '空集' : `${v}=${r}`, roots, degree: deg, openUp };
+  }
+
+  const [r1, r2] = roots.map(fmt);
+  if (outside) return { ok: true, text: `${v}${LT}${r1} 或 ${v}${GT}${r2}`, roots, degree: deg, openUp };
+  return { ok: true, text: `${r1}${LT}${v}${LT}${r2}`, roots, degree: deg, openUp };
+}
+
+/* ══════════ 数值工具 ══════════ */
+
+/** 复合 Simpson 法，用来给定积分做数值裁判 */
+function simpson(f, v, a, b, n = 400) {
+  if (n % 2) n++;
+  const h = (b - a) / n;
+  let s = 0;
+  for (let i = 0; i <= n; i++) {
+    const x = a + i * h;
+    let y;
+    try { y = evalAt(f, { [v]: x, e: Math.E }); } catch { return null; }
+    if (!isFinite(y)) return null;
+    s += (i === 0 || i === n) ? y : (i % 2 ? 4 : 2) * y;
+  }
+  return (s * h) / 3;
+}
+
+/** 中心差分求导数值，用来给「某点导数」做裁判 */
+function centralDiff(f, v, at, h = 1e-6) {
+  try {
+    return (evalAt(f, { [v]: at + h, e: Math.E }) - evalAt(f, { [v]: at - h, e: Math.E })) / (2 * h);
+  } catch { return null; }
+}
+
+/* ══════════ 多项式系数提取与求根 ══════════ */
+
+/** AST → 多项式系数 [c0, c1, c2, ...]；不是多项式返回 null */
+function polyCoeffs(n, v) {
+  if (!n) return null;
+  if (n.t === 'n') return [n.v.n / n.v.d];
+  if (n.t === 'v') {
+    if (n.n === v) return [0, 1];
+    if (n.n === 'e') return [Math.E];
+    return null;
+  }
+  if (n.t === '+') {
+    const A = polyCoeffs(n.a, v), B = polyCoeffs(n.b, v);
+    if (!A || !B) return null;
+    const out = new Array(Math.max(A.length, B.length)).fill(0);
+    for (let i = 0; i < A.length; i++) out[i] += A[i];
+    for (let i = 0; i < B.length; i++) out[i] += B[i];
+    return out;
+  }
+  if (n.t === '*') {
+    const A = polyCoeffs(n.a, v), B = polyCoeffs(n.b, v);
+    if (!A || !B) return null;
+    const out = new Array(A.length + B.length - 1).fill(0);
+    for (let i = 0; i < A.length; i++) for (let j = 0; j < B.length; j++) out[i + j] += A[i] * B[j];
+    return out;
+  }
+  if (n.t === '^') {
+    if (n.b.t !== 'n') return null;
+    const p = n.b.v;
+    if (p.d !== 1 || p.n < 0 || p.n > 8) return null;
+    const B = polyCoeffs(n.a, v);
+    if (!B) return null;
+    let out = [1];
+    for (let k = 0; k < p.n; k++) {
+      const nxt = new Array(out.length + B.length - 1).fill(0);
+      for (let i = 0; i < out.length; i++) for (let j = 0; j < B.length; j++) nxt[i + j] += out[i] * B[j];
+      out = nxt;
+    }
+    return out;
+  }
+  return null;
+}
+
+/** 多项式求根，只做一次和二次；更高次返回 null（不硬凑） */
+function solvePoly(c) {
+  // 去掉高位 0
+  while (c.length > 1 && Math.abs(c[c.length - 1]) < 1e-12) c = c.slice(0, -1);
+  const deg = c.length - 1;
+  if (deg === 0) return null;
+  if (deg === 1) return [-c[0] / c[1]];
+  if (deg === 2) {
+    const [a0, a1, a2] = c;
+    const D = a1 * a1 - 4 * a2 * a0;
+    if (D < -1e-12) return [];
+    if (Math.abs(D) < 1e-12) return [-a1 / (2 * a2)];
+    const s = Math.sqrt(D);
+    return [(-a1 - s) / (2 * a2), (-a1 + s) / (2 * a2)].sort((x, y) => x - y);
+  }
+  return null;
+}
+
+/** 认常见分数，能写成 1/3 就不写 0.333333 */
+const FRACS = [
+  [0, 1], [1, 1], [-1, 1], [2, 1], [-2, 1], [3, 1], [-3, 1], [4, 1], [-4, 1],
+  [1, 2], [-1, 2], [3, 2], [1, 3], [-1, 3], [2, 3], [-2, 3], [4, 3],
+  [1, 4], [3, 4], [1, 6], [5, 6], [1, 8], [3, 8], [5, 8], [7, 8],
+  [8, 3], [10, 3], [16, 3], [1, 5], [2, 5], [3, 5], [4, 5],
+  [1, 12], [5, 12], [7, 12], [11, 12], [1, 10], [3, 10], [9, 10],
+];
+function asFrac(x) {
+  for (const [n, d] of FRACS) {
+    if (Math.abs(x - n / d) < 1e-10) return d === 1 ? String(n) : `${n}/${d}`;
+  }
+  if (Math.abs(x - Math.PI) < 1e-10) return 'π';
+  if (Math.abs(x - Math.E) < 1e-10) return 'e';
+  return null;
+}
+
+/** 数值格式化：整数直接给，常见分数写成分数，其余留 6 位 */
+function fmt(x) {
+  if (!isFinite(x)) return x > 0 ? '+∞' : '-∞';
+  const fr = asFrac(x);
+  if (fr !== null) return fr;
+  return String(Number(x.toPrecision(6)));
+}
+
+/* ══════════ 各引擎 ══════════ */
+
+/** 切线：斜率 + 方程 */
+function runTangent(f, v, at, wantEquation) {
+  const df = simp(diff(f, v));
+  const k = evalAt(df, { [v]: at, e: Math.E });
+  const y0 = evalAt(f, { [v]: at, e: Math.E });
+  const num = centralDiff(f, v, at);
+  const okSlope = num !== null && Math.abs(num - k) < 1e-4 * Math.max(1, Math.abs(k));
+
+  if (!okSlope) {
+    return { ok: false, reason: `斜率数值对不上（解析 ${fmt(k)}，差分 ${fmt(num)}）` };
+  }
+
+  if (!wantEquation) {
+    return { ok: true, text: fmt(k), slope: k, at, point: y0 };
+  }
+
+  // y = k(x - a) + f(a)
+  const b = y0 - k * at;
+  const sign = b >= 0 ? '+' : '-';
+  const line = Math.abs(k - Math.round(k)) < 1e-10 && Math.abs(b - Math.round(b)) < 1e-10
+    ? `y = ${fmt(k)}x ${sign} ${fmt(Math.abs(b))}`.replace(' 1x', ' x')
+    : `y = ${fmt(k)}x ${sign} ${fmt(Math.abs(b))}`;
+  return { ok: true, text: line, slope: k, at, point: y0, b };
+}
+
+/** 定积分：原函数 + 上下限 + Simpson 数值对照 */
+function runDefinite(f, v, a, b) {
+  if (!isFinite(a) || !isFinite(b)) {
+    return { ok: false, reason: '定积分的上下限必须是有限值' };
+  }
+  const F = integ(f, v);
+  if (!F) return { ok: false, reason: '没有初等原函数，或超出当前能力' };
+
+  let Fa, Fb;
+  try {
+    Fa = evalAt(F, { [v]: a, e: Math.E });
+    Fb = evalAt(F, { [v]: b, e: Math.E });
+  } catch (e) {
+    return { ok: false, reason: '原函数在端点算不出值：' + e.message };
+  }
+  if (!isFinite(Fa) || !isFinite(Fb)) {
+    return { ok: false, reason: '原函数在端点无定义（可能是瑕积分）' };
+  }
+
+  const val = Fb - Fa;
+  const num = simpson(f, v, a, b);
+  if (num === null) return { ok: false, reason: '被积函数在区间内算不出值' };
+
+  const err = Math.abs(val - num) / Math.max(1, Math.abs(num));
+  if (err > 1e-3) {
+    return { ok: false, reason: `解析 ${fmt(val)} 与数值 ${fmt(num)} 不符` };
+  }
+
+  return { ok: true, text: fmt(val), value: val, anti: show(F), a, b, numeric: num };
+}
+
+/** 极值点：求导 → 提系数 → 求根 */
+function runExtremum(f, v) {
+  const df = simp(diff(f, v));
+
+  // 驻点 = 导数的零点，这件事本身就说明极值问题是求根问题。
+  //   原来这里只认多项式（polyCoeffs 返回 null 就报「导数不是多项式」），
+  //   于是 e^x-1、ln(x)+1 这类导数明明只有一个根，却全被挡在门外。
+  //   现在直接交给求根引擎 —— 它读义原里的变形法则，不限形状。
+  const eq = solveEquation(`${show(df)} = 0`, v);
+  if (!eq.ok) {
+    if (eq.kind === 'no_real_root') return { ok: true, text: '没有实驻点', roots: [] };
+    return { ok: false, reason: `驻点解不出：${eq.reason}` };
+  }
+
+  // 驻点可能是通解（三角函数的导数零点天生是周期性的），一族就是无穷多个点。
+  //   极值要的是具体位置，所以得把 k 展开成具体整数。
+  //   展开到哪个范围？一个周期 —— 极值本身也是周期性的，给一个周期里的全部代表就够了。
+  //   周期长度取各解族步长的最小公倍数，不是某一族的步长：
+  //     5cos(x)-cos(5x) 的驻点来自 kπ/2 和 π/6+kπ/3 两族，合起来周期是 π 而不是 π/2。
+  const famSteps = eq.solutions.filter(s => s.general && s.fam).map(s => s.fam.step);
+  let period = null;
+  if (famSteps.length) {
+    const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+    const lcm = (a, b) => (a / gcd(a, b)) * b;
+    for (const st of famSteps) {
+      const f = ratOf(st / Math.PI, 360);
+      if (!f) continue;
+      period = period === null ? f : { n: lcm(period.n, f.n), d: gcd(period.d, f.d) };
+    }
+    if (period) period = (period.n / period.d) * Math.PI;
+  }
+
+  const roots = [];
+  for (const s of eq.solutions) {
+    if (!s.general) { if (isFinite(s.value)) roots.push(s.value); continue; }
+    if (!s.fam || !period) continue;
+    for (let k = -8; k <= 8; k++) {
+      const x = numOf(withK(s.ast, k));
+      if (!isFinite(x)) continue;
+      // 折进 [-period/2, period/2)：同一个驻点只留一个代表
+      roots.push((((x + period / 2) % period) + period) % period - period / 2);
+    }
+  }
+  // 不同解族会在同一点碰头（kπ/2 和 π/6+kπ/3 都能给出 -π/2），按数值去重
+  const seenX = new Set();
+  const uniqRoots = roots.filter(x => {
+    const key = x.toFixed(9);
+    if (seenX.has(key)) return false;
+    seenX.add(key);
+    return true;
+  }).sort((a, b) => a - b);
+  roots.length = 0;
+  roots.push(...uniqRoots);
+  if (roots.length === 0) return { ok: true, text: '没有实驻点', roots: [] };
+
+  // 用二阶导判极值类型
+  const d2 = simp(diff(df, v));
+  const detail = roots.map(r => {
+    let y, s2;
+    try {
+      y = evalAt(f, { [v]: r, e: Math.E });
+      s2 = evalAt(d2, { [v]: r, e: Math.E });
+    } catch { return { x: r }; }
+    const kind = s2 > 1e-9 ? '极小' : s2 < -1e-9 ? '极大' : '需进一步判断';
+    return { x: r, y, kind };
+  });
+
+  // 印法跟求根一致：数值干净用数值，不干净用符号式。
+  //   三角函数的驻点天生是 pi 的有理倍，印成 -1.5708 等于没说它是 -pi/2。
+  const lab = v => labelOf({ value: v });
+  const text = detail.map(o => `x=${lab(o.x)}（${o.kind}，y=${lab(o.y)}）`).join('，');
+  return { ok: true, text, roots, detail };
+}
+
+/**
+ * 区间上的最值。
+ *   和极值不是一回事：极值只看驻点，最值还要跟端点比。
+ *   漏掉端点是最常见的错法 —— x^2 在 [0,1] 上没有驻点（0 是边界），
+ *   只看驻点会得出「没有极值」，可最大值明明在 1 处。
+ */
+function runRange(f, v, lo, hi, opts = {}, want = 'both') {
+  const val = x => {
+    try { const y = evalAt(f, { [v]: x, e: Math.E }); return isFinite(y) ? y : NaN; }
+    catch { return NaN; }
+  };
+  const lab = x => labelOf({ value: x });
+
+  const df = simp(diff(f, v));
+  const eq = rootsIn(`${show(df)} = 0`, lo, hi, opts);
+  const crit = eq.ok ? (eq.roots || []) : [];
+
+  // 端点永远要算值：开区间的端点取不到，但「趋近于多少」本身就是答案的一部分。
+  const cand = [];
+  const eA = val(lo), eB = val(hi);
+  if (isFinite(eA)) cand.push({ x: lo, y: eA, closed: opts.closedLo !== false });
+  if (isFinite(eB)) cand.push({ x: hi, y: eB, closed: opts.closedHi !== false });
+  for (const x of crit) {
+    const y = val(x);
+    if (isFinite(y)) cand.push({ x, y, closed: true, crit: true });
+  }
+  if (!cand.length) return { ok: false, reason: '区间内没有能算值的点' };
+
+  // 驻点和端点可能是同一个点（x^3 在 [-1,1] 上，0 既是驻点又是区间中点）
+  const seen = new Set();
+  const uniq = cand.filter(o => {
+    const k = o.x.toFixed(9);
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+
+  const max = uniq.reduce((a, b) => (b.y > a.y + 1e-12 ? b : a));
+  const min = uniq.reduce((a, b) => (b.y < a.y - 1e-12 ? b : a));
+
+  const ivTxt = `${opts.closedLo === false ? '(' : '['}${lab(lo)}, ${lab(hi)}${opts.closedHi === false ? ')' : ']'}`;
+  const one = (o, name, sup) => (o.closed
+    ? `${name} f(${lab(o.x)})=${lab(o.y)}`
+    : `无${name}，${sup}趋近于 ${lab(o.y)}`);
+
+  const parts = [];
+  if (want === 'max' || want === 'both' || want === 'range') parts.push(one(max, '最大值', '上确界'));
+  if (want === 'min' || want === 'both' || want === 'range') parts.push(one(min, '最小值', '下确界'));
+
+  // 值域：区间最值加一层壳，端点取不到就是开区间
+  let rangeText = null;
+  if (want === 'range') {
+    const loS = opts.closedLo === false && Math.abs(min.y - val(lo)) < 1e-12 ? '(' : '[';
+    const hiS = opts.closedHi === false && Math.abs(max.y - val(hi)) < 1e-12 ? ')' : ']';
+    rangeText = `${loS}${lab(min.y)}, ${lab(max.y)}${hiS}`;
+  }
+
+  return {
+    ok: true, interval: ivTxt, lo, hi,
+    max: { x: max.x, y: max.y, closed: max.closed },
+    min: { x: min.x, y: min.y, closed: min.closed },
+    detail: uniq,
+    text: `在 ${ivTxt} 上，${parts.join('，')}${rangeText ? `，值域 ${rangeText}` : ''}`,
+  };
+}
+
+/** 从函数里提二次项系数。取几个点解线性方程组，再用另外几个点验 ——
+ *  验这一步不能省：只用 3 个点，任何三次函数都能被凑成一个二次式，
+ *  于是「x³ 的最小值」会被答成「顶点处取最小」。多点验一遍才分得开。
+ */
+function quadCoefOf(f, v) {
+  const at = t => evalAt(f, { [v]: t, e: Math.E });
+  const y0 = at(0), y1 = at(1), ym1 = at(-1);
+  if (![y0, y1, ym1].every(Number.isFinite)) return null;
+  const c = y0;
+  const a = (y1 + ym1) / 2 - c;
+  const b = (y1 - ym1) / 2;
+  if (Math.abs(a) < 1e-12) return null;
+  for (const t of [2, -2, 3, 0.5, -0.5]) {
+    const yy = at(t);
+    if (!Number.isFinite(yy)) return null;
+    if (Math.abs(yy - (a * t * t + b * t + c)) > 1e-9 * Math.max(1, Math.abs(yy))) return null;
+  }
+  return { a, b, c };
+}
+
+
+/* ══════════ 定义域 / 单调区间 ══════════ */
+
+/** 查一条带前缀的义原法则。查不到返回 null —— 不兜底。 */
+function lawByPrefix(prefix) {
+  const all = (sl && sl.sememes) || {};
+  for (const k of Object.keys(all)) {
+    if (k.startsWith(prefix + '|')) return { key: k, ...all[k] };
+  }
+  return null;
+}
+
+/** 表达式里的约束点：分母、偶次根号、对数真数。 */
+function domainConstraints(n, out = []) {
+  if (!n || typeof n !== 'object') return out;
+  if (n.t === '^' && n.b && n.b.t === 'n' && n.b.v.n < 0) out.push({ type: 'denom', sub: n.a });
+  if (n.t === 'f') {
+    if (n.n === 'sqrt') out.push({ type: 'root', sub: n.a });
+    if (n.n === 'log' || n.n === 'ln' || n.n === 'log2' || n.n === 'lg') out.push({ type: 'log', sub: n.a });
+  }
+  if (n.a) domainConstraints(n.a, out);
+  if (n.b) domainConstraints(n.b, out);
+  return out;
+}
+
+/** 根式化简：sqrt(8) → 2sqrt(2)。 */
+function sqrtStr(k) {
+  let out = 1, r = k;
+  for (let i = 2; i * i <= r; i++) while (r % (i * i) === 0) { out *= i; r /= i * i; }
+  return (out === 1 ? '' : String(out)) + `sqrt(${r})`;
+}
+
+/** 把数印成人写的样子：接近整数就整数，接近简单分数就分数，接近根式就根式。
+ *
+ *  根式那一支不能省：2√2 是卷面答案，2.8284 不是。
+ *  「能写根号的不写小数」在这里不是洁癖，是答案对不对的问题。
+ */
+function niceNum(x) {
+  for (const d of [1, 2, 3, 4, 6]) {
+    const k = Math.round(x * d);
+    if (Math.abs(x - k / d) < 1e-6) return d === 1 ? String(k) : `${k}/${d}`;
+  }
+  const sq = x * x, k = Math.round(sq);
+  if (k > 1 && Math.abs(sq - k) < 1e-6) {
+    const r = Math.sqrt(k);
+    if (Math.abs(r - Math.round(r)) > 1e-9) return sqrtStr(k);
+  }
+  return String(Math.round(x * 1e4) / 1e4);
+}
+const cleanify = x => {
+  for (const d of [1, 2, 3, 4, 6]) {
+    const k = Math.round(x * d);
+    if (Math.abs(x - k / d) < 1e-6) return k / d;
+  }
+  return x;
+};
+
+/** 数值扫描定义域。
+ *
+ *  为什么用扫而不是符号解：定义域是「让式子有意义的所有点」，
+ *  分母、根号、对数可能嵌套好几层（1/sqrt(x-1)、log(sqrt(x)-2)），
+ *  符号解要把每种嵌套都写一条规则，还容易漏；而「能不能算出有限数」
+ *  是一个统一的判据，扫一遍就把所有情形一起覆盖了。边界再用二分细化。
+ */
+function scanDomain(f, v) {
+  const ok = x => {
+    try { return Number.isFinite(evalAt(f, { [v]: x, e: Math.E })); } catch { return false; }
+  };
+  const LO = -30, HI = 30, N = 6000, step = (HI - LO) / N;
+  const pts = [];
+  for (let i = 0; i <= N; i++) { const x = LO + step * i; pts.push({ x, ok: ok(x) }); }
+
+  const runs = [];
+  let cur = null;
+  for (let i = 0; i < pts.length; i++) {
+    if (pts[i].ok) { if (!cur) cur = { a: i, b: i }; else cur.b = i; }
+    else if (cur) { runs.push(cur); cur = null; }
+  }
+  if (cur) runs.push(cur);
+  if (!runs.length) return [];
+
+  // 二分细化边界。两端都必须是「一端 ok 一端不 ok」——
+  //   传两个 ok 点进去二分是无效的，会原样返回端点，边界就停在扫描网格上
+  //   （1.01、0.99 这种）。必须取相邻的那一对。
+  const refine = (inside, outside) => {
+    let a = inside, b = outside;
+    for (let i = 0; i < 90; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; }
+    return a;
+  };
+
+  const out = [];
+  for (let i = 0; i < runs.length; i++) {
+    const r = runs[i];
+    let lo, loClosed;
+    if (r.a === 0) { lo = -Infinity; loClosed = false; }
+    else { lo = cleanify(refine(pts[r.a].x, pts[r.a - 1].x)); loClosed = ok(lo); }
+    let hi, hiClosed;
+    if (r.b === pts.length - 1) { hi = Infinity; hiClosed = false; }
+    else { hi = cleanify(refine(pts[r.b].x, pts[r.b + 1].x)); hiClosed = ok(hi); }
+    out.push({ lo, hi, loClosed, hiClosed });
+  }
+  return out;
+}
+
+const ivStr = iv => {
+  const L = iv.lo === -Infinity ? '-∞' : niceNum(iv.lo);
+  const R = iv.hi === Infinity ? '+∞' : niceNum(iv.hi);
+  return `${iv.loClosed ? '[' : '('}${L}, ${R}${iv.hiClosed ? ']' : ')'}`;
+};
+
+/** 基本不等式：x>0 时 x + a/x ≥ 2√a，等号在 x=√a。
+ *
+ *  这是「无区间最值」里除二次函数之外唯一能直接定的一类 ——
+ *  其余函数没有区间就谈不上全局最值（两端趋向要看极限）。
+ *  判据用数值反解：f(x) - x 如果是 a/x，那 a 就是常数，取几个点验一下。
+ */
+function tryAMGM(f, v, raw) {
+  if (!new RegExp(`[>＞]\\s*0|正数|为正`).test(raw)) return null;
+  const at = x => { try { return evalAt(f, { [v]: x, e: Math.E }); } catch { return NaN; } };
+  const a1 = 1 * (at(1) - 1), a2 = 2 * (at(2) - 2), a3 = 3 * (at(3) - 3), a4 = 4 * (at(4) - 4);
+  if (![a1, a2, a3, a4].every(Number.isFinite)) return null;
+  if (Math.abs(a1 - a2) > 1e-9 || Math.abs(a1 - a3) > 1e-9 || Math.abs(a1 - a4) > 1e-9) return null;
+  const a = a1;
+  if (!(a > 0)) return null;
+  // 再验一个非整数点，避免把碰巧前四点吻合的式子当成 x + a/x
+  if (Math.abs(at(0.5) - (0.5 + a / 0.5)) > 1e-9) return null;
+
+  const L = lawByPrefix('ineq_amgm');
+  const minV = 2 * Math.sqrt(a);
+  const xEq = Math.sqrt(a);
+  const aStr = niceNum(cleanify(a));
+  const minStr = niceNum(cleanify(minV));
+  return {
+    value: minV, at: xEq,
+    text: `由基本不等式，x > 0 时 x + ${aStr}/x ≥ 2√(x·${aStr}/x) = 2√${aStr} = ${minStr}，`
+      + `等号在 x = ${aStr}/x 即 x = ${niceNum(cleanify(xEq))} 时取到。`
+      + `所以最小值是 ${minStr}`
+      + (L ? `（依据：${L.key.split('|')[1]}）` : ''),
+  };
+}
+
+/** 函数值 */
+function runEval(f, v, at) {
+  const y = evalAt(f, { [v]: at, e: Math.E });
+  if (!isFinite(y)) return { ok: false, reason: '在该点无定义' };
+  return { ok: true, text: fmt(y), value: y, at };
+}
+
+/* ══════════ 主入口 ══════════ */
+
+/**
+ * 问一句中文数学题。
+ * @returns {{ok, task, sememe, expr, text, reason, ...}}
+ */
+// 任务词表：长词优先，同长度按任务表顺序（保证「偏导」先于「导数」）。
+//   原来是每次 ask 都 flatMap + sort 重建一遍 —— 一张常量表，却按每问一次算一次账。
+//   实测这一项占了端到端 29µs 里的一大块。
+const TASK_WORDS = TASKS
+  .flatMap((t, ti) => t.words.map((w, wi) => ({ t, w, ti, wi })))
+  .sort((a, b) => b.w.length - a.w.length || a.ti - b.ti);
+
+export function ask(q) {
+  const raw = String(q).trim();
+
+  /* 0. 先分板块 —— 中学数学另外几块跟微积分不是同一套表示 */
+  //   复数是一对数 (re,im)，集合是离散对象，都不该硬塞进求导的 AST。
+  //   入口在这一层统一，底下各走各的 —— 没做的板块也要认出来并说清缺什么，
+  //   不能一律回「没听懂要做什么运算」：那句话把「题超纲」和「我缺功能」混成一件事。
+  const school = trySchool(raw);
+  if (school) return school;
+
+  /* 1. 找任务 —— 长词优先，避免「不定积分」被「积分」截走 */
+  let task = null, hitWord = null;
+  for (const { t, w } of TASK_WORDS) {
+    if (raw.includes(w)) { task = t; hitWord = w; break; }
+  }
+  // 兜底：没说「解集」但写了「大于/小于」，也是解不等式
+  if (!task && /大于|小于|不小于|不大于|不等于|[><]/.test(raw)) {
+    task = TASKS.find(t => t.engine === 'inequality');
+    hitWord = null;
+  }
+  if (!task) {
+    // 兜底：任务词一个都没命中，但题面本身就是一条含未知数的等式 —— 那就是方程。
+    //   放在这里而不是板块词里，是因为「方程」「的解」这类词太宽：
+    //   「切线方程」「不等式的解集」「x平方在x=3的函数值」都含这几个字，
+    //   塞进词表会当场抢走 13 条回归。先让任务词认领，认领不了才按形状判。
+    if (!/[<>≤≥]/.test(raw) && /[=＝]/.test(raw)) {
+      const r = solveEquation(raw);
+      if (r.ok) return r;
+    }
+    // 纯数值算式：没有任务词、没有未知数 —— 「计算 √(9²-6²)」「计算 (-2)³+|-3|」就是这种。
+    //   中考必考，而题面里一个任务词都没有。判据是「在空环境下能算出数」：
+    //   算得出来说明式子里没有自由变量，那就是一道算术题。
+    const body0 = raw.replace(/^[\s，,]*(?:计算|求值|求|化简)[\s]*/, '');
+    if (body0 && body0 !== raw) {
+      try {
+        const e0 = toExpr(body0);
+        const f0 = parse(e0);
+        if (!varsOf(f0).size) {
+          const y = evalAt(f0, { e: Math.E, pi: Math.PI });
+          if (Number.isFinite(y)) {
+            return { ok: true, task: '数值计算', expr: e0, value: y,
+              text: `${e0} = ${fmt(y)}` };
+          }
+        }
+      } catch { /* 不是纯算式，按原来的「没听懂」处理 */ }
+    }
+    return { ok: false, why: '没听懂要做什么运算（求导 / 积分 / 极限 / 切线 / 极值 / 函数值 / 不等式）', input: raw };
+  }
+
+  /* 2. 义原确认 */
+  const confirmed = hitWord ? confirmSememe(hitWord, task.sem) : false;
+
+  /* 3. 剥掉任务词 */
+  let body = hitWord ? raw.split(hitWord).join('') : raw;
+  // 「解不等式 2x+1>5」剥掉「不等式」后剩「解 2x+1>5」——
+  //   「解」是动词不是式子的一部分，不去掉 toExpr 会报「看不懂的字符：解」。
+  body = body.replace(/^[\s，,]*(?:解|求|计算|化简|判断)[\s]*/, '');
+  // 「求函数 y=x²-2x+3 的最小值」：剥掉任务词后还剩「函数」两个字，
+  //   它是名词不是式子的一部分。留着 toExpr 会报「看不懂的字符：函」。
+  body = body.replace(/^函数\s*/, '');
+  // 「求 f(x)=x³-3x 的导数」：f(x)= 是函数的写法，不是要解的方程。
+  //   不剥掉的话 `=` 会一路进 toExpr，报「看不懂的字符」——
+  //   而导数题十有八九就是这么写的。只在求导 / 积分时剥：
+  //   别的任务里 `x=3` 是「在这一点」，剥掉就把点也剥没了。
+  // 「已知 x>0，求 x+1/x 的最小值」：条件句在式子前面，逗号隔开。
+  //   不剥掉的话「已」会一路进 toExpr 报错 —— 而条件句在中学题里几乎必出现。
+  //   只剥「带不等号的条件」，不剥「已知 sinα=3/5，」这种等式条件：
+  //   后者是题目给的已知量本身，剥掉就等于把条件扔了。
+  body = body.replace(/^已知[^，,。；]*[<>＞＜≥≤][^，,。；]*[，,。；]\s*/, '');
+  // 「求曲线 y=x³ 在点(1,1)处的切线方程」：剥掉「曲线」和 y= 前缀。
+  //   切线题十有八九是这么写的，留着「曲」字 toExpr 当场报「看不懂的字符」。
+  if (task && task.engine === 'tangent') {
+    body = body.replace(/^曲线\s*/, '');
+  }
+  if (task && (task.engine === 'd' || task.engine === 'integrate' || task.engine === 'tangent')) {
+    body = body.replace(/^[a-zA-Z]\s*\(\s*[a-zA-Z]\s*\)\s*[=＝]/, '');
+    body = body.replace(/^y\s*[=＝]/, '');
+  }
+  // 「∫x²dx」里的 dx 是微分记号，不是变量乘积 —— 留着会被读成 d 乘 x。
+  body = body.replace(/d\s*([a-zA-Z])\s*$/g, '').replace(/d\s*([a-zA-Z])(?=[+\-]|$)/g, '');
+
+  /* 3.5 π 换成数值（区间端点要用） */
+  body = body.replace(/pi|π/gi, '3.141592653589793');
+
+  /* 4. 抽 f(x)= 定义（要在抽点之前，不然 x= 会被当成点） */
+  let expr = null, varName = 'x';
+  const def = parseDef(body);
+  if (def) {
+    varName = def.v;
+    expr = toExpr(def.body);
+    body = body.replace(def.matched, '');
+  }
+
+  /* 4.5 多点坐标 / 方向向量 —— 必须在 toExpr 之前，逗号会被当噪声删掉 */
+  let multiPoint = null, dirVec = null;
+  if (task.engine === 'gradient' || task.engine === 'directional') {
+    const mp = parseMultiPoint(body);
+    if (mp) { multiPoint = mp; body = body.replace(mp.matched, ''); }
+    const dv = parseDir(body);
+    if (dv) { dirVec = dv; body = body.replace(dv.matched, ''); }
+  }
+
+  /* 5. 抽点 / 区间 */
+  let point = null, range = null;
+  if (task.engine === 'limit') {
+    const m = body.match(/(?:趋于|趋向|趋近于|→|->)\s*(-?\d+(?:\.\d+)?|无穷大?|∞)/);
+    if (m) {
+      point = { v: 'x', at: /无穷|∞/.test(m[1]) ? (m[1].startsWith('-') ? -Infinity : Infinity) : Number(m[1]), matched: m[0] };
+      body = body.replace(/[a-zA-Z]?\s*(?:趋于|趋向|趋近于|→|->)\s*(-?\d+(?:\.\d+)?|无穷大?|∞)\s*时?/g, '');
+    }
+    body = body.replace(/当|时/g, '');
+  } else {
+    const r = parseRange(body);
+    if (r && (task.engine === 'integrate' || task.engine === 'range')) {
+      range = r;
+      body = body.replace(r.matched, '');
+    }
+    const p = parsePoint(body);
+    if (p) {
+      point = p;
+      body = body.replace(p.matched, '');
+      if (p.v && p.v !== 'x' && p.v !== varName) varName = p.v;   // f(2) 形式 p.v 是 null，不能拿来覆盖
+    }
+  }
+
+  /* 5.5 偏导数：抽「对 x / 关于 x」 */
+  let partialW = null;
+  if (task.engine === 'partial') {
+    const m = body.match(/(?:对|关于)\s*([a-zA-Z])/);
+    if (m) { partialW = m[1]; body = body.replace(m[0], ''); }
+  }
+
+  /* 6. 表达式：优先用 f(x)= 里的，其次用剩下的正文 */
+  if (!expr) expr = toExpr(body);
+  if (!expr) {
+    return { ok: false, why: '听懂了要做什么，但没抽出表达式', input: raw, task: task.sem };
+  }
+
+  /* 6.5 不等式：parse 不认不等号，要先拆 */
+  if (task.engine === 'inequality') {
+    const base = { input: raw, task: task.sem, sememeConfirmed: confirmed, expr, var: varName };
+    const p = parseIneq(expr);
+    if (!p) return { ...base, ok: false, reason: '没找到不等号（大于 / 小于 / 大于等于 / 小于等于）' };
+    let L, R;
+    try { L = simp(parse(p.L)); R = simp(parse(p.R)); } catch (e) {
+      return { ...base, ok: false, reason: '不等式两边看不懂：' + e.message };
+    }
+    const g = simp(ADD(L, NEG(R)));
+    const r = runInequality(g, varName, p.op);
+    return { ...base, ...r, ok: r.ok, op: p.op };
+  }
+
+  const v = varName;
+  let f;
+  try { f = simp(parse(expr)); } catch (e) {
+    return { ok: false, why: '表达式看不懂：' + e.message, input: raw, expr, task: task.sem };
+  }
+
+  /* 7. 分派 */
+  const base = { input: raw, task: task.sem, sememeConfirmed: confirmed, expr, var: v };
+
+  try {
+    if (task.engine === 'd') {
+      // prove 比 d 多一步：把每条法则的依据顺着 from 链展开到根（导数定义 / 定理）。
+      //   正则方案只能给结果，给不出这个 —— 它没有「依据」这个字段可展开。
+      const r = prove(expr, v);
+      return { ...base, ok: true, text: r.text, why: r.why, proof: r.proof, roots: r.roots, mem: r.mem, definition: r.definition };
+    }
+
+    if (task.engine === 'integrate') {
+      if (range) {
+        const r = runDefinite(f, v, range.a, range.b);
+        return { ...base, ...r, ok: r.ok, definite: true, a: range.a, b: range.b };
+      }
+      const r = integrateChecked(expr, v);
+      // kind 是「积不出来」的两种：nonelementary（证明了不可能）/ missing_rule（我缺规则）。
+      //   混成一句就是在自欺 —— 前者是数学的边界，后者是我的缺口。
+      return { ...base, ok: r.ok, text: r.anti, reason: r.reason, kind: r.kind, sem: r.sem, by: r.by };
+    }
+
+    if (task.engine === 'limit') {
+      const to = point ? point.at : 0;
+      const r = limitChecked(expr, v, to);
+      return { ...base, ok: r.ok, text: r.text, reason: r.reason, to };
+    }
+
+    if (task.engine === 'tangent') {
+      if (!point) return { ...base, ok: false, reason: '切线要指定在哪一点（比如「在 x=2 处」）' };
+      const wantEq = hitWord.includes('方程');
+      const r = runTangent(f, v, point.at, wantEq);
+      return { ...base, ...r, ok: r.ok, kind: wantEq ? '切线方程' : '切线斜率' };
+    }
+
+    if (task.engine === 'extremum') {
+      const r = runExtremum(f, v);
+      return { ...base, ...r, ok: r.ok };
+    }
+
+    if (task.engine === 'domain') {
+      const f = parse(expr);
+      const vars = [...varsOf(f)];
+      if (vars.length !== 1) return { ...base, ok: false, reason: '定义域要一个自变量，式子里的变量不是恰好一个' };
+      const v = vars[0];
+      const cons = domainConstraints(f);
+      if (!cons.length) {
+        return { ...base, ok: true, text: `${show(f)} 里没有分母、偶次根号、对数，所有实数代进去都算得出有限值，定义域是 R` };
+      }
+      const lawMap = { denom: 'domain_denominator', root: 'domain_even_root', log: 'domain_log' };
+      const need = [...new Set(cons.map(c => lawMap[c.type]))];
+      const missingLaw = need.filter(k => !lawByPrefix(k));
+      if (missingLaw.length) {
+        return { ...base, ok: false, kind: 'not_implemented',
+          reason: `义原库里缺「${missingLaw.map(k => k.split('|')[1]).join('、')}」这条法则，定不了定义域` };
+      }
+      const ivs = scanDomain(f, v);
+      if (!ivs.length) return { ...base, ok: false, reason: `${show(f)} 在实数范围内处处算不出有限值，定义域是空集` };
+      const why = need.map(k => lawByPrefix(k)).filter(Boolean).map(L => `${L.key.split('|')[1]}`).join('、');
+      const lines = cons.map(c => {
+        const sub = show(c.sub);
+        if (c.type === 'denom') return `分母 ${sub} ≠ 0 —— 分母为零时式子没有意义（不是无穷大，是根本没有这个数）`;
+        if (c.type === 'root') return `偶次根号下 ${sub} ≥ 0 —— 实数里负数开偶次方没有定义，等号能取到`;
+        return `对数的真数 ${sub} > 0 —— 真数不能是 0 也不能是负的，注意这里没有等号`;
+      });
+      return { ...base, ok: true, value: ivs.map(iv => ivStr(iv)),
+        text: `${lines.join('；')}。所以定义域是 ${ivs.map(iv => `x ∈ ${ivStr(iv)}`).join(' ∪ ')}`
+          + (why ? `（依据：${why}）` : '') };
+    }
+
+    if (task.engine === 'monotonic') {
+      const f = parse(expr);
+      const vars = [...varsOf(f)];
+      if (vars.length !== 1) return { ...base, ok: false, reason: '单调区间要一个自变量' };
+      const v = vars[0];
+      const g = simp(diff(f, v));
+      // 单调区间的端点就是导数的零点，再按导数符号分段。
+      //   和定义域一样用扫描：导数可能是有理式或含根号，符号解要分类讨论，
+      //   扫一遍符号就出来了，端点用二分细化。
+      const gv = x => { try { return evalAt(g, { [v]: x, e: Math.E }); } catch { return NaN; } };
+      const dom = scanDomain(f, v);
+      if (!dom.length) return { ...base, ok: false, reason: `${show(f)} 在实数范围内没有定义` };
+
+      // 先找 f' 的零点（符号变化处），再按零点分段判符号。
+      //   端点必须二分 —— 直接取扫描网格点会得到 -0.99、1.01 这种「差一点」的边界，
+      //   而卷面答案是 -1 和 1。
+      const LO = -30, HI = 30, N = 6000, step = (HI - LO) / N;
+      const roots = [];
+      let prevX = null, prevS = 0;
+      for (let i = 0; i <= N; i++) {
+        const x = LO + step * i;
+        const s0 = Math.sign(gv(x)) || 0;
+        if (s0 === 0) continue;
+        if (prevS !== 0 && s0 !== prevS) {
+          let a = prevX, b = x;
+          for (let k = 0; k < 90; k++) {
+            const m = (a + b) / 2;
+            const sm = Math.sign(gv(m)) || 0;
+            if (sm === prevS) a = m; else b = m;
+          }
+          roots.push(cleanify((a + b) / 2));
+        }
+        prevS = s0; prevX = x;
+      }
+
+      const bounds = [...new Set(roots)].sort((a, b) => a - b);
+      const segs = [];
+      const cuts = [-30, ...bounds, 30];
+      for (let i = 0; i + 1 < cuts.length; i++) {
+        const lo = cuts[i], hi = cuts[i + 1];
+        const mid = (lo + hi) / 2;
+        const s0 = Math.sign(gv(mid)) || 0;
+        if (s0 !== 0) segs.push({ lo, hi, s: s0 });
+      }
+      if (!segs.length) return { ...base, ok: false, reason: `导数 ${show(g)} 在这段上没有变号，单调区间要靠定义域端点判断，这块还没做` };
+
+      const inc = segs.filter(x => x.s > 0), dec = segs.filter(x => x.s < 0);
+      const segStr = arr => arr.map(x => {
+        const L = x.lo <= -30 ? '-∞' : niceNum(x.lo);
+        const R = x.hi >= 30 ? '+∞' : niceNum(x.hi);
+        return `(${L}, ${R})`;
+      }).join('、');
+      return { ...base, ok: true, derivative: show(g),
+        text: `f'(x) = ${show(g)}。令 f'(x) > 0 得增区间：${inc.length ? segStr(inc) : '无'}；`
+          + `f'(x) < 0 得减区间：${dec.length ? segStr(dec) : '无'}` };
+    }
+
+    if (task.engine === 'range') {
+      // 没给区间就不是最值题 —— 全局最值要看两端趋向，那是极限的活，别硬算。
+      //   只有一个例外：二次函数。抛物线的顶点唯一确定极值，而且它是全局的，
+      //   不需要区间也成立。三次以上不行（两端趋向无穷，根本没有全局最值），
+      //   所以只对二次放行，其余照旧报缺。
+      if (!range) {
+        const qd = quadCoefOf(f, v);
+        if (qd) {
+          const { a, b } = qd;
+          const xv = -b / (2 * a);
+          const yv = a * xv * xv + b * xv + qd.c;
+          const up = a > 0;
+          const wantMin = /最小值/.test(raw), wantMax = /最大值/.test(raw);
+          // 只说「最值」时两个都没命中 —— 这时按开口方向说：
+          //   开口向上就是最小值。不加这一层会印出「最大值是 0」，
+          //   而 x² 的最大值是无穷，这句话直接错。
+          const label = up ? '最小' : '最大';
+          if ((wantMin && !up) || (wantMax && up)) {
+            return { ...base, ok: true, text:
+              `y = ${show(f)} 是二次函数，开口${up ? '向上' : '向下'}，顶点是${up ? '最小' : '最大'}值 —— `
+              + `所以它没有${wantMin ? '最小' : '最大'}值（x 越大，y 越趋于 ${up ? '+∞' : '-∞'}）。`
+              + `题目问的这个极值不存在` };
+          }
+          return { ...base, ok: true, value: yv, at: xv,
+            text: `y = ${show(f)} 是二次函数，开口${up ? '向上' : '向下'}，顶点是${up ? '最小' : '最大'}值。`
+              + `x = -b/(2a) = ${fmt(xv)}，此时 y = ${fmt(yv)}。`
+              + `所以${wantMin ? '最小' : wantMax ? '最大' : label}值是 ${fmt(yv)}（在 x = ${fmt(xv)} 处取到）` };
+        }
+        // 除二次函数之外，无区间还能直接定最值的只有基本不等式那一类。
+        const amgm = tryAMGM(f, v, raw);
+        if (amgm) return { ...base, ok: true, ...amgm };
+        return { ...base, ok: false, reason: '最值要指定区间（比如「在 [0,1] 上的最大值」）—— 无区间时只有二次函数（靠顶点）和 x+a/x（靠基本不等式）能直接定' };
+      }
+      const want = hitWord === '最大值' ? 'max'
+        : hitWord === '最小值' ? 'min'
+        : hitWord === '值域' ? 'range' : 'both';
+      const r = runRange(f, v, range.a, range.b, range, want);
+      return { ...base, ...r, ok: r.ok, closedLo: range.closedLo, closedHi: range.closedHi };
+    }
+
+    if (task.engine === 'gradient' || task.engine === 'directional') {
+      const vars = [...varsOf(f)].sort();
+      if (vars.length === 0) return { ...base, ok: false, reason: '表达式里没有自变量，谈不上梯度' };
+      if (!multiPoint) return { ...base, ok: false, reason: '要指定在哪一点，比如「在(1,2)处」' };
+
+      let env = {};
+      if (multiPoint.coords) {
+        if (multiPoint.coords.length !== vars.length) {
+          return { ...base, ok: false, reason: `表达式有 ${vars.length} 个变量（${vars.join('、')}），但给了 ${multiPoint.coords.length} 个坐标` };
+        }
+        vars.forEach((v, i) => { env[v] = multiPoint.coords[i]; });
+      } else {
+        env = { ...multiPoint.named };
+        for (const v of vars) {
+          if (!(v in env)) return { ...base, ok: false, reason: `变量 ${v} 没给值` };
+        }
+      }
+
+      if (task.engine === 'gradient') {
+        const r = runGradient(f, vars, env);
+        return { ...base, ...r, ok: r.ok, vars, env };
+      }
+
+      if (!dirVec) return { ...base, ok: false, reason: '方向导数要指定方向，比如「沿(3,4)方向」' };
+      const r = runDirectional(f, vars, env, dirVec.vec);
+      return { ...base, ...r, ok: r.ok, vars, env, dir: dirVec.vec };
+    }
+
+    if (task.engine === 'partial') {
+      const w = partialW || v;
+      const df = simp(diff(f, w));
+      return { ...base, ok: true, text: show(df), w, assumed: !partialW };
+    }
+
+    if (task.engine === 'eval') {
+      if (!point) return { ...base, ok: false, reason: '求函数值要指定代入哪个点' };
+      const r = runEval(f, v, point.at);
+      return { ...base, ...r, ok: r.ok };
+    }
+  } catch (e) {
+    return { ...base, ok: false, reason: '算的时候出错：' + e.message };
+  }
+
+  return { ...base, ok: false, reason: '引擎没接上' };
+}
+
+export { toExpr, parsePoint, parseRange, parseDef, parseIneq, parseMultiPoint, parseDir, varsOf, confirmSememe, polyCoeffs, solvePoly, runInequality, runGradient, runDirectional, simpson, sl };

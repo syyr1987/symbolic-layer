@@ -1,0 +1,526 @@
+{
+ "block": "grammar_zh",
+ "kind": "language-grammar",
+ "lang": "zh",
+ "version": "1.0",
+ "note": "语言规则独立于世界规则。此文件只记「中文如何把符号组合起来」，不记任何世界概念；世界概念见 core/sememes.json。世界规则是科学和社会学，语言规则是语法，两层不混。",
+ "boundary": {
+  "世界层": "core/sememes.json + core/sememes_ext.json（义原=世界坐标，标注 world 域：science:* / sociology:*）",
+  "语言层": "本文件（组合规则，只讲形式不讲概念）",
+  "桥": "morph 字段——sememes_ext 里每个义原的 morph（radical/suffix/compound/…）是「语言层规则作用于世界层概念」留下的痕迹"
+ },
+ "layers": {
+  "phonology": {
+   "note": "音系只约束符号的语音外壳，不涉及意义",
+   "initial": [
+    "b",
+    "p",
+    "m",
+    "f",
+    "d",
+    "t",
+    "n",
+    "l",
+    "g",
+    "k",
+    "h",
+    "j",
+    "q",
+    "x",
+    "zh",
+    "ch",
+    "sh",
+    "r",
+    "z",
+    "c",
+    "s"
+   ],
+   "final": [
+    "a",
+    "o",
+    "e",
+    "i",
+    "u",
+    "ü",
+    "ai",
+    "ei",
+    "ao",
+    "ou",
+    "an",
+    "en",
+    "ang",
+    "eng",
+    "ong",
+    "ia",
+    "ie",
+    "iao",
+    "iu",
+    "ian",
+    "in",
+    "iang",
+    "ing",
+    "iong",
+    "ua",
+    "uo",
+    "uai",
+    "ui",
+    "uan",
+    "un",
+    "uang",
+    "ueng",
+    "üe",
+    "üan",
+    "ün"
+   ],
+   "tone": {
+    "count": 4,
+    "names": [
+     "阴平",
+     "阳平",
+     "上声",
+     "去声"
+    ],
+    "neutral": "轻声"
+   },
+   "syllable": "声母+韵母+声调；无复辅音；韵尾仅 n/ng",
+   "morpheme": "单音节语素为主，一个汉字=一个音节=一个语素"
+  },
+  "morphology": {
+   "note": "造词法。中文没有屈折变化，新概念靠「旧字组合」或「部首标注类属」表达。这是中文做母语表达义原的核心机制。",
+   "word_formation": {
+    "radical": {
+     "def": "形声：部首标类属，声旁标音",
+     "pattern": "部首 + 声旁",
+     "examples": [
+      {
+       "word": "氢",
+       "radical": "气",
+       "phonetic": "巠",
+       "class": "气体"
+      },
+      {
+       "word": "铀",
+       "radical": "钅",
+       "phonetic": "由",
+       "class": "金属"
+      },
+      {
+       "word": "溴",
+       "radical": "氵",
+       "phonetic": "臭",
+       "class": "液体"
+      }
+     ],
+     "maps_to": "sememes_ext 中 morph=radical:* 的义原（全部 102 个，集中在化学元素）"
+    },
+    "suffix": {
+     "def": "词根 + 类属后缀，后缀标明它在层级里的位置",
+     "pattern": "限定语 + 类属后缀",
+     "suffixes": [
+      {
+       "sfx": "界",
+       "rank": "KINGDOM",
+       "def": "生物分类最高层"
+      },
+      {
+       "sfx": "门",
+       "rank": "PHYLUM",
+       "def": "生物分类第二层"
+      },
+      {
+       "sfx": "纲",
+       "rank": "CLASS",
+       "def": "生物分类第三层"
+      },
+      {
+       "sfx": "目",
+       "rank": "ORDER",
+       "def": "生物分类第四层"
+      },
+      {
+       "sfx": "科",
+       "rank": "FAMILY",
+       "def": "生物分类第五层"
+      },
+      {
+       "sfx": "数",
+       "def": "数系成员"
+      },
+      {
+       "sfx": "带",
+       "def": "气候带"
+      },
+      {
+       "sfx": "区",
+       "def": "地理分区"
+      }
+     ],
+     "examples": [
+      {
+       "word": "哺乳纲",
+       "stem": "哺乳",
+       "sfx": "纲"
+      },
+      {
+       "word": "质数",
+       "stem": "质",
+       "sfx": "数"
+      },
+      {
+       "word": "热带",
+       "stem": "热",
+       "sfx": "带"
+      },
+      {
+       "word": "干旱区",
+       "stem": "干旱",
+       "sfx": "区"
+      }
+     ],
+     "maps_to": "sememes_ext 中 morph=suffix:* 的义原（67 个：生物 43 / 数学 14 / 地理 10）"
+    },
+    "prefix": {
+     "def": "前缀修饰，否定或程度",
+     "prefixes": [
+      "非",
+      "反",
+      "超",
+      "亚",
+      "准",
+      "半",
+      "多",
+      "单"
+     ],
+     "examples": [
+      "非金属",
+      "超导体",
+      "亚热带",
+      "单细胞"
+     ]
+    },
+    "compound": {
+     "def": "两个及以上语素按句法关系组合",
+     "patterns": [
+      {
+       "type": "偏正",
+       "struct": "修饰语+中心语",
+       "examples": [
+        "红茶",
+        "高山",
+        "飞机"
+       ],
+       "note": "汉语最能产的造词方式"
+      },
+      {
+       "type": "并列",
+       "struct": "同义/近义/反义并列",
+       "examples": [
+        "朋友",
+        "大小",
+        "国家"
+       ]
+      },
+      {
+       "type": "动宾",
+       "struct": "动作+受事",
+       "examples": [
+        "司机",
+        "主席",
+        "管家"
+       ]
+      },
+      {
+       "type": "主谓",
+       "struct": "施事+动作",
+       "examples": [
+        "地震",
+        "日食",
+        "民主"
+       ]
+      },
+      {
+       "type": "补充",
+       "struct": "动作+结果/趋向",
+       "examples": [
+        "提高",
+        "说明",
+        "扩大"
+       ]
+      }
+     ],
+     "maps_to": "sememes_ext 中 morph=compound 的义原（19 个，集中在朝代）"
+    },
+    "monosyllable": {
+     "def": "单字成词，古汉语遗留，不可再分",
+     "examples": [
+      "唐",
+      "宋",
+      "元",
+      "明",
+      "清"
+     ],
+     "maps_to": "sememes_ext 中 morph=monosyllable 的义原（18 个，集中在朝代）"
+    },
+    "reduplication": {
+     "def": "重叠构形",
+     "patterns": [
+      {
+       "form": "AA",
+       "effect": "短时/尝试",
+       "examples": [
+        "看看",
+        "走走"
+       ]
+      },
+      {
+       "form": "AABB",
+       "effect": "程度加深/状态",
+       "examples": [
+        "干干净净",
+        "高高兴兴"
+       ]
+      },
+      {
+       "form": "ABAB",
+       "effect": "动作反复",
+       "examples": [
+        "研究研究"
+       ]
+      },
+      {
+       "form": "ABB",
+       "effect": "状态描写",
+       "examples": [
+        "红彤彤",
+        "绿油油"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "syntax": {
+   "note": "句法。中文靠语序和虚词，不靠形态变化。",
+   "basic_order": {
+    "val": "SVO",
+    "def": "主语-谓语-宾语"
+   },
+   "modifier_order": {
+    "attributive": "前置，标记「的」",
+    "adverbial": "前置，标记「地」",
+    "complement": "后置，标记「得」",
+    "note": "定语状语都在中心语之前，补语在之后——这是汉语区别于英语定语从句后置的关键"
+   },
+   "no_inflection": {
+    "tense": "无时态屈折，用「了/着/过」和时间词",
+    "number": "无单复数屈折，用数词+量词或「们」",
+    "case": "无格变化，用介词和语序",
+    "gender": "无语法性"
+   },
+   "structures": [
+    {
+     "name": "疑问",
+     "markers": [
+      "吗",
+      "呢",
+      "吧"
+     ],
+     "position": "句末"
+    },
+    {
+     "name": "否定",
+     "markers": [
+      "不",
+      "没",
+      "别",
+      "未"
+     ],
+     "position": "动词前"
+    },
+    {
+     "name": "被动",
+     "markers": [
+      "被",
+      "让",
+      "叫",
+      "给"
+     ],
+     "pattern": "受事+被+施事+动词"
+    },
+    {
+     "name": "处置",
+     "markers": [
+      "把"
+     ],
+     "pattern": "施事+把+受事+动词"
+    },
+    {
+     "name": "存在",
+     "markers": [
+      "有",
+      "在"
+     ],
+     "pattern": "处所+有+主体"
+    },
+    {
+     "name": "比较",
+     "markers": [
+      "比",
+      "不如",
+      "跟…一样"
+     ]
+    },
+    {
+     "name": "连动",
+     "pattern": "动词短语连用，无连接词",
+     "examples": [
+      "我骑车去上班"
+     ]
+    },
+    {
+     "name": "兼语",
+     "pattern": "动词+宾语兼主语+动词",
+     "examples": [
+      "他让我走"
+     ]
+    }
+   ]
+  },
+  "function_words": {
+   "note": "虚词是汉语语法的骨架，承担英语靠形态承担的功能。",
+   "structural_particles": [
+    {
+     "w": "的",
+     "func": "定语标记"
+    },
+    {
+     "w": "地",
+     "func": "状语标记"
+    },
+    {
+     "w": "得",
+     "func": "补语标记"
+    }
+   ],
+   "aspect_particles": [
+    {
+     "w": "了",
+     "func": "完成体"
+    },
+    {
+     "w": "着",
+     "func": "持续体"
+    },
+    {
+     "w": "过",
+     "func": "经历体"
+    }
+   ],
+   "modal_particles": [
+    "吗",
+    "呢",
+    "吧",
+    "啊",
+    "嘛",
+    "罢了"
+   ],
+   "prepositions": [
+    "在",
+    "从",
+    "到",
+    "对",
+    "向",
+    "把",
+    "被",
+    "给",
+    "为",
+    "比",
+    "跟",
+    "除了",
+    "关于"
+   ],
+   "conjunctions": [
+    "和",
+    "跟",
+    "与",
+    "或",
+    "还是",
+    "但是",
+    "因为",
+    "所以",
+    "虽然",
+    "如果",
+    "就",
+    "才",
+    "又",
+    "也",
+    "都"
+   ]
+  },
+  "classifier": {
+   "note": "量词是汉语强制范畴——数词不能直接修饰名词，必须过量词。量词的选择取决于名词所指事物的类属，这是「语法规则查询世界概念」的典型接口。",
+   "pattern": "数词 + 量词 + 名词",
+   "rules": [
+    {
+     "clf": "个",
+     "applies_to": "通用，无标记"
+    },
+    {
+     "clf": "只",
+     "applies_to": "动物、部分器物"
+    },
+    {
+     "clf": "条",
+     "applies_to": "长条状：路、河、鱼、消息"
+    },
+    {
+     "clf": "张",
+     "applies_to": "平面状：纸、桌子、脸"
+    },
+    {
+     "clf": "片",
+     "applies_to": "薄片状：药、面包、树叶"
+    },
+    {
+     "clf": "本",
+     "applies_to": "书籍类"
+    },
+    {
+     "clf": "辆",
+     "applies_to": "车辆"
+    },
+    {
+     "clf": "座",
+     "applies_to": "大型固定建筑/山"
+    },
+    {
+     "clf": "位",
+     "applies_to": "人（敬称）"
+    },
+    {
+     "clf": "名",
+     "applies_to": "人（身份）"
+    },
+    {
+     "clf": "种",
+     "applies_to": "种类"
+    },
+    {
+     "clf": "次",
+     "applies_to": "动作次数"
+    },
+    {
+     "clf": "克",
+     "applies_to": "质量",
+     "world": "science:chemistry"
+    },
+    {
+     "clf": "摩尔",
+     "applies_to": "物质的量",
+     "world": "science:chemistry"
+    }
+   ],
+   "interface": "量词规则需要查询名词的义原类属（如「鱼」→fish|鱼→条），因此语法层在此处单向依赖世界层"
+  }
+ }
+}

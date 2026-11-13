@@ -1,0 +1,2688 @@
+{
+ "meta": {
+  "block": "core/clf_sememes",
+  "kind": "classifier_to_entity_state",
+  "note": "量词 = 个体状态的路由。dim 取 DimensionalityValue|维值 下位；state 用 HowNet 现有义原锚定，不新造。",
+  "count": 245,
+  "dim_values": [
+   "cubic|体",
+   "dot|点",
+   "layered|叠",
+   "linear|线",
+   "planar|面"
+  ],
+  "state_values": [
+   "aggregate",
+   "contain",
+   "deform",
+   "split",
+   "whole",
+   "wrap"
+  ],
+  "multi": [
+   "团",
+   "块",
+   "墩",
+   "头",
+   "家",
+   "张",
+   "把",
+   "眼",
+   "股"
+  ],
+  "auto": 141
+ },
+ "entries": {
+  "棵": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "plant|植物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量植物整株：一棵树、一棵草"
+  },
+  "根": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "part|部件",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": "本义是树根。根从地里扎下去，是细长且有源头的那一截，所以量有本体、细长、能追到出处的东西：一根绳子、一根香蕉",
+   "note": "量细长个体，长短不限：黄瓜、线、管子"
+  },
+  "条": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": "《说文》「小枝也」，本义是树木细长的枝条，引申为细长之物",
+   "note": "量细长的条状物：毛巾、马路、消息"
+  },
+  "支": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "military|军",
+    "plant|植物",
+    "weapon|武器",
+    "write|写",
+    "army|军队",
+    "tool|用具",
+    "music|音乐"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量细长且偏细小的手持物：笔、烟、枪、花"
+  },
+  "丝": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "thing|万物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量极细的一缕：一丝风、一丝希望"
+  },
+  "缕": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量细而分散的：一缕烟、一缕头发"
+  },
+  "股": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "gas|气",
+    "Strength|力量"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": "linear|线",
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "gas|气",
+      "Strength|力量"
+     ],
+     "note": "成束的气流/力量：烟、风、劲"
+    },
+    {
+     "dim": null,
+     "state": "aggregate",
+     "anchor": [
+      "assemble|聚集"
+     ],
+     "class": [
+      "human|人",
+      "army|军队"
+     ],
+     "note": "成群的人：一股敌人"
+    }
+   ]
+  },
+  "片": {
+   "dim": "planar|面",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": "《说文》「判木也，从半木」，本义是把木头破成两半。由破木的动作转到破开的木片，再引申为平而薄的东西",
+   "note": "从整体切出的薄片：一片黄瓜、一片药"
+  },
+  "张": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "wrap|包扎",
+    "write|写",
+    "material|材料"
+   ],
+   "approx": false,
+   "motivation": "《说文》「施弓也」，本义是开弓。拉弓时弓背弓弦围出的「面」随动作胀缩，视觉上最显，于是「张」从动词变成量弓的量词，再按家族相似性扩到可张可合的平面物",
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": "planar|面",
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "wrap|包扎",
+      "write|写",
+      "material|材料"
+     ],
+     "note": "量薄而平的整体：一张纸、一张票"
+    },
+    {
+     "dim": "cubic|体",
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "furniture|家具"
+     ],
+     "note": "量床和桌子：一张床、一张桌子 —— 这些是体，不是面"
+    }
+   ]
+  },
+  "面": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "flat|扁",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量平的表面：一面墙、一面镜子"
+  },
+  "幅": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "image|图像"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量布/画等平面制品：一幅画"
+  },
+  "块": {
+   "dim": "cubic|体",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "stone|土石",
+    "material|材料",
+    "metal|金属"
+   ],
+   "approx": false,
+   "motivation": "本义是土块。《说文》「块，墣也」。天然成团、有厚度、能拿起来的，所以石头、蛋糕、豆腐都算；木头本来是长的，从原木上截下一段才成块",
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": "cubic|体",
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "stone|土石",
+      "material|材料",
+      "metal|金属"
+     ],
+     "note": "天然块状物：石头、砖、冰"
+    },
+    {
+     "dim": "cubic|体",
+     "state": "split",
+     "anchor": [
+      "part|部件",
+      "cut|切削"
+     ],
+     "class": [
+      "food|食品",
+      "material|材料",
+      "wood|木"
+     ],
+     "note": "切出的块：蛋糕、豆腐、木头",
+     "verb": [
+      "cut|切削",
+      "separate|分离"
+     ]
+    },
+    {
+     "dim": null,
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "money|货币"
+     ],
+     "note": "量钱：一块钱、五块钱"
+    }
+   ]
+  },
+  "段": {
+   "dim": "linear|线",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [
+    "Distance|距离",
+    "image|图像",
+    "text|语文",
+    "wood|木",
+    "material|材料",
+    "route|道路",
+    "time|时间"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "从长条上截下的一段：一段绳子、一段路"
+  },
+  "截": {
+   "dim": "linear|线",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "截下来的一截：一截木头"
+  },
+  "节": {
+   "dim": "linear|线",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [
+    "teach|教",
+    "study|学习",
+    "education|教育",
+    "inanimate|无生物",
+    "text|语文",
+    "transport|运送",
+    "tour|旅游",
+    "LandVehicle|车",
+    "human|人",
+    "part|部件",
+    "route|道路",
+    "linear|线",
+    "material|材料",
+    "VehicleGo|驶",
+    "metal|金属"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "分段的一节：一节竹子、一节电池"
+  },
+  "团": {
+   "dim": "cubic|体",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "material|材料",
+    "food|食品"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": "cubic|体",
+     "state": "aggregate",
+     "anchor": [
+      "assemble|聚集"
+     ],
+     "class": [
+      "material|材料",
+      "food|食品"
+     ],
+     "note": "聚成一团：面粉、泥、毛线",
+     "verb": [
+      "assemble|聚集"
+     ]
+    },
+    {
+     "dim": "cubic|体",
+     "state": "deform",
+     "anchor": [
+      "AlterForm|变形状"
+     ],
+     "class": [
+      "material|材料",
+      "artifact|人工物"
+     ],
+     "note": "揉成一团：纸、衣服",
+     "verb": [
+      "AlterForm|变形状"
+     ]
+    }
+   ]
+  },
+  "坨": {
+   "dim": "cubic|体",
+   "state": "deform",
+   "anchor": [
+    "AlterForm|变形状"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "挤压变形后的一团：一坨泥、一坨车"
+  },
+  "堆": {
+   "dim": "cubic|体",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "human|人",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "散乱聚在一起：一堆沙子"
+  },
+  "颗": {
+   "dim": "dot|点",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "tool|用具",
+    "shoot|发射",
+    "weapon|武器"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量小而圆/颗粒状的独立个体：一颗星、一颗牙"
+  },
+  "粒": {
+   "dim": "dot|点",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量分离出的颗粒：一粒米、一粒药"
+  },
+  "滴": {
+   "dim": "dot|点",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "liquid|液",
+    "StateLiquid|液态",
+    "BodyFluid|体液"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量液体落下的一小份：一滴水"
+  },
+  "串": {
+   "dim": "linear|线",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "连成一串：一串葡萄、一串钥匙"
+  },
+  "束": {
+   "dim": "linear|线",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "扎成一束：一束花"
+  },
+  "捆": {
+   "dim": "linear|线",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "捆在一起：一捆柴"
+  },
+  "把": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "tool|用具",
+    "implement|器具",
+    "weapon|武器"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": null,
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "tool|用具",
+      "implement|器具",
+      "weapon|武器"
+     ],
+     "note": "带柄器具：伞、刀、椅子"
+    },
+    {
+     "dim": null,
+     "state": "aggregate",
+     "anchor": [
+      "assemble|聚集"
+     ],
+     "class": [
+      "food|食品",
+      "material|材料",
+      "physical|物质"
+     ],
+     "note": "一手抓的量：米、盐、土"
+    }
+   ]
+  },
+  "撮": {
+   "dim": "dot|点",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "手指撮起的量：一撮盐"
+  },
+  "叠": {
+   "dim": "layered|叠",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "wrap|包扎",
+    "money|货币",
+    "write|写",
+    "material|材料"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "叠在一起：一叠纸"
+  },
+  "摞": {
+   "dim": "layered|叠",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "摞起来：一摞碗"
+  },
+  "杯": {
+   "dim": "cubic|体",
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "tool|用具",
+    "put|放置",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一杯水"
+  },
+  "瓶": {
+   "dim": "cubic|体",
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "tool|用具",
+    "put|放置",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一瓶酒"
+  },
+  "盒": {
+   "dim": "cubic|体",
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "tool|用具",
+    "put|放置",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一盒火柴"
+  },
+  "盘": {
+   "dim": "cubic|体",
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "put|放置",
+    "tool|用具",
+    "edible|食物",
+    "material|材料",
+    "compete|比赛",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一盘菜"
+  },
+  "碗": {
+   "dim": "cubic|体",
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "put|放置",
+    "tool|用具",
+    "edible|食物",
+    "material|材料"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一碗饭"
+  },
+  "箱": {
+   "dim": "cubic|体",
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "tool|用具",
+    "put|放置",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一箱书"
+  },
+  "包": {
+   "dim": "cubic|体",
+   "state": "wrap",
+   "anchor": [
+    "wrap|包扎"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一包烟"
+  },
+  "辆": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "LandVehicle|车",
+    "vehicle|交通工具"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量车：一辆车"
+  },
+  "匹": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "equine|马属",
+    "cloth|布"
+   ],
+   "approx": false,
+   "motivation": "甲骨文本义是「辔」（马缰），字形取自车衡、辀、靷与辔的组合，本无马形。商代一车二马，两马必须步伐相当才拉得稳，所以「匹」有「相当、相配」义；商末周初车制改一车四马，集合量词「丙（两）」不够用，个体量词「匹」才兴起。所以理据是驾车马的两两相配，不是马这个物种。量布帛是汉初后起，取两头卷起两两相对",
+   "note": "量马/布：一匹马、一匹布"
+  },
+  "艘": {
+   "dim": "cubic|体",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ship|船"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量船：一艘船"
+  },
+  "本": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "publications|书刊"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量书刊：一本书"
+  },
+  "座": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "bridge|桥梁",
+    "building|建筑物",
+    "facilities|设施",
+    "land|陆地",
+    "protruding|凸",
+    "image|图像"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量山/建筑/雕像：一座山、一座桥"
+  },
+  "顶": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "clothing|衣物",
+    "facilities|设施",
+    "tool|用具"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量有顶的物件：一顶帽子、一顶帐篷"
+  },
+  "幢": {
+   "dim": "cubic|体",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "building|建筑物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量房屋：一幢楼"
+  },
+  "尊": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "religion|宗教",
+    "Buddhism|佛教",
+    "image|图像",
+    "weapon|武器",
+    "military|军"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量佛像/炮：一尊佛、一尊炮"
+  },
+  "封": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "letter|信件"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量信件：一封信"
+  },
+  "剂": {
+   "dim": "dot|点",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "medicine|药物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量配好的药：一剂药"
+  },
+  "服": {
+   "dim": "dot|点",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "medicine|药物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量中药：一服药"
+  },
+  "副": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "tool|用具",
+    "clothing|衣物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量成套/成对：一副眼镜、一副手套"
+  },
+  "件": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "clothing|衣物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量上衣外套：一件衣服"
+  },
+  "枚": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "tool|用具",
+    "coupon|票证",
+    "shoot|发射",
+    "weapon|武器"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量小而独立的个体：一枚邮票、一枚硬币"
+  },
+  "朵": {
+   "dim": "dot|点",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "CloudMist|云雾",
+    "FlowerGrass|花草",
+    "AlgaeFungi|低植",
+    "plant|植物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量花/云：一朵花、一朵云"
+  },
+  "瓣": {
+   "dim": "planar|面",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [
+    "fruit|水果",
+    "vegetable|蔬菜",
+    "plant|植物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量分开的片：一瓣蒜、一瓣橘子"
+  },
+  "尾": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "fish|鱼"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量鱼：一尾鱼"
+  },
+  "首": {
+   "dim": "dot|点",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "music|音乐"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量歌曲/诗：一首歌"
+  },
+  "篇": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "text|语文"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量文章：一篇文章"
+  },
+  "章": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "readings|读物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量书的一节：一章"
+  },
+  "墩": {
+   "dim": "cubic|体",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "stone|土石"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": "cubic|体",
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "stone|土石"
+     ],
+     "note": "量厚实的石块：一墩石头"
+    }
+   ]
+  },
+  "打": {
+   "dim": "dot|点",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "十二个一组：一打鸡蛋"
+  },
+  "令": {
+   "dim": "planar|面",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "wrap|包扎",
+    "write|写",
+    "material|材料"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "五百张纸：一令纸"
+  },
+  "刀": {
+   "dim": "planar|面",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "wrap|包扎",
+    "write|写",
+    "material|材料"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "一百张纸：一刀纸"
+  },
+  "个": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "最泛的完整个体"
+  },
+  "只": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "poultry|家禽",
+    "canine|犬属",
+    "feline|猫属",
+    "ovine|羊属",
+    "bird|禽",
+    "insect|虫"
+   ],
+   "approx": false,
+   "motivation": "甲骨文「隻」是手捕鸟，《说文》「鸟一枚也，从又持隹」，本义就是一只鸟。南北朝起作量词，先量鸟类和单个器物，后来泛化到小动物。所以它量的是「单个小东西」，不是按物种分",
+   "note": "量动物/成对物之一：一只鸟、一只鞋"
+  },
+  "头": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "headProminent|头部凸显"
+   ],
+   "approx": false,
+   "motivation": "《说文》「头，首也」，引申为「有头之物」的量词。取头部这个最显眼的部件代整体（转喻），所以量的是头显的兽——牛、猪、羊、象、犀牛；狗、猫、鸡头不显就不用。英语 count cattle by the head 是同一机制。再引申到形状近头的：三头蒜",
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": null,
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "headProminent|头部凸显"
+     ],
+     "note": "量头部凸显的兽：一头牛、一头犀牛"
+    },
+    {
+     "dim": null,
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "vegetable|蔬菜",
+      "plant|植物",
+      "crop|庄稼"
+     ],
+     "note": "量球茎：一头蒜"
+    }
+   ]
+  },
+  "公里": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Length|长度"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量路程：三公里"
+  },
+  "公斤": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Weight|重量"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量重量：五公斤"
+  },
+  "厘米": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Length|长度"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量长度：十厘米"
+  },
+  "毫米": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Length|长度"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量长度：五毫米"
+  },
+  "扇": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "building|建筑物",
+    "facilities|设施",
+    "tool|用具",
+    "furniture|家具"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量门/窗/屏：一扇门、一扇窗"
+  },
+  "筐": {
+   "dim": null,
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "tool|用具",
+    "container|容器",
+    "fruit|水果",
+    "vegetable|蔬菜"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "筐装的量：一筐苹果"
+  },
+  "罐": {
+   "dim": null,
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "tool|用具",
+    "put|放置",
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "罐装的量：一罐酱、一罐茶"
+  },
+  "桶": {
+   "dim": null,
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "桶装的量：一桶水、一桶油"
+  },
+  "口": {
+   "dim": null,
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "嘴里的量：一口空气、一口水；也量井锅：一口井"
+  },
+  "捧": {
+   "dim": null,
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "双手合起来的量：一捧水、一捧米"
+  },
+  "肚子": {
+   "dim": null,
+   "state": "contain",
+   "anchor": [
+    "put|放置",
+    "tool|用具"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "肚子装的量：一肚子气、一肚子坏水"
+  },
+  "摊": {
+   "dim": "planar|面",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [
+    "excrement|排泄物",
+    "liquid|液"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "摊开的一片：一摊水、一摊泥"
+  },
+  "滩": {
+   "dim": "planar|面",
+   "state": "split",
+   "anchor": [
+    "part|部件",
+    "cut|切削"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "摊开的面积：一滩水"
+  },
+  "汪": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "一小片积水：一汪水、一汪泪"
+  },
+  "泓": {
+   "dim": "planar|面",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "waters|水域"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "清水一片：一泓清泉"
+  },
+  "笔": {
+   "dim": null,
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "wealth|钱财",
+    "finance|金融"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量款项：一笔钱、一笔账"
+  },
+  "沓": {
+   "dim": "layered|叠",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "inanimate|无生物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "叠起来：一沓纸、一沓钱"
+  },
+  "管": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "tool|用具",
+    "write|写",
+    "medicine|药物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量细长管状：一管笔、一管牙膏"
+  },
+  "层": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量楼层/层次：一层楼、一层意思"
+  },
+  "院": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量院落/医院：一院人、一院房子"
+  },
+  "处": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量地点/伤痕：一处风景、一处伤口"
+  },
+  "号": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "human|人"
+   ],
+   "approx": true,
+   "motivation": "本义是号令、名号。数人头时报号，所以「号」量人，且只用于约数：一百来号人。「一号人」不成话，因为它不是个体量词",
+   "note": "量人/门牌/文件：一号人、一号文件"
+  },
+  "样": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量种类：一样东西"
+  },
+  "类": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量种类：一类问题"
+  },
+  "格": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量格子：一格柜子"
+  },
+  "孔": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量洞/桥洞：一孔窑洞、一孔桥"
+  },
+  "峰": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "camel|骆驼"
+   ],
+   "approx": false,
+   "motivation": "本义是山顶。骆驼背上的驼峰跟山峰同形，所以「峰」专量骆驼",
+   "note": "量骆驼：一峰骆驼"
+  },
+  "挂": {
+   "dim": "linear|线",
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [
+    "tool|用具",
+    "fruit|水果",
+    "explosive|爆炸物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "成串挂着：一挂鞭炮、一挂葡萄"
+  },
+  "铺": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "furniture|家具",
+    "tool|用具"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量床：一铺床"
+  },
+  "事": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量事情：一事无成"
+  },
+  "状": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量案件：一状官司"
+  },
+  "案": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量案件：一案"
+  },
+  "例": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量事例/病例：一例病例"
+  },
+  "档": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量节目/档案：一档节目"
+  },
+  "重": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量重叠的层：一重山、两重门"
+  },
+  "进": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量院落层次：一进院子"
+  },
+  "户": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "量人家：一户人家"
+  },
+  "穗": {
+   "dim": "linear|线",
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "crop|庄稼",
+    "plant|植物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量穗状果实：一穗玉米、一穗麦子"
+  },
+  "抓": {
+   "dim": null,
+   "state": "aggregate",
+   "anchor": [
+    "assemble|聚集"
+   ],
+   "class": [],
+   "approx": false,
+   "motivation": null,
+   "note": "一手抓的量：一抓花生"
+  },
+  "台": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "implement|器具",
+    "shows|表演物"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "量成台的器具：一台机器"
+  },
+  "家": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "InstitutePlace|场所"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": null,
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "InstitutePlace|场所"
+     ],
+     "note": "量经营单位：一家商店、一家公司"
+    }
+   ]
+  },
+  "眼": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "waters|水域",
+    "facilities|设施"
+   ],
+   "approx": false,
+   "motivation": null,
+   "note": "多义，见 senses",
+   "senses": [
+    {
+     "dim": null,
+     "state": "whole",
+     "anchor": [],
+     "class": [
+      "waters|水域",
+      "facilities|设施"
+     ],
+     "note": "量井和泉：一眼井、一眼清泉"
+    }
+   ]
+  },
+  "丈": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "下": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "两": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "亩": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "份": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "伙": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "位": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "倍": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "元": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "money|货币"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "克": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Weight|重量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "具": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "册": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "出": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "分": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "列": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "则": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "勺": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "匙": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "升": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Volume|容积"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "单": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "卡": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "卷": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "厘": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "双": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "发": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "句": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "名": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "吨": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Weight|重量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "听": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "员": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "周": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "喷": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "回": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ActUnit|动量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "圆": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "场": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ActUnit|动量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "坛": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "堂": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "堵": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "声": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "壶": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "套": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "安": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "宗": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "寸": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "对": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "尺": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "局": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "届": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "屋": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "工": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "帕": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "帧": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "席": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "帮": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "帽": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "床": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "度": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "开": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "所": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "手": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "扎": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "批": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "抱": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "担": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "拨": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "挺": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "斗": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "斤": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Weight|重量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "方": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "旬": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "期": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "杆": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "枝": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "架": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "栋": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "桩": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "次": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ActUnit|动量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "欧": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "款": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "步": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "毛": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "毫": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "泡": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "波": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "派": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "炷": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "点": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "烛": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "煎": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "爿": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "版": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "班": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "瓦": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "番": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "盆": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "盏": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "码": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "碟": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "磅": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "票": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "种": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "窝": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "筒": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "篮": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "簇": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "米": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "Length|长度"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "纸": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "组": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "绺": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "缸": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "群": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "舀": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "茬": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "袋": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "角": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "money|货币"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "记": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "贴": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "起": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "趟": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ActUnit|动量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "身": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "车": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "轮": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "迈": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "通": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "遍": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ActUnit|动量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "道": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "遭": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "部": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "里": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "钱": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "锅": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "锹": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "镑": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "门": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "间": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "队": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "阵": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "页": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "项": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "顿": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [
+    "ActUnit|动量"
+   ],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  },
+  "领": {
+   "dim": null,
+   "state": "whole",
+   "anchor": [],
+   "class": [],
+   "note": "自动收：HowNet 标了名量，未定维度和类",
+   "auto": true
+  }
+ }
+}

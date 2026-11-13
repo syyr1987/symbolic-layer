@@ -1,0 +1,342 @@
+{
+ "block": "interpretation",
+ "kind": "interpretation",
+ "note": "概念解读实体 —— 两棵树之间的连线。\n\n为什么需要这一层：实体层说「公司由部门和员工组成」，概念层说「公司是生产关系的承担者」。\n前一句是组成，后一句是解读。没有解读，概念层就是一本漂亮的字典，说不了任何关于现实的话。\n\n两种连线：\n  carry     实体承载概念 —— 公司在马克思框架里是生产关系的承担者。\n            注意不是说公司「是」生产关系，是说生产关系在公司这种组织上体现出来。\n  transform 概念转化为概念 —— 利润是剩余价值的转化形式。量没变，解释变了。\n\n判定句式：「A 是 B 的 C」，C 必须是角色词（承担者/人格化/转化形式/表现形式/载体/中介/所有者/出卖者/资本化）。\nC 不是角色词就不归这里管，交给 is-a 判。",
+ "links": [
+  {
+   "a": "company|公司",
+   "b": "relations_of_production|生产关系",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "公司不是「一种生产关系」，是生产关系在现实里的落脚点 —— 谁占有生产资料、谁出卖劳动力，都在公司这个壳里发生。"
+  },
+  {
+   "a": "company|公司",
+   "b": "ownership|所有制",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "所有制不是抽象的法权，它要落在一个具体组织上才起作用。公司的股权结构就是所有制的实物形态。"
+  },
+  {
+   "a": "employee|员工",
+   "b": "labor_power|劳动力",
+   "as": "role_seller|出卖者",
+   "kind": "carry",
+   "why": "员工卖的是劳动力，不是他本人。这一点区分了资本主义和奴隶制 —— 奴隶连劳动力带人身一起被占有。"
+  },
+  {
+   "a": "worker|工人",
+   "b": "labor_power|劳动力",
+   "as": "role_seller|出卖者",
+   "kind": "carry",
+   "why": "工人和员工指向同一种经济位置，但工人是阶级分析里的说法，员工是组织成员的说法。"
+  },
+  {
+   "a": "worker|工人",
+   "b": "surplus_value|剩余价值",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "剩余价值不是天上掉下来的，是工人的剩余劳动生产的。工人是剩余价值的唯一来源。"
+  },
+  {
+   "a": "capitalist|资本家",
+   "b": "capital|资本",
+   "as": "role_personification|人格化",
+   "kind": "carry",
+   "why": "马克思的核心说法。资本家不是道德上的坏人，是资本运动的人格承担者 —— 他的意志就是增殖的意志。"
+  },
+  {
+   "a": "landlord|地主",
+   "b": "landed_property|土地所有权",
+   "as": "role_personification|人格化",
+   "kind": "carry",
+   "why": "地主不生产不经营，只凭对土地的垄断收租。他是土地所有权的人格化。"
+  },
+  {
+   "a": "merchant|商人",
+   "b": "commercial_capital|商业资本",
+   "as": "role_personification|人格化",
+   "kind": "carry",
+   "why": "商人先于商业资本存在 —— 历史上早就有商人，商业资本是产业资本分离出来以后才有的形式。"
+  },
+  {
+   "a": "factory|工厂",
+   "b": "means_of_production|生产资料",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "生产资料是个抽象概念，工厂是它集中的地方 —— 机器、原料、厂房都堆在这里。"
+  },
+  {
+   "a": "machine|机器",
+   "b": "fixed_capital|固定资本",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "固定资本这个概念的实物形态就是机器、厂房。价值一部分一部分转移，实物一直在。"
+  },
+  {
+   "a": "machine|机器",
+   "b": "constant_capital|不变资本",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "机器不创造新价值，只把原有价值转移到产品里 —— 所以叫「不变」。"
+  },
+  {
+   "a": "product|劳动产品",
+   "b": "value|价值",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "价值不是悬在空中的东西，它凝结在劳动产品里。没有产品，价值无处附着。"
+  },
+  {
+   "a": "product|劳动产品",
+   "b": "use_value|使用价值",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "有用性总要落在某个具体东西上。使用价值是产品的属性，不是产品的同类。"
+  },
+  {
+   "a": "commodity|商品",
+   "b": "use_value|使用价值",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "商品首先得有用，没人要的东西换不出去。"
+  },
+  {
+   "a": "commodity|商品",
+   "b": "value|价值",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "商品是使用价值和价值的统一体 —— 两句话都对，各说一面。"
+  },
+  {
+   "a": "commodity|商品",
+   "b": "exchange_value|交换价值",
+   "as": "role_manifestation|表现形式",
+   "kind": "carry",
+   "why": "交换价值是价值的表现形式。价值是内容，交换比例是它露出来的样子。"
+  },
+  {
+   "a": "money|货币",
+   "b": "universal_equivalent|一般等价物",
+   "as": "role_manifestation|表现形式",
+   "kind": "carry",
+   "why": "货币是价值形式发展的最后一步 —— 一般等价物固定在某一种商品（金）上，就成了货币。"
+  },
+  {
+   "a": "money|货币",
+   "b": "value_scale|价值尺度",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "货币的第一个职能。它衡量别的商品值多少 —— 因为它自己也是劳动产品，也有价值。"
+  },
+  {
+   "a": "state|国家",
+   "b": "superstructure|上层建筑",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "国家是上层建筑的核心。它不直接生产，靠经济基础养着，反过来维护经济基础。"
+  },
+  {
+   "a": "state|国家",
+   "b": "class|阶级",
+   "as": "role_medium|中介",
+   "kind": "carry",
+   "why": "马克思的判断：国家不是超然于阶级之上的裁判，是阶级统治的工具。这是他和自由主义国家观的根本分歧。"
+  },
+  {
+   "a": "bank|银行",
+   "b": "credit|信用",
+   "as": "role_medium|中介",
+   "kind": "carry",
+   "why": "银行站在存款人和借款人中间，把闲置货币集中起来再贷出去。"
+  },
+  {
+   "a": "bank|银行",
+   "b": "interest_bearing_capital|生息资本",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "生息资本这个概念要靠银行这种机构才能大规模运转。"
+  },
+  {
+   "a": "joint_stock_company|股份公司",
+   "b": "centralization|资本集中",
+   "as": "role_manifestation|表现形式",
+   "kind": "carry",
+   "why": "个别资本做不到的事，股份公司靠联合做到了 —— 修铁路、建钢厂，靠一家攒不起那个钱。"
+  },
+  {
+   "a": "joint_stock_company|股份公司",
+   "b": "fictitious_capital|虚拟资本",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "股票是虚拟资本的典型形式。工厂只有一座，股票可以印很多份、反复交易。"
+  },
+  {
+   "a": "labor|劳动",
+   "b": "concrete_labor|具体劳动",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "劳动二重性的一面：缝衣服、打铁，各有各的具体形式，创造使用价值。"
+  },
+  {
+   "a": "labor|劳动",
+   "b": "abstract_labor|抽象劳动",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "劳动二重性的另一面：抛开具体形式，都是人的脑力和体力的耗费，形成价值。"
+  },
+  {
+   "a": "land|土地",
+   "b": "landed_property|土地所有权",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "土地所有权附着在土地上。土地本身不是劳动产品、没有价值，但能被垄断，所以有价格。"
+  },
+  {
+   "a": "profit|利润",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "同一个量，换了一副面孔。剩余价值是「可变资本生出来的」，利润是「全部资本生出来的」—— 量没变，解释变了。"
+  },
+  {
+   "a": "rate_of_profit|利润率",
+   "b": "rate_of_surplus_value|剩余价值率",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "分子相同，分母从可变资本换成了全部资本。所以利润率总是小于剩余价值率。"
+  },
+  {
+   "a": "average_profit|平均利润",
+   "b": "profit|利润",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "各部门的利润被资本竞争拉平以后的结果。个别利润变成平均利润的一份。"
+  },
+  {
+   "a": "price_of_production|生产价格",
+   "b": "value|价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "第三卷最关键的一步。价值转化为生产价格后，价格不再直接等于价值 —— 但总量仍然相等。"
+  },
+  {
+   "a": "wage|工资",
+   "b": "labor_power_value|劳动力价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "工资看起来是「劳动的报酬」，其实是劳动力价值或价格的转化形式。这个假象是全部拜物教的基础 —— 好像全部劳动都得到了报酬。"
+  },
+  {
+   "a": "price|价格",
+   "b": "value|价值",
+   "as": "role_manifestation|表现形式",
+   "kind": "transform",
+   "why": "价格是价值的表现形式，但可以偏离价值 —— 表现形式和本质不一致是常态，不是例外。"
+  },
+  {
+   "a": "commercial_profit|商业利润",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "商业利润不是加价加出来的，是产业工人创造的剩余价值让渡的一部分。"
+  },
+  {
+   "a": "interest|利息",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "利息是剩余价值的一部分，但看起来像货币自己生的 —— 这是资本拜物教最彻底的形式。"
+  },
+  {
+   "a": "ground_rent|地租",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "资本主义地租是超额利润的转化形式，不是土地的产物。土地不创造价值。 但剩余价值要变成地租，得有土地所有权在场把它截走 —— 没有这一层，剩余价值留在产业资本家手里，不会变成租。所以这是与节点，不是并列的两个来源。",
+   "requires": [
+    "landed_property|土地所有权"
+   ]
+  },
+  {
+   "a": "entrepreneur_income|企业主收入",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "平均利润扣掉利息剩下的部分。它看起来像监督劳动的报酬，其实监督劳动可以雇人做。"
+  },
+  {
+   "a": "bank_profit|银行利润",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "存贷利差。来源同样是产业工人创造的剩余价值。"
+  },
+  {
+   "a": "differential_rent|级差地租",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "好地、近地的个别生产价格低，按市场生产价格卖，多出来的部分是超额利润，被土地所有权截住。"
+  },
+  {
+   "a": "absolute_rent|绝对地租",
+   "b": "surplus_value|剩余价值",
+   "as": "role_transform|转化形式",
+   "kind": "transform",
+   "why": "农业资本有机构成低于工业，农产品价值高于生产价格，差额被土地所有权截住。 这一截得靠土地私有权这道门 —— 没有所有权，那部分差额留在农业资本家手里，不叫绝对地租。",
+   "requires": [
+    "landed_property|土地所有权"
+   ]
+  },
+  {
+   "a": "land_price|土地价格",
+   "b": "ground_rent|地租",
+   "as": "role_capitalization|资本化",
+   "kind": "transform",
+   "why": "土地没有价值，但有价格 —— 它是地租的资本化。地价=地租/利息率。所以利息率一跌，地价就涨，跟地租没关系。"
+  },
+  {
+   "a": "fictitious_capital|虚拟资本",
+   "b": "interest_bearing_capital|生息资本",
+   "as": "role_manifestation|表现形式",
+   "kind": "transform",
+   "why": "虚拟资本是生息资本的有价证券形式。实物资本只有一份，纸面可以反复交易、涨跌。"
+  },
+  {
+   "a": "wage|工资",
+   "b": "variable_capital|可变资本",
+   "as": "role_manifestation|表现形式",
+   "kind": "transform",
+   "why": "从资本家角度看是可变资本，从工人角度看是工资 —— 同一个东西两个视角。"
+  },
+  {
+   "a": "commodity|商品",
+   "b": "commodity_form|商品形式",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "商品这件东西承载商品形式这重身份。同一个杯子，自己用只是劳动产品，拿去卖才是商品 —— 变的是形式，不是物。"
+  },
+  {
+   "a": "money|货币",
+   "b": "money_form|货币形式",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "金银钞票是实物，货币形式是它承载的那重规定性：一般等价物固定下来了。实物可以是金，可以是纸，规定性只有一个。"
+  },
+  {
+   "a": "wage_money|工钱",
+   "b": "wage|工资",
+   "as": "role_bearer|承担者",
+   "kind": "carry",
+   "why": "发到手里那笔钱是实物，工资是它承载的范畴：这笔钱是按劳动力价值付的。同一笔钱，花掉就只是货币。"
+  },
+  {
+   "a": "means_of_production|生产资料",
+   "b": "capital|资本",
+   "as": "role_carrier|载体",
+   "kind": "carry",
+   "why": "生产资料本身不是资本 —— 同一台织布机，在独立织工手里是工具，被用来雇佣劳动、榨取剩余价值时才是资本。实物是载体，资本是它在这个关系里取得的身份。"
+  }
+ ]
+}

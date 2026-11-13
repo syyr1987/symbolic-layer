@@ -1,0 +1,15 @@
+import fs from 'fs';
+import { parseShape, pyramidFaces, parseMidpoints, midlineFacts, parseGiven, proveSolid } from './solid_prove.js';
+const t = '三棱锥 P-ABC 中，E、F 分别是 AB、AC 的中点，求证 EF ∥ 平面 PBC';
+const sp = parseShape(t);
+const faces = pyramidFaces(sp);
+const mids = parseMidpoints(t);
+const mid = midlineFacts(mids, faces);
+const facts = mid.facts;
+console.log('faces:', faces.join(' '));
+console.log('sp:', JSON.stringify(sp));
+console.log('mids:', JSON.stringify(mids));
+console.log('midline facts:', mid.facts.join(' | '));
+console.log('EF/PBC 相关:');
+for (const f of facts) if (/EF|PBC/.test(f)) console.log('  ', f);
+console.log('midpoint/share:', facts.filter(f=>/midpoint|share_vertex/.test(f)));

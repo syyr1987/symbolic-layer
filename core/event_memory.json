@@ -1,0 +1,2665 @@
+{
+ "meta": {
+  "block": "core/event_memory",
+  "version": "1.0",
+  "kind": "event_memory",
+  "built": "2026-11-11",
+  "note": "历史事件记忆层。实体是事件参与者，isa 统一指向义原（不再用 gold 的自定义 type）。knowledge 是现实反馈检验的判据：抽出来的事件必须符合这些常识，不符合就是系统错，不是 gold 错。"
+ },
+ "stats": {
+  "entities": 246,
+  "events": 18,
+  "knowledge": 7
+ },
+ "entities": {
+  "Afghanistan|阿富汗": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿富汗",
+   "en": "Afghanistan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 16
+  },
+  "Albania|阿尔巴尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿尔巴尼亚",
+   "en": "Albania",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Algeria|阿尔及利亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿尔及利亚",
+   "en": "Algeria",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Andorra|安道尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "安道尔",
+   "en": "Andorra",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Angola|安哥拉": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "安哥拉",
+   "en": "Angola",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Antarctica|南极洲": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "南极洲",
+   "en": "Antarctica",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Arab|阿拉伯": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "阿拉伯",
+   "en": "Arab",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Argentina|阿根廷": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿根廷",
+   "en": "Argentina",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Armenia|亚美尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "亚美尼亚",
+   "en": "Armenia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Australia|澳大利亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "澳大利亚",
+   "en": "Australia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 24
+  },
+  "Australia|澳洲": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "澳洲",
+   "en": "Australia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Austria|奥地利": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "奥地利",
+   "en": "Austria",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 16
+  },
+  "Azerbaijan|阿塞拜疆": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿塞拜疆",
+   "en": "Azerbaijan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Babylon|巴比伦": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "巴比伦",
+   "en": "Babylon",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Bahamas|巴哈马": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴哈马",
+   "en": "Bahamas",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Bahrain|巴林": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴林",
+   "en": "Bahrain",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Balkan|巴尔干半岛": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "巴尔干半岛",
+   "en": "Balkan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Bangladesh|孟加拉国": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "孟加拉国",
+   "en": "Bangladesh",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Barbados|巴巴多斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴巴多斯",
+   "en": "Barbados",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Basque|巴斯克": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "巴斯克",
+   "en": "Basque",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Beethoven|贝多芬": {
+   "isa": "human|人",
+   "kind": "人名",
+   "zh": "贝多芬",
+   "en": "Beethoven",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Beijing|北京": {
+   "isa": "city|市",
+   "kind": "城市",
+   "zh": "北京",
+   "en": "Beijing",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 61
+  },
+  "Belgium|比利时": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "比利时",
+   "en": "Belgium",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 12
+  },
+  "Benin|贝宁": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "贝宁",
+   "en": "Benin",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Bermuda|百慕大": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "百慕大",
+   "en": "Bermuda",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Bhutan|不丹": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "不丹",
+   "en": "Bhutan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Bohemia|波希米亚": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "波希米亚",
+   "en": "Bohemia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Bolivia|玻利维亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "玻利维亚",
+   "en": "Bolivia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Botswana|博茨瓦纳": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "博茨瓦纳",
+   "en": "Botswana",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Brazil|巴西": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴西",
+   "en": "Brazil",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 13
+  },
+  "Brunei|文莱": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "文莱",
+   "en": "Brunei",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Bulgaria|保加利亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "保加利亚",
+   "en": "Bulgaria",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Burma|缅甸": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "缅甸",
+   "en": "Burma",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 14
+  },
+  "Burundi|布隆迪": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "布隆迪",
+   "en": "Burundi",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Byelorussia|白俄罗斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "白俄罗斯",
+   "en": "Byelorussia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Cambodia|柬埔寨": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "柬埔寨",
+   "en": "Cambodia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Cameroon|喀麦隆": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "喀麦隆",
+   "en": "Cameroon",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Canada|加拿大": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "加拿大",
+   "en": "Canada",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 127
+  },
+  "Cape_Verde|佛得角": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "佛得角",
+   "en": "Cape_Verde",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Central_Africa|中非": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "中非",
+   "en": "Central_Africa",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Central_America|中美洲": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "中美洲",
+   "en": "Central_America",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Chad|乍得": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "乍得",
+   "en": "Chad",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Chile|智利": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "智利",
+   "en": "Chile",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "China|中国": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "中国",
+   "en": "China",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 20126
+  },
+  "Chopin|肖邦": {
+   "isa": "human|人",
+   "kind": "人名",
+   "zh": "肖邦",
+   "en": "Chopin",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Colombia|哥伦比亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "哥伦比亚",
+   "en": "Colombia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Comoros|科摩罗": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "科摩罗",
+   "en": "Comoros",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Congo|刚果": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "刚果",
+   "en": "Congo",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Costa_Rica|哥斯达黎加": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "哥斯达黎加",
+   "en": "Costa_Rica",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Crimea|克里米亚": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "克里米亚",
+   "en": "Crimea",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "Croatia|克罗地亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "克罗地亚",
+   "en": "Croatia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "Cuba|古巴": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "古巴",
+   "en": "Cuba",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Cyprus|塞浦路斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "塞浦路斯",
+   "en": "Cyprus",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Czechoslovakia|捷克和斯洛伐克": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "捷克和斯洛伐克",
+   "en": "Czechoslovakia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Czech|捷克": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "捷克",
+   "en": "Czech",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Dahoma|达荷美": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "达荷美",
+   "en": "Dahoma",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Denmark|丹麦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "丹麦",
+   "en": "Denmark",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Djibouti|吉布提": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "吉布提",
+   "en": "Djibouti",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Dominica|多米尼加": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "多米尼加",
+   "en": "Dominica",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "East_Timor|东帝汶": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "东帝汶",
+   "en": "East_Timor",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "Ecuador|厄瓜多尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "厄瓜多尔",
+   "en": "Ecuador",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Egypt|埃及": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "埃及",
+   "en": "Egypt",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 22
+  },
+  "El_Salvador|萨尔瓦多": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "萨尔瓦多",
+   "en": "El_Salvador",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Emirates|阿联酋": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿联酋",
+   "en": "Emirates",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Equatorial_Guinea|赤道几内亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "赤道几内亚",
+   "en": "Equatorial_Guinea",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Eskimo|爱斯基摩": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "爱斯基摩",
+   "en": "Eskimo",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Estonia|爱沙尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "爱沙尼亚",
+   "en": "Estonia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Ethiopia|埃塞俄比亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "埃塞俄比亚",
+   "en": "Ethiopia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Fiji|斐济": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "斐济",
+   "en": "Fiji",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Finland|芬兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "芬兰",
+   "en": "Finland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 15
+  },
+  "Gabon|加蓬": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "加蓬",
+   "en": "Gabon",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Gambia|甘比亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "甘比亚",
+   "en": "Gambia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Georgia|格鲁吉亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "格鲁吉亚",
+   "en": "Georgia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Ghana|加纳": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "加纳",
+   "en": "Ghana",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Greece|希腊": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "希腊",
+   "en": "Greece",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 24
+  },
+  "Greenland|格陵兰": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "格陵兰",
+   "en": "Greenland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "Grenada|格林纳达": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "格林纳达",
+   "en": "Grenada",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Guatemala|危地马拉": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "危地马拉",
+   "en": "Guatemala",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Guinea-Bissau|几内亚比绍": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "几内亚比绍",
+   "en": "Guinea-Bissau",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Guinea|几内亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "几内亚",
+   "en": "Guinea",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Guyana|圭亚那": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "圭亚那",
+   "en": "Guyana",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "HK|香港": {
+   "isa": "city|市",
+   "kind": "城市",
+   "zh": "香港",
+   "en": "HK",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 48
+  },
+  "Haiti|海地": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "海地",
+   "en": "Haiti",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Honduras|洪都拉斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "洪都拉斯",
+   "en": "Honduras",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Hungary|匈牙利": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "匈牙利",
+   "en": "Hungary",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 12
+  },
+  "Iceland|冰岛": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "冰岛",
+   "en": "Iceland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "India|印度": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "印度",
+   "en": "India",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 35
+  },
+  "Indonesia|印度尼西亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "印度尼西亚",
+   "en": "Indonesia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 25
+  },
+  "Iran|伊朗": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "伊朗",
+   "en": "Iran",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Iraq|伊拉克": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "伊拉克",
+   "en": "Iraq",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 13
+  },
+  "Ireland|爱尔兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "爱尔兰",
+   "en": "Ireland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 15
+  },
+  "Israel|以色列": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "以色列",
+   "en": "Israel",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 17
+  },
+  "Italy|意大利": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "意大利",
+   "en": "Italy",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 48
+  },
+  "Jamaica|牙买加": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "牙买加",
+   "en": "Jamaica",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Japan|日本": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "日本",
+   "en": "Japan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 349
+  },
+  "Jew|犹太人": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "犹太人",
+   "en": "Jew",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Jordan|约旦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "约旦",
+   "en": "Jordan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Kazakhstan|哈萨克斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "哈萨克斯坦",
+   "en": "Kazakhstan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Kenya|肯尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "肯尼亚",
+   "en": "Kenya",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Kirghizstan|吉尔吉斯斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "吉尔吉斯斯坦",
+   "en": "Kirghizstan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Korea|朝鲜": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "朝鲜",
+   "en": "Korea",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Kuwait|科威特": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "科威特",
+   "en": "Kuwait",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Laos|老挝": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "老挝",
+   "en": "Laos",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Latin_America|拉丁美洲": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "拉丁美洲",
+   "en": "Latin_America",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 12
+  },
+  "Latvia|拉脱维亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "拉脱维亚",
+   "en": "Latvia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Lebanon|黎巴嫩": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "黎巴嫩",
+   "en": "Lebanon",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Lesotho|莱索托": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "莱索托",
+   "en": "Lesotho",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Liberia|利比里亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "利比里亚",
+   "en": "Liberia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Libya|利比亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "利比亚",
+   "en": "Libya",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Liechtenstein|列支敦士登": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "列支敦士登",
+   "en": "Liechtenstein",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Lithuania|立陶宛": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "立陶宛",
+   "en": "Lithuania",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Luxemburg|卢森堡": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "卢森堡",
+   "en": "Luxemburg",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Macao|澳门": {
+   "isa": "city|市",
+   "kind": "城市",
+   "zh": "澳门",
+   "en": "Macao",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Macedonia|马其顿": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马其顿",
+   "en": "Macedonia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Madagascar|马达加斯加": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马达加斯加",
+   "en": "Madagascar",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Malawi|马拉维": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马拉维",
+   "en": "Malawi",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Malaysia|马来西亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马来西亚",
+   "en": "Malaysia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 15
+  },
+  "Maldives|马尔代夫": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马尔代夫",
+   "en": "Maldives",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Mali|马里": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马里",
+   "en": "Mali",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Malta|马耳他": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "马耳他",
+   "en": "Malta",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Mauritania|毛里塔尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "毛里塔尼亚",
+   "en": "Mauritania",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Mauritius|毛里求斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "毛里求斯",
+   "en": "Mauritius",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Mexico|墨西哥": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "墨西哥",
+   "en": "Mexico",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 12
+  },
+  "Middle_East|中东": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "中东",
+   "en": "Middle_East",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Monaco|摩纳哥": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "摩纳哥",
+   "en": "Monaco",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Mongolia|蒙古": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "蒙古",
+   "en": "Mongolia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 24
+  },
+  "Morocco|摩洛哥": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "摩洛哥",
+   "en": "Morocco",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Mozambique|莫桑比克": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "莫桑比克",
+   "en": "Mozambique",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Mozart|莫扎特": {
+   "isa": "human|人",
+   "kind": "人名",
+   "zh": "莫扎特",
+   "en": "Mozart",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Namibia|纳米比亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "纳米比亚",
+   "en": "Namibia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Nauru|瑙鲁": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "瑙鲁",
+   "en": "Nauru",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "Nepal|尼泊尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "尼泊尔",
+   "en": "Nepal",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Netherlands|荷兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "荷兰",
+   "en": "Netherlands",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 21
+  },
+  "New_York|纽约": {
+   "isa": "city|市",
+   "kind": "城市",
+   "zh": "纽约",
+   "en": "New_York",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "New_Zealand|新西兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "新西兰",
+   "en": "New_Zealand",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Nicaragua|尼加拉瓜": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "尼加拉瓜",
+   "en": "Nicaragua",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Nigeria|尼日利亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "尼日利亚",
+   "en": "Nigeria",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Niger|尼日尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "尼日尔",
+   "en": "Niger",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "North_Korean|北朝鲜": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "北朝鲜",
+   "en": "North_Korean",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 28
+  },
+  "Norway|挪威": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "挪威",
+   "en": "Norway",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Oceania|大洋洲": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "大洋洲",
+   "en": "Oceania",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Oman|阿曼": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "阿曼",
+   "en": "Oman",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Pakistan|巴基斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴基斯坦",
+   "en": "Pakistan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 13
+  },
+  "Palestine|巴勒斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴勒斯坦",
+   "en": "Palestine",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Panama|巴拿马": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴拿马",
+   "en": "Panama",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Papua_New_Guinea|巴布亚新几内亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴布亚新几内亚",
+   "en": "Papua_New_Guinea",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Papua|巴布亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴布亚",
+   "en": "Papua",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Paraguay|巴拉圭": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "巴拉圭",
+   "en": "Paraguay",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Persia|波斯": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "波斯",
+   "en": "Persia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Peru|秘鲁": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "秘鲁",
+   "en": "Peru",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Philippines|菲律宾": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "菲律宾",
+   "en": "Philippines",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 12
+  },
+  "Poland|波兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "波兰",
+   "en": "Poland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 14
+  },
+  "Polynesia|波利尼西亚": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "波利尼西亚",
+   "en": "Polynesia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Portugal|葡萄牙": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "葡萄牙",
+   "en": "Portugal",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Prussia|普鲁士": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "普鲁士",
+   "en": "Prussia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Puerto_Rico|波多黎各": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "波多黎各",
+   "en": "Puerto_Rico",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Qatar|卡塔尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "卡塔尔",
+   "en": "Qatar",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Rhode_island|罗得岛": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "罗得岛",
+   "en": "Rhode_island",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Rhodesia|罗得西亚": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "罗得西亚",
+   "en": "Rhodesia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Romania|罗马尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "罗马尼亚",
+   "en": "Romania",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Russia|俄罗斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "俄罗斯",
+   "en": "Russia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 83
+  },
+  "Rwanda|卢旺达": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "卢旺达",
+   "en": "Rwanda",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Samoa|萨摩亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "萨摩亚",
+   "en": "Samoa",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "San_Marino|圣马力诺": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "圣马力诺",
+   "en": "San_Marino",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Sao_tome_and_Principe|圣多美和普林西比": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "圣多美和普林西比",
+   "en": "Sao_tome_and_Principe",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Saudi_Arabia|沙特阿拉伯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "沙特阿拉伯",
+   "en": "Saudi_Arabia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Scandinavia|斯堪的纳维亚": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "斯堪的纳维亚",
+   "en": "Scandinavia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Scotland|苏格兰": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "苏格兰",
+   "en": "Scotland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Senegal|塞内加尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "塞内加尔",
+   "en": "Senegal",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Serbia|塞尔维亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "塞尔维亚",
+   "en": "Serbia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "Seychelles|塞舌尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "塞舌尔",
+   "en": "Seychelles",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Sierra_Leone|塞拉利昂": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "塞拉利昂",
+   "en": "Sierra_Leone",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Sikkim|锡金": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "锡金",
+   "en": "Sikkim",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Singapore|新加坡": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "新加坡",
+   "en": "Singapore",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 22
+  },
+  "Singhalese|僧伽罗": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "僧伽罗",
+   "en": "Singhalese",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Slovakia|斯洛伐克": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "斯洛伐克",
+   "en": "Slovakia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Slovenia|斯洛文尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "斯洛文尼亚",
+   "en": "Slovenia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Solomon_Islands|所罗门群岛": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "所罗门群岛",
+   "en": "Solomon_Islands",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Somalia|索马里": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "索马里",
+   "en": "Somalia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "South_Africa|南非": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "南非",
+   "en": "South_Africa",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 13
+  },
+  "South_Asia|南洋": {
+   "isa": "place|地方",
+   "kind": "地区/大洲",
+   "zh": "南洋",
+   "en": "South_Asia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "South_Korea|韩国": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "韩国",
+   "en": "South_Korea",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 72
+  },
+  "Spain|西班牙": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "西班牙",
+   "en": "Spain",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 25
+  },
+  "Sri_Lanka|斯里兰卡": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "斯里兰卡",
+   "en": "Sri_Lanka",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Sudan|苏丹": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "苏丹",
+   "en": "Sudan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Surinam|苏里南": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "苏里南",
+   "en": "Surinam",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Swaziland|斯威士兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "斯威士兰",
+   "en": "Swaziland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Sweden|瑞典": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "瑞典",
+   "en": "Sweden",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Switzerland|瑞士": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "瑞士",
+   "en": "Switzerland",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 18
+  },
+  "Syria|叙利亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "叙利亚",
+   "en": "Syria",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 12
+  },
+  "Tajikistan|塔吉克斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "塔吉克斯坦",
+   "en": "Tajikistan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 8
+  },
+  "Tanzania|坦桑尼亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "坦桑尼亚",
+   "en": "Tanzania",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Taoism|道教": {
+   "isa": "religion|宗教",
+   "kind": "宗教",
+   "zh": "道教",
+   "en": "Taoism",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Tchaikovsky|柴可夫斯基": {
+   "isa": "human|人",
+   "kind": "人名",
+   "zh": "柴可夫斯基",
+   "en": "Tchaikovsky",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 1
+  },
+  "Thailand|泰国": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "泰国",
+   "en": "Thailand",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 25
+  },
+  "Tibet|西藏": {
+   "isa": "country|国家",
+   "kind": "历史政体",
+   "zh": "西藏",
+   "en": "Tibet",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Togo|多哥": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "多哥",
+   "en": "Togo",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Tokyo|东京": {
+   "isa": "city|市",
+   "kind": "城市",
+   "zh": "东京",
+   "en": "Tokyo",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Tonga|汤加": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "汤加",
+   "en": "Tonga",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Trinidad_and_Tobago|特立尼达和多巴哥": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "特立尼达和多巴哥",
+   "en": "Trinidad_and_Tobago",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Tunisia|突尼斯": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "突尼斯",
+   "en": "Tunisia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Turkey|土耳其": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "土耳其",
+   "en": "Turkey",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Turkmenistan|土库曼斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "土库曼斯坦",
+   "en": "Turkmenistan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "UK|英国": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "英国",
+   "en": "UK",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 330
+  },
+  "US|美国": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "美国",
+   "en": "US",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 753
+  },
+  "Uganda|乌干达": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "乌干达",
+   "en": "Uganda",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Ukraine|乌克兰": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "乌克兰",
+   "en": "Ukraine",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 14
+  },
+  "Uruguay|乌拉圭": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "乌拉圭",
+   "en": "Uruguay",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 9
+  },
+  "Uygur|维吾尔": {
+   "isa": "human|人",
+   "kind": "族群",
+   "zh": "维吾尔",
+   "en": "Uygur",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 4
+  },
+  "Uzbekistan|乌兹别克斯坦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "乌兹别克斯坦",
+   "en": "Uzbekistan",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 11
+  },
+  "Venezuela|委内瑞拉": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "委内瑞拉",
+   "en": "Venezuela",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "Vietnam|越南": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "越南",
+   "en": "Vietnam",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 14
+  },
+  "Western_Samoa|西萨摩亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "西萨摩亚",
+   "en": "Western_Samoa",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 2
+  },
+  "Yemen|也门": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "也门",
+   "en": "Yemen",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Yugoslavia|南斯拉夫": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "南斯拉夫",
+   "en": "Yugoslavia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 10
+  },
+  "Zaire|扎伊尔": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "扎伊尔",
+   "en": "Zaire",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 5
+  },
+  "Zambia|赞比亚": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "赞比亚",
+   "en": "Zambia",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 6
+  },
+  "Zimbabwe|津巴布韦": {
+   "isa": "country|国家",
+   "kind": "国名",
+   "zh": "津巴布韦",
+   "en": "Zimbabwe",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 7
+  },
+  "judaism|犹太教": {
+   "isa": "religion|宗教",
+   "kind": "宗教",
+   "zh": "犹太教",
+   "en": "judaism",
+   "src": [
+    "sememe_tree"
+   ],
+   "freq": 3
+  },
+  "商鞅": {
+   "isa": "human|人",
+   "src": [
+    "instances",
+    "001"
+   ],
+   "note": "秦孝公的臣子，变法主持者"
+  },
+  "卫鞅": {
+   "isa": "human|人",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": "商鞅在秦国的称呼"
+  },
+  "秦孝公": {
+   "isa": "human|人",
+   "src": [
+    "instances",
+    "001"
+   ],
+   "note": "秦国君主"
+  },
+  "秦始皇": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": ""
+  },
+  "李斯": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": ""
+  },
+  "百姓": {
+   "isa": "human|人",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": ""
+  },
+  "旧贵族": {
+   "isa": "human|人",
+   "src": [
+    "instances",
+    "001"
+   ],
+   "note": "群体，仍按人算"
+  },
+  "秦国": {
+   "isa": "country|国家",
+   "src": [
+    "instances",
+    "001"
+   ],
+   "note": ""
+  },
+  "变法": {
+   "isa": "fact|事情",
+   "src": [
+    "instances",
+    "001"
+   ],
+   "note": "事件，不能当施事"
+  },
+  "井田制": {
+   "isa": "system|制度",
+   "src": [
+    "instances",
+    "001"
+   ],
+   "note": ""
+  },
+  "什": {
+   "isa": "system|制度",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": "十家为一什"
+  },
+  "伍": {
+   "isa": "system|制度",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": "五家为一伍"
+  },
+  "连坐": {
+   "isa": "system|制度",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": ""
+  },
+  "军功": {
+   "isa": "system|制度",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": ""
+  },
+  "爵位": {
+   "isa": "Rank|等级",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": ""
+  },
+  "腰斩": {
+   "isa": "punish|处罚",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": ""
+  },
+  "车裂": {
+   "isa": "punish|处罚",
+   "src": [
+    "instances"
+   ],
+   "note": ""
+  },
+  "刑罚": {
+   "isa": "punish|处罚",
+   "src": [
+    "instances",
+    "002"
+   ],
+   "note": ""
+  },
+  "汉武帝": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": "西汉第七位皇帝，独尊儒术"
+  },
+  "康熙": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": "清朝第四位皇帝，年号康熙，1661-1722 在位"
+  },
+  "雍正": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": "清朝第五位皇帝，年号雍正，1722-1735 在位"
+  },
+  "乾隆": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": "清朝第六位皇帝，年号乾隆，1735-1796 在位"
+  },
+  "嘉庆": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": "清朝第七位皇帝，年号嘉庆，1796-1820 在位"
+  },
+  "道光": {
+   "isa": "human|人",
+   "src": [
+    "instances"
+   ],
+   "note": "清朝第八位皇帝，年号道光，1820-1850 在位"
+  },
+  "云台山": {
+   "isa": "place|地方",
+   "src": [
+    "instances"
+   ],
+   "note": "今江苏连云港附近，清代四口通商之一"
+  },
+  "大学士": {
+   "isa": "official|官",
+   "src": [
+    "instances"
+   ],
+   "note": "清代内阁最高职衔，权倾一时者如和珅"
+  },
+  "十家": {
+   "isa": "human|人",
+   "kind": "group",
+   "src": [
+    "002"
+   ],
+   "note": ""
+  }
+ },
+ "events": [
+  {
+   "id": "001-s1-e1",
+   "doc": "001",
+   "sent": 1,
+   "text": "公元前356年，商鞅在秦孝公支持下推行变法。",
+   "verb": "推行",
+   "slots": {
+    "agent": "商鞅",
+    "patient": "变法",
+    "time": "公元前356年",
+    "manner": "在秦孝公支持下"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s2-e1",
+   "doc": "001",
+   "sent": 2,
+   "text": "他废除井田制，允许土地买卖。",
+   "verb": "废除",
+   "slots": {
+    "agent": "商鞅",
+    "patient": "井田制"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s2-e2",
+   "doc": "001",
+   "sent": 2,
+   "text": "他废除井田制，允许土地买卖。",
+   "verb": "允许",
+   "slots": {
+    "agent": "商鞅",
+    "patient": "土地买卖"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s3-e1",
+   "doc": "001",
+   "sent": 3,
+   "text": "变法奖励耕战，按军功授爵。",
+   "verb": "奖励",
+   "slots": {
+    "agent": "变法",
+    "patient": "耕战"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s3-e2",
+   "doc": "001",
+   "sent": 3,
+   "text": "变法奖励耕战，按军功授爵。",
+   "verb": "授",
+   "slots": {
+    "agent": "变法",
+    "patient": "爵",
+    "instrument": "军功"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s4-e1",
+   "doc": "001",
+   "sent": 4,
+   "text": "变法使秦国富强，但触怒了旧贵族。",
+   "verb": "使",
+   "slots": {
+    "agent": "变法",
+    "patient": "秦国",
+    "result": "富强"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s4-e2",
+   "doc": "001",
+   "sent": 4,
+   "text": "变法使秦国富强，但触怒了旧贵族。",
+   "verb": "触怒",
+   "slots": {
+    "agent": "变法",
+    "patient": "旧贵族"
+   },
+   "gold": true
+  },
+  {
+   "id": "001-s5-e1",
+   "doc": "001",
+   "sent": 5,
+   "text": "秦孝公死后，商鞅被车裂。",
+   "verb": "车裂",
+   "slots": {
+    "agent": null,
+    "patient": "商鞅",
+    "time": "秦孝公死后"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s1-e1",
+   "doc": "002",
+   "sent": 1,
+   "text": "卫鞅下令把百姓十家编成一什，五家编成一伍，让他们互相监督检举，实行连坐，一家犯法，十家连带治罪。",
+   "verb": "下令",
+   "slots": {
+    "agent": "卫鞅"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s1-e2",
+   "doc": "002",
+   "sent": 1,
+   "text": "卫鞅下令把百姓十家编成一什，五家编成一伍，让他们互相监督检举，实行连坐，一家犯法，十家连带治罪。",
+   "verb": "编成",
+   "slots": {
+    "agent": "卫鞅",
+    "patient": "百姓",
+    "result": "什"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s1-e3",
+   "doc": "002",
+   "sent": 1,
+   "text": "卫鞅下令把百姓十家编成一什，五家编成一伍，让他们互相监督检举，实行连坐，一家犯法，十家连带治罪。",
+   "verb": "监督",
+   "slots": {
+    "agent": "百姓",
+    "patient": "百姓"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s1-e4",
+   "doc": "002",
+   "sent": 1,
+   "text": "卫鞅下令把百姓十家编成一什，五家编成一伍，让他们互相监督检举，实行连坐，一家犯法，十家连带治罪。",
+   "verb": "实行",
+   "slots": {
+    "agent": "卫鞅",
+    "patient": "连坐"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s1-e5",
+   "doc": "002",
+   "sent": 1,
+   "text": "卫鞅下令把百姓十家编成一什，五家编成一伍，让他们互相监督检举，实行连坐，一家犯法，十家连带治罪。",
+   "verb": "治罪",
+   "slots": {
+    "patient": "十家",
+    "condition": "一家犯法"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s2-e1",
+   "doc": "002",
+   "sent": 2,
+   "text": "不告发奸恶者处以腰斩，告发奸恶者给予与斩获敌人首级相同的赏赐，藏匿奸恶者给予与投降敌人相同的惩罚。",
+   "verb": "处以",
+   "slots": {
+    "patient": "不告发奸恶者",
+    "result": "腰斩"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s2-e2",
+   "doc": "002",
+   "sent": 2,
+   "text": "不告发奸恶者处以腰斩，告发奸恶者给予与斩获敌人首级相同的赏赐，藏匿奸恶者给予与投降敌人相同的惩罚。",
+   "verb": "给予",
+   "slots": {
+    "patient": "告发奸恶者",
+    "result": "赏赐"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s2-e3",
+   "doc": "002",
+   "sent": 2,
+   "text": "不告发奸恶者处以腰斩，告发奸恶者给予与斩获敌人首级相同的赏赐，藏匿奸恶者给予与投降敌人相同的惩罚。",
+   "verb": "给予",
+   "slots": {
+    "patient": "藏匿奸恶者",
+    "result": "惩罚"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s3-e1",
+   "doc": "002",
+   "sent": 3,
+   "text": "有军功的人，按规定接受更高的爵位；因为私事斗殴的，根据情节的轻重分别受到大小不同的刑罚。",
+   "verb": "接受",
+   "slots": {
+    "agent": "有军功的人",
+    "patient": "爵位"
+   },
+   "gold": true
+  },
+  {
+   "id": "002-s3-e2",
+   "doc": "002",
+   "sent": 3,
+   "text": "有军功的人，按规定接受更高的爵位；因为私事斗殴的，根据情节的轻重分别受到大小不同的刑罚。",
+   "verb": "受到",
+   "slots": {
+    "agent": "私事斗殴的",
+    "patient": "刑罚",
+    "manner": "按情节的轻重"
+   },
+   "gold": true
+  }
+ ],
+ "knowledge": [
+  {
+   "doc": "001",
+   "fact": "商鞅是秦孝公的臣子，不是君主"
+  },
+  {
+   "doc": "001",
+   "fact": "车裂是死刑，受刑者是人"
+  },
+  {
+   "doc": "001",
+   "fact": "公元前356年属于秦孝公在位期间"
+  },
+  {
+   "doc": "002",
+   "fact": "卫鞅是人，是秦孝公的臣子"
+  },
+  {
+   "doc": "002",
+   "fact": "腰斩是死刑，只能施于人"
+  },
+  {
+   "doc": "002",
+   "fact": "连坐是制度，不是具体动作"
+  },
+  {
+   "doc": "002",
+   "fact": "爵位是等级称号，不是实物"
+  }
+ ]
+}

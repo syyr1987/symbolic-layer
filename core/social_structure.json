@@ -1,0 +1,71 @@
+{
+  "block": "social_structure",
+  "kind": "social-structure",
+  "note": "底层实体的两种关系：组成和创造。\n组成：A 由 B 组成，B 是 A 的部件。不是 is-a —— 政府不是国家的一种，是国家的一部分。\n创造：A 由 B 造出来。人造物由人，劳动产品由劳动。\n为什么只有这两种：底层是现实存在的对象，对象之间的关系无非「它由什么拼成」和「谁把它做出来」。\n别的说法（属于、影响、代表）要么能还原成这两种，要么是上层概念层的解读，不在这里。",
+  "composition": {
+    "state|国家": [
+      "government|政府",
+      "territory|领土",
+      "people|人民",
+      "sovereignty|主权"
+    ],
+    "government|政府": [
+      "department|部门",
+      "employee|员工"
+    ],
+    "company|公司": [
+      "department|部门",
+      "employee|员工",
+      "asset|资产"
+    ],
+    "factory|工厂": [
+      "machine|机器",
+      "employee|员工",
+      "material|材料"
+    ],
+    "organization|组织": [
+      "member|成员",
+      "employee|员工"
+    ],
+    "institution|机构": [
+      "department|部门",
+      "employee|员工"
+    ],
+    "country|国家": [
+      "government|政府",
+      "territory|领土",
+      "people|人民",
+      "sovereignty|主权"
+    ],
+    "cultivated_land|耕地": [
+      "land|土地",
+      "land_improvement|土地改良"
+    ]
+  },
+  "creation": {
+    "artifact|人工物": [
+      "human|人"
+    ],
+    "product|劳动产品": [
+      "labor|劳动"
+    ],
+    "commodity|商品": [
+      "labor|劳动"
+    ],
+    "company|公司": [
+      "human|人"
+    ],
+    "state|国家": [
+      "human|人"
+    ],
+    "factory|工厂": [
+      "human|人"
+    ],
+    "country|国家": [
+      "human|人"
+    ],
+    "land_improvement|土地改良": [
+      "labor|劳动"
+    ]
+  }
+}

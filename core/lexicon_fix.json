@@ -1,0 +1,3372 @@
+{
+  "block": "lexicon_fix",
+  "kind": "lexicon-fix",
+  "note": "词→义原的修正。HowNet 词表里虚词、通名、别名给得不准或缺失，这里按中文实际用法改。分工：sememes_ext 的 patches 改义原的 up（世界结构），这里改词落在哪个义原上（语言对接）。 2026-11-11 加历史语料高频词：战国/封建社会/时代/前后/封建/年 —— 义项0 不是语境义项，首义原排序错。\n2026-11-11 批量修义项排序：我们/祖国/东部/人口/世纪/国家/精神/产生/核心/中/约/紧密/主流/世界/几/有着/朝代/文明/体现/传统/高峰 —— 义项0 不是语境义项，把正确义原提到首位。集合保持完整，下游扫集合仍能命中。\n2026-11-11 段5-7 修正：一般/占/种/结合/小农经济/自然/主要/里/这/极端/贫困/一起/主导 排序；新增 租种/徭役/手工业/自给自足 词条。占主导地位、在一起 改为拆词（见 loader ZH_SPLIT）。\n2026-11-11 段9-10 修正：其/家长制/突出/相/佛教/道教/服务/统治/严刑 排序；新增 法家/峻法 词条；新增义原 rule|统治、serve|服务；实例表加汉武帝。\n2026-11-11 段11-12 修正（第3轮，此后冻结调参）：巩固/维系/稳定/周期性/盛世/这种/通常/君主/教训/日趋/矛盾/尖锐/生存/举行/起义/冲击/较/日益/陷于/求/状态 排序；汉代/唐代/清代 给朝代义原；四个治世专名与轻徭薄赋 建词条。\n2026-11-11 段2-3 修正：物质文明/领先地位/禹/多民族国家/金/间/对/贡献 排序；中华大地 建词条；新增义原 contribution|贡献。\n「金」的 override 已撤销 —— 把单字金钉成朝代名，会让「金是黄的」判不了（金属义丢了）。历史语境里的金朝只能靠上下文选义项，不能靠全局 override。\n2026-11-11 段13 修正：下半叶/后期/末世/鼎盛时期/经济上/集中/万顷/顷/官田/民田/田/之家/倾/口/通商/西方/拥有大量/下海/片帆/海禁/凋敝/衰/相；实例表加康熙/雍正/乾隆/嘉庆/道光/云台山/大学士。\n2026-11-11 扩语料 004/005 补词：洋纱/洋布/手工业者/入海口/掠走/一句话/正因为/清政府/清王朝/清廷/半封建社会/半殖民地半封建社会/坚船利炮/御敌之策/银贵钱贱/对华。\n2026-11-11 回退 清政府/清王朝/清廷 三个整词：003 gold 标的是「清/王朝」「清/政府」，整词化会把对齐打乱。宁可让「清」单飞，靠朝代义原兜住。\n2026-11-11 加 运入：base_zh 没有这条，逆向匹配先吃「国运」，把「英国运入」切成 英/国运/入。",
+  "entries": {
+    "的": [
+      "DeChinese|构助"
+    ],
+    "地": [
+      "DeChinese|构助",
+      "land|陆地",
+      "place|地方"
+    ],
+    "得": [
+      "DeChinese|构助"
+    ],
+    "首都": [
+      "capital|国都"
+    ],
+    "京城": [
+      "capital|国都"
+    ],
+    "不是": [
+      "neg|否",
+      "be|是"
+    ],
+    "鲸": [
+      "whale|鲸"
+    ],
+    "鲸鱼": [
+      "whale|鲸"
+    ],
+    "元素": [
+      "set_element|元素",
+      "chemical_element|元素"
+    ],
+    "唐太宗": [
+      "human|人",
+      "HeadOfState|元首"
+    ],
+    "唐高宗": [
+      "human|人",
+      "HeadOfState|元首"
+    ],
+    "朋友": [
+      "friend|朋友"
+    ],
+    "石头": [
+      "rock|石"
+    ],
+    "商店": [
+      "InstitutePlace|场所",
+      "commerce|商业"
+    ],
+    "清泉": [
+      "waters|水域"
+    ],
+    "橡皮泥": [
+      "material|材料"
+    ],
+    "马": [
+      "horse|马",
+      "equine|马属",
+      "livestock|牲畜",
+      "surname|姓",
+      "headProminent|头部凸显"
+    ],
+    "驴": [
+      "equine|马属",
+      "livestock|牲畜",
+      "headProminent|头部凸显"
+    ],
+    "骡": [
+      "equine|马属",
+      "livestock|牲畜",
+      "headProminent|头部凸显"
+    ],
+    "牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "bos_taurus|牛",
+      "headProminent|头部凸显"
+    ],
+    "黄牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "commerce|商业",
+      "human|人",
+      "sell|卖",
+      "unlawful|非法",
+      "headProminent|头部凸显"
+    ],
+    "水牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "headProminent|头部凸显"
+    ],
+    "牦牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "奶牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "headProminent|头部凸显"
+    ],
+    "公牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "male|男",
+      "headProminent|头部凸显"
+    ],
+    "猪": [
+      "porcine|猪属",
+      "livestock|牲畜",
+      "sus_scrofa|猪",
+      "headProminent|头部凸显"
+    ],
+    "母猪": [
+      "porcine|猪属",
+      "livestock|牲畜",
+      "female|女",
+      "headProminent|头部凸显"
+    ],
+    "羊": [
+      "ovine|羊属",
+      "livestock|牲畜",
+      "surname|姓",
+      "headProminent|头部凸显"
+    ],
+    "绵羊": [
+      "ovine|羊属",
+      "livestock|牲畜",
+      "headProminent|头部凸显"
+    ],
+    "山羊": [
+      "ovine|羊属",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "羔羊": [
+      "ovine|羊属",
+      "livestock|牲畜",
+      "child|少儿",
+      "headProminent|头部凸显"
+    ],
+    "鸡": [
+      "poultry|家禽",
+      "livestock|牲畜",
+      "gallus_gallus|鸡"
+    ],
+    "公鸡": [
+      "poultry|家禽",
+      "livestock|牲畜",
+      "bird|禽",
+      "male|男"
+    ],
+    "母鸡": [
+      "poultry|家禽",
+      "livestock|牲畜",
+      "bird|禽",
+      "female|女"
+    ],
+    "鸭": [
+      "poultry|家禽",
+      "livestock|牲畜",
+      "bird|禽",
+      "domesticated|家养"
+    ],
+    "鹅": [
+      "poultry|家禽",
+      "livestock|牲畜",
+      "bird|禽",
+      "domesticated|家养"
+    ],
+    "狗": [
+      "canine|犬属"
+    ],
+    "犬": [
+      "canine|犬属",
+      "livestock|牲畜",
+      "domesticated|家养"
+    ],
+    "猫": [
+      "feline|猫属",
+      "livestock|牲畜",
+      "domesticated|家养",
+      "recreation|娱乐"
+    ],
+    "骆驼": [
+      "camel|骆驼",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "驼": [
+      "camel|骆驼",
+      "livestock|牲畜"
+    ],
+    "旄牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "欧洲野牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "海牛": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "犀牛": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "羚牛": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "野牛": [
+      "bovine|牛属",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "麝牛": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "箭猪": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "豪猪": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "野猪": [
+      "porcine|猪属",
+      "livestock|牲畜",
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "象": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "大象": [
+      "beast|走兽",
+      "headProminent|头部凸显"
+    ],
+    "霜": [
+      "frost|霜",
+      "H2O|水分子",
+      "StateSolid|固态"
+    ],
+    "露": [
+      "dew|露",
+      "H2O|水分子",
+      "StateLiquid|液态"
+    ],
+    "事件": [
+      "event|事件"
+    ],
+    "碳水化合物": [
+      "carbohydrate|糖类"
+    ],
+    "醣类": [
+      "carbohydrate|糖类"
+    ],
+    "脂质": [
+      "lipid|脂类"
+    ],
+    "核糖核酸": [
+      "nucleic_acid|核酸"
+    ],
+    "脱氧核糖核酸": [
+      "nucleic_acid|核酸"
+    ],
+    "化学变化": [
+      "chemical_reaction|化学反应"
+    ],
+    "无机化合物": [
+      "inorganic|无机物"
+    ],
+    "有机化合物": [
+      "organic|有机物"
+    ],
+    "氧气": [
+      "oxygen|氧",
+      "simple_substance|单质"
+    ],
+    "氢气": [
+      "hydrogen|氢",
+      "simple_substance|单质"
+    ],
+    "氮气": [
+      "nitrogen|氮",
+      "simple_substance|单质"
+    ],
+    "氯气": [
+      "chlorine|氯",
+      "simple_substance|单质"
+    ],
+    "水蒸气": [
+      "water_vapor|水蒸气",
+      "H2O|水分子",
+      "StateGas|气态"
+    ],
+    "水蒸汽": [
+      "water_vapor|水蒸气",
+      "H2O|水分子",
+      "StateGas|气态"
+    ],
+    "蒸汽": [
+      "water_vapor|水蒸气",
+      "H2O|水分子",
+      "StateGas|气态"
+    ],
+    "水": [
+      "water|水",
+      "H2O|水分子",
+      "StateLiquid|液态"
+    ],
+    "冰": [
+      "ice|冰",
+      "H2O|水分子",
+      "StateSolid|固态"
+    ],
+    "雾": [
+      "fog|雾",
+      "H2O|水分子",
+      "StateLiquid|液态"
+    ],
+    "雪": [
+      "snow|雪",
+      "H2O|水分子",
+      "StateSolid|固态"
+    ],
+    "雨水": [
+      "water|水",
+      "H2O|水分子",
+      "StateLiquid|液态"
+    ],
+    "苹果": [
+      "fruit|水果"
+    ],
+    "湖": [
+      "waters|水域"
+    ],
+    "油": [
+      "oil|油"
+    ],
+    "光": [
+      "Light|光"
+    ],
+    "牛奶": [
+      "milk|牛奶"
+    ],
+    "农民": [
+      "human|人"
+    ],
+    "蝙蝠": [
+      "bat|蝙蝠"
+    ],
+    "果实": [
+      "fruit_body|果实"
+    ],
+    "种子": [
+      "seed|种子"
+    ],
+    "根": [
+      "root|根"
+    ],
+    "叶": [
+      "leaf|叶"
+    ],
+    "茎": [
+      "stem|茎"
+    ],
+    "花": [
+      "flower|花"
+    ],
+    "蜘蛛": [
+      "spider|蜘蛛"
+    ],
+    "企鹅": [
+      "penguin|企鹅"
+    ],
+    "昆虫": [
+      "insect|昆虫"
+    ],
+    "肉": [
+      "meat|肉"
+    ],
+    "粮食": [
+      "grain|粮食"
+    ],
+    "碗": [
+      "tableware|餐具"
+    ],
+    "筷子": [
+      "tableware|餐具"
+    ],
+    "盘子": [
+      "tableware|餐具"
+    ],
+    "杯子": [
+      "tableware|餐具"
+    ],
+    "哺乳动物": [
+      "mammalia|哺乳纲"
+    ],
+    "节肢动物": [
+      "arthropoda|节肢动物门"
+    ],
+    "脊索动物": [
+      "chordata|脊索动物门"
+    ],
+    "爬行动物": [
+      "reptilia|爬行纲"
+    ],
+    "两栖动物": [
+      "amphibia|两栖纲"
+    ],
+    "软体动物": [
+      "mollusca|软体动物门"
+    ],
+    "鸟类": [
+      "aves|鸟纲"
+    ],
+    "蛇": [
+      "snake|蛇"
+    ],
+    "青蛙": [
+      "frog|青蛙"
+    ],
+    "虎": [
+      "tiger|虎"
+    ],
+    "老虎": [
+      "tiger|虎"
+    ],
+    "狮子": [
+      "lion|狮"
+    ],
+    "鱼纲": [
+      "fish_class|鱼纲"
+    ],
+    "棉花": [
+      "cotton|棉花"
+    ],
+    "玻璃": [
+      "glass|玻璃"
+    ],
+    "橡胶": [
+      "rubber|橡胶"
+    ],
+    "钻石": [
+      "diamond|钻石"
+    ],
+    "煤": [
+      "coal|煤"
+    ],
+    "布": [
+      "cloth|布"
+    ],
+    "纸": [
+      "paper|纸"
+    ],
+    "皮革": [
+      "leather|皮革"
+    ],
+    "蜡": [
+      "wax|蜡"
+    ],
+    "陶瓷": [
+      "ceramic|陶瓷"
+    ],
+    "塑料": [
+      "plastic|塑料"
+    ],
+    "木头": [
+      "wood|木"
+    ],
+    "木材": [
+      "wood|木"
+    ],
+    "石子": [
+      "rock|石"
+    ],
+    "导电的": [
+      "conductive|导电的"
+    ],
+    "绝缘的": [
+      "insulating|绝缘的"
+    ],
+    "滑石": [
+      "talc|滑石"
+    ],
+    "石膏": [
+      "gypsum|石膏"
+    ],
+    "方解石": [
+      "calcite|方解石"
+    ],
+    "萤石": [
+      "fluorite|萤石"
+    ],
+    "磷灰石": [
+      "apatite|磷灰石"
+    ],
+    "正长石": [
+      "feldspar|正长石"
+    ],
+    "长石": [
+      "feldspar|正长石"
+    ],
+    "石英": [
+      "quartz|石英"
+    ],
+    "黄玉": [
+      "topaz|黄玉"
+    ],
+    "刚玉": [
+      "corundum|刚玉"
+    ],
+    "石墨": [
+      "graphite|石墨"
+    ],
+    "矿物": [
+      "mineral|矿物"
+    ],
+    "可见光": [
+      "visible_light|可见光"
+    ],
+    "波长": [
+      "wavelength|波长"
+    ],
+    "光谱": [
+      "spectrum|光谱"
+    ],
+    "反射": [
+      "reflection|反射"
+    ],
+    "吸收": [
+      "absorption|吸收"
+    ],
+    "透射": [
+      "transmission|透射"
+    ],
+    "透明": [
+      "transparent|透明"
+    ],
+    "透明的": [
+      "transparent|透明"
+    ],
+    "半透明": [
+      "translucent|半透明"
+    ],
+    "不透明": [
+      "opaque|不透明"
+    ],
+    "金属光泽": [
+      "metallic_luster|金属光泽"
+    ],
+    "玻璃光泽": [
+      "glassy_luster|玻璃光泽"
+    ],
+    "金刚光泽": [
+      "adamantine_luster|金刚光泽"
+    ],
+    "橙": [
+      "orange|橙"
+    ],
+    "橙色": [
+      "orange|橙"
+    ],
+    "灰": [
+      "gray|灰"
+    ],
+    "灰色": [
+      "gray|灰"
+    ],
+    "不透明的": [
+      "opaque|不透明"
+    ],
+    "半透明的": [
+      "translucent|半透明"
+    ],
+    "不导电的": [
+      "insulating|绝缘的"
+    ],
+    "无光泽的": [
+      "dull|无光泽"
+    ],
+    "金属光泽的": [
+      "metallic_luster|金属光泽"
+    ],
+    "具有": [
+      "bear|具有"
+    ],
+    "拥有": [
+      "own|有"
+    ],
+    "棕色": [
+      "brown|褐"
+    ],
+    "棕色的": [
+      "brown|褐"
+    ],
+    "无色": [
+      "colorless|无色"
+    ],
+    "无色的": [
+      "colorless|无色"
+    ],
+    "艺术": [
+      "art|艺术"
+    ],
+    "哲学": [
+      "philosophy|哲学"
+    ],
+    "科学": [
+      "science|科学"
+    ],
+    "政治": [
+      "politics|政"
+    ],
+    "文学": [
+      "literature|文"
+    ],
+    "婚姻": [
+      "Marriage|婚姻状况"
+    ],
+    "伦理": [
+      "Morality|道德"
+    ],
+    "审美": [
+      "art|艺术"
+    ],
+    "音乐": [
+      "music|音乐"
+    ],
+    "宗教": [
+      "religion|宗教"
+    ],
+    "教育": [
+      "education|教育"
+    ],
+    "经济": [
+      "economy|经济"
+    ],
+    "法律": [
+      "law|律法"
+    ],
+    "家庭": [
+      "family|家庭"
+    ],
+    "军事": [
+      "military|军"
+    ],
+    "数学": [
+      "math|数学"
+    ],
+    "物理": [
+      "physics|物理"
+    ],
+    "化学": [
+      "chemistry|化学"
+    ],
+    "生物学": [
+      "biology|生物学"
+    ],
+    "天文": [
+      "astronomy|天文"
+    ],
+    "心理学": [
+      "psychology|心理"
+    ],
+    "绘画": [
+      "painting|绘画"
+    ],
+    "雕塑": [
+      "sculpture|雕塑"
+    ],
+    "戏剧": [
+      "drama|戏剧"
+    ],
+    "电影": [
+      "film|电影"
+    ],
+    "书法": [
+      "calligraphy|书法"
+    ],
+    "儒家": [
+      "confucianism|儒家"
+    ],
+    "道家": [
+      "taoism|道家"
+    ],
+    "逻辑": [
+      "logic|逻辑"
+    ],
+    "美学": [
+      "aesthetics|美学"
+    ],
+    "天文学": [
+      "astronomy|天文"
+    ],
+    "物理学": [
+      "physics|物理"
+    ],
+    "化学科": [
+      "chemistry|化学"
+    ],
+    "公司": [
+      "company|公司"
+    ],
+    "企业": [
+      "firm|企业"
+    ],
+    "厂商": [
+      "firm|企业"
+    ],
+    "产品": [
+      "product|劳动产品"
+    ],
+    "商品": [
+      "commodity|商品",
+      "commodity_form|商品形式"
+    ],
+    "工厂": [
+      "factory|工厂"
+    ],
+    "整体": [
+      "whole|整体"
+    ],
+    "成员": [
+      "member|成员"
+    ],
+    "生产": [
+      "produce|生产"
+    ],
+    "劳动": [
+      "labor|劳动"
+    ],
+    "生产力": [
+      "productivity|生产力"
+    ],
+    "生产关系": [
+      "relations_of_production|生产关系"
+    ],
+    "经济基础": [
+      "economic_base|经济基础"
+    ],
+    "上层建筑": [
+      "superstructure|上层建筑"
+    ],
+    "使用价值": [
+      "use_value|使用价值"
+    ],
+    "交换价值": [
+      "exchange_value|交换价值"
+    ],
+    "具体劳动": [
+      "concrete_labor|具体劳动"
+    ],
+    "抽象劳动": [
+      "abstract_labor|抽象劳动"
+    ],
+    "社会必要劳动时间": [
+      "socially_necessary_labor_time|社会必要劳动时间"
+    ],
+    "资本": [
+      "capital|资本"
+    ],
+    "劳动力": [
+      "labor_power|劳动力"
+    ],
+    "生产资料": [
+      "means_of_production|生产资料"
+    ],
+    "剩余价值": [
+      "surplus_value|剩余价值"
+    ],
+    "剥削": [
+      "exploitation|剥削"
+    ],
+    "阶级": [
+      "class|阶级"
+    ],
+    "所有制": [
+      "ownership|所有制"
+    ],
+    "政治经济学": [
+      "political_economy|政治经济学"
+    ],
+    "国家机器": [
+      "state|国家"
+    ],
+    "领土": [
+      "territory|领土"
+    ],
+    "人民": [
+      "people|人民"
+    ],
+    "部门": [
+      "department|部门"
+    ],
+    "员工": [
+      "employee|员工"
+    ],
+    "资产": [
+      "asset|资产"
+    ],
+    "主权": [
+      "sovereignty|主权"
+    ],
+    "价值实体": [
+      "value_substance|价值实体"
+    ],
+    "价值量": [
+      "magnitude_of_value|价值量"
+    ],
+    "私人劳动": [
+      "private_labor|私人劳动"
+    ],
+    "社会劳动": [
+      "social_labor|社会劳动"
+    ],
+    "简单价值形式": [
+      "simple_value_form|简单价值形式"
+    ],
+    "扩大的价值形式": [
+      "expanded_value_form|扩大的价值形式"
+    ],
+    "一般价值形式": [
+      "general_value_form|一般价值形式"
+    ],
+    "货币形式": [
+      "money_form|货币形式"
+    ],
+    "等价形式": [
+      "equivalent_form|等价形式"
+    ],
+    "一般等价物": [
+      "universal_equivalent|一般等价物"
+    ],
+    "价值尺度": [
+      "value_scale|价值尺度"
+    ],
+    "流通手段": [
+      "medium_of_circulation|流通手段"
+    ],
+    "贮藏手段": [
+      "hoarding|贮藏手段"
+    ],
+    "支付手段": [
+      "means_of_payment|支付手段"
+    ],
+    "世界货币": [
+      "world_money|世界货币"
+    ],
+    "商品流通": [
+      "commodity_circulation|商品流通"
+    ],
+    "货币流通": [
+      "currency_circulation|货币流通"
+    ],
+    "纸币": [
+      "paper_money|纸币"
+    ],
+    "价格": [
+      "price|价格"
+    ],
+    "劳动过程": [
+      "labor_process|劳动过程"
+    ],
+    "价值增殖过程": [
+      "valorization_process|价值增殖过程"
+    ],
+    "不变资本": [
+      "constant_capital|不变资本"
+    ],
+    "可变资本": [
+      "variable_capital|可变资本"
+    ],
+    "必要劳动时间": [
+      "necessary_labor_time|必要劳动时间"
+    ],
+    "剩余劳动时间": [
+      "surplus_labor_time|剩余劳动时间"
+    ],
+    "劳动力价值": [
+      "labor_power_value|劳动力价值"
+    ],
+    "剩余价值率": [
+      "rate_of_surplus_value|剩余价值率"
+    ],
+    "绝对剩余价值": [
+      "absolute_surplus_value|绝对剩余价值"
+    ],
+    "工作日": [
+      "working_day|工作日"
+    ],
+    "剩余劳动": [
+      "surplus_labor|剩余劳动"
+    ],
+    "相对剩余价值": [
+      "relative_surplus_value|相对剩余价值"
+    ],
+    "协作": [
+      "cooperation|协作"
+    ],
+    "分工": [
+      "division_of_labor|分工"
+    ],
+    "工场手工业": [
+      "manufacture_industry|工场手工业"
+    ],
+    "大工业": [
+      "large_industry|大工业"
+    ],
+    "超额剩余价值": [
+      "extra_surplus_value|超额剩余价值"
+    ],
+    "工资": [
+      "wage|工资",
+      "wage_money|工钱"
+    ],
+    "计时工资": [
+      "time_wage|计时工资"
+    ],
+    "计件工资": [
+      "piece_wage|计件工资"
+    ],
+    "名义工资": [
+      "nominal_wage|名义工资"
+    ],
+    "实际工资": [
+      "real_wage|实际工资"
+    ],
+    "资本积累": [
+      "accumulation|资本积累"
+    ],
+    "简单再生产": [
+      "simple_reproduction|简单再生产"
+    ],
+    "扩大再生产": [
+      "expanded_reproduction|扩大再生产"
+    ],
+    "资本有机构成": [
+      "organic_composition|资本有机构成"
+    ],
+    "资本积聚": [
+      "concentration|资本积聚"
+    ],
+    "资本集中": [
+      "centralization|资本集中"
+    ],
+    "相对过剩人口": [
+      "relative_surplus_population|相对过剩人口"
+    ],
+    "产业后备军": [
+      "industrial_reserve_army|产业后备军"
+    ],
+    "原始积累": [
+      "primitive_accumulation|原始积累"
+    ],
+    "资本循环": [
+      "capital_circuit|资本循环"
+    ],
+    "产业资本": [
+      "industrial_capital|产业资本"
+    ],
+    "货币资本": [
+      "money_capital|货币资本"
+    ],
+    "生产资本": [
+      "productive_capital|生产资本"
+    ],
+    "商品资本": [
+      "commodity_capital|商品资本"
+    ],
+    "流通时间": [
+      "circulation_time|流通时间"
+    ],
+    "生产时间": [
+      "production_time|生产时间"
+    ],
+    "劳动期间": [
+      "working_period|劳动期间"
+    ],
+    "购买阶段": [
+      "purchase_stage|购买阶段"
+    ],
+    "生产阶段": [
+      "production_stage|生产阶段"
+    ],
+    "售卖阶段": [
+      "sale_stage|售卖阶段"
+    ],
+    "周转": [
+      "turnover|周转"
+    ],
+    "周转时间": [
+      "turnover_time|周转时间"
+    ],
+    "固定资本": [
+      "fixed_capital|固定资本"
+    ],
+    "流动资本": [
+      "circulating_capital|流动资本"
+    ],
+    "磨损": [
+      "wear_and_tear|磨损"
+    ],
+    "精神磨损": [
+      "moral_depreciation|精神磨损"
+    ],
+    "年剩余价值率": [
+      "annual_rate_of_surplus_value|年剩余价值率"
+    ],
+    "社会总资本": [
+      "social_capital|社会总资本"
+    ],
+    "第I部类": [
+      "department_i|第I部类"
+    ],
+    "第II部类": [
+      "department_ii|第II部类"
+    ],
+    "消费资料": [
+      "means_of_consumption|消费资料"
+    ],
+    "社会再生产": [
+      "social_reproduction|社会再生产"
+    ],
+    "技术构成": [
+      "technical_composition|技术构成"
+    ],
+    "价值构成": [
+      "value_composition|价值构成"
+    ],
+    "成本价格": [
+      "cost_price|成本价格"
+    ],
+    "利润": [
+      "profit|利润"
+    ],
+    "利润率": [
+      "rate_of_profit|利润率"
+    ],
+    "利润量": [
+      "profit_mass|利润量"
+    ],
+    "平均利润": [
+      "average_profit|平均利润"
+    ],
+    "一般利润率": [
+      "general_rate_of_profit|一般利润率"
+    ],
+    "生产价格": [
+      "price_of_production|生产价格"
+    ],
+    "资本竞争": [
+      "capitalist_competition|资本竞争"
+    ],
+    "利润率趋向下降的规律": [
+      "tendency_of_rate_of_profit_to_fall|利润率趋向下降的规律"
+    ],
+    "反作用原因": [
+      "counteracting_cause|反作用原因"
+    ],
+    "生产过剩": [
+      "overproduction|生产过剩"
+    ],
+    "经济危机": [
+      "economic_crisis|经济危机"
+    ],
+    "商业资本": [
+      "commercial_capital|商业资本"
+    ],
+    "商业利润": [
+      "commercial_profit|商业利润"
+    ],
+    "商人": [
+      "merchant|商人"
+    ],
+    "生息资本": [
+      "interest_bearing_capital|生息资本"
+    ],
+    "利息": [
+      "interest|利息"
+    ],
+    "利息率": [
+      "rate_of_interest|利息率"
+    ],
+    "银行": [
+      "bank|银行"
+    ],
+    "信用": [
+      "credit|信用"
+    ],
+    "虚拟资本": [
+      "fictitious_capital|虚拟资本"
+    ],
+    "股份公司": [
+      "joint_stock_company|股份公司"
+    ],
+    "企业主收入": [
+      "entrepreneur_income|企业主收入"
+    ],
+    "银行利润": [
+      "bank_profit|银行利润"
+    ],
+    "地租": [
+      "ground_rent|地租"
+    ],
+    "级差地租": [
+      "differential_rent|级差地租"
+    ],
+    "绝对地租": [
+      "absolute_rent|绝对地租"
+    ],
+    "土地价格": [
+      "land_price|土地价格"
+    ],
+    "土地所有权": [
+      "landed_property|土地所有权"
+    ],
+    "三位一体公式": [
+      "trinity_formula|三位一体公式"
+    ],
+    "分配关系": [
+      "distribution_relation|分配关系"
+    ],
+    "人": [
+      "human|人"
+    ],
+    "资本家": [
+      "capitalist|资本家"
+    ],
+    "工人": [
+      "worker|工人"
+    ],
+    "地主": [
+      "landlord|地主"
+    ],
+    "土地": [
+      "land|土地"
+    ],
+    "奴隶": [
+      "slave|奴隶"
+    ],
+    "农奴": [
+      "serf|农奴"
+    ],
+    "承担者": [
+      "role_bearer|承担者"
+    ],
+    "人格化": [
+      "role_personification|人格化"
+    ],
+    "出卖者": [
+      "role_seller|出卖者"
+    ],
+    "转化形式": [
+      "role_transform|转化形式"
+    ],
+    "表现形式": [
+      "role_manifestation|表现形式"
+    ],
+    "中介": [
+      "role_medium|中介"
+    ],
+    "所有者": [
+      "role_owner|所有者"
+    ],
+    "载体": [
+      "role_carrier|载体"
+    ],
+    "资本化": [
+      "role_capitalization|资本化"
+    ],
+    "微观经济学": [
+      "microeconomics|微观经济学"
+    ],
+    "宏观经济学": [
+      "macroeconomics|宏观经济学"
+    ],
+    "稀缺性": [
+      "scarcity|稀缺性"
+    ],
+    "稀缺": [
+      "microeconomics|微观经济学"
+    ],
+    "权衡取舍": [
+      "tradeoff|权衡取舍"
+    ],
+    "机会成本": [
+      "opportunity_cost|机会成本"
+    ],
+    "边际变动": [
+      "marginal_change|边际变动"
+    ],
+    "激励": [
+      "incentive|激励"
+    ],
+    "贸易收益": [
+      "gains_from_trade|贸易收益"
+    ],
+    "市场经济": [
+      "market_economy|市场经济"
+    ],
+    "看不见的手": [
+      "invisible_hand|看不见的手"
+    ],
+    "市场失灵": [
+      "market_failure|市场失灵"
+    ],
+    "政府失灵": [
+      "government_failure|政府失灵"
+    ],
+    "需求": [
+      "demand|需求"
+    ],
+    "需求量": [
+      "quantity_demanded|需求量"
+    ],
+    "需求定律": [
+      "law_of_demand|需求定律"
+    ],
+    "需求曲线": [
+      "demand_curve|需求曲线"
+    ],
+    "供给": [
+      "supply|供给"
+    ],
+    "供给量": [
+      "quantity_supplied|供给量"
+    ],
+    "供给定律": [
+      "law_of_supply|供给定律"
+    ],
+    "供给曲线": [
+      "supply_curve|供给曲线"
+    ],
+    "市场均衡": [
+      "market_equilibrium|市场均衡"
+    ],
+    "均衡价格": [
+      "equilibrium_price|均衡价格"
+    ],
+    "均衡数量": [
+      "equilibrium_quantity|均衡数量"
+    ],
+    "过剩": [
+      "surplus_goods|过剩"
+    ],
+    "短缺": [
+      "shortage|短缺"
+    ],
+    "需求价格弹性": [
+      "price_elasticity_of_demand|需求价格弹性"
+    ],
+    "供给价格弹性": [
+      "price_elasticity_of_supply|供给价格弹性"
+    ],
+    "收入弹性": [
+      "income_elasticity|收入弹性"
+    ],
+    "交叉弹性": [
+      "cross_elasticity|交叉弹性"
+    ],
+    "效用": [
+      "utility|效用"
+    ],
+    "边际效用": [
+      "marginal_utility|边际效用"
+    ],
+    "边际效用递减": [
+      "law_of_diminishing_marginal_utility|边际效用递减"
+    ],
+    "无差异曲线": [
+      "indifference_curve|无差异曲线"
+    ],
+    "预算约束": [
+      "budget_constraint|预算约束"
+    ],
+    "消费者剩余": [
+      "consumer_surplus|消费者剩余"
+    ],
+    "替代效应": [
+      "substitution_effect|替代效应"
+    ],
+    "收入效应": [
+      "income_effect|收入效应"
+    ],
+    "生产函数": [
+      "production_function|生产函数"
+    ],
+    "边际产量": [
+      "marginal_product|边际产量"
+    ],
+    "边际报酬递减": [
+      "law_of_diminishing_returns|边际报酬递减"
+    ],
+    "规模经济": [
+      "economies_of_scale|规模经济"
+    ],
+    "规模不经济": [
+      "diseconomies_of_scale|规模不经济"
+    ],
+    "固定成本": [
+      "fixed_cost|固定成本"
+    ],
+    "可变成本": [
+      "variable_cost|可变成本"
+    ],
+    "总成本": [
+      "total_cost|总成本"
+    ],
+    "平均成本": [
+      "average_cost|平均成本"
+    ],
+    "边际成本": [
+      "marginal_cost|边际成本"
+    ],
+    "生产者剩余": [
+      "producer_surplus|生产者剩余"
+    ],
+    "利润最大化": [
+      "profit_maximization|利润最大化"
+    ],
+    "完全竞争": [
+      "perfect_competition|完全竞争"
+    ],
+    "垄断": [
+      "monopoly|垄断"
+    ],
+    "垄断竞争": [
+      "monopolistic_competition|垄断竞争"
+    ],
+    "寡头": [
+      "oligopoly|寡头"
+    ],
+    "价格歧视": [
+      "price_discrimination|价格歧视"
+    ],
+    "进入壁垒": [
+      "barrier_to_entry|进入壁垒"
+    ],
+    "市场势力": [
+      "market_power|市场势力"
+    ],
+    "自然垄断": [
+      "natural_monopoly|自然垄断"
+    ],
+    "外部性": [
+      "externality|外部性"
+    ],
+    "正外部性": [
+      "positive_externality|正外部性"
+    ],
+    "负外部性": [
+      "negative_externality|负外部性"
+    ],
+    "公共物品": [
+      "public_good|公共物品"
+    ],
+    "共有资源": [
+      "common_resource|共有资源"
+    ],
+    "搭便车": [
+      "free_rider|搭便车"
+    ],
+    "公地悲剧": [
+      "tragedy_of_the_commons|公地悲剧"
+    ],
+    "信息不对称": [
+      "information_asymmetry|信息不对称"
+    ],
+    "逆向选择": [
+      "adverse_selection|逆向选择"
+    ],
+    "道德风险": [
+      "moral_hazard|道德风险"
+    ],
+    "科斯定理": [
+      "coase_theorem|科斯定理"
+    ],
+    "无谓损失": [
+      "deadweight_loss|无谓损失"
+    ],
+    "税收归宿": [
+      "tax_incidence|税收归宿"
+    ],
+    "人力资本": [
+      "human_capital|人力资本"
+    ],
+    "工会": [
+      "labor_union|工会"
+    ],
+    "歧视": [
+      "discrimination|歧视"
+    ],
+    "基尼系数": [
+      "gini_coefficient|基尼系数"
+    ],
+    "洛伦兹曲线": [
+      "lorenz_curve|洛伦兹曲线"
+    ],
+    "贫困线": [
+      "poverty_line|贫困线"
+    ],
+    "国内生产总值": [
+      "gdp|国内生产总值"
+    ],
+    "国民生产总值": [
+      "gnp|国民生产总值"
+    ],
+    "名义GDP": [
+      "nominal_gdp|名义GDP"
+    ],
+    "实际GDP": [
+      "real_gdp|实际GDP"
+    ],
+    "GDP平减指数": [
+      "gdp_deflator|GDP平减指数"
+    ],
+    "消费支出": [
+      "consumption_expenditure|消费支出"
+    ],
+    "投资支出": [
+      "investment_expenditure|投资支出"
+    ],
+    "政府购买": [
+      "government_purchase|政府购买"
+    ],
+    "净出口": [
+      "net_export|净出口"
+    ],
+    "通货膨胀": [
+      "inflation|通货膨胀"
+    ],
+    "通货紧缩": [
+      "deflation|通货紧缩"
+    ],
+    "消费者价格指数": [
+      "cpi|消费者价格指数"
+    ],
+    "生产者价格指数": [
+      "ppi|生产者价格指数"
+    ],
+    "通货膨胀税": [
+      "inflation_tax|通货膨胀税"
+    ],
+    "菲利普斯曲线": [
+      "phillips_curve|菲利普斯曲线"
+    ],
+    "失业率": [
+      "unemployment_rate|失业率"
+    ],
+    "摩擦性失业": [
+      "frictional_unemployment|摩擦性失业"
+    ],
+    "结构性失业": [
+      "structural_unemployment|结构性失业"
+    ],
+    "周期性失业": [
+      "cyclical_unemployment|周期性失业"
+    ],
+    "自然失业率": [
+      "natural_rate_of_unemployment|自然失业率"
+    ],
+    "奥肯定律": [
+      "okuns_law|奥肯定律"
+    ],
+    "劳动人口": [
+      "labor_force|劳动人口"
+    ],
+    "经济增长": [
+      "economic_growth_rate|经济增长"
+    ],
+    "生产率增长": [
+      "productivity_growth|生产率增长"
+    ],
+    "索洛模型": [
+      "solow_model|索洛模型"
+    ],
+    "资本深化": [
+      "capital_deepening|资本深化"
+    ],
+    "技术进步": [
+      "technological_progress|技术进步"
+    ],
+    "收敛": [
+      "math_convergence|收敛"
+    ],
+    "储蓄": [
+      "saving|储蓄"
+    ],
+    "投资": [
+      "investment|投资"
+    ],
+    "可贷资金市场": [
+      "loanable_funds_market|可贷资金市场"
+    ],
+    "利率": [
+      "rate_of_interest|利息率"
+    ],
+    "挤出效应": [
+      "crowding_out|挤出效应"
+    ],
+    "货币供给": [
+      "money_supply|货币供给"
+    ],
+    "M1": [
+      "m1|M1"
+    ],
+    "M2": [
+      "m2|M2"
+    ],
+    "中央银行": [
+      "central_bank|中央银行"
+    ],
+    "商业银行": [
+      "commercial_bank|商业银行"
+    ],
+    "准备金": [
+      "reserve|准备金"
+    ],
+    "货币乘数": [
+      "money_multiplier|货币乘数"
+    ],
+    "存款准备金率": [
+      "reserve_requirement_ratio|存款准备金率"
+    ],
+    "公开市场操作": [
+      "open_market_operation|公开市场操作"
+    ],
+    "贴现率": [
+      "discount_rate|贴现率"
+    ],
+    "货币数量论": [
+      "quantity_theory_of_money|货币数量论"
+    ],
+    "货币中性": [
+      "money_neutrality|货币中性"
+    ],
+    "总需求": [
+      "aggregate_demand|总需求"
+    ],
+    "总供给": [
+      "aggregate_supply|总供给"
+    ],
+    "短期总供给": [
+      "short_run_aggregate_supply|短期总供给"
+    ],
+    "长期总供给": [
+      "long_run_aggregate_supply|长期总供给"
+    ],
+    "需求冲击": [
+      "demand_shock|需求冲击"
+    ],
+    "供给冲击": [
+      "supply_shock|供给冲击"
+    ],
+    "财政政策": [
+      "fiscal_policy|财政政策"
+    ],
+    "预算赤字": [
+      "budget_deficit|预算赤字"
+    ],
+    "政府债务": [
+      "government_debt|政府债务"
+    ],
+    "自动稳定器": [
+      "automatic_stabilizer|自动稳定器"
+    ],
+    "乘数效应": [
+      "multiplier_effect|乘数效应"
+    ],
+    "相机抉择": [
+      "discretionary_policy|相机抉择"
+    ],
+    "货币政策": [
+      "monetary_policy|货币政策"
+    ],
+    "泰勒规则": [
+      "taylor_rule|泰勒规则"
+    ],
+    "通胀目标制": [
+      "inflation_targeting|通胀目标制"
+    ],
+    "汇率": [
+      "exchange_rate|汇率"
+    ],
+    "名义汇率": [
+      "nominal_exchange_rate|名义汇率"
+    ],
+    "实际汇率": [
+      "real_exchange_rate|实际汇率"
+    ],
+    "购买力平价": [
+      "purchasing_power_parity|购买力平价"
+    ],
+    "贸易顺差": [
+      "trade_surplus|贸易顺差"
+    ],
+    "贸易逆差": [
+      "trade_deficit|贸易逆差"
+    ],
+    "国际收支": [
+      "balance_of_payments|国际收支"
+    ],
+    "资本流动": [
+      "capital_flow|资本流动"
+    ],
+    "经济周期": [
+      "business_cycle|经济周期"
+    ],
+    "衰退": [
+      "recession|衰退"
+    ],
+    "萧条": [
+      "depression|萧条"
+    ],
+    "繁荣": [
+      "boom|繁荣"
+    ],
+    "失业": [
+      "unemployment|失业"
+    ],
+    "弹性": [
+      "elasticity|弹性"
+    ],
+    "成本": [
+      "cost|成本"
+    ],
+    "市场结构": [
+      "market_structure|市场结构"
+    ],
+    "贸易差额": [
+      "trade_balance|贸易差额"
+    ],
+    "平均利润率": [
+      "general_rate_of_profit|一般利润率"
+    ],
+    "有效需求": [
+      "effective_demand|有效需求"
+    ],
+    "全要素生产率": [
+      "total_factor_productivity|全要素生产率"
+    ],
+    "劳动价格": [
+      "price_of_labor|劳动价格"
+    ],
+    "资产价格": [
+      "asset_price|资产价格"
+    ],
+    "产权": [
+      "property_rights|产权"
+    ],
+    "交易成本": [
+      "transaction_cost|交易成本"
+    ],
+    "路径依赖": [
+      "path_dependence|路径依赖"
+    ],
+    "制度变迁": [
+      "institutional_change|制度变迁"
+    ],
+    "包容性制度": [
+      "inclusive_institution|包容性制度"
+    ],
+    "榨取性制度": [
+      "extractive_institution|榨取性制度"
+    ],
+    "契约": [
+      "contract|契约"
+    ],
+    "有限理性": [
+      "bounded_rationality|有限理性"
+    ],
+    "机会主义": [
+      "opportunism|机会主义"
+    ],
+    "资产专用性": [
+      "asset_specificity|资产专用性"
+    ],
+    "创新": [
+      "innovation|创新"
+    ],
+    "惯例": [
+      "routine|惯例"
+    ],
+    "创造性破坏": [
+      "creative_destruction|创造性破坏"
+    ],
+    "选择环境": [
+      "selection_environment|选择环境"
+    ],
+    "技术范式": [
+      "technological_regime|技术范式"
+    ],
+    "根本不确定性": [
+      "fundamental_uncertainty|根本不确定性"
+    ],
+    "流动性偏好": [
+      "liquidity_preference|流动性偏好"
+    ],
+    "动物精神": [
+      "animal_spirits|动物精神"
+    ],
+    "明斯基时刻": [
+      "minsky_moment|明斯基时刻"
+    ],
+    "金融不稳定性": [
+      "financial_instability|金融不稳定性"
+    ],
+    "节俭悖论": [
+      "paradox_of_thrift|节俭悖论"
+    ],
+    "嵌入性": [
+      "embeddedness|嵌入性"
+    ],
+    "脱嵌": [
+      "disembeddedness|脱嵌"
+    ],
+    "双向运动": [
+      "double_movement|双向运动"
+    ],
+    "虚构商品": [
+      "fictitious_commodity|虚构商品"
+    ],
+    "市场社会": [
+      "market_society|市场社会"
+    ],
+    "社会成本": [
+      "social_cost|社会成本"
+    ],
+    "寻租": [
+      "rent_seeking|寻租"
+    ],
+    "经济人": [
+      "homo_economicus|经济人"
+    ],
+    "债务": [
+      "debt|债务"
+    ],
+    "金融": [
+      "finance|金融"
+    ],
+    "不完全契约": [
+      "incomplete_contract|不完全契约"
+    ],
+    "剩余控制权": [
+      "residual_control|剩余控制权"
+    ],
+    "要挟问题": [
+      "hold_up|要挟问题"
+    ],
+    "纵向一体化": [
+      "vertical_integration|纵向一体化"
+    ],
+    "治理结构": [
+      "governance_structure|治理结构"
+    ],
+    "企业边界": [
+      "firm_boundary|企业边界"
+    ],
+    "政治权力": [
+      "political_power|政治权力"
+    ],
+    "关键节点": [
+      "critical_juncture|关键节点"
+    ],
+    "制度漂移": [
+      "institutional_drift|制度漂移"
+    ],
+    "流动性陷阱": [
+      "liquidity_trap|流动性陷阱"
+    ],
+    "失业均衡": [
+      "underemployment_equilibrium|失业均衡"
+    ],
+    "萨伊定律": [
+      "say_law|萨伊定律"
+    ],
+    "对冲性融资": [
+      "hedge_finance|对冲性融资"
+    ],
+    "投机性融资": [
+      "speculative_finance|投机性融资"
+    ],
+    "庞氏融资": [
+      "ponzi_finance|庞氏融资"
+    ],
+    "技术轨道": [
+      "technological_trajectory|技术轨道"
+    ],
+    "锁定": [
+      "lock_in|锁定"
+    ],
+    "机会窗口": [
+      "window_of_opportunity|机会窗口"
+    ],
+    "商品化": [
+      "commodification|商品化"
+    ],
+    "社会保护": [
+      "social_protection|社会保护"
+    ],
+    "流通": [
+      "circulation|流通"
+    ],
+    "供求": [
+      "supply_demand|供求"
+    ],
+    "耕地": [
+      "cultivated_land|耕地"
+    ],
+    "熟地": [
+      "cultivated_land|耕地"
+    ],
+    "物质磨损": [
+      "material_wear|物质磨损"
+    ],
+    "货币": [
+      "money|货币",
+      "money_form|货币形式"
+    ],
+    "物": [
+      "entity|实体"
+    ],
+    "东西": [
+      "entity|实体"
+    ],
+    "导数": [
+      "derivative|导数"
+    ],
+    "级数": [
+      "series|级数"
+    ],
+    "变化率": [
+      "rate_of_change|变化率"
+    ],
+    "条件收敛": [
+      "convergence|收敛"
+    ],
+    "极限": [
+      "limit|极限",
+      "Boundary|界限"
+    ],
+    "微积分": [
+      "math_analysis|数学分析",
+      "knowledge|知识",
+      "math|数学"
+    ],
+    "微分": [
+      "differential|微分",
+      "knowledge|知识",
+      "math|数学"
+    ],
+    "积分": [
+      "integral|积分",
+      "knowledge|知识",
+      "math|数学"
+    ],
+    "连续性": [
+      "Continuity|连续性",
+      "Content|内容",
+      "event|事件"
+    ],
+    "无穷": [
+      "infinite|无穷"
+    ],
+    "趋近": [
+      "approach|趋近"
+    ],
+    "矩阵": [
+      "matrix|矩阵",
+      "math|数学",
+      "symbol|符号"
+    ],
+    "拓扑": [
+      "topology|拓扑学"
+    ],
+    "线性代数": [
+      "linear_algebra|线性代数",
+      "math|数学"
+    ],
+    "向量": [
+      "vector|向量",
+      "Quantity|数量",
+      "math|数学"
+    ],
+    "行列式": [
+      "determinant|行列式"
+    ],
+    "特征值": [
+      "eigenvalue|特征值"
+    ],
+    "秩": [
+      "rank|秩"
+    ],
+    "开集": [
+      "open_set|开集"
+    ],
+    "闭集": [
+      "closed_set|闭集"
+    ],
+    "邻域": [
+      "neighborhood|邻域"
+    ],
+    "连续映射": [
+      "continuous_map|连续映射"
+    ],
+    "紧致": [
+      "compactness|紧致性"
+    ],
+    "紧致性": [
+      "compactness|紧致性"
+    ],
+    "连通性": [
+      "connectedness|连通性"
+    ],
+    "同胚": [
+      "homeomorphism|同胚"
+    ],
+    "拓扑空间": [
+      "topological_space|拓扑空间"
+    ],
+    "数论": [
+      "number_theory|数论"
+    ],
+    "图论": [
+      "graph_theory|图论"
+    ],
+    "概率论": [
+      "probability_theory|概率论"
+    ],
+    "统计学": [
+      "statistics|统计学"
+    ],
+    "随机事件": [
+      "random_event|随机事件"
+    ],
+    "随机变量": [
+      "random_variable|随机变量"
+    ],
+    "期望值": [
+      "expected_value|期望值"
+    ],
+    "方差": [
+      "variance|方差"
+    ],
+    "正态分布": [
+      "normal_distribution|正态分布"
+    ],
+    "大数定律": [
+      "law_of_large_numbers|大数定律"
+    ],
+    "参数估计": [
+      "estimation|参数估计"
+    ],
+    "假设检验": [
+      "hypothesis_test|假设检验"
+    ],
+    "回归分析": [
+      "regression|回归分析"
+    ],
+    "同余": [
+      "congruence|同余"
+    ],
+    "最大公约数": [
+      "gcd|最大公约数"
+    ],
+    "最小公倍数": [
+      "lcm|最小公倍数"
+    ],
+    "整除性": [
+      "divisibility|整除性"
+    ],
+    "连通图": [
+      "connected_graph|连通图"
+    ],
+    "统计": [
+      "statistics|统计学",
+      "Amount|多少",
+      "calculate|计算"
+    ],
+    "概率": [
+      "probability|概率",
+      "Possibility|可能",
+      "Rate|比率"
+    ],
+    "分布": [
+      "distribution|分布",
+      "math|数学",
+      "phenomena|现象"
+    ],
+    "整除": [
+      "divides|整除",
+      "DoSum|算术"
+    ],
+    "抽样": [
+      "sampling|抽样",
+      "check|查"
+    ],
+    "集合论": [
+      "set_theory|集合论",
+      "knowledge|知识",
+      "math|数学"
+    ],
+    "集合": [
+      "set|集合",
+      "ComeTogether|集聚",
+      "assemble|聚集"
+    ],
+    "子集": [
+      "subset|子集",
+      "part|部件"
+    ],
+    "并集": [
+      "union|并集"
+    ],
+    "交集": [
+      "intersection|交集",
+      "happen|发生"
+    ],
+    "补集": [
+      "complement|补集"
+    ],
+    "空集": [
+      "empty_set|空集"
+    ],
+    "幂集": [
+      "power_set|幂集"
+    ],
+    "笛卡尔积": [
+      "cartesian_product|笛卡尔积"
+    ],
+    "集合运算": [
+      "set_operation|集合运算"
+    ],
+    "抽象代数": [
+      "abstract_algebra|抽象代数"
+    ],
+    "群": [
+      "math_group|群",
+      "group|群体"
+    ],
+    "交换群": [
+      "abelian_group|交换群"
+    ],
+    "子群": [
+      "subgroup|子群"
+    ],
+    "环": [
+      "math_ring|环",
+      "round|圆",
+      "shape|物形"
+    ],
+    "域": [
+      "math_field|域",
+      "place|地方"
+    ],
+    "同态": [
+      "homomorphism|同态"
+    ],
+    "同构": [
+      "isomorphism|同构"
+    ],
+    "回路": [
+      "cycle|环",
+      "route|道路"
+    ],
+    "度量空间": [
+      "metric_space|度量空间"
+    ],
+    "向量空间": [
+      "vector_space|向量空间",
+      "math|数学"
+    ],
+    "线性变换": [
+      "linear_transformation|线性变换"
+    ],
+    "基": [
+      "basis|基",
+      "base|根",
+      "chemical|化学物",
+      "entity|实体",
+      "important|重要"
+    ],
+    "基底": [
+      "basis|基"
+    ],
+    "维数": [
+      "dimension|维数",
+      "Dimensionality|维"
+    ],
+    "模": [
+      "math_module|模",
+      "example|实例",
+      "produce|制造",
+      "tool|用具"
+    ],
+    "理想": [
+      "math_ideal|理想",
+      "BestQuality|最佳",
+      "aspiration|意愿",
+      "willing|愿意"
+    ],
+    "置换群": [
+      "permutation_group|置换群"
+    ],
+    "条件概率": [
+      "conditional_probability|条件概率"
+    ],
+    "独立性": [
+      "independence|独立性",
+      "Independent|独立"
+    ],
+    "贝叶斯定理": [
+      "bayes_theorem|贝叶斯定理"
+    ],
+    "有向图": [
+      "directed_graph|有向图"
+    ],
+    "二分图": [
+      "bipartite_graph|二分图"
+    ],
+    "有向无环图": [
+      "dag|有向无环图"
+    ],
+    "欧拉函数": [
+      "euler_phi|欧拉函数"
+    ],
+    "费马小定理": [
+      "fermat_little|费马小定理"
+    ],
+    "同余类": [
+      "residue_class|同余类"
+    ],
+    "均值": [
+      "mean|均值"
+    ],
+    "中位数": [
+      "median|中位数"
+    ],
+    "众数": [
+      "mode_stat|众数",
+      "Quantity|数量",
+      "math|数学"
+    ],
+    "标准差": [
+      "standard_deviation|标准差"
+    ],
+    "协方差": [
+      "covariance|协方差"
+    ],
+    "相关系数": [
+      "correlation_coefficient|相关系数"
+    ],
+    "置信区间": [
+      "confidence_interval|置信区间"
+    ],
+    "p值": [
+      "p_value|p值"
+    ],
+    "极大似然": [
+      "maximum_likelihood|极大似然"
+    ],
+    "二项分布": [
+      "binomial_distribution|二项分布"
+    ],
+    "泊松分布": [
+      "poisson_distribution|泊松分布"
+    ],
+    "均匀分布": [
+      "uniform_distribution|均匀分布"
+    ],
+    "中心极限定理": [
+      "central_limit_theorem|中心极限定理"
+    ],
+    "全等": [
+      "geometric_congruence|全等",
+      "equal|相等"
+    ],
+    "相似": [
+      "geometric_similarity|相似",
+      "BeSimilar|相像"
+    ],
+    "对称性": [
+      "symmetry|对称性",
+      "symmetrical|匀称"
+    ],
+    "质因数分解": [
+      "prime_factorization|质因数分解"
+    ],
+    "算术基本定理": [
+      "fundamental_theorem_arithmetic|算术基本定理"
+    ],
+    "二次剩余": [
+      "quadratic_residue|二次剩余"
+    ],
+    "同伦": [
+      "homotopy|同伦"
+    ],
+    "同伦等价": [
+      "homotopy_equivalence|同伦等价"
+    ],
+    "基本群": [
+      "fundamental_group|基本群"
+    ],
+    "可缩": [
+      "contractible|可缩"
+    ],
+    "覆盖空间": [
+      "covering_space|覆盖空间"
+    ],
+    "立体性": [
+      "solidity|立体性"
+    ],
+    "平面": [
+      "flat_surface|平面",
+      "planar|面",
+      "image|图像"
+    ],
+    "曲面": [
+      "curved_surface|曲面",
+      "curved|弯",
+      "image|图像"
+    ],
+    "立体图形": [
+      "solid|立体图形",
+      "shape|物形"
+    ],
+    "多面体": [
+      "polyhedron|多面体",
+      "image|图像",
+      "math|数学"
+    ],
+    "棱柱": [
+      "prism|棱柱",
+      "cubic|体",
+      "shape|物形"
+    ],
+    "长方体": [
+      "cuboid|长方体",
+      "LengthLong|长",
+      "cubic|体",
+      "shape|物形"
+    ],
+    "正方体": [
+      "cube_solid|正方体",
+      "square|正方形"
+    ],
+    "立方体": [
+      "cube_solid|正方体",
+      "cubic|体",
+      "shape|物形"
+    ],
+    "棱锥": [
+      "pyramid|棱锥",
+      "pointed|尖"
+    ],
+    "四面体": [
+      "tetrahedron|四面体"
+    ],
+    "旋转体": [
+      "solid_of_revolution|旋转体"
+    ],
+    "圆柱": [
+      "cylinder|圆柱",
+      "shape|物形"
+    ],
+    "圆锥": [
+      "cone|圆锥",
+      "pointed|尖",
+      "shape|物形"
+    ],
+    "球": [
+      "sphere|球",
+      "SportTool|运动器材",
+      "compete|比赛"
+    ],
+    "幂函数": [
+      "power_function|幂函数",
+      "function|函数",
+      "math|数学"
+    ],
+    "指数函数": [
+      "exponential_function|指数函数",
+      "function|函数",
+      "math|数学"
+    ],
+    "对数函数": [
+      "logarithmic_function|对数函数",
+      "function|函数",
+      "math|数学"
+    ],
+    "三角函数": [
+      "trigonometric_function|三角函数",
+      "function|函数",
+      "math|数学"
+    ],
+    "反三角函数": [
+      "inverse_trig|反三角函数",
+      "trigonometric_function|三角函数",
+      "math|数学"
+    ],
+    "复合函数": [
+      "composite_function|复合函数",
+      "function|函数",
+      "math|数学"
+    ],
+    "初等函数": [
+      "elementary_function|初等函数",
+      "function|函数",
+      "math|数学"
+    ],
+    "幂": [
+      "power|幂"
+    ],
+    "乘幂": [
+      "exponentiation|乘方",
+      "math|数学"
+    ],
+    "立方": [
+      "cube_solid|正方体",
+      "exponentiation|乘方",
+      "cubic|体"
+    ],
+    "三次方": [
+      "exponentiation|乘方",
+      "math|数学"
+    ],
+    "指数": [
+      "exponent|指数"
+    ],
+    "切线": [
+      "tangent_line|切线",
+      "linear|线"
+    ],
+    "切线斜率": [
+      "tangent_line|切线",
+      "derivative|导数"
+    ],
+    "切线方程": [
+      "tangent_line|切线"
+    ],
+    "极值": [
+      "extremum|极值"
+    ],
+    "极值点": [
+      "extremum|极值",
+      "stationary_point|驻点"
+    ],
+    "驻点": [
+      "stationary_point|驻点"
+    ],
+    "函数值": [
+      "function_value|函数值"
+    ],
+    "定积分": [
+      "definite_integral|定积分",
+      "integral|积分"
+    ],
+    "解集": [
+      "solution_set|解集",
+      "inequality|不等式"
+    ],
+    "偏导数": [
+      "partial_derivative|偏导数",
+      "derivative|导数"
+    ],
+    "偏导": [
+      "partial_derivative|偏导数"
+    ],
+    "偏微分": [
+      "partial_derivative|偏导数"
+    ],
+    "多元函数": [
+      "multivariate_function|多元函数",
+      "function|函数"
+    ],
+    "梯度": [
+      "gradient|梯度",
+      "partial_derivative|偏导数"
+    ],
+    "大于": [
+      "inequality|不等式"
+    ],
+    "小于": [
+      "inequality|不等式"
+    ],
+    "大于等于": [
+      "inequality|不等式"
+    ],
+    "小于等于": [
+      "inequality|不等式"
+    ],
+    "方向导数": [
+      "directional_derivative|方向导数",
+      "partial_derivative|偏导数"
+    ],
+    "单位向量": [
+      "unit_vector|单位向量",
+      "vector|向量"
+    ],
+    "战国": [
+      "time|时间"
+    ],
+    "封建社会": [
+      "system|制度",
+      "group|群体"
+    ],
+    "时代": [
+      "time|时间",
+      "part|部件",
+      "lifespan|终生"
+    ],
+    "前后": [
+      "time|时间",
+      "direction|方向",
+      "location|位置",
+      "InFront|前"
+    ],
+    "封建": [
+      "politics|政",
+      "system|制度"
+    ],
+    "年": [
+      "time|时间",
+      "year|年",
+      "Unit|单位",
+      "Age|年龄"
+    ],
+    "基本": [
+      "primary|主",
+      "important|重要",
+      "FuncWord|功能词"
+    ],
+    "我们": [
+      "1stPerson|我",
+      "human|人",
+      "mass|众"
+    ],
+    "祖国": [
+      "country|国家",
+      "place|地方",
+      "ComeToWorld|问世",
+      "politics|政"
+    ],
+    "东部": [
+      "east|东",
+      "location|位置"
+    ],
+    "人口": [
+      "human|人",
+      "Amount|多少",
+      "mass|众"
+    ],
+    "世纪": [
+      "time|时间",
+      "year|年",
+      "Unit|单位"
+    ],
+    "国家": [
+      "country|国家",
+      "place|地方",
+      "politics|政"
+    ],
+    "精神": [
+      "mental|精神",
+      "Life|生命",
+      "thinking|思想",
+      "heart|心",
+      "information|信息",
+      "part|部件",
+      "sturdy|健壮",
+      "animate|生物",
+      "entity|实体",
+      "group|群体"
+    ],
+    "产生": [
+      "produce|制造",
+      "appear|出现",
+      "ResultIn|导致",
+      "reproduce|生殖",
+      "animal|兽",
+      "embryo|胚"
+    ],
+    "核心": [
+      "part|部件",
+      "heart|心",
+      "important|重要",
+      "entity|实体"
+    ],
+    "中": [
+      "middle|间",
+      "internal|内",
+      "centre|中位",
+      "location|位置",
+      "place|地方"
+    ],
+    "约": [
+      "roughly|大概",
+      "MakeAppointment|约定",
+      "agreement|条约",
+      "concise|扼要",
+      "invite|邀请",
+      "restrain|制止",
+      "thrifty|俭",
+      "DoSum|算术",
+      "method|方法",
+      "fact|事情"
+    ],
+    "紧密": [
+      "tight|紧",
+      "fast|快"
+    ],
+    "主流": [
+      "primary|主",
+      "part|部件",
+      "aspect|侧",
+      "water|水",
+      "linear|线",
+      "fact|事情"
+    ],
+    "世界": [
+      "world|世界",
+      "place|地方",
+      "part|部件",
+      "entity|实体",
+      "celestial|天体",
+      "delimit|划定"
+    ],
+    "几": [
+      "some|些",
+      "cardinal|基数",
+      "roughly|大概",
+      "almost|几乎",
+      "question|疑问",
+      "FuncWord|功能词"
+    ],
+    "有着": [
+      "own|有",
+      "cherish|心怀"
+    ],
+    "朝代": [
+      "dynasty|朝代",
+      "time|时间",
+      "past|过去"
+    ],
+    "文明": [
+      "civilization|文明"
+    ],
+    "体现": [
+      "embody|体现",
+      "mean|指代"
+    ],
+    "传统": [
+      "tradition|传统",
+      "Conventionality|正宗性",
+      "orthodox|正统",
+      "group|群体",
+      "human|人"
+    ],
+    "高峰": [
+      "peak|高峰",
+      "head|头",
+      "flourishing|兴",
+      "Circumstances|境况",
+      "part|部件",
+      "event|事件",
+      "land|陆地",
+      "space|空间"
+    ],
+    "一般": [
+      "ordinary|普通",
+      "FuncWord|功能词"
+    ],
+    "占": [
+      "occupy|占领",
+      "own|有",
+      "BeMember|隶属",
+      "guess|猜测"
+    ],
+    "种": [
+      "planting|栽植",
+      "plant|植物",
+      "Kind|类型",
+      "NounUnit|名量",
+      "Attribute|属性",
+      "part|部件",
+      "animate|生物",
+      "embryo|胚",
+      "entity|实体",
+      "event|事件",
+      "physiology|生理学",
+      "tribe|族群"
+    ],
+    "结合": [
+      "merge|合并",
+      "GetMarried|结婚",
+      "family|家庭",
+      "spouse|配偶",
+      "female|女",
+      "male|男",
+      "human|人",
+      "FuncWord|功能词"
+    ],
+    "小农经济": [
+      "economy|经济",
+      "agricultural|农",
+      "nonextensive|狭",
+      "produce|制造",
+      "affairs|事务"
+    ],
+    "自然": [
+      "natural|天然",
+      "NaturalThing|天然物",
+      "unaffected|落落大方",
+      "FuncWord|功能词"
+    ],
+    "主要": [
+      "primary|主",
+      "important|重要",
+      "FuncWord|功能词"
+    ],
+    "里": [
+      "internal|内",
+      "location|位置",
+      "part|部件",
+      "place|地方",
+      "time|时间",
+      "Distance|距离",
+      "Length|长度",
+      "ResidentialArea|居民区",
+      "Width|宽度",
+      "Unit|单位",
+      "clothing|衣物"
+    ],
+    "这": [
+      "specific|特定",
+      "present|现在"
+    ],
+    "极端": [
+      "extreme|极",
+      "biased|不公正",
+      "Contrariness|正反",
+      "entity|实体"
+    ],
+    "贫困": [
+      "poor|穷",
+      "MakeAct|使之动"
+    ],
+    "一起": [
+      "together|共同",
+      "NounUnit|名量",
+      "cardinal|基数",
+      "event|事件",
+      "fact|事情",
+      "mishap|劫难"
+    ],
+    "主导": [
+      "primary|主",
+      "guide|引导",
+      "important|重要",
+      "part|部件",
+      "entity|实体"
+    ],
+    "租种": [
+      "planting|栽植",
+      "borrow|借入"
+    ],
+    "徭役": [
+      "labor|劳动",
+      "affairs|事务"
+    ],
+    "手工业": [
+      "produce|制造",
+      "hand|手",
+      "affairs|事务",
+      "human|人",
+      "part|部件"
+    ],
+    "自给自足": [
+      "self|己",
+      "depend|依靠",
+      "alive|活着",
+      "human|人"
+    ],
+    "统治阶级": [
+      "class|阶级",
+      "community|团体",
+      "Power|势力",
+      "politics|政"
+    ],
+    "法家": [
+      "thinking|思想",
+      "knowledge|知识",
+      "school|学派"
+    ],
+    "峻法": [
+      "law|律法",
+      "regulation|规矩"
+    ],
+    "其": [
+      "it|它",
+      "3rdPerson|他",
+      "specific|特定",
+      "human|人",
+      "inanimate|无生物",
+      "mass|众"
+    ],
+    "家长制": [
+      "system|制度",
+      "Behavior|举止",
+      "fierce|暴",
+      "human|人"
+    ],
+    "突出": [
+      "emphasize|着重",
+      "important|重要",
+      "FormChange|形变",
+      "fantastic|非常好",
+      "lucid|清晰",
+      "split|破开",
+      "protruding|凸"
+    ],
+    "佛教": [
+      "religion|宗教",
+      "Buddhism|佛教",
+      "community|团体",
+      "knowledge|知识"
+    ],
+    "道教": [
+      "religion|宗教",
+      "community|团体"
+    ],
+    "服务": [
+      "serve|服务",
+      "affairs|事务",
+      "TakeCare|照料",
+      "engage|从事"
+    ],
+    "统治": [
+      "rule|统治",
+      "manage|管理"
+    ],
+    "严刑": [
+      "punish|处罚",
+      "MakeBad|加害",
+      "fierce|暴",
+      "fact|事情"
+    ],
+    "尊": [
+      "respect|敬佩",
+      "HighRank|高等",
+      "NounUnit|名量",
+      "military|军",
+      "weapon|武器"
+    ],
+    "巩固": [
+      "strengthen|加固",
+      "steady|稳固"
+    ],
+    "维系": [
+      "keep|保持",
+      "connect|连接"
+    ],
+    "稳定": [
+      "steady|稳固",
+      "stabilize|使不变",
+      "Circumstances|境况",
+      "thing|万物"
+    ],
+    "周期性": [
+      "regular|定期",
+      "Frequency|频度",
+      "interrupted|间断",
+      "event|事件"
+    ],
+    "盛世": [
+      "flourishing|兴",
+      "Circumstances|境况",
+      "time|时间",
+      "event|事件"
+    ],
+    "这种": [
+      "specific|特定",
+      "NounUnit|名量"
+    ],
+    "通常": [
+      "often|经常",
+      "FuncWord|功能词"
+    ],
+    "君主": [
+      "HeadOfState|元首",
+      "human|人",
+      "royal|皇",
+      "Occupation|职位"
+    ],
+    "教训": [
+      "experience|感受",
+      "ExpressAgainst|谴责"
+    ],
+    "日趋": [
+      "stepwise|渐进",
+      "become|成为"
+    ],
+    "矛盾": [
+      "discordant|不一致",
+      "FitNot|不适",
+      "phenomena|现象"
+    ],
+    "尖锐": [
+      "sharp|利",
+      "perceptive|深刻",
+      "profound|深奥",
+      "strong|强",
+      "shrill|尖声"
+    ],
+    "生存": [
+      "alive|活着",
+      "GoOn|继续",
+      "suffer|遭受",
+      "mishap|劫难",
+      "ill|病态"
+    ],
+    "举行": [
+      "ComeTogether|集聚",
+      "manage|管理",
+      "fact|事情"
+    ],
+    "起义": [
+      "uprise|暴动",
+      "politics|政",
+      "fact|事情"
+    ],
+    "冲击": [
+      "attack|攻打",
+      "influence|影响",
+      "beat|打",
+      "bump|撞",
+      "damage|损害",
+      "Effectivity|效果",
+      "entity|实体",
+      "military|军"
+    ],
+    "较": [
+      "CompareTo|比较",
+      "FuncWord|功能词"
+    ],
+    "日益": [
+      "stepwise|渐进",
+      "more|较"
+    ],
+    "陷于": [
+      "situated|处于",
+      "suffer|遭受"
+    ],
+    "求": [
+      "seek|寻找",
+      "request|要求"
+    ],
+    "状态": [
+      "ConditionSituation|情况",
+      "Circumstances|境况",
+      "thing|万物"
+    ],
+    "汉代": [
+      "han|汉",
+      "time|时间",
+      "dynasty|朝代"
+    ],
+    "唐代": [
+      "tang|唐",
+      "time|时间",
+      "dynasty|朝代"
+    ],
+    "清代": [
+      "qing|清",
+      "time|时间",
+      "dynasty|朝代"
+    ],
+    "盛世之治": [
+      "flourishing|兴",
+      "Circumstances|境况"
+    ],
+    "文景之治": [
+      "flourishing|兴",
+      "han|汉"
+    ],
+    "贞观之治": [
+      "flourishing|兴",
+      "tang|唐"
+    ],
+    "开元盛世": [
+      "flourishing|兴",
+      "tang|唐"
+    ],
+    "康乾盛世": [
+      "flourishing|兴",
+      "qing|清"
+    ],
+    "轻徭薄赋": [
+      "reduce|减少",
+      "levy|征收",
+      "labor|劳动"
+    ],
+    "中期": [
+      "time|时间",
+      "part|部件"
+    ],
+    "物质文明": [
+      "physical|物质",
+      "mental|精神"
+    ],
+    "领先地位": [
+      "Status|身分",
+      "surpass|强过",
+      "result|结果"
+    ],
+    "禹": [
+      "human|人",
+      "surname|姓"
+    ],
+    "多民族国家": [
+      "country|国家",
+      "place|地方",
+      "politics|政",
+      "community|团体"
+    ],
+    "间": [
+      "middle|间",
+      "InBetween|之间",
+      "location|位置",
+      "NounUnit|名量",
+      "room|房间",
+      "time|时间",
+      "InstitutePlace|场所",
+      "TimeLength|久暂",
+      "house|房屋",
+      "sparse|疏",
+      "agricultural|农",
+      "education|教育",
+      "medical|医",
+      "PickOut|拔出",
+      "AlterMeasurement|变量度"
+    ],
+    "对": [
+      "FuncWord|功能词",
+      "facing|朝向",
+      "treat|对待",
+      "reply|答",
+      "EachOther|相互",
+      "correct|正确",
+      "fit|适合",
+      "add|增加",
+      "adjust|调整",
+      "check|查",
+      "fill|填入",
+      "human|人",
+      "inanimate|无生物",
+      "NounUnit|名量",
+      "DirectioningValue|方向特性值"
+    ],
+    "贡献": [
+      "contribution|贡献",
+      "result|结果",
+      "donate|捐"
+    ],
+    "中华大地": [
+      "land|土地",
+      "China|中国"
+    ],
+    "下半叶": [
+      "time|时间",
+      "part|部件"
+    ],
+    "后期": [
+      "time|时间",
+      "part|部件"
+    ],
+    "末世": [
+      "time|时间",
+      "decline|衰败"
+    ],
+    "鼎盛时期": [
+      "time|时间",
+      "flourishing|兴"
+    ],
+    "经济上": [
+      "economy|经济"
+    ],
+    "集中": [
+      "gather|聚集",
+      "PayAttention|注意"
+    ],
+    "集中于": [
+      "gather|聚集",
+      "PayAttention|注意"
+    ],
+    "万顷": [
+      "Unit|单位",
+      "Area|面积"
+    ],
+    "顷": [
+      "Unit|单位",
+      "Area|面积"
+    ],
+    "官田": [
+      "land|土地",
+      "government|政府"
+    ],
+    "民田": [
+      "land|土地",
+      "human|人"
+    ],
+    "田": [
+      "land|土地",
+      "land|陆地"
+    ],
+    "之家": [
+      "family|家庭"
+    ],
+    "倾": [
+      "overwhelm|压倒",
+      "CausePartMove|部件他移"
+    ],
+    "口": [
+      "port|港口",
+      "Age|年龄",
+      "NounUnit|名量"
+    ],
+    "通商": [
+      "commerce|商业",
+      "associate|交往"
+    ],
+    "西方": [
+      "West|西方",
+      "place|地方",
+      "RelatingToCountry|与特定国家相关"
+    ],
+    "拥有大量": [
+      "many|多",
+      "own|有"
+    ],
+    "下海": [
+      "sail|航行",
+      "LeaveFor|前往"
+    ],
+    "片帆": [
+      "boat|船",
+      "part|部件"
+    ],
+    "海禁": [
+      "regulation|规矩",
+      "fact|事情"
+    ],
+    "凋敝": [
+      "miserable|悲惨",
+      "poor|穷"
+    ],
+    "衰": [
+      "decline|衰败"
+    ],
+    "多": [
+      "many|多",
+      "BecomeMore|增多",
+      "NounUnit|名量"
+    ],
+    "准": [
+      "allow|允许",
+      "FuncWord|功能词",
+      "accurate|准"
+    ],
+    "一口": [
+      "port|港口",
+      "NounUnit|名量"
+    ],
+    "大量": [
+      "many|多",
+      "generous|慷"
+    ],
+    "相": [
+      "EachOther|相互",
+      "Appearance|外观",
+      "appearance|外表"
+    ],
+    "劳动生产率": [
+      "productivity|生产力"
+    ],
+    "劳动生产力": [
+      "productivity|生产力"
+    ],
+    "洋纱": [
+      "material|材料",
+      "clothing|衣物",
+      "linear|线"
+    ],
+    "洋布": [
+      "cloth|布",
+      "material|材料"
+    ],
+    "手工业者": [
+      "human|人",
+      "industrial|工",
+      "produce|制造"
+    ],
+    "入海口": [
+      "facilities|设施",
+      "place|地方",
+      "BeNear|靠近"
+    ],
+    "掠走": [
+      "rob|抢",
+      "Take|拿"
+    ],
+    "一句话": [
+      "text|语文",
+      "expression|词语"
+    ],
+    "正因为": [
+      "FuncWord|功能词",
+      "cause|原因"
+    ],
+    "半封建社会": [
+      "system|制度",
+      "group|群体"
+    ],
+    "半殖民地半封建社会": [
+      "system|制度",
+      "group|群体"
+    ],
+    "坚船利炮": [
+      "ship|船",
+      "weapon|武器",
+      "strong|强"
+    ],
+    "御敌之策": [
+      "method|方法",
+      "defend|保卫"
+    ],
+    "银贵钱贱": [
+      "economy|经济",
+      "money|货币"
+    ],
+    "对华": [
+      "FuncWord|功能词",
+      "China|中国"
+    ],
+    "运入": [
+      "transport|运送"
+    ],
+    "中越": [
+      "China|中国",
+      "place|地方"
+    ],
+    "司法": [
+      "law|律法"
+    ],
+    "空前": [
+      "GreaterThanNormal|高于正常"
+    ],
+    "割据": [
+      "Power|势力",
+      "manage|管理"
+    ],
+    "东方": [
+      "place|地方",
+      "RelatingToCountry|与特定国家相关"
+    ],
+    "官僚资本": [
+      "capital|资本",
+      "official|官"
+    ],
+    "有": [
+      "own|有"
+    ],
+    "后": [
+      "time|时间"
+    ],
+    "初": [
+      "first|首次"
+    ],
+    "中叶": [
+      "middle|间"
+    ],
+    "大": [
+      "GreaterThanNormal|高于正常"
+    ],
+    "资本主义经济": [
+      "economy|经济"
+    ],
+    "得到": [
+      "obtain|得到"
+    ],
+    "工业": [
+      "industrial|工"
+    ],
+    "中心": [
+      "centre|中位"
+    ],
+    "主要工业": [
+      "industrial|工"
+    ],
+    "它": [
+      "it|它"
+    ],
+    "生产方式": [
+      "produce|制造"
+    ],
+    "演": [
+      "change|变"
+    ],
+    "列强": [
+      "country|国家"
+    ],
+    "美洲": [
+      "America|美洲"
+    ],
+    "压迫": [
+      "restrain|制止"
+    ],
+    "自己": [
+      "self|己"
+    ],
+    "场": [
+      "NounUnit|名量"
+    ],
+    "侵略战争": [
+      "fact|事情"
+    ],
+    "独立国": [
+      "country|国家"
+    ],
+    "独立国家": [
+      "country|国家"
+    ],
+    "打开": [
+      "open|打开"
+    ],
+    "门户": [
+      "location|位置"
+    ],
+    "农业": [
+      "agricultural|农"
+    ],
+    "分离": [
+      "separate|分离"
+    ],
+    "基础": [
+      "part|部件"
+    ],
+    "获取": [
+      "obtain|得到"
+    ],
+    "轻工业": [
+      "industrial|工"
+    ],
+    "重工业": [
+      "industrial|工"
+    ],
+    "社会经济": [
+      "economy|经济"
+    ],
+    "支配": [
+      "control|控制"
+    ],
+    "依然": [
+      "constant|恒定"
+    ],
+    "内部": [
+      "location|位置"
+    ],
+    "两": [
+      "cardinal|基数"
+    ],
+    "技术": [
+      "knowledge|知识"
+    ],
+    "担心": [
+      "worried|着急"
+    ],
+    "斗争": [
+      "fight|争斗"
+    ],
+    "领导": [
+      "guide|引导"
+    ],
+    "指挥": [
+      "order|命令"
+    ],
+    "到": [
+      "arrive|到达"
+    ],
+    "防": [
+      "defend|防守"
+    ],
+    "月": [
+      "Unit|单位"
+    ],
+    "边境": [
+      "edge|边"
+    ],
+    "大败": [
+      "defeat|战胜"
+    ],
+    "大捷": [
+      "win|获胜"
+    ],
+    "战": [
+      "fight|争斗"
+    ],
+    "新约": [
+      "agreement|条约"
+    ],
+    "最终": [
+      "last|最后"
+    ],
+    "败": [
+      "defeated|输掉"
+    ],
+    "胜": [
+      "defeat|战胜"
+    ],
+    "告": [
+      "announce|发表"
+    ],
+    "强国": [
+      "country|国家"
+    ],
+    "根子": [
+      "base|根"
+    ],
+    "武器": [
+      "weapon|武器"
+    ],
+    "错误": [
+      "wrong|误"
+    ],
+    "乘方": [
+      "exponentiation|乘方"
+    ],
+    "对数": [
+      "logarithm|对数"
+    ],
+    "分子": [
+      "molecule|分子",
+      "numerator|分子"
+    ]
+  },
+  "meta": {
+    "count": 700
+  }
+}

@@ -1,0 +1,569 @@
+{
+  "block": "causation",
+  "kind": "causation",
+  "note": "因果与来源 —— 谁产生谁。架构总纲第 3 类关系，之前一直空着。\n\n为什么不能塞进组成和创造：组成是「由什么拼成」，创造是「谁做出来」，都是静态的；\n因果是「什么导致什么」，有方向、有时间先后、可以推。商品由劳动创造是创造，\n剩余价值由剩余劳动产生是因果 —— 前者的产物是物，后者的产物是量。\n\nrel 三种：\n  produces   产生 —— 劳动力产生剩余劳动\n  determines 决定 —— 社会必要劳动时间决定价值量\n  limits     压低/限制 —— 产业后备军压低工资\n\n只放书里明确说过、我能指出出处的因果。模糊的「影响」一律不建 ——\n建了就等于给推理开了一条没有依据的路。",
+  "links": [
+    {
+      "from": "abstract_labor|抽象劳动",
+      "to": "value|价值",
+      "rel": "produces",
+      "why": "劳动二重性的一面。抛开具体形式，都是人的脑力体力耗费，形成价值。"
+    },
+    {
+      "from": "concrete_labor|具体劳动",
+      "to": "use_value|使用价值",
+      "rel": "produces",
+      "why": "劳动二重性的另一面。缝衣服、打铁各有形式，创造使用价值。"
+    },
+    {
+      "from": "labor_power|劳动力",
+      "to": "surplus_labor|剩余劳动",
+      "rel": "produces",
+      "why": "劳动力的使用就是劳动。超过必要劳动时间的那部分就是剩余劳动。"
+    },
+    {
+      "from": "surplus_labor|剩余劳动",
+      "to": "surplus_value|剩余价值",
+      "rel": "produces",
+      "why": "剩余价值是剩余劳动的凝结。不是交换来的，是生产出来的。"
+    },
+    {
+      "from": "labor|劳动",
+      "to": "value|价值",
+      "rel": "produces",
+      "why": "价值实体就是劳动。这句话是《资本论》第一卷的起点。"
+    },
+    {
+      "from": "socially_necessary_labor_time|社会必要劳动时间",
+      "to": "magnitude_of_value|价值量",
+      "rel": "determines",
+      "why": "价值量由社会必要劳动时间决定，不由个别劳动时间决定 —— 这是价值规律的核心。"
+    },
+    {
+      "from": "means_of_production|生产资料",
+      "to": "constant_capital|不变资本",
+      "rel": "produces",
+      "why": "生产资料在资本主义生产里采取不变资本的形式。价值只是转移，不增殖。"
+    },
+    {
+      "from": "labor_power|劳动力",
+      "to": "variable_capital|可变资本",
+      "rel": "produces",
+      "why": "劳动力采取可变资本的形式。它是唯一能带来价值增殖的部分。"
+    },
+    {
+      "from": "surplus_value|剩余价值",
+      "to": "capital|资本",
+      "rel": "produces",
+      "why": "剩余价值资本化就是资本积累。赚钱不是为了花，是为了再赚。"
+    },
+    {
+      "from": "working_day|工作日",
+      "to": "absolute_surplus_value|绝对剩余价值",
+      "rel": "produces",
+      "why": "延长工作日就延长剩余劳动时间，这是绝对剩余价值的生产方式。"
+    },
+    {
+      "from": "productivity|生产力",
+      "to": "relative_surplus_value|相对剩余价值",
+      "rel": "produces",
+      "why": "生产力提高让必要劳动时间缩短，剩余劳动时间相对延长。"
+    },
+    {
+      "from": "organic_composition|资本有机构成",
+      "to": "tendency_of_rate_of_profit_to_fall|利润率趋向下降的规律",
+      "rel": "produces",
+      "why": "c:v 提高，可变资本占比下降，剩余价值相对减少，利润率长期趋降。"
+    },
+    {
+      "from": "accumulation|资本积累",
+      "to": "relative_surplus_population|相对过剩人口",
+      "rel": "produces",
+      "why": "积累伴随有机构成提高，同一笔资本需要的劳动力减少，多出来的人成为产业后备军。"
+    },
+    {
+      "from": "relative_surplus_population|相对过剩人口",
+      "to": "wage|工资",
+      "rel": "limits",
+      "why": "产业后备军是压低工资的杠杆。这是马克思对工资水平的基本解释 —— 不由道德决定，由后备军的规模决定。"
+    },
+    {
+      "from": "credit|信用",
+      "to": "economic_crisis|经济危机",
+      "rel": "produces",
+      "why": "信用让生产突破自有资本的限制，同时把危机的可能放大成现实。"
+    },
+    {
+      "from": "capital|资本",
+      "to": "overproduction|生产过剩",
+      "rel": "produces",
+      "why": "资本增殖没有上限，生产有无限扩大的趋势；但工人有支付能力的需求被工资限住。一边无限扩、一边有限，缺口就是过剩。"
+    },
+    {
+      "from": "overproduction|生产过剩",
+      "to": "economic_crisis|经济危机",
+      "rel": "produces",
+      "why": "过剩积累到一定程度，以危机形式强制恢复比例。危机不是生产的失败，是比例失衡的强制清算。"
+    },
+    {
+      "from": "externality|外部性",
+      "to": "deadweight_loss|无谓损失",
+      "rel": "produces",
+      "why": "外部性让私人成本和社会成本脱钩，产量偏离最优，多出来的或少掉的那部分就是无谓损失。"
+    },
+    {
+      "from": "monopoly|垄断",
+      "to": "deadweight_loss|无谓损失",
+      "rel": "produces",
+      "why": "垄断者按边际收益等于边际成本定价，价格高于边际成本，一些本来买得起的人买不到 —— 这部分交易消失了。"
+    },
+    {
+      "from": "public_good|公共物品",
+      "to": "free_rider|搭便车",
+      "rel": "produces",
+      "why": "不能排他，谁都能用，于是谁都不想付钱。"
+    },
+    {
+      "from": "common_resource|共有资源",
+      "to": "tragedy_of_the_commons|公地悲剧",
+      "rel": "produces",
+      "why": "不能排他但有竞争性，谁多用谁多得，成本大家摊 —— 结果过度使用。"
+    },
+    {
+      "from": "information_asymmetry|信息不对称",
+      "to": "adverse_selection|逆向选择",
+      "rel": "produces",
+      "why": "买方分不清好坏，只肯出中间价，好货退出，市场萎缩。"
+    },
+    {
+      "from": "money_supply|货币供给",
+      "to": "inflation|通货膨胀",
+      "rel": "produces",
+      "why": "货币数量论：长期看货币量决定物价水平。钱多了，东西还是那些东西，价格就得涨。"
+    },
+    {
+      "from": "fiscal_policy|财政政策",
+      "to": "gdp|国内生产总值",
+      "rel": "produces",
+      "why": "政府增加购买直接计入 GDP；减税增加可支配收入，带动消费，再通过乘数放大。"
+    },
+    {
+      "from": "monetary_policy|货币政策",
+      "to": "rate_of_interest|利息率",
+      "rel": "determines",
+      "why": "央行调节货币供给，通过流动性效应影响利率 —— 这是货币政策传导的第一环。"
+    },
+    {
+      "from": "rate_of_interest|利息率",
+      "to": "investment|投资",
+      "rel": "limits",
+      "why": "利率是投资的机会成本。利率高，项目算不过账，投资就少。"
+    },
+    {
+      "from": "inflation|通货膨胀",
+      "to": "unemployment_rate|失业率",
+      "rel": "limits",
+      "why": "短期菲利普斯曲线：通胀高时失业低。这是短期的取舍，长期不成立 —— 预期调整后就回到自然失业率。"
+    },
+    {
+      "from": "productivity_growth|生产率增长",
+      "to": "economic_growth_rate|经济增长",
+      "rel": "produces",
+      "why": "长期增长的唯一来源。靠多投入要素有上限，靠提高效率没有。"
+    },
+    {
+      "from": "saving|储蓄",
+      "to": "investment|投资",
+      "rel": "produces",
+      "why": "储蓄是可贷资金的来源。不储蓄，就没有资金买机器。"
+    },
+    {
+      "from": "government_purchase|政府购买",
+      "to": "crowding_out|挤出效应",
+      "rel": "produces",
+      "why": "政府借钱花，推高利率，把私人投资挤走一部分。"
+    },
+    {
+      "from": "budget_deficit|预算赤字",
+      "to": "government_debt|政府债务",
+      "rel": "produces",
+      "why": "赤字逐年累积成债务。"
+    },
+    {
+      "from": "demand_shock|需求冲击",
+      "to": "business_cycle|经济周期",
+      "rel": "produces",
+      "why": "需求突然变动，短期产出和就业跟着波动 —— 这是周期的直接触发。"
+    },
+    {
+      "from": "trade_deficit|贸易逆差",
+      "to": "capital_flow|资本流动",
+      "rel": "produces",
+      "why": "逆差要有资本流入来补 —— 经常账户和资本账户是一枚硬币的两面。"
+    },
+    {
+      "from": "rate_of_interest|利息率",
+      "to": "interest|利息",
+      "rel": "determines",
+      "why": "利息等于本金乘利率。利率是价格，利息是这笔价格下的金额。"
+    },
+    {
+      "from": "opportunity_cost|机会成本",
+      "to": "tradeoff|权衡取舍",
+      "rel": "produces",
+      "why": "有取舍才有机会成本 —— 机会成本是取舍的度量。"
+    },
+    {
+      "from": "investment|投资",
+      "to": "economic_growth_rate|经济增长",
+      "rel": "produces",
+      "why": "投资形成新的机器、厂房、道路 —— 明天的产能来自今天的投资。"
+    },
+    {
+      "from": "capital_deepening|资本深化",
+      "to": "economic_growth_rate|经济增长",
+      "rel": "produces",
+      "why": "每个工人配的资本多了，人均产出就上去。但有边际报酬递减，不能一直靠这个。"
+    },
+    {
+      "from": "technological_progress|技术进步",
+      "to": "economic_growth_rate|经济增长",
+      "rel": "produces",
+      "why": "索洛模型里长期人均增长的唯一来源。资本会递减，技术不会。"
+    },
+    {
+      "from": "human_capital|人力资本",
+      "to": "productivity_growth|生产率增长",
+      "rel": "produces",
+      "why": "人的技能是生产率的一部分 —— 同样的机器，会开的人和不会开的人产出差很远。"
+    },
+    {
+      "from": "fundamental_uncertainty|根本不确定性",
+      "to": "liquidity_preference|流动性偏好",
+      "rel": "produces"
+    },
+    {
+      "from": "liquidity_preference|流动性偏好",
+      "to": "rate_of_interest|利息率",
+      "rel": "determines"
+    },
+    {
+      "from": "animal_spirits|动物精神",
+      "to": "investment|投资",
+      "rel": "determines"
+    },
+    {
+      "from": "financial_instability|金融不稳定性",
+      "to": "economic_crisis|经济危机",
+      "rel": "produces"
+    },
+    {
+      "from": "paradox_of_thrift|节俭悖论",
+      "to": "effective_demand|有效需求",
+      "rel": "limits"
+    },
+    {
+      "from": "bounded_rationality|有限理性",
+      "to": "transaction_cost|交易成本",
+      "rel": "produces"
+    },
+    {
+      "from": "opportunism|机会主义",
+      "to": "transaction_cost|交易成本",
+      "rel": "produces"
+    },
+    {
+      "from": "asset_specificity|资产专用性",
+      "to": "transaction_cost|交易成本",
+      "rel": "produces"
+    },
+    {
+      "from": "transaction_cost|交易成本",
+      "to": "institution|制度",
+      "rel": "produces"
+    },
+    {
+      "from": "transaction_cost|交易成本",
+      "to": "market|市场",
+      "rel": "limits"
+    },
+    {
+      "from": "path_dependence|路径依赖",
+      "to": "institutional_change|制度变迁",
+      "rel": "limits"
+    },
+    {
+      "from": "rent_seeking|寻租",
+      "to": "social_cost|社会成本",
+      "rel": "produces"
+    },
+    {
+      "from": "innovation|创新",
+      "to": "creative_destruction|创造性破坏",
+      "rel": "produces"
+    },
+    {
+      "from": "creative_destruction|创造性破坏",
+      "to": "unemployment|失业",
+      "rel": "produces"
+    },
+    {
+      "from": "technological_regime|技术范式",
+      "to": "innovation|创新",
+      "rel": "limits"
+    },
+    {
+      "from": "selection_environment|选择环境",
+      "to": "routine|惯例",
+      "rel": "determines"
+    },
+    {
+      "from": "market_society|市场社会",
+      "to": "disembeddedness|脱嵌",
+      "rel": "produces"
+    },
+    {
+      "from": "fictitious_commodity|虚构商品",
+      "to": "disembeddedness|脱嵌",
+      "rel": "produces"
+    },
+    {
+      "from": "disembeddedness|脱嵌",
+      "to": "double_movement|双向运动",
+      "rel": "produces"
+    },
+    {
+      "from": "double_movement|双向运动",
+      "to": "institution|制度",
+      "rel": "produces"
+    },
+    {
+      "from": "bounded_rationality|有限理性",
+      "to": "incomplete_contract|不完全契约",
+      "rel": "produces"
+    },
+    {
+      "from": "incomplete_contract|不完全契约",
+      "to": "residual_control|剩余控制权",
+      "rel": "produces"
+    },
+    {
+      "from": "opportunism|机会主义",
+      "to": "hold_up|要挟问题",
+      "rel": "produces"
+    },
+    {
+      "from": "asset_specificity|资产专用性",
+      "to": "hold_up|要挟问题",
+      "rel": "produces"
+    },
+    {
+      "from": "hold_up|要挟问题",
+      "to": "vertical_integration|纵向一体化",
+      "rel": "produces"
+    },
+    {
+      "from": "transaction_cost|交易成本",
+      "to": "firm_boundary|企业边界",
+      "rel": "determines"
+    },
+    {
+      "from": "asset_specificity|资产专用性",
+      "to": "governance_structure|治理结构",
+      "rel": "determines"
+    },
+    {
+      "from": "political_power|政治权力",
+      "to": "extractive_institution|榨取性制度",
+      "rel": "produces"
+    },
+    {
+      "from": "political_power|政治权力",
+      "to": "inclusive_institution|包容性制度",
+      "rel": "produces"
+    },
+    {
+      "from": "critical_juncture|关键节点",
+      "to": "institutional_change|制度变迁",
+      "rel": "produces"
+    },
+    {
+      "from": "extractive_institution|榨取性制度",
+      "to": "innovation|创新",
+      "rel": "limits"
+    },
+    {
+      "from": "institutional_drift|制度漂移",
+      "to": "institutional_change|制度变迁",
+      "rel": "produces"
+    },
+    {
+      "from": "liquidity_preference|流动性偏好",
+      "to": "liquidity_trap|流动性陷阱",
+      "rel": "produces"
+    },
+    {
+      "from": "liquidity_trap|流动性陷阱",
+      "to": "monetary_policy|货币政策",
+      "rel": "limits"
+    },
+    {
+      "from": "effective_demand|有效需求",
+      "to": "underemployment_equilibrium|失业均衡",
+      "rel": "produces"
+    },
+    {
+      "from": "hedge_finance|对冲性融资",
+      "to": "speculative_finance|投机性融资",
+      "rel": "produces"
+    },
+    {
+      "from": "speculative_finance|投机性融资",
+      "to": "ponzi_finance|庞氏融资",
+      "rel": "produces"
+    },
+    {
+      "from": "ponzi_finance|庞氏融资",
+      "to": "minsky_moment|明斯基时刻",
+      "rel": "produces"
+    },
+    {
+      "from": "minsky_moment|明斯基时刻",
+      "to": "economic_crisis|经济危机",
+      "rel": "produces"
+    },
+    {
+      "from": "technological_regime|技术范式",
+      "to": "technological_trajectory|技术轨道",
+      "rel": "produces"
+    },
+    {
+      "from": "technological_trajectory|技术轨道",
+      "to": "lock_in|锁定",
+      "rel": "produces"
+    },
+    {
+      "from": "lock_in|锁定",
+      "to": "window_of_opportunity|机会窗口",
+      "rel": "limits"
+    },
+    {
+      "from": "window_of_opportunity|机会窗口",
+      "to": "innovation|创新",
+      "rel": "produces"
+    },
+    {
+      "from": "commodification|商品化",
+      "to": "disembeddedness|脱嵌",
+      "rel": "produces"
+    },
+    {
+      "from": "disembeddedness|脱嵌",
+      "to": "social_protection|社会保护",
+      "rel": "produces"
+    },
+    {
+      "from": "social_protection|社会保护",
+      "to": "double_movement|双向运动",
+      "rel": "produces"
+    },
+    {
+      "from": "landed_property|土地所有权",
+      "to": "price|价格",
+      "rel": "determines",
+      "why": "所有权本身能卖 —— 这是土地有价格最底层的理由，跟土地含不含劳动无关。没开垦的荒地也能卖，卖的不是土，是「这块地归谁」。所有权是历史和政治的产物：先占、封授、圈地、国家登记，没有一样是劳动。所以它的买卖是权力的商品化，不是纯粹的经济活动 —— 用价值论去追这笔钱，追不到劳动，只能追到权力。马克思把土地价格解释成地租的资本化，那是对已开发地的算法；未开发地的价格没有地租可资本化，只能落回所有权本身。"
+    },
+    {
+      "from": "power|权力",
+      "to": "landed_property|土地所有权",
+      "rel": "produces",
+      "why": "所有权不是从劳动里长出来的，是从权力里长出来的。先占、封授、圈地、国家登记 —— 四样都是权力的行使，没有一样是劳动。所以土地所有权往上追，追到的不是价值，是权力。这也是为什么没开垦的荒地照样能卖：卖的是权力给出的那张凭证。"
+    },
+    {
+      "from": "money_capital|货币资本",
+      "to": "productive_capital|生产资本",
+      "rel": "converts",
+      "why": "第一阶段，购买。用货币买生产资料和劳动力，货币资本转化为生产资本。"
+    },
+    {
+      "from": "productive_capital|生产资本",
+      "to": "commodity_capital|商品资本",
+      "rel": "converts",
+      "why": "第二阶段，生产。生产资料和劳动力结合，生产出包含剩余价值的商品，生产资本转化为商品资本。"
+    },
+    {
+      "from": "commodity_capital|商品资本",
+      "to": "money_capital|货币资本",
+      "rel": "converts",
+      "why": "第三阶段，售卖。商品卖出去换成货币，商品资本又回到货币资本 —— 但不是原来那笔，是变大了的那笔。这就是它回到起点的原因，也是它不停的原因。"
+    },
+    {
+      "from": "productivity|生产力",
+      "to": "magnitude_of_value|价值量",
+      "rel": "limits",
+      "why": "劳动生产力越高，生产一种物品的必要劳动时间越少，凝结在其中的劳动量越小，价值就越小 —— 价值量与劳动生产力成反比。反过来说，生产力越低，必要劳动时间越多，价值越大。（《资本论》第一卷第一章：价值量与实现在商品中的劳动的量成正比，与这一劳动的生产力成反比）"
+    },
+    {
+      "from": "productivity|生产力",
+      "to": "socially_necessary_labor_time|社会必要劳动时间",
+      "rel": "limits",
+      "why": "劳动生产力提高，生产同一物品的必要劳动时间缩短。这是上一句「生产力提高让必要劳动时间缩短」的另一半 —— 那条只说它延长了剩余劳动时间，没说它同时压低了必要劳动时间，两头都得有。"
+    },
+    {
+      "from": "landed_property|土地所有权",
+      "to": "ground_rent|地租",
+      "rel": "produces",
+      "why": "地租是土地所有权的经济实现形式 —— 土地所有者凭垄断土地收取地租。没有土地所有权，就没有人凭它收钱。（《资本论》第三卷地租篇） 但光有所有权收不到租 —— 得先有剩余价值可截。所有权是那道门，剩余价值是流过去的水，两样都在才有地租。",
+      "requires": [
+        "surplus_value|剩余价值"
+      ]
+    },
+    {
+      "from": "landed_property|土地所有权",
+      "to": "absolute_rent|绝对地租",
+      "rel": "produces",
+      "why": "绝对地租来自土地私有权的垄断本身 —— 哪怕最劣等地也要交，因为不交就租不到地。它不来自土地差异，来自所有权这一道门。这和级差地租的来源要分开：那个来自地块之间的差异。"
+    },
+    {
+      "from": "land|土地",
+      "to": "differential_rent|级差地租",
+      "rel": "produces",
+      "why": "土地的肥力和位置有差别，等量资本投在不同地块上产量不同。优等地多出来的那部分超额利润，被土地所有者拿走，就是级差地租。来源是土地本身的差别，不是所有权。"
+    },
+    {
+      "from": "money|货币",
+      "to": "price|价格",
+      "rel": "produces",
+      "why": "价格是商品价值的货币表现（《资本论》第一卷）。货币作为价值尺度，把价值表现为价格；没有一般等价物，价值只能拿另一种商品相对表现，形不成价格。"
+    }
+  ],
+  "aliases": {
+    "productivity|生产力": [
+      "劳动生产率",
+      "劳动生产力",
+      "生产率"
+    ],
+    "magnitude_of_value|价值量": [
+      "商品价值",
+      "单位商品价值"
+    ],
+    "ground_rent|地租": [
+      "地租",
+      "租金"
+    ],
+    "landed_property|土地所有权": [
+      "土地私有",
+      "土地私有制",
+      "土地私有权",
+      "土地所有权",
+      "土地所有者"
+    ]
+  },
+  "equivalent": [
+    [
+      "worker|工人",
+      "employee|员工"
+    ]
+  ],
+  "equivalent_note": "同一件事的两种叫法 —— 反事实计算时必须合并成一个来源。不合并的话，「如果工人不劳动，剩余价值还存在吗」会顺着员工那条路答「还在」，可工人和员工在马克思框架里是同一个经济位置，一个阶级分析的叫法、一个组织成员的叫法，断一个等于断全部。这条关系不是等价类（不是 A=B 那种逻辑等价），是「同一个位置的不同称呼」——所以单独一张表，不混进 correspondence 的 contested。"
+}

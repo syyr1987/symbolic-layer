@@ -1,0 +1,713 @@
+{
+  "block": "math_lineage",
+  "kind": "lineage",
+  "note": "数学分科的史实谱系。causation.json 里的 produces 是逻辑因果（砍掉它，结果就不成立）；这里 spawns 是历史催生（这事催生了那事，但那东西不依赖这事才存在）。两种关系必须分开，混用会让反事实推理胡说 —— 问「没有第五公设之争，非欧几何还存在吗」，答案是不能这么问，非欧几何作为数学对象不依赖谁先想到它。所以 spawns 不进 chain.js 的 SRC 集合，只用于溯源叙述。\n\nspawns 与 reshapes 也必须分开：\n  spawns  = 催生，B 是新东西，A 不在 B 就没有来路。\n  reshapes = 重塑，B 本来就在，A 出现后 B 被重写，但 B 的来路不经过 A。\n数学史的常态就是「学科 → 内部危机 → 新方法 → 反过来重写这门学科」，那是环。\n把重塑当催生来建，图必然有环；分开建，环就消失了，而且语义更准 ——\n拓扑学重塑了数学分析，可数学分析不是拓扑学生的。",
+  "nodes": {
+    "geometry|几何": {
+      "cn": "几何",
+      "kind": "branch",
+      "note": "欧几里得《几何原本》公理演绎体系的源头，埃及测地术与希腊演绎传统合流"
+    },
+    "algebra|代数": {
+      "cn": "代数",
+      "kind": "branch",
+      "note": "从解方程与算术运算规则抽象而来，花拉子米《代数学》得名"
+    },
+    "math_analysis|数学分析": {
+      "cn": "数学分析",
+      "kind": "branch",
+      "note": "微积分在严格化之后的系统形态，以极限为基石"
+    },
+    "number_theory|数论": {
+      "cn": "数论",
+      "kind": "branch",
+      "note": "研究整数性质，《几何原本》第七至九卷与丢番图《算术》为源"
+    },
+    "probability_theory|概率论": {
+      "cn": "概率论",
+      "kind": "branch",
+      "note": "从赌博中的机会问题起家，帕斯卡与费马 1654 年通信为标志"
+    },
+    "statistics|统计学": {
+      "cn": "统计学",
+      "kind": "branch",
+      "note": "从天文观测误差与国情普查数据处理中独立出来"
+    },
+    "topology|拓扑学": {
+      "cn": "拓扑学",
+      "kind": "branch",
+      "note": "研究连续变形下不变的性质，庞加莱 1895《位置分析》系统化"
+    },
+    "set_theory|集合论": {
+      "cn": "集合论",
+      "kind": "branch",
+      "note": "康托尔 1874 年建立，研究无穷集与基数"
+    },
+    "abstract_algebra|抽象代数": {
+      "cn": "抽象代数",
+      "kind": "branch",
+      "note": "以群环域等代数结构为对象，20 世纪初成型"
+    },
+    "linear_algebra|线性代数": {
+      "cn": "线性代数",
+      "kind": "branch",
+      "note": "从解线性方程组出发，经行列式、矩阵到向量空间的抽象"
+    },
+    "logic|逻辑": {
+      "cn": "逻辑",
+      "kind": "branch",
+      "note": "从亚里士多德三段论到弗雷格、罗素的一阶逻辑"
+    },
+    "hist_fifth_postulate|第五公设之争": {
+      "cn": "第五公设之争",
+      "kind": "problem",
+      "note": "欧几里得第五公设表述冗长，两千余年间不断有人试图由其余公设推出它，萨凯里、兰伯特等人的归谬尝试反推出了非欧几何的定理"
+    },
+    "hist_non_euclidean|非欧几何": {
+      "cn": "非欧几何",
+      "kind": "event",
+      "note": "罗巴切夫斯基 1829、鲍耶 1832 独立发表，高斯早有所得未刊；否定平行公设而得到自洽体系"
+    },
+    "hist_riemann_geometry|黎曼几何": {
+      "cn": "黎曼几何",
+      "kind": "event",
+      "note": "黎曼 1854 年就职演讲《论几何学基础的假设》，以度量张量刻画弯曲空间，非欧几何成为常曲率特例"
+    },
+    "hist_riemann_surface|黎曼曲面": {
+      "cn": "黎曼曲面",
+      "kind": "event",
+      "note": "黎曼 1851 博士论文为处理多值函数（如开方、对数）引入，其连通性与亏格研究只看连接不看度量"
+    },
+    "hist_analytic_geometry|解析几何": {
+      "cn": "解析几何",
+      "kind": "event",
+      "note": "笛卡尔 1637《几何学》与费马独立创立，用坐标把几何图形化为代数方程"
+    },
+    "hist_calculus|微积分": {
+      "cn": "微积分",
+      "kind": "event",
+      "note": "牛顿 1665-1666 与莱布尼茨 1675-1684 独立创立，以切线问题与求积问题为直接来源"
+    },
+    "hist_epsilon_delta|极限的严格化": {
+      "cn": "极限的严格化",
+      "kind": "event",
+      "note": "贝克莱 1734《分析家》讥无穷小为「消失量的鬼魂」；柯西 1821 以极限定义取代无穷小，魏尔斯特拉斯 1860 年代给出 ε-δ，戴德金与康托尔 1872 建立实数理论"
+    },
+    "hist_quintic|五次方程不可解": {
+      "cn": "五次方程不可解",
+      "kind": "problem",
+      "note": "卡尔达诺 1545 给出三次四次求根公式后，三百年间求五次公式未果；阿贝尔 1824 证明一般五次以上方程无根式解，伽罗瓦 1832 以置换群刻画可解性"
+    },
+    "hist_group_theory|群论": {
+      "cn": "群论",
+      "kind": "event",
+      "note": "伽罗瓦的置换群为直接源头，经若尔当、克莱因、凯莱发展，后抽象为群公理"
+    },
+    "hist_russell_paradox|罗素悖论": {
+      "cn": "罗素悖论",
+      "kind": "problem",
+      "note": "1901 年罗素发现「所有不包含自身的集合所成的集合」导致矛盾，弗雷格《算术基础》第二卷付印时收到此信"
+    },
+    "hist_axiomatic_set|集合论公理化": {
+      "cn": "集合论公理化",
+      "kind": "event",
+      "note": "策梅洛 1908 提出公理系统，经弗兰克尔、斯科伦完善为 ZFC，以公理限制概括原则规避悖论"
+    },
+    "hist_gambling|赌金分配问题": {
+      "cn": "赌金分配问题",
+      "kind": "problem",
+      "note": "1654 年帕斯卡与费马通信讨论赌局中断时如何按已胜局数分赌金（点数问题），概率论的直接起点"
+    },
+    "hist_fermat|费马大定理": {
+      "cn": "费马大定理",
+      "kind": "problem",
+      "note": "1637 年费马在丢番图《算术》页边记下猜想；库默尔 1844-1847 为处理分圆整数唯一分解失效而建理想论，成代数数论起点；怀尔斯 1994 证明"
+    },
+    "hist_basel|巴塞尔问题": {
+      "cn": "巴塞尔问题",
+      "kind": "problem",
+      "note": "求 Σ1/n² 的闭式，欧拉 1734 得 π²/6，首次把分析方法系统用于整数问题，开解析数论先河"
+    },
+    "hist_hilbert|希尔伯特问题": {
+      "cn": "希尔伯特问题",
+      "kind": "event",
+      "note": "希尔伯特 1900 年巴黎国际数学家大会提出 23 个问题，第二问题即算术公理系统的一致性证明"
+    },
+    "hist_godel|哥德尔不完备定理": {
+      "cn": "哥德尔不完备定理",
+      "kind": "event",
+      "note": "哥德尔 1931 证明：足够强的递归公理系统中存在既不可证也不可证伪的命题，且系统一致性不能在系统内证明，直接回答了希尔伯特第二问题"
+    },
+    "hist_seven_bridges|哥尼斯堡七桥问题": {
+      "cn": "哥尼斯堡七桥问题",
+      "kind": "problem",
+      "note": "欧拉 1736 证明不可能一次走遍七桥各一次，只关心连接关系不关心度量，是图论与拓扑学的先声"
+    },
+    "graph_theory|图论": {
+      "cn": "图论",
+      "kind": "branch",
+      "note": "研究图（点与边的结构）的分支。1736 年欧拉解哥尼斯堡七桥问题是它的起点，1936 年柯尼希《有限图与无限图理论》成为独立学科。"
+    }
+  },
+  "links": [
+    {
+      "from": "geometry|几何",
+      "to": "hist_fifth_postulate|第五公设之争",
+      "rel": "spawns",
+      "why": "《几何原本》五条公设中，第五公设（平行公设）表述冗长且不如其余四条自明，两千年间持续被怀疑可证，这一怀疑本身由公理体系的形式特征催生。"
+    },
+    {
+      "from": "hist_fifth_postulate|第五公设之争",
+      "to": "hist_non_euclidean|非欧几何",
+      "rel": "spawns",
+      "why": "萨凯里、兰伯特等人从否定第五公设出发做归谬，结果推不出矛盾而推出一整套自洽定理；罗巴切夫斯基与鲍耶据此判定这是另一种几何。"
+    },
+    {
+      "from": "hist_non_euclidean|非欧几何",
+      "to": "hist_riemann_geometry|黎曼几何",
+      "rel": "spawns",
+      "why": "非欧几何打破了「几何只有一种」的信念，问题随之变为「什么样的空间能容纳什么样的几何」；黎曼 1854 以度量张量给出一般回答，非欧几何成为常曲率特例。"
+    },
+    {
+      "from": "geometry|几何",
+      "to": "hist_seven_bridges|哥尼斯堡七桥问题",
+      "rel": "spawns",
+      "why": "七桥问题表面是几何问题（桥与陆地的位置），但欧拉的解法把位置抽象成点与边，与长度角度无关 —— 这既是几何的问题，也第一次越出了度量几何。"
+    },
+    {
+      "from": "hist_riemann_surface|黎曼曲面",
+      "to": "topology|拓扑学",
+      "rel": "spawns",
+      "why": "黎曼曲面的连通性、亏格、割线分类都是不看度量只看连接的性质；庞加莱 1895 把这些性质提炼成同调与基本群，拓扑学由此成科。"
+    },
+    {
+      "from": "hist_seven_bridges|哥尼斯堡七桥问题",
+      "to": "graph_theory|图论",
+      "rel": "spawns",
+      "why": "欧拉 1736 年证明七桥不可能一次走遍，把问题抽象成「点与边的连接关系」—— 这是第一次有人把位置信息全部丢掉、只留连接结构。图论由此开始，它和拓扑学同一个源头，只是图论保留了离散结构、拓扑学走向连续。"
+    },
+    {
+      "from": "hist_seven_bridges|哥尼斯堡七桥问题",
+      "to": "topology|拓扑学",
+      "rel": "spawns",
+      "why": "欧拉 1736 的解法只用到顶点与边的连接关系，与长度角度无关，这是「连续变形下不变」这一拓扑视角的第一次明确使用。"
+    },
+    {
+      "from": "hist_riemann_geometry|黎曼几何",
+      "to": "topology|拓扑学",
+      "rel": "spawns",
+      "why": "黎曼几何把空间本身当作研究对象，需要先有「流形」这个只讲局部拼贴、不讲度量的底子；流形概念的成形是拓扑学成立的前提之一。"
+    },
+    {
+      "from": "algebra|代数",
+      "to": "hist_quintic|五次方程不可解",
+      "rel": "spawns",
+      "why": "代数在很长时间里就是解方程的技术；三次四次公式已得，五次公式求之不得，这个缺口是代数自身核心问题的延伸。"
+    },
+    {
+      "from": "hist_quintic|五次方程不可解",
+      "to": "hist_group_theory|群论",
+      "rel": "spawns",
+      "why": "阿贝尔证明无根式解之后，问题变成「什么样的方程可解」；伽罗瓦用根的置换群的可解性给出判据，群这个概念由此进入数学。"
+    },
+    {
+      "from": "hist_group_theory|群论",
+      "to": "abstract_algebra|抽象代数",
+      "rel": "spawns",
+      "why": "伽罗瓦的群是具体的置换群；凯莱、若尔当等人把它抽象成满足公理的运算系统，再与环、域合并，20 世纪初形成以结构为对象的抽象代数。"
+    },
+    {
+      "from": "hist_quintic|五次方程不可解",
+      "to": "abstract_algebra|抽象代数",
+      "rel": "spawns",
+      "why": "另一条路：为判断可解性需要研究域扩张与伽罗瓦对应，这直接给出了域论，是抽象代数的另一半骨架。"
+    },
+    {
+      "from": "algebra|代数",
+      "to": "linear_algebra|线性代数",
+      "rel": "spawns",
+      "why": "线性方程组是代数最古老的问题之一，《九章算术》方程章已有消元法；行列式、矩阵、向量空间都是围绕解方程组长出来的工具，最后反过来成了独立学科。"
+    },
+    {
+      "from": "geometry|几何",
+      "to": "hist_analytic_geometry|解析几何",
+      "rel": "spawns",
+      "why": "几何里的作图与轨迹问题需要一种能计算的表示；笛卡尔把点对应到数对，曲线对应到方程，几何问题于是可以算。"
+    },
+    {
+      "from": "algebra|代数",
+      "to": "hist_analytic_geometry|解析几何",
+      "rel": "spawns",
+      "why": "解析几何是双向的：反过来，方程也有了图形，代数式的研究获得几何直观。它是代数与几何的第一次真正缝合，两个来源缺一不可。"
+    },
+    {
+      "from": "hist_analytic_geometry|解析几何",
+      "to": "hist_calculus|微积分",
+      "rel": "spawns",
+      "why": "切线问题与求积问题自古就有，但只有曲线被写成方程之后，才能对一般函数谈变化率与面积；坐标方法是微积分得以一般化的前提。"
+    },
+    {
+      "from": "hist_calculus|微积分",
+      "to": "hist_epsilon_delta|极限的严格化",
+      "rel": "spawns",
+      "why": "微积分的无穷小在逻辑上站不住，贝克莱 1734 直指其为「消失量的鬼魂」；这个内在缺陷逼出了整个 19 世纪的严格化运动。"
+    },
+    {
+      "from": "hist_epsilon_delta|极限的严格化",
+      "to": "math_analysis|数学分析",
+      "rel": "spawns",
+      "why": "柯西的极限定义、魏尔斯特拉斯的 ε-δ、戴德金与康托尔的实数理论，把微积分重建在算术之上，此后它作为一门以极限为基石的系统学科才成立，称为数学分析。"
+    },
+    {
+      "from": "hist_epsilon_delta|极限的严格化",
+      "to": "set_theory|集合论",
+      "rel": "spawns",
+      "why": "严格化要求说清实数到底是什么，戴德金分割与康托尔基本列两种构造都用了集合；康托尔由此转向无穷集本身，1874 年建立集合论。"
+    },
+    {
+      "from": "hist_epsilon_delta|极限的严格化",
+      "to": "topology|拓扑学",
+      "rel": "spawns",
+      "why": "ε-δ 定义只用到距离，把距离抽掉、只留「邻近」这个概念，就得到开集与邻域；豪斯多夫 1914 的公理化拓扑正是这一步抽象的产物。"
+    },
+    {
+      "from": "hist_calculus|微积分",
+      "to": "hist_riemann_surface|黎曼曲面",
+      "rel": "spawns",
+      "why": "复变函数从微积分分出后，开方、对数这类多值函数在复平面上无法单值定义；黎曼 1851 用多层曲面把它们变成单值，曲面本身成为研究对象。"
+    },
+    {
+      "from": "hist_calculus|微积分",
+      "to": "probability_theory|概率论",
+      "rel": "reshapes",
+      "why": "拉普拉斯 1812《概率的分析理论》用母函数与积分把概率问题系统分析化，概率论从此不只是组合计数 —— 这是重塑：帕斯卡 1654 年就已经把它建起来了，拉普拉斯没有催生它，只是把它改写成分析的样子。"
+    },
+    {
+      "from": "hist_gambling|赌金分配问题",
+      "to": "probability_theory|概率论",
+      "rel": "spawns",
+      "why": "帕斯卡与费马 1654 年为解决赌局中断的分金问题，引入了期望与组合计数，概率从赌桌问题变成可计算的对象。"
+    },
+    {
+      "from": "probability_theory|概率论",
+      "to": "statistics|统计学",
+      "rel": "spawns",
+      "why": "有了概率模型才能谈观测数据的误差分布；高斯、拉普拉斯的误差理论之后，高尔顿、皮尔逊、费希尔把它发展成处理数据的独立学科。"
+    },
+    {
+      "from": "set_theory|集合论",
+      "to": "hist_russell_paradox|罗素悖论",
+      "rel": "spawns",
+      "why": "康托尔的概括原则允许任意性质确定集合，一旦允许集合包含自身，就出现「不包含自身的集合所成的集合」这一矛盾；悖论是朴素集合论自身的产物。"
+    },
+    {
+      "from": "hist_russell_paradox|罗素悖论",
+      "to": "hist_axiomatic_set|集合论公理化",
+      "rel": "spawns",
+      "why": "悖论说明不能无限制地造集合；策梅洛 1908 用公理逐条规定哪些集合存在，取代概括原则，后经弗兰克尔完善为 ZFC。"
+    },
+    {
+      "from": "hist_axiomatic_set|集合论公理化",
+      "to": "logic|逻辑",
+      "rel": "spawns",
+      "why": "公理化必须先把「证明」本身形式化，一阶逻辑的句法语义、完备性、模型论由此成为独立研究对象，弗雷格与罗素的工作在此汇合。"
+    },
+    {
+      "from": "hist_hilbert|希尔伯特问题",
+      "to": "hist_godel|哥德尔不完备定理",
+      "rel": "spawns",
+      "why": "希尔伯特第二问题要求证明算术公理系统的一致性；哥德尔 1931 给出否定回答，问题的提法本身催生了这个定理。"
+    },
+    {
+      "from": "hist_godel|哥德尔不完备定理",
+      "to": "logic|逻辑",
+      "rel": "spawns",
+      "why": "不完备定理把「形式系统能做什么、不能做什么」变成可证明的命题，数理逻辑自此从工具变为有自己定理的学科。"
+    },
+    {
+      "from": "geometry|几何",
+      "to": "number_theory|数论",
+      "rel": "spawns",
+      "why": "《几何原本》第七至九卷整段讲整数：欧几里得算法、素数无穷、完全数，数论最初就是作为几何学著作的一部分存在的。"
+    },
+    {
+      "from": "number_theory|数论",
+      "to": "hist_fermat|费马大定理",
+      "rel": "spawns",
+      "why": "费马 1637 在丢番图《算术》页边的批注是数论内部问题；它之所以成为三百年悬案，是因为丢番图方程本就是数论的核心对象。"
+    },
+    {
+      "from": "hist_fermat|费马大定理",
+      "to": "abstract_algebra|抽象代数",
+      "rel": "spawns",
+      "why": "库默尔 1844-1847 为挽救分圆整数的唯一分解而引入理想数，这是环论与代数数论的起点；证明本身也推动了模形式与表示论。"
+    },
+    {
+      "from": "number_theory|数论",
+      "to": "hist_basel|巴塞尔问题",
+      "rel": "spawns",
+      "why": "伯努利兄弟研究调和级数与 Σ1/n² 这类整数倒数和，问题出在数论内部；欧拉 1734 用无穷乘积求出 π²/6，解法却来自分析。"
+    },
+    {
+      "from": "hist_basel|巴塞尔问题",
+      "to": "number_theory|数论",
+      "rel": "reshapes",
+      "why": "巴塞尔问题被分析工具解决之后，数论分出一支专门用分析研究整数的方向，即解析数论 —— 这是重塑，不是催生：数论本来就在，只是被改写了一遍。"
+    },
+    {
+      "from": "topology|拓扑学",
+      "to": "math_analysis|数学分析",
+      "rel": "reshapes",
+      "why": "拓扑给出连续、紧、完备的一般框架，分析里的定理（介值、极值、一致收敛）此后按拓扑条件陈述 —— 同样是重塑，不是催生：分析不是拓扑学的产物。"
+    },
+    {
+      "from": "hist_axiomatic_set|集合论公理化",
+      "to": "hist_hilbert|希尔伯特问题",
+      "rel": "spawns",
+      "why": "公理化运动从集合论扩到几何（希尔伯特 1899《几何基础》）再扩到算术，「每个数学分支都该有一组自洽公理」这个纲领成立之后，「那算术公理到底自洽不自洽」才成为一个能被提出的问题；希尔伯特 1900 的第二问题就是这个纲领的下一步。"
+    },
+    {
+      "from": "algebra|代数",
+      "to": "number_theory|数论",
+      "rel": "spawns",
+      "why": "丢番图《算术》是代数学的开山之作，讲的却全是整数与有理数方程 —— 代数从算术继承来的那批问题，构成了数论的另一半源头，与《几何原本》的欧几里得算法合流。"
+    }
+  ],
+  "equivalent_note": "无等价组。分科与历史事件不是同一个位置的两种叫法 —— 「几何」和「第五公设之争」是两回事，前者是学科，后者是它内部长出的问题。",
+  "belong": {
+    "prime|质数": {
+      "branch": "number_theory|数论",
+      "why": "质数是整数性质，数论的核心对象。up 走的是数系链（正整数→整数→有理数→实数→复数），学科归属不在那条链上。"
+    },
+    "composite|合数": {
+      "branch": "number_theory|数论",
+      "why": "同质数，合数是整数分解的产物。"
+    },
+    "divisibility|整除性": {
+      "branch": "number_theory|数论",
+      "why": "整除是数论最基础的关系。"
+    },
+    "number_field|数域": {
+      "branch": "abstract_algebra|抽象代数",
+      "why": "数域是「对加减乘除封闭的集合」，是域论对象，归抽象代数。",
+      "alts": [
+        "number_theory|数论"
+      ]
+    },
+    "unknown|未知数": {
+      "branch": "algebra|代数",
+      "why": "用符号代表待求的量，是代数的起点。"
+    },
+    "algebraic_method|代数方法": {
+      "branch": "algebra|代数",
+      "why": "字面即代数。"
+    },
+    "mapping|映射关系": {
+      "branch": "set_theory|集合论",
+      "why": "映射定义为两个集合间的对应关系，是集合论的基本概念。",
+      "alts": [
+        "algebra|代数"
+      ]
+    },
+    "shape|图形": {
+      "branch": "geometry|几何",
+      "why": "图形是几何的研究对象。"
+    },
+    "parallel|平行": {
+      "branch": "geometry|几何",
+      "why": "平行是欧氏几何的基本关系。"
+    },
+    "flat_surface|平面": {
+      "branch": "geometry|几何",
+      "why": "平面是几何的基本对象。"
+    },
+    "curved_surface|曲面": {
+      "branch": "geometry|几何",
+      "why": "曲面是几何对象；它的内蕴研究催生了微分几何。"
+    },
+    "solid|立体图形": {
+      "branch": "geometry|几何",
+      "why": "立体图形是立体几何的对象。"
+    },
+    "polyhedron|多面体": {
+      "branch": "geometry|几何",
+      "why": "多面体是几何对象，欧拉公式 V-E+F=2 是拓扑学的先声。"
+    },
+    "tetrahedron|四面体": {
+      "branch": "geometry|几何",
+      "why": "最简单的多面体。"
+    },
+    "solid_of_revolution|旋转体": {
+      "branch": "geometry|几何",
+      "why": "旋转体由平面图形绕轴旋转得到，属立体几何。"
+    },
+    "sphere|球": {
+      "branch": "geometry|几何",
+      "why": "球是几何对象。"
+    },
+    "tangent_line|切线": {
+      "branch": "geometry|几何",
+      "why": "切线在古典几何里是「与曲线只交于一点附近的直线」，微积分把它重写成极限。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "closed|封闭": {
+      "branch": "topology|拓扑学",
+      "why": "封闭性是拓扑性质 —— 开集、闭集是拓扑空间的定义要素。"
+    },
+    "positive_int|正整数": {
+      "branch": "number_theory|数论",
+      "why": "数论研究的就是正整数的性质 —— 质数分解、同余、丢番图方程都在正整数上。"
+    },
+    "natural|自然数": {
+      "branch": "number_theory|数论",
+      "why": "自然数是数论最原始的论域。"
+    },
+    "integer|整数": {
+      "branch": "number_theory|数论",
+      "why": "整数环是数论的标准论域。"
+    },
+    "zero|零": {
+      "branch": "number_theory|数论",
+      "why": "零是可除性理论的枢纽 —— 整除、同余都以零为基准。"
+    },
+    "fraction|分数": {
+      "branch": "number_theory|数论",
+      "why": "分数是有理数的表示形式，连分数是数论的标准工具。",
+      "alts": [
+        "algebra|代数"
+      ]
+    },
+    "decimal|小数": {
+      "branch": "number_theory|数论",
+      "why": "小数是分数按十进位的写法，本质还是有理数。",
+      "alts": [
+        "algebra|代数"
+      ]
+    },
+    "rational|有理数": {
+      "branch": "number_theory|数论",
+      "why": "有理数是数论对象 —— 丢番图逼近、连分数都在有理数上做。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "real|实数": {
+      "branch": "math_analysis|数学分析",
+      "why": "实数的完备性是数学分析的地基 —— 极限、连续、收敛全建在它上面。",
+      "alts": [
+        "number_theory|数论"
+      ]
+    },
+    "complex|复数": {
+      "branch": "math_analysis|数学分析",
+      "why": "复分析是数学分析的一支，复数域上的解析函数是它的核心对象。",
+      "alts": [
+        "abstract_algebra|抽象代数"
+      ]
+    },
+    "dot|点": {
+      "branch": "geometry|几何",
+      "why": "点是几何最原始的对象 —— 欧几里得《几何原本》第一卷第一个定义就是「点是没有部分的东西」。"
+    },
+    "angular|角": {
+      "branch": "geometry|几何",
+      "why": "角是两条射线的夹角，古典几何的基本量。"
+    },
+    "Angle|角度": {
+      "branch": "geometry|几何",
+      "why": "角度是角的度量，三角学与几何的基本量。"
+    },
+    "triangle|三角形": {
+      "branch": "geometry|几何",
+      "why": "三角形是平面几何的起点 —— 欧几里得《几何原本》第一卷前 32 命题全在讲三角形。"
+    },
+    "quadrilateral|四边形": {
+      "branch": "geometry|几何",
+      "why": "四边形是平面几何的基本图形。"
+    },
+    "rectangle|矩形": {
+      "branch": "geometry|几何",
+      "why": "矩形是平行四边形加直角。"
+    },
+    "square|正方形": {
+      "branch": "geometry|几何",
+      "why": "正方形是矩形与菱形的交集。"
+    },
+    "cone|圆锥": {
+      "branch": "geometry|几何",
+      "why": "圆锥是立体几何的基本体，圆锥曲线是解析几何的起点。"
+    },
+    "cylinder|圆柱": {
+      "branch": "geometry|几何",
+      "why": "圆柱是立体几何的基本体。"
+    },
+    "curved|弯": {
+      "branch": "geometry|几何",
+      "why": "弯是形状值，描述几何形状的性质。"
+    },
+    "number|数": {
+      "cross": true,
+      "why": "它是所有数学分支共用的基础对象 —— 数论研究整数的性质、分析研究实数复数的连续、代数研究数上的运算结构。本身不专属某一科，硬归哪一科都是削足适履。"
+    },
+    "negative_int|负整数": {
+      "branch": "number_theory|数论",
+      "why": "负整数是整数环的一部分，数论的标准论域。"
+    },
+    "irrational|无理数": {
+      "branch": "math_analysis|数学分析",
+      "why": "无理数的存在性由分析证明 —— 第一次数学危机（√2 不可公度）之后，戴德金分割才把它建起来。",
+      "alts": [
+        "number_theory|数论"
+      ]
+    },
+    "imaginary|虚数": {
+      "branch": "math_analysis|数学分析",
+      "why": "虚数由复分析建立起来，虚数单位 i 的几何意义也在复平面上。",
+      "alts": [
+        "abstract_algebra|抽象代数"
+      ]
+    },
+    "convergence|收敛": {
+      "branch": "math_analysis|数学分析",
+      "why": "收敛是分析的核心概念 —— 数列、级数、函数列的收敛定义了极限本身。"
+    },
+    "geometric_object|几何对象": {
+      "branch": "geometry|几何",
+      "why": "几何对象是几何的研究对象本身 —— 点、线、面、体都是它。",
+      "alts": []
+    },
+    "polygon|多边形": {
+      "branch": "geometry|几何",
+      "why": "多边形是平面几何的基本对象。"
+    },
+    "parallelogram|平行四边形": {
+      "branch": "geometry|几何",
+      "why": "平行四边形是四边形分类的中心节点。"
+    },
+    "rhombus|菱形": {
+      "branch": "geometry|几何",
+      "why": "菱形是平行四边形加邻边相等。"
+    },
+    "trapezoid|梯形": {
+      "branch": "geometry|几何",
+      "why": "梯形是四边形里与平行四边形互补的那一支。"
+    },
+    "curve|曲线": {
+      "branch": "geometry|几何",
+      "why": "曲线是几何对象；它的内蕴研究催生了微分几何。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "conic_section|圆锥曲线": {
+      "branch": "geometry|几何",
+      "why": "圆锥曲线是解析几何的核心对象 —— 笛卡尔用它把代数方程和曲线接起来。"
+    },
+    "ellipse|椭圆": {
+      "branch": "geometry|几何",
+      "why": "椭圆是圆锥曲线之一，开普勒行星轨道定律让它成了天体力学的语言。"
+    },
+    "parabola|抛物线": {
+      "branch": "geometry|几何",
+      "why": "抛物线是圆锥曲线之一，也是二次函数的图像 —— 几何与分析在这里同源。"
+    },
+    "hyperbola|双曲线": {
+      "branch": "geometry|几何",
+      "why": "双曲线是圆锥曲线之一。"
+    },
+    "straight_line|直线": {
+      "branch": "geometry|几何",
+      "why": "直线是几何最原始的对象之一 —— 欧几里得把它当不定义的基本概念。"
+    },
+    "line_segment|线段": {
+      "branch": "geometry|几何",
+      "why": "线段是直线截取的部分，平面几何的基本对象。"
+    },
+    "ray|射线": {
+      "branch": "geometry|几何",
+      "why": "射线是直线的一部分，角的定义靠它。"
+    },
+    "perimeter|周长": {
+      "branch": "geometry|几何",
+      "why": "周长是几何图形的度量，跟面积体积同属几何度量。"
+    },
+    "negative_number|负数": {
+      "branch": "number_theory|数论",
+      "why": "负数是整数环的一部分，数论的标准论域。",
+      "alts": [
+        "algebra|代数"
+      ]
+    },
+    "positive_number|正数": {
+      "branch": "number_theory|数论",
+      "why": "正数是数论最原始的论域 —— 质数、同余都在正整数上。",
+      "alts": [
+        "algebra|代数"
+      ]
+    },
+    "variable|变量": {
+      "branch": "algebra|代数",
+      "why": "用字母代表可变的量，是代数的起点 —— 在它之前数学只能算已知的数。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "constant|常数": {
+      "branch": "algebra|代数",
+      "why": "常数与变量是代数里的一对，常数项、参数都是它的用法。",
+      "alts": [
+        "number_theory|数论"
+      ]
+    },
+    "power|幂": {
+      "branch": "algebra|代数",
+      "why": "幂是乘方运算的结果，属代数运算。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "exponent|指数": {
+      "branch": "algebra|代数",
+      "why": "指数是幂的组成部分，指数律是代数基本运算律。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "logarithm|对数": {
+      "branch": "algebra|代数",
+      "why": "对数是指数的逆运算，属代数。但它的连续化与求导属分析。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "scalar|标量": {
+      "branch": "linear_algebra|线性代数",
+      "why": "标量是线性代数里与向量相对的概念 —— 标量乘、标量场都是它。"
+    },
+    "tensor|张量": {
+      "branch": "linear_algebra|线性代数",
+      "why": "张量是向量与矩阵的推广，是多重线性代数的核心对象。",
+      "alts": [
+        "math_analysis|数学分析"
+      ]
+    },
+    "prism|棱柱": {
+      "branch": "geometry|几何",
+      "why": "棱柱是几何对象，归几何。"
+    },
+    "cuboid|长方体": {
+      "branch": "geometry|几何",
+      "why": "长方体是几何对象，归几何。"
+    },
+    "cube_solid|正方体": {
+      "branch": "geometry|几何",
+      "why": "正方体是几何对象，归几何。"
+    },
+    "pyramid|棱锥": {
+      "branch": "geometry|几何",
+      "why": "棱锥是几何对象，归几何。"
+    }
+  }
+}

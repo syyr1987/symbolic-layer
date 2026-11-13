@@ -1,0 +1,633 @@
+{
+ "dynasty": [
+  {
+   "id": "dyn_root",
+   "cn": "中国历史",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": null,
+   "end": null,
+   "parent": null,
+   "note": "",
+   "sememe_id": "chinese_history|中国历史"
+  },
+  {
+   "id": "dyn_xia",
+   "cn": "夏",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -2070,
+   "end": -1600,
+   "parent": "dyn_root",
+   "note": "起止年据夏商周断代工程，学界仍有争议",
+   "sememe_id": "xia|夏"
+  },
+  {
+   "id": "dyn_shang",
+   "cn": "商",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -1600,
+   "end": -1046,
+   "parent": "dyn_root",
+   "note": "起止年据夏商周断代工程",
+   "sememe_id": "shang|商"
+  },
+  {
+   "id": "dyn_zhou_western",
+   "cn": "西周",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -1046,
+   "end": -771,
+   "parent": "dyn_zhou",
+   "note": "",
+   "sememe_id": "zhou_western|西周"
+  },
+  {
+   "id": "dyn_zhou_eastern",
+   "cn": "东周",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -770,
+   "end": -256,
+   "parent": "dyn_zhou",
+   "note": "",
+   "sememe_id": "zhou_eastern|东周"
+  },
+  {
+   "id": "dyn_zhou",
+   "cn": "周",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -1046,
+   "end": -256,
+   "parent": "dyn_root",
+   "note": "西周+东周合称",
+   "sememe_id": "zhou|周"
+  },
+  {
+   "id": "dyn_chunqiu",
+   "cn": "春秋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -770,
+   "end": -476,
+   "parent": "dyn_zhou_eastern",
+   "note": "",
+   "sememe_id": "chunqiu|春秋"
+  },
+  {
+   "id": "dyn_zhanguo",
+   "cn": "战国",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -475,
+   "end": -221,
+   "parent": "dyn_zhou_eastern",
+   "note": "",
+   "sememe_id": "zhanguo|战国"
+  },
+  {
+   "id": "dyn_qin",
+   "cn": "秦",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -221,
+   "end": -207,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "qin|秦"
+  },
+  {
+   "id": "dyn_han_western",
+   "cn": "西汉",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -202,
+   "end": 9,
+   "parent": "dyn_han",
+   "note": "",
+   "sememe_id": "han_western|西汉"
+  },
+  {
+   "id": "dyn_xin",
+   "cn": "新",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 9,
+   "end": 23,
+   "parent": "dyn_root",
+   "note": "王莽建立，教材多附于西汉后",
+   "sememe_id": "xin|新"
+  },
+  {
+   "id": "dyn_han_eastern",
+   "cn": "东汉",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 25,
+   "end": 220,
+   "parent": "dyn_han",
+   "note": "",
+   "sememe_id": "han_eastern|东汉"
+  },
+  {
+   "id": "dyn_han",
+   "cn": "汉",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": -202,
+   "end": 220,
+   "parent": "dyn_root",
+   "note": "西汉+东汉合称",
+   "sememe_id": "han|汉"
+  },
+  {
+   "id": "dyn_sanguo",
+   "cn": "三国",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 220,
+   "end": 280,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "sanguo|三国"
+  },
+  {
+   "id": "dyn_wei",
+   "cn": "魏",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 220,
+   "end": 266,
+   "parent": "dyn_sanguo",
+   "note": "",
+   "sememe_id": "wei|魏"
+  },
+  {
+   "id": "dyn_shu",
+   "cn": "蜀",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 221,
+   "end": 263,
+   "parent": "dyn_sanguo",
+   "note": "",
+   "sememe_id": "shu|蜀"
+  },
+  {
+   "id": "dyn_wu",
+   "cn": "吴",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 222,
+   "end": 280,
+   "parent": "dyn_sanguo",
+   "note": "",
+   "sememe_id": "wu|吴"
+  },
+  {
+   "id": "dyn_jin_western",
+   "cn": "西晋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 266,
+   "end": 316,
+   "parent": "dyn_jin",
+   "note": "",
+   "sememe_id": "jin_western|西晋"
+  },
+  {
+   "id": "dyn_jin_eastern",
+   "cn": "东晋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 317,
+   "end": 420,
+   "parent": "dyn_jin",
+   "note": "",
+   "sememe_id": "jin_eastern|东晋"
+  },
+  {
+   "id": "dyn_jin",
+   "cn": "晋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 266,
+   "end": 420,
+   "parent": "dyn_root",
+   "note": "西晋+东晋合称",
+   "sememe_id": "jin|晋"
+  },
+  {
+   "id": "dyn_shiliuguo",
+   "cn": "十六国",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 304,
+   "end": 439,
+   "parent": "dyn_root",
+   "note": "与东晋并立",
+   "sememe_id": "shiliuguo|十六国"
+  },
+  {
+   "id": "dyn_nanbeichao",
+   "cn": "南北朝",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 420,
+   "end": 589,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "nanbeichao|南北朝"
+  },
+  {
+   "id": "dyn_nanchao",
+   "cn": "南朝",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 420,
+   "end": 589,
+   "parent": "dyn_nanbeichao",
+   "note": "宋、齐、梁、陈",
+   "sememe_id": "nanchao|南朝"
+  },
+  {
+   "id": "dyn_beichao",
+   "cn": "北朝",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 439,
+   "end": 581,
+   "parent": "dyn_nanbeichao",
+   "note": "北魏、东魏、西魏、北齐、北周",
+   "sememe_id": "beichao|北朝"
+  },
+  {
+   "id": "dyn_sui",
+   "cn": "隋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 581,
+   "end": 618,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "sui|隋"
+  },
+  {
+   "id": "dyn_tang",
+   "cn": "唐",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 618,
+   "end": 907,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "tang|唐"
+  },
+  {
+   "id": "dyn_wudai",
+   "cn": "五代十国",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 907,
+   "end": 979,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "wudai|五代十国"
+  },
+  {
+   "id": "dyn_song_northern",
+   "cn": "北宋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 960,
+   "end": 1127,
+   "parent": "dyn_song",
+   "note": "",
+   "sememe_id": "song_northern|北宋"
+  },
+  {
+   "id": "dyn_song_southern",
+   "cn": "南宋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1127,
+   "end": 1279,
+   "parent": "dyn_song",
+   "note": "",
+   "sememe_id": "song_southern|南宋"
+  },
+  {
+   "id": "dyn_song",
+   "cn": "宋",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 960,
+   "end": 1279,
+   "parent": "dyn_root",
+   "note": "北宋+南宋合称",
+   "sememe_id": "song|宋"
+  },
+  {
+   "id": "dyn_liao",
+   "cn": "辽",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 916,
+   "end": 1125,
+   "parent": "dyn_root",
+   "note": "与北宋并立",
+   "sememe_id": "liao|辽"
+  },
+  {
+   "id": "dyn_xixia",
+   "cn": "西夏",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1038,
+   "end": 1227,
+   "parent": "dyn_root",
+   "note": "与宋辽金并立",
+   "sememe_id": "xixia|西夏"
+  },
+  {
+   "id": "dyn_jin_dynasty",
+   "cn": "金",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1115,
+   "end": 1234,
+   "parent": "dyn_root",
+   "note": "与南宋并立",
+   "sememe_id": "jin_dynasty|金"
+  },
+  {
+   "id": "dyn_yuan",
+   "cn": "元",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1271,
+   "end": 1368,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "yuan|元"
+  },
+  {
+   "id": "dyn_ming",
+   "cn": "明",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1368,
+   "end": 1644,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "ming|明"
+  },
+  {
+   "id": "dyn_qing",
+   "cn": "清",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1636,
+   "end": 1912,
+   "parent": "dyn_root",
+   "note": "1636 改国号清；1644 入关",
+   "sememe_id": "qing|清"
+  },
+  {
+   "id": "dyn_roc",
+   "cn": "中华民国",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1912,
+   "end": 1949,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "roc|中华民国"
+  },
+  {
+   "id": "dyn_prc",
+   "cn": "中华人民共和国",
+   "anchor": "dynasty|朝代",
+   "kind": "dynasty",
+   "start": 1949,
+   "end": null,
+   "parent": "dyn_root",
+   "note": "",
+   "sememe_id": "prc|中华人民共和国"
+  }
+ ],
+ "number": [
+  {
+   "id": "num_root",
+   "cn": "数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": null,
+   "note": ""
+  },
+  {
+   "id": "num_complex",
+   "cn": "复数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": "ℂ",
+   "parent": "num_root",
+   "note": "a+bi 形式，a、b 为实数",
+   "sememe_id": "complex|复数"
+  },
+  {
+   "id": "num_real",
+   "cn": "实数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": "ℝ",
+   "parent": "num_complex",
+   "note": "复数中虚部为 0 的部分",
+   "sememe_id": "real|实数"
+  },
+  {
+   "id": "num_imaginary",
+   "cn": "虚数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_complex",
+   "note": "虚部不为 0 的复数",
+   "sememe_id": "imaginary|虚数"
+  },
+  {
+   "id": "num_rational",
+   "cn": "有理数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": "ℚ",
+   "parent": "num_real",
+   "note": "可表示为两整数之比",
+   "sememe_id": "rational|有理数"
+  },
+  {
+   "id": "num_irrational",
+   "cn": "无理数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_real",
+   "note": "不能表示为两整数之比",
+   "sememe_id": "irrational|无理数"
+  },
+  {
+   "id": "num_integer",
+   "cn": "整数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": "ℤ",
+   "parent": "num_rational",
+   "note": "",
+   "sememe_id": "integer|整数"
+  },
+  {
+   "id": "num_fraction",
+   "cn": "分数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_rational",
+   "note": "含小数",
+   "sememe_id": "fraction|分数"
+  },
+  {
+   "id": "num_natural",
+   "cn": "自然数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": "ℕ",
+   "parent": "num_integer",
+   "note": "中国教材规定含 0",
+   "sememe_id": "natural|自然数"
+  },
+  {
+   "id": "num_negative_int",
+   "cn": "负整数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_integer",
+   "note": "",
+   "sememe_id": "negative_int|负整数"
+  },
+  {
+   "id": "num_positive_int",
+   "cn": "正整数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_natural",
+   "note": "即 1,2,3,…",
+   "sememe_id": "positive_int|正整数"
+  },
+  {
+   "id": "num_zero",
+   "cn": "零",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": "0",
+   "parent": "num_natural",
+   "note": "",
+   "sememe_id": "zero|零"
+  },
+  {
+   "id": "num_prime",
+   "cn": "质数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_positive_int",
+   "note": "大于 1 且只有 1 和自身两个正因数",
+   "sememe_id": "prime|质数"
+  },
+  {
+   "id": "num_composite",
+   "cn": "合数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_positive_int",
+   "note": "大于 1 且非质数的整数",
+   "sememe_id": "composite|合数"
+  },
+  {
+   "id": "num_odd",
+   "cn": "奇数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_integer",
+   "note": "",
+   "sememe_id": "odd|奇数"
+  },
+  {
+   "id": "num_even",
+   "cn": "偶数",
+   "anchor": "Number|编号",
+   "kind": "number",
+   "symbol": null,
+   "parent": "num_integer",
+   "note": "",
+   "sememe_id": "even|偶数"
+  }
+ ],
+ "meta": {
+  "source": "人教版历史/数学课本骨架",
+  "built": "2026-11-07",
+  "note": "年限与分类以课本为准；有争议处已在 note 标注，未编造精确值；地理已拆出为 geo_natural.json / geo_places.json；世界史只建主分期，边界有争议处已标注，不编造精确年份"
+ },
+ "block": "history_math",
+ "world_history": [
+  {
+   "id": "wh_root",
+   "cn": "世界历史",
+   "parent": null,
+   "note": "中国史之外的那部分，按课本通用分期切；中国史平行成支，不塞进某个分期",
+   "sememe_id": "world_history|世界历史"
+  },
+  {
+   "id": "wh_prehistory",
+   "cn": "史前",
+   "parent": "wh_root",
+   "note": "人类出现到文字出现。无确切起止，各地不同步",
+   "sememe_id": "prehistory|史前"
+  },
+  {
+   "id": "wh_ancient",
+   "cn": "古代",
+   "parent": "wh_root",
+   "note": "文字出现到西罗马灭亡（476）。起点各地不同，不能用一个年份卡",
+   "sememe_id": "ancient_history|古代"
+  },
+  {
+   "id": "wh_medieval",
+   "cn": "中世纪",
+   "parent": "wh_root",
+   "note": "476 起，终点有 1453（东罗马灭亡）/1492（新航路）两说，学界未统一",
+   "sememe_id": "medieval_history|中世纪"
+  },
+  {
+   "id": "wh_modern",
+   "cn": "近代",
+   "parent": "wh_root",
+   "note": "1500 前后起，终点有 1917（十月革命）/1945（二战结束）两说",
+   "sememe_id": "modern_history|近代"
+  },
+  {
+   "id": "wh_contemporary",
+   "cn": "现代",
+   "parent": "wh_root",
+   "note": "1917 或 1945 至今，起点随分期体系变",
+   "sememe_id": "contemporary_history|现代"
+  }
+ ]
+}

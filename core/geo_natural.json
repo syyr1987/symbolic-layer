@@ -1,0 +1,160 @@
+{
+ "block": "geo_natural",
+ "kind": "geo-natural",
+ "note": "自然地理骨架。按自然规律切地球：气候带、地形、干湿区。人文地理（大洲/地区/国家/行政区）在 geo_places.json，是另一层——一层是地球本身长什么样，一层是人把它怎么分。两者都挂 earth|大地，但互不取代。",
+ "source": {
+  "natural": "人教版地理课本"
+ },
+ "boundary": {
+  "收": "气候带 / 地形 / 干湿区 三类，各带具体分带",
+  "不收": "水系、土壤带、植被带、板块构造——课本骨架未覆盖，按需再补",
+  "与人文层的界": "自然地理的划分不依赖人的组织；人文地理的划分完全依赖人（国界、行政区）"
+ },
+ "entries": [
+  {
+   "id": "geo_torrid",
+   "cn": "热带",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_气候带",
+   "note": "",
+   "sememe_id": "torrid|热带"
+  },
+  {
+   "id": "geo_subtropical",
+   "cn": "亚热带",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_气候带",
+   "note": "",
+   "sememe_id": "subtropical|亚热带"
+  },
+  {
+   "id": "geo_temperate",
+   "cn": "温带",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_气候带",
+   "note": "",
+   "sememe_id": "temperate|温带"
+  },
+  {
+   "id": "geo_frigid",
+   "cn": "寒带",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_气候带",
+   "note": "",
+   "sememe_id": "frigid|寒带"
+  },
+  {
+   "id": "geo_mountain",
+   "cn": "山地",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_地形",
+   "note": "",
+   "sememe_id": "mountain|山地"
+  },
+  {
+   "id": "geo_hill",
+   "cn": "丘陵",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_地形",
+   "note": "",
+   "sememe_id": "hill|丘陵"
+  },
+  {
+   "id": "geo_plateau",
+   "cn": "高原",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_地形",
+   "note": "",
+   "sememe_id": "plateau|高原"
+  },
+  {
+   "id": "geo_plain",
+   "cn": "平原",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_地形",
+   "note": "",
+   "sememe_id": "plain|平原"
+  },
+  {
+   "id": "geo_basin",
+   "cn": "盆地",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_地形",
+   "note": "",
+   "sememe_id": "basin|盆地"
+  },
+  {
+   "id": "geo_humid",
+   "cn": "湿润区",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_干湿区",
+   "note": "年降水量 >800mm",
+   "sememe_id": "humid|湿润区"
+  },
+  {
+   "id": "geo_semihumid",
+   "cn": "半湿润区",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_干湿区",
+   "note": "400–800mm",
+   "sememe_id": "semihumid|半湿润区"
+  },
+  {
+   "id": "geo_semiarid",
+   "cn": "半干旱区",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_干湿区",
+   "note": "200–400mm",
+   "sememe_id": "semiarid|半干旱区"
+  },
+  {
+   "id": "geo_arid",
+   "cn": "干旱区",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": "geo_cat_干湿区",
+   "note": "<200mm",
+   "sememe_id": "arid|干旱区"
+  },
+  {
+   "id": "geo_cat_气候带",
+   "cn": "气候带",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": null,
+   "note": "",
+   "sememe_id": "climate_zone|气候带"
+  },
+  {
+   "id": "geo_cat_地形",
+   "cn": "地形",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": null,
+   "note": "",
+   "sememe_id": "landform|地形"
+  },
+  {
+   "id": "geo_cat_干湿区",
+   "cn": "干湿区",
+   "anchor": "earth|大地",
+   "kind": "geo",
+   "parent": null,
+   "note": "",
+   "sememe_id": "humidity_zone|干湿区"
+  }
+ ],
+ "count": 16
+}

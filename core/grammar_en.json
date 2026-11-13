@@ -1,0 +1,200 @@
+{
+ "block": "grammar_en",
+ "kind": "language-grammar",
+ "lang": "en",
+ "version": "1.0",
+ "note": "英语有自己的一套规则，与中文并列，不共用。同样只记形式，不记世界概念。",
+ "boundary": {
+  "世界层": "core/sememes.json + core/sememes_ext.json",
+  "语言层": "本文件",
+  "对比": "英语靠形态变化承担的功能，中文靠虚词和语序承担；两者挂同一个义原，但组合规则互不通用"
+ },
+ "layers": {
+  "phonology": {
+   "note": "英语音系允许复辅音和辅音韵尾，与汉语音节结构完全不同",
+   "vowel": "单元音 12 + 双元音 8",
+   "consonant": 24,
+   "syllable": "允许复辅音（str-）、允许辅音韵尾（-skt）",
+   "stress": "词重音，可区分词性（record n./v.）"
+  },
+  "morphology": {
+   "note": "英语以屈折和派生为主，与汉语的复合造词是两条路",
+   "inflection": [
+    {
+     "affix": "-s",
+     "func": "名词复数 / 动词三单"
+    },
+    {
+     "affix": "-'s",
+     "func": "所有格"
+    },
+    {
+     "affix": "-ed",
+     "func": "过去式/过去分词"
+    },
+    {
+     "affix": "-ing",
+     "func": "现在分词/动名词"
+    },
+    {
+     "affix": "-er",
+     "func": "比较级 / 施事名词"
+    },
+    {
+     "affix": "-est",
+     "func": "最高级"
+    }
+   ],
+   "derivation": [
+    {
+     "affix": "-ness",
+     "func": "形容词→名词"
+    },
+    {
+     "affix": "-tion/-sion",
+     "func": "动词→名词"
+    },
+    {
+     "affix": "-able/-ible",
+     "func": "动词→形容词（可…的）"
+    },
+    {
+     "affix": "-ly",
+     "func": "形容词→副词"
+    },
+    {
+     "affix": "un-",
+     "func": "否定"
+    },
+    {
+     "affix": "re-",
+     "func": "重复"
+    },
+    {
+     "affix": "pre-",
+     "func": "之前"
+    }
+   ],
+   "word_formation": {
+    "compound": {
+     "pattern": "noun+noun / adj+noun",
+     "examples": [
+      "blackboard",
+      "sunflower"
+     ]
+    },
+    "conversion": {
+     "def": "零派生，词形不变改词性",
+     "examples": [
+      "book n.→v.",
+      "water n.→v."
+     ]
+    },
+    "borrowing": {
+     "note": "大量拉丁/希腊词根，与汉语部首-声旁体系完全不同"
+    }
+   }
+  },
+  "syntax": {
+   "basic_order": {
+    "val": "SVO",
+    "def": "主语-谓语-宾语"
+   },
+   "modifier_order": {
+    "attributive": "单词前置，短语/从句后置",
+    "relative_clause": "后置，标记 who/which/that",
+    "note": "与汉语定语一律前置相反，这是两层语言规则差异最大的地方"
+   },
+   "inflection_system": {
+    "tense": "16 时态组合（时×体）",
+    "number": "名词强制单复数",
+    "case": "代词保留主格/宾格/所有格",
+    "gender": "仅代词 he/she/it"
+   },
+   "structures": [
+    {
+     "name": "疑问",
+     "pattern": "助动词前置 / wh- 词前置"
+    },
+    {
+     "name": "否定",
+     "pattern": "助动词 + not"
+    },
+    {
+     "name": "被动",
+     "pattern": "be + 过去分词"
+    },
+    {
+     "name": "存在",
+     "pattern": "there be"
+    },
+    {
+     "name": "比较",
+     "pattern": "more/-er ... than"
+    },
+    {
+     "name": "从句",
+     "pattern": "that/who/which 引导，后置"
+    }
+   ]
+  },
+  "function_words": {
+   "articles": [
+    {
+     "w": "a/an",
+     "func": "不定冠词，单数可数名词强制"
+    },
+    {
+     "w": "the",
+     "func": "定冠词，有定指称"
+    }
+   ],
+   "prepositions": [
+    "in",
+    "on",
+    "at",
+    "to",
+    "for",
+    "with",
+    "by",
+    "from",
+    "of",
+    "about",
+    "into",
+    "through",
+    "during",
+    "without"
+   ],
+   "auxiliaries": [
+    "be",
+    "do",
+    "have",
+    "will",
+    "would",
+    "can",
+    "could",
+    "may",
+    "might",
+    "must",
+    "shall",
+    "should"
+   ],
+   "conjunctions": [
+    "and",
+    "or",
+    "but",
+    "because",
+    "although",
+    "if",
+    "when",
+    "while",
+    "since",
+    "unless"
+   ]
+  },
+  "classifier": {
+   "note": "英语没有量词范畴，数词直接修饰名词（two books），不可数名词用量词短语（a piece of paper）",
+   "contrast": "与汉语的量词强制形成对立：这是两种语言规则不可互换的直接证据"
+  }
+ }
+}

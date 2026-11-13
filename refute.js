@@ -1,0 +1,284 @@
+/**
+ * 证伪 —— 假设目标成立，看能不能推出矛盾。
+ *
+ * 为什么需要这个：
+ *   `prove` 说「证不出来」，只等于「没找到路」。用户没法判断这条到底是不成立，
+ *   还是知识库不够。两者混在一起，缺口报告就没有诊断价值 —— 你分不清
+ *   是该补定理，还是该告诉用户「这条本来就错」。
+ *
+ * 反证法把这件事分开：
+ *   假设成立 + 推出矛盾  → 确定不成立
+ *   假设成立 + 推不出矛盾 → 仍然不知道（可能不成立，也可能缺知识）
+ *
+ * 矛盾从哪来：
+ *   不是靠深推。深推是危险的 —— 假设本身是假的，从假前提推出来的东西也未必可信，
+ *   推得越深越容易撞出「假矛盾」。所以只在浅层找「结构上不可能同时成立」的组合。
+ *
+ *   ① 自己跟自己：perp_ll(X, X)、para_ll(X, X)、meet(X, X) —— 恒假
+ *   ② 在面内 vs 不在面内：in(X, α) 与 not_in(X, α) 不能同时成立
+ *   ③ 线在面内却垂直于该面：perp_lp(X, α) 与 in(X, α) —— 垂直于一个平面，
+ *      至少得从平面里穿出去，整条线躺在里面是不可能的
+ *   ④ 同一条线同时平行和垂直同一个平面：para_lp(X, α) 与 perp_lp(X, α)
+ *
+ * 这四条都是「结构矛盾」，不依赖任何额外定理，所以结论可靠。
+ */
+
+import { parse, instantiate, varsOf, unify } from './prove.js';
+
+/** 对易谓词 —— 假设 X ⊥ Y 的时候，Y ⊥ X 也一起假设。 */
+const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'perp_pp', 'para_pp']);
+
+/** 把一条事实连同它的反序版本一起塞进数组。 */
+function withSym(f) {
+  const out = [f];
+  const p = parse(f);
+  if (p && SYM.has(p.pred) && p.args.length === 2 && p.args[0] !== p.args[1]) {
+    out.push(`${p.pred}(${p.args[1]}, ${p.args[0]})`);
+  }
+  return out;
+}
+
+/**
+ * 在一组事实里找结构矛盾。
+ * 返回第一条矛盾，没有就返回 null。
+ */
+export function findContradiction(facts, origin = null) {
+  const set = new Set(facts);
+
+  // 面名 → 顶点集合。只从 in 事实反推，不额外造数据。
+  const ptsOf = new Map();
+  for (const f of facts) {
+    const m = /^in\(([^,]+), ([^)]+)\)$/.exec(f);
+    if (!m) continue;
+    if (!ptsOf.has(m[2])) ptsOf.set(m[2], new Set());
+    for (const x of m[1].match(/A1|B1|C1|D1|A|B|C|D/g) || []) ptsOf.get(m[2]).add(x);
+  }
+
+  for (const f of facts) {
+    const p = parse(f);
+    if (!p) continue;
+
+    // ① 自己跟自己
+    if (SYM.has(p.pred) && p.args.length === 2 && p.args[0] === p.args[1]) {
+      return { fact: f, kind: 'self',
+               why: `${p.args[0]} 和它自己谈不上${p.pred.split('_')[0] === 'perp' ? '垂直' : '这种关系'}` };
+    }
+
+    // ② 在面内 vs 不在面内
+    if (p.pred === 'in' && p.args.length === 2) {
+      const neg = `not_in(${p.args[0]}, ${p.args[1]})`;
+      if (set.has(neg)) {
+        return { fact: f, kind: 'in_notin',
+                 why: `${p.args[0]} 不能既在 ${p.args[1]} 内又不在 ${p.args[1]} 内` };
+      }
+    }
+
+    // ③ 线在面内，却垂直于这个面
+    if (p.pred === 'perp_lp' && p.args.length === 2) {
+      const inF = `in(${p.args[0]}, ${p.args[1]})`;
+      if (set.has(inF)) {
+        return { fact: f, kind: 'in_plane',
+                 why: `${p.args[0]} 整条都在 ${p.args[1]} 里，不可能垂直于它` };
+      }
+    }
+
+    // ④ 两条线平行，却又相交 —— 相交的线不平行（重合除外，但重合不是「相交于一点」）
+    if (p.pred === 'para_ll' && p.args.length === 2 && p.args[0] !== p.args[1]) {
+      const meetF = `meet(${p.args[0]}, ${p.args[1]})`;
+      if (set.has(meetF)) {
+        // 如果这条平行是推出来的，把依据带上 —— 光说「相交不可能平行」，
+        //   用户不知道这条平行是假设一路推出来的，会觉得莫名其妙。
+        const src = origin && origin.get(f);
+        return { fact: f, kind: 'para_meet',
+                 why: src
+                   ? `由「${src}」推出 ${p.args[0]} ∥ ${p.args[1]}，可它们相交于一点，不可能平行`
+                   : `${p.args[0]} 和 ${p.args[1]} 相交，不可能平行` };
+      }
+    }
+
+    // ⑤ 同两个对象，既平行又垂直 —— 平行和垂直是互斥的两种位置关系
+    if ((p.pred === 'perp_ll' || p.pred === 'perp_pp') && p.args.length === 2) {
+      const parPred = p.pred === 'perp_ll' ? 'para_ll' : 'para_pp';
+      const p1 = `${parPred}(${p.args[0]}, ${p.args[1]})`;
+      const p2 = `${parPred}(${p.args[1]}, ${p.args[0]})`;
+      const parF = set.has(p1) ? p1 : (set.has(p2) ? p2 : null);
+      if (parF) {
+        const src = origin && origin.get(parF);
+        return { fact: f, kind: 'perp_para_same',
+                 why: src
+                   ? `由「${src}」推出 ${p.args[0]} ∥ ${p.args[1]}，可已知它们垂直，平行和垂直不能同时成立`
+                   : `${p.args[0]} 和 ${p.args[1]} 已经平行，不可能同时垂直` };
+      }
+    }
+
+    // ⑥ 两个面有公共顶点，却说它们平行
+    //    过同一个点的两个不同平面必然相交 —— 这是欧氏几何的基本事实，不需要定理。
+    //    正方体里大量斜截面和白给的面共用顶点，这条能把「某条线垂直于斜截面」的假设卡死。
+    if (p.pred === 'para_pp' && p.args.length === 2 && p.args[0] !== p.args[1]) {
+      const A = ptsOf.get(p.args[0]), B = ptsOf.get(p.args[1]);
+      if (A && B) {
+        const shared = [...A].filter(x => B.has(x));
+        if (shared.length) {
+          return { fact: f, kind: 'para_pp_meet',
+                   why: `${p.args[0]} 和 ${p.args[1]} 都过 ${shared[0]}，过同一点的两个平面必然相交，不可能平行` };
+        }
+      }
+    }
+
+    // ⑦ 同一条线，同时平行和垂直同一个面
+    if (p.pred === 'perp_lp' && p.args.length === 2) {
+      const parF = `para_lp(${p.args[0]}, ${p.args[1]})`;
+      if (set.has(parF)) {
+        return { fact: f, kind: 'perp_para',
+                 why: `${p.args[0]} 不可能同时平行和垂直于 ${p.args[1]}` };
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * 从一组事实出发正向推一轮。
+ *
+ * 只推「结论变量全都来自前提」的法则 —— 这类推出来的结论是确定的，
+ * 不会凭空造出新对象。带 build 的（中位线那种）也走这条路，因为它们算的是
+ * 由前提唯一确定的线，不会引入无关的东西。
+ *
+ * 不做多轮：反证靠的是撞上结构矛盾，不是推得越深越好。推太深，
+ * 假前提会污染出一堆假结论，反而把「假矛盾」当成真矛盾。
+ */
+export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = null) {
+  const set = new Set(facts);
+
+  // 按谓词建索引。不建的话每个前提都要把所有事实 parse 一遍，
+  //   `criterion_lpp` 有 5 个前提、每轮新增三四百条事实，光 parse 就吃掉大半时间。
+  const byPred = new Map();
+  const idxAdd = f => {
+    const p = parse(f);
+    if (!p) return;
+    if (!byPred.has(p.pred)) byPred.set(p.pred, []);
+    byPred.get(p.pred).push(f);
+  };
+  for (const f of facts) idxAdd(f);
+
+  const added = [];
+  for (const law of laws) {
+    // 只用「前提少」的法则做正向推。
+    //   判定定理（线面垂直判定、面面垂直判定）有 4-5 个前提，正向枚举是组合爆炸，
+    //   而且它们推出来的东西假前提会一路污染。反证要的是快、准，
+    //   不是把整条定理树都正着跑一遍。
+    if (law.premises.length > 7) continue;
+    let binds = [{}];
+    for (const prem of law.premises) {
+      const next = [];
+      for (const b of binds) {
+        const inst = instantiate([prem], b)[0];
+        if (!varsOf(inst).length) {
+          if (set.has(inst)) next.push(b);
+          continue;
+        }
+        const sp = parse(inst);
+        if (!sp) continue;
+        for (const f of byPred.get(sp.pred) || []) {
+          const nb = unify(inst, f);
+          if (nb) next.push({ ...b, ...nb });
+        }
+      }
+      binds = next.slice(0, cap);
+      if (!binds.length) break;
+    }
+    if (!binds.length) continue;
+    for (const b of binds) {
+      const full = { ...b };
+      if (law.build) {
+        let ok = true;
+        for (const [v, expr] of Object.entries(law.build)) {
+          const m = /^([a-z_][a-z0-9_]*)\(([^()]*)\)$/i.exec(String(expr).trim());
+          const fn = m && (law._buildFns || {})[m[1]];
+          if (!fn) { ok = false; break; }
+          const args = m[2].split(',').map(x => x.trim()).filter(Boolean)
+            .map(x => (varsOf(x).length ? full[x] : x));
+          if (args.some(x => x === undefined || x === null || x === '')) { ok = false; break; }
+          try { full[v] = fn(...args); } catch { ok = false; break; }
+        }
+        if (!ok) continue;
+      }
+      const concl = instantiate([law.concludes], full)[0];
+      if (varsOf(concl).length) continue;         // 还有变量 —— 不是确定结论
+      // 把这条结论用到的前提也记下来 —— 只记法则名的话，
+      //   能说「由『一垂则全垂』推出」，却说不出「用了哪两条事实」，
+      //   等于给了结论不给理由。闭包要能回答「凭什么」，就得存这一层。
+      const prems = law.premises.map(pr => instantiate([pr], full)[0]);
+
+      // 自反结论直接扔掉。
+      //   这不是「推出了矛盾」，是「这次绑定把两个变量绑成了同一条线」——
+      //   比如 rule_perp_lp_ll 把 ?a 和 ?b 都绑成 AB，就会算出 perp_ll(AB, AB)。
+      //   那是绑定的退化，不是逻辑矛盾。收进来会把假矛盾当成真矛盾。
+      const cp = parse(concl);
+      if (cp && SYM.has(cp.pred) && cp.args.length === 2 && cp.args[0] === cp.args[1]) continue;
+
+      for (const c of withSym(concl)) {
+        if (!set.has(c)) {
+          set.add(c);
+          idxAdd(c);
+          added.push(c);
+          if (origin) origin.set(c, law.zh || law.key);
+          if (proofMap) proofMap.set(c, { law: law.zh || law.key, premises: prems });
+        }
+      }
+    }
+  }
+  return added;
+}
+
+/**
+ * 反证。
+ *
+ * @param {string} goal    假设成立的目标
+ * @param {string[]} facts 已知事实
+ * @param {object[]} laws  法则
+ * @param {object} opts    { rounds: 正向推几轮，默认 1；buildFns }
+ */
+export function refute(goal, facts, laws, opts = {}) {
+  const rounds = opts.rounds ?? 1;
+
+  // 带构造的法则需要构造函数，透传给 forwardOnce
+  const lawsWithBuild = laws.map(l => l.build ? { ...l, _buildFns: opts.buildFns || {} } : l);
+
+  // 公理先摊开。前提为空的法则是无条件成立的（正方体侧棱垂直底面、正方形对角线垂直
+  //   这类定义性质），不需要推 —— 但 solidFacts 出于分层原则不把它们放进事实集，
+  //   导致反证时「BB1 ⊥ ABCD」这种最基本的东西都要先正向推几轮才拿得到。
+  //   反证要的是快速撞矛盾，公理直接给。
+  const axioms = [];
+  for (const law of laws) {
+    if (law.premises.length) continue;
+    const c = law.concludes;
+    if (varsOf(c).length) continue;
+    axioms.push(...withSym(c));
+  }
+
+  let cur = [...facts, ...axioms, ...withSym(goal)];
+  const origin = new Map();          // 推出来的结论 → 用了哪条法则
+
+  // 第 0 轮：假设本身就和已知直接冲突
+  const bad0 = findContradiction(cur);
+  if (bad0) return { refuted: true, rounds: 0, ...bad0 };
+
+  for (let r = 1; r <= rounds; r++) {
+    const added = forwardOnce(cur, lawsWithBuild, 400, origin);
+    if (!added.length) break;
+    cur = [...cur, ...added];
+    const bad = findContradiction(cur, origin);
+    if (bad) return { refuted: true, rounds: r, ...bad };
+  }
+
+  return { refuted: false, rounds };
+}
+
+export function renderRefute(res, goal) {
+  if (!res.refuted) {
+    return `${goal}：假设成立也推不出矛盾 —— 不能判定它是错的，只能说不成立的可能性没法排除`;
+  }
+  const r = res.rounds === 0 ? '假设本身就和已知冲突' : `假设成立后推 ${res.rounds} 轮`;
+  return `${goal}：不成立 —— ${r}，${res.why}`;
+}

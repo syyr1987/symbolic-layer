@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>符号系统架构 —— 从坐标到推理</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #475569;
+    --ink-3: #94a3b8;
+    --line: #e2e8f0;
+
+    --c-fact: #64748b;
+    --c-sememe: #2563eb;
+    --c-infer: #059669;
+    --c-verify: #d97706;
+    --c-query: #7c3aed;
+
+    --c-bad: #dc2626;
+    --c-warn: #d97706;
+    --c-good: #059669;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0 20px 80px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  header.top {
+    padding: 56px 0 32px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 40px;
+  }
+  h1 {
+    font-size: 30px;
+    line-height: 1.3;
+    margin: 0 0 12px;
+    letter-spacing: -0.02em;
+    font-weight: 650;
+  }
+  .sub {
+    color: var(--ink-2);
+    font-size: 16px;
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  h2 {
+    font-size: 20px;
+    margin: 56px 0 8px;
+    letter-spacing: -0.01em;
+    font-weight: 650;
+  }
+  h2 .num {
+    display: inline-block;
+    min-width: 26px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+  h3 { font-size: 15px; margin: 0 0 8px; font-weight: 650; }
+  .lead { color: var(--ink-2); margin: 0 0 20px; max-width: 68ch; }
+
+  /* ── 层卡片 ── */
+  .layer {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--ac);
+    border-radius: 10px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 24px;
+    align-items: start;
+  }
+  .layer .name {
+    font-weight: 650;
+    font-size: 16px;
+    color: var(--ac);
+  }
+  .layer .name .tag {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--ac) 12%, white);
+    color: var(--ac);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    vertical-align: 2px;
+  }
+  .layer .desc {
+    grid-column: 1 / -1;
+    color: var(--ink-2);
+    font-size: 14px;
+    margin: 0;
+  }
+  .layer .stat {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .layer .stat b { color: var(--ink); font-size: 19px; font-weight: 650; }
+  .layer ul {
+    grid-column: 1 / -1;
+    margin: 10px 0 0;
+    padding-left: 18px;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .layer ul li { margin: 2px 0; }
+  .layer code, .code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: #334155;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 44px;
+    position: relative;
+  }
+  .flow::before {
+    content: "";
+    width: 2px;
+    flex: 1;
+    background: #cbd5e1;
+  }
+  .flow::after {
+    content: "";
+    border: 6px solid transparent;
+    border-top-color: #cbd5e1;
+    margin-top: -2px;
+  }
+  .flow .label {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--bg);
+    padding: 0 8px;
+    font-size: 11.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  /* ── 三条路径 ── */
+  .paths {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 8px;
+  }
+  .path {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+  .path.dead { border-color: #fecaca; background: #fffbfb; }
+  .path.mid { border-color: #fde68a; background: #fffdf5; }
+  .path.live { border-color: #a7f3d0; background: #f6fefb; }
+
+  .path .badge {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .path.dead .badge { background: #fee2e2; color: var(--c-bad); }
+  .path.mid .badge { background: #fef3c7; color: var(--c-warn); }
+  .path.live .badge { background: #d1fae5; color: var(--c-good); }
+
+  .path .chain {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    line-height: 2;
+    color: var(--ink);
+    margin: 0 0 14px;
+    word-break: break-word;
+  }
+  .path .chain .arrow {
+    color: var(--ink-3);
+    margin: 0 2px;
+  }
+  .path .chain .law {
+    color: var(--c-sememe);
+    font-size: 11.5px;
+  }
+  .path .chain .res {
+    display: inline-block;
+    background: #0f172a;
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 12px;
+  }
+  .path .verdict {
+    margin: auto 0 0;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+  }
+  .path .verdict b { color: var(--ink); }
+
+  /* ── 表格 ── */
+  .tbl-scroll { overflow-x: auto; margin-top: 8px; border-radius: 10px; border: 1px solid var(--line); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    font-size: 13.5px;
+    min-width: 620px;
+  }
+  caption { text-align: left; padding: 0 0 10px; color: var(--ink-2); font-size: 13.5px; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+  thead th {
+    background: #f8fafc;
+    font-weight: 650;
+    font-size: 12.5px;
+    color: var(--ink-2);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  td code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  td.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; color: var(--ink-2); }
+
+  /* ── 状态块 ── */
+  .status {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-top: 8px;
+  }
+  .status .row {
+    display: flex;
+    gap: 14px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .status .row:last-child { border-bottom: none; padding-bottom: 0; }
+  .status .row:first-child { padding-top: 0; }
+  .status .mark { flex: 0 0 20px; font-weight: 700; }
+  .status .row.ok .mark { color: var(--c-good); }
+  .status .row.pend .mark { color: var(--c-warn); }
+  .status .row .txt { color: var(--ink-2); }
+  .status .row .txt b { color: var(--ink); }
+
+  .note {
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13.5px;
+    color: var(--ink-2);
+    margin-top: 16px;
+  }
+  .note b { color: var(--ink); }
+
+  footer {
+    margin-top: 64px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--ink-3);
+    font-size: 12.5px;
+  }
+
+  @media (max-width: 820px) {
+    .paths { grid-template-columns: 1fr; }
+    .layer { grid-template-columns: 1fr; }
+    .layer .stat { text-align: left; }
+    h1 { font-size: 24px; }
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; font-size: 11pt; }
+    .layer, .path, .status, table { break-inside: avoid; }
+    .flow { height: 28px; }
+    .tbl-scroll { overflow: visible; border: none; }
+    table { min-width: 0; }
+    footer { break-before: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <h1>符号系统架构：从坐标到推理</h1>
+  <p class="sub">一条结论是怎么被"推出来"的，以及为什么有些结论推得出来、却说不出为什么。</p>
+</header>
+
+<main>
+
+<section>
+  <h2><span class="num">01</span>主链路：五层数据流</h2>
+  <p class="lead">每一层只做一件事，越往下越"知道原因"。箭头上的字是层与层之间的接口函数。</p>
+
+  <div class="layer" style="--ac: var(--c-fact)">
+    <div class="name">事实层<span class="tag">solid_prove.js</span></div>
+    <div class="stat"><b>488</b> 条</div>
+    <p class="desc">按坐标硬算。只说"是什么"，不说"为什么"。</p>
+    <ul>
+      <li><span class="code">meet</span> 168 · <span class="code">not_in</span> 152 · <span class="code">in</span> 96 —— 结构事实（谁在谁上面、谁不在哪个面里）</li>
+      <li><span class="code">square_quad</span> 24 · <span class="code">rect_quad</span> 24 · <span class="code">meet_planes</span> 24 —— 概念事实（这四点构成正方形）</li>
+      <li><b>硬规矩：不许直接吐关系结论。</b> 比如不许吐 <span class="code">perp_ll(AC, BD)</span> —— 那是法则该干的活。吐了就等于把答案写死，系统记不住自己算的是什么。</li>
+    </ul>
+  </div>
+
+  <div class="flow"><span class="label">坐标 → 事实</span></div>
+
+  <div class="layer" style="--ac: var(--c-sememe)">
+    <div class="name">义原层<span class="tag">core/sememes.json</span></div>
+    <div class="stat"><b>3608</b> 条 / 其中法则 <b>31</b> 条</div>
+    <p class="desc">系统的知识本身。每条义原带 <span class="code">concludes</span>（结论）、<span class="code">premises</span>（前提）、<span class="code">build</span>（结论里那些不在前提中的变量怎么算出来）。</p>
+    <ul>
+      <li><b>概念法则</b>（5 条）—— 正方形是菱形、矩形是平行四边形…… 这类管"概念包含"，不直接产出关系结论</li>
+      <li><b>关系法则</b>（26 条）—— 判定、性质、传递，落进 12 格矩阵</li>
+      <li>义原里查不到法则，就是查不到。不回落硬编码。</li>
+    </ul>
+  </div>
+
+  <div class="flow"><span class="label">lawsFrom()</span></div>
+
+  <div class="layer" style="--ac: var(--c-infer)">
+    <div class="name">推理层<span class="tag">closure.js · prove.js · refute.js</span></div>
+    <div class="stat">闭包 <b>1138</b> 条（cube）</div>
+    <p class="desc">前向链：拿事实套法则，推出新事实，再套，直到不再新增。每条结论都带 <span class="code">proofMap</span> —— 记着"凭什么"。</p>
+    <ul>
+      <li><span class="code">forwardOnce</span> —— 前向链核心，一轮把所有法则套一遍</li>
+      <li><span class="code">BUILD_FNS</span> —— 带 <span class="code">build</span> 的法则靠它算出结论变量。<b>三条执行路径必须各自挂上</b>，漏一条就静默失败：不报错、不推结论，只在验证层多出几条缺口，看起来像"义原写错了"。</li>
+      <li>反向链 <span class="code">prove.js</span> —— 从目标倒找前提，用于判"能不能证"</li>
+    </ul>
+  </div>
+
+  <div class="flow"><span class="label">buildClosure()</span></div>
+
+  <div class="layer" style="--ac: var(--c-verify)">
+    <div class="name">验证层<span class="tag">oracle.js · audit.js</span></div>
+    <div class="stat">两条独立的路</div>
+    <p class="desc">一条查"推得对不对"，一条查"该有的有没有"。两条都不能省。</p>
+    <ul>
+      <li><b>oracle</b> —— 坐标全量对拍 1600 项 × 2 个图形。分两类错：<span style="color:var(--c-bad)">错结论</span>（闭包说有、几何说没有）、<span style="color:var(--c-warn)">知识缺口</span>（几何说有、闭包推不出）。<b>只能事后查漏。</b></li>
+      <li><b>audit</b> —— 12 格覆盖矩阵（3 种对象对 × 2 个方向 × 2 种关系）+ 概念包含链自检。<b>能查"当前图形用不上但本来该有"的缺口</b> —— 这种 oracle 永远发现不了。</li>
+    </ul>
+  </div>
+
+  <div class="flow"><span class="label">judge() / traceChain()</span></div>
+
+  <div class="layer" style="--ac: var(--c-query)">
+    <div class="name">查询层<span class="tag">closure.js</span></div>
+    <div class="stat">对外接口</div>
+    <p class="desc">判真假，以及回答"凭什么"。</p>
+    <ul>
+      <li><span class="code">judge()</span> —— 给一条命题，判真 / 假 / 不知道（出了论域就说不知道，不硬猜）</li>
+      <li><span class="code">traceChain()</span> —— 把 <span class="code">proofMap</span> 展开成一条人看得懂的推理链</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">02</span>同一件事，三个层次</h2>
+  <p class="lead">这是最容易搞混的地方。<span class="code">perp_ll(AC, BD)</span> 这条结论，历史上被三种不同的方式得到过 —— 结论一模一样，但系统"知道的东西"差很多。</p>
+
+  <div class="paths">
+
+    <article class="path dead">
+      <span class="badge">① 硬编码 · 已废弃</span>
+      <p class="chain">
+        事实层 <span class="arrow">──────→</span> <span class="res">perp_ll(AC, BD)</span>
+      </p>
+      <p class="verdict">
+        零前提公理，结论里把 <span class="code">AC</span> <span class="code">BD</span> 写死了。<br>
+        <b>只有结论，没有原因。</b> 而且只对 ABCD 一个面生效，换到 <span class="code">BC1/CB1</span> 就给不了。<br>
+        更糟的是它让 cuboid 多出 54 条错结论（长方体对角线不垂直），当时靠 <span class="code">applies_to: square</span> 打补丁绕过去的。
+      </p>
+    </article>
+
+    <article class="path mid">
+      <span class="badge">② 直挂概念 · 已撤</span>
+      <p class="chain">
+        <span class="code">square_quad(A,B,C,D)</span><br>
+        <span class="arrow">&nbsp;↓&nbsp;</span><span class="law">[正方形对角线垂直]</span><br>
+        <span class="res">perp_ll(AC, BD)</span>
+      </p>
+      <p class="verdict">
+        有概念前提了，覆盖所有正方形面。<br>
+        <b>但跳过了菱形，原因短一截。</b> 系统知道"因为它是正方形"，不知道"因为正方形是菱形、菱形对角线垂直"。<br>
+        <b>0 缺口只证明推得出来，不证明知道为什么。</b>
+      </p>
+    </article>
+
+    <article class="path live">
+      <span class="badge">③ 概念链 · 当前</span>
+      <p class="chain">
+        <span class="code">square_quad(A,B,C,D)</span><br>
+        <span class="arrow">&nbsp;↓&nbsp;</span><span class="law">[正方形是菱形]</span><br>
+        <span class="code">rhombus_quad(A,B,C,D)</span><br>
+        <span class="arrow">&nbsp;↓&nbsp;</span><span class="law">[菱形对角线互相垂直]</span><br>
+        <span class="res">perp_ll(AC, BD)</span>
+      </p>
+      <p class="verdict">
+        <b>原因完整。</b> 每一环都是课本上有的定理，每一环都能单独拿出来讲。<br>
+        这条链还顺带说明：正方形、矩形、菱形、平行四边形四者的包含关系必须都连上，少一环就有一类性质传不下去。
+      </p>
+    </article>
+
+  </div>
+
+  <div class="note">
+    <b>为什么这件事重要：</b>前两种方式都能让 1600 项校验全过、0 缺口。也就是说，光看校验结果，你分不出系统是"懂了"还是"背下来了"。第 ③ 种之所以值得做，是因为它让每一条结论都能回答"凭什么"，而不只是"是不是"。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">03</span>12 格覆盖矩阵</h2>
+  <p class="lead">判据不是课本的定理清单，是课本的骨架：三种对象对 × 两个方向 × 两种关系。这个骨架不用读课本就能推出来，课本只是在每个格子里填了几条具体定理。</p>
+
+  <div class="tbl-scroll">
+    <table>
+      <caption>空格 = 缺口。当前 12 格中无空格，4 条概念包含链全通。</caption>
+      <thead>
+        <tr>
+          <th scope="col">关系</th>
+          <th scope="col">对象对</th>
+          <th scope="col">判定<br><span style="font-weight:400;color:var(--ink-3)">低维 → 高维</span></th>
+          <th scope="col">性质<br><span style="font-weight:400;color:var(--ink-3)">高维 → 低维</span></th>
+          <th scope="col">同层 / 概念 / 公理</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row" rowspan="3">平行</th>
+          <td>线线</td>
+          <td>—</td>
+          <td>4</td>
+          <td>传递 1 · 概念推论 2 · 公理 1</td>
+        </tr>
+        <tr>
+          <td>线面</td>
+          <td>1</td>
+          <td>1</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>面面</td>
+          <td>2</td>
+          <td>—</td>
+          <td>传递 1</td>
+        </tr>
+        <tr>
+          <th scope="row" rowspan="3">垂直</th>
+          <td>线线</td>
+          <td>—</td>
+          <td>1</td>
+          <td>传递 1 · 概念推论 4 · 公理 1</td>
+        </tr>
+        <tr>
+          <td>线面</td>
+          <td>1</td>
+          <td>2</td>
+          <td>传递 1 · 公理 1</td>
+        </tr>
+        <tr>
+          <td>面面</td>
+          <td>1</td>
+          <td>—</td>
+          <td>公理 1</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <b>两处"看起来空、其实不该填"：</b><br>
+    · <b>线线没有判定</b> —— 线线平行/垂直是最底层对象对，没有更低维的东西能推它，只能从概念来（中位线、平行四边形、三线合一）。那一栏的"概念推论"就是它的判定。<br>
+    · <b>面面没有性质</b> —— 格子由结论定，而性质是高维推低维。「面面平行的性质」结论是 <span class="code">para_lp</span>（线面），自然落在线面格子里。硬凑一条"面面的性质"等于造假定。
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">04</span>模块职责一览</h2>
+  <div class="tbl-scroll">
+    <table>
+      <caption>semantic-layer 目录下参与立体几何推理的模块。以 <code>_</code> 开头的是临时实验脚本，不参与。</caption>
+      <thead>
+        <tr><th scope="col">文件</th><th scope="col">层</th><th scope="col">职责</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="mono">solid_prove.js</td><td>事实层</td><td>坐标 → 事实。<code>solidFacts(kind)</code> 产出结构事实与概念事实，导出 <code>BUILD_FNS</code></td></tr>
+        <tr><td class="mono">core/sememes.json</td><td>义原层</td><td>3608 条义原，其中 31 条是立体几何法则</td></tr>
+        <tr><td class="mono">prove.js</td><td>推理层</td><td>反向链。<code>lawsFrom</code> 加载法则，<code>parse</code> / <code>unify</code> / <code>instantiate</code> 做合一，<code>evalBuild</code> 执行构造</td></tr>
+        <tr><td class="mono">refute.js</td><td>推理层</td><td>前向链核心 <code>forwardOnce</code>，读 <code>law._buildFns</code></td></tr>
+        <tr><td class="mono">closure.js</td><td>推理层</td><td>建闭包，维护 <code>proofMap</code> / <code>origin</code> / 论域；<code>judge</code> 判真假，<code>traceChain</code> 展开推理链</td></tr>
+        <tr><td class="mono">oracle.js</td><td>验证层</td><td>坐标全量对拍，分出「错结论」与「知识缺口」</td></tr>
+        <tr><td class="mono">audit.js</td><td>验证层</td><td>12 格覆盖矩阵、空格与重复检测、概念包含链自检</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">05</span>当前状态</h2>
+  <div class="status">
+    <div class="row ok"><span class="mark">✓</span><span class="txt"><b>cube</b> 校验 1600 项 —— 错结论 0，知识缺口 0，闭包 1138 条</span></div>
+    <div class="row ok"><span class="mark">✓</span><span class="txt"><b>cuboid</b> 校验 1600 项 —— 错结论 0，知识缺口 0，闭包 988 条</span></div>
+    <div class="row ok"><span class="mark">✓</span><span class="txt"><b>12 格矩阵</b> —— 无空格</span></div>
+    <div class="row ok"><span class="mark">✓</span><span class="txt"><b>概念包含链</b> —— 4 条全通（正方形→矩形→平行四边形 / 正方形→菱形→平行四边形 / 菱形→平行四边形 / 矩形→平行四边形）</span></div>
+    <div class="row pend"><span class="mark">△</span><span class="txt"><b>待删</b>：<code>square_diag_perp</code> 那条零前提硬编码公理。已确认删掉不丢结论（<code>rhombus_quad(A,B,C,D)</code> 已在闭包里，会由菱形链接上），但属于原有义原，等确认。</span></div>
+    <div class="row pend"><span class="mark">△</span><span class="txt"><b>未补</b>：等角定理。系统里没有「角」的整套概念（角的谓词、相等/互补关系），单加法则是空壳。</span></div>
+    <div class="row pend"><span class="mark">△</span><span class="txt"><b>未验</b>：菱形对角线、三线合一。当前两个图形里都没有菱形面和三角形，加了但推不出东西，要等菱形底面棱柱、三棱锥才能实测。</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  符号系统 · semantic-layer —— 2026-11-13
+</footer>
+
+</div>
+</body>
+</html>

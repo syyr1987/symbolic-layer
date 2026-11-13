@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "block": "core/calc_memory",
+    "kind": "calc_memory",
+    "version": "1.0",
+    "built": "2026-11-12",
+    "layer": "event",
+    "note": "我算过的历史。跟 math_lineage 同在事件层 —— 两边都是「发生过的事」，但必须隔离：那边是人类数学史（谁在什么时候想出了什么），这边是我自己的演算记录（我什么时候算过什么、怎么算的、对没对）。把演算记录当成史实，就等于把自己算过的当成数学上成立的。\n\n记忆不是缓存。缓存命中就返回，出错了也照样返回；记忆必须能被判定、被推翻。所以每条记录带 verified 字段：只有对过账（求积分再求导回到原式）的才算验证过。没验证的下次重算并比对，不一致就报冲突，不静默采信。",
+    "isolation": {
+      "sibling": "math_lineage",
+      "reason": "同层不同源。math_lineage 的每条都有出处（哪个数学家在哪个年代），calc_memory 的每条只有我自己。混在一起会让「我算过」变成「数学史上成立」。"
+    }
+  },
+  "stats": {
+    "records": 16,
+    "verified": 15,
+    "conflicts": 0
+  },
+  "records": {
+    "x^3@x": {
+      "input": "x^3",
+      "var": "x",
+      "result": "3*x^2",
+      "rules": [
+        "power_rule|幂函数求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.671Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.674Z",
+      "verified_note": "∫f = 1/4*x^4，再求导回到 x^3"
+    },
+    "x^5@x": {
+      "input": "x^5",
+      "var": "x",
+      "result": "5*x^4",
+      "rules": [
+        "power_rule|幂函数求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.674Z",
+      "verified_note": "∫f = 1/6*x^6，再求导回到 x^5"
+    },
+    "sin(x)@x": {
+      "input": "sin(x)",
+      "var": "x",
+      "result": "cos(x)",
+      "rules": [
+        "sine_rule|正弦求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.675Z",
+      "verified_note": "∫f = -cos(x)，再求导回到 sin(x)"
+    },
+    "cos(x)@x": {
+      "input": "cos(x)",
+      "var": "x",
+      "result": "-sin(x)",
+      "rules": [
+        "cosine_rule|余弦求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.675Z",
+      "verified_note": "∫f = sin(x)，再求导回到 cos(x)"
+    },
+    "tan(x)@x": {
+      "input": "tan(x)",
+      "var": "x",
+      "result": "1/cos(x)^2",
+      "rules": [
+        "tangent_rule|正切求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.675Z",
+      "verified_note": "∫f = -ln(cos(x))，再求导回到 sin(x)/cos(x)"
+    },
+    "ln(x)@x": {
+      "input": "ln(x)",
+      "var": "x",
+      "result": "1/x",
+      "rules": [
+        "ln_rule|自然对数求导法则"
+      ],
+      "roots": [
+        "derivative|导数"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.675Z",
+      "verified_note": "∫f = x*ln(x) - x，再求导回到 ln(x)"
+    },
+    "sqrt(x)@x": {
+      "input": "sqrt(x)",
+      "var": "x",
+      "result": "1/(2sqrt(x))",
+      "rules": [
+        "sqrt_rule|平方根求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.675Z",
+      "verified_note": "∫f = 2/3*x^(3/2)，再求导回到 x^(1/2)"
+    },
+    "e^x@x": {
+      "input": "exp(x)",
+      "var": "x",
+      "result": "e^x",
+      "rules": [
+        "exp_rule|指数函数求导法则"
+      ],
+      "roots": [
+        "derivative|导数"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.672Z",
+      "last_at": "2026-11-12T06:24:17.375Z",
+      "verified_at": "2026-11-12T06:13:39.675Z",
+      "verified_note": "∫f = e^x，再求导回到 e^x"
+    },
+    "x*sin(x)@x": {
+      "input": "x*sin(x)",
+      "var": "x",
+      "result": "sin(x) + x*cos(x)",
+      "rules": [
+        "product_rule|乘积求导法则",
+        "sine_rule|正弦求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.673Z",
+      "last_at": "2026-11-12T06:24:17.376Z",
+      "verified_at": "2026-11-12T06:13:39.676Z",
+      "verified_note": "∫f = -x*cos(x) + sin(x)，再求导回到 x*sin(x)"
+    },
+    "sin(2x)@x": {
+      "input": "sin(2*x)",
+      "var": "x",
+      "result": "2cos(2x)",
+      "rules": [
+        "constant_multiple_rule|常数倍求导法则",
+        "sine_rule|正弦求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.673Z",
+      "last_at": "2026-11-12T06:24:17.376Z",
+      "verified_at": "2026-11-12T06:13:39.676Z",
+      "verified_note": "∫f = -1/2cos(2x)，再求导回到 sin(2x)"
+    },
+    "x^2*sin(x)@x": {
+      "input": "x^2*sin(x)",
+      "var": "x",
+      "result": "2*x*sin(x) + x^2*cos(x)",
+      "rules": [
+        "product_rule|乘积求导法则",
+        "power_rule|幂函数求导法则",
+        "sine_rule|正弦求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.673Z",
+      "last_at": "2026-11-12T06:24:17.376Z",
+      "verified_at": "2026-11-12T06:13:39.677Z",
+      "verified_note": "∫f = -x^2*cos(x) + 2*(x*sin(x) + cos(x))，再求导回到 x^2*sin(x)"
+    },
+    "1/3*x^3@x": {
+      "input": "1/3*x^3",
+      "var": "x",
+      "result": "x^2",
+      "rules": [
+        "constant_multiple_rule|常数倍求导法则",
+        "power_rule|幂函数求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.673Z",
+      "last_at": "2026-11-12T06:24:17.376Z",
+      "verified_at": "2026-11-12T06:13:39.677Z",
+      "verified_note": "∫f = 1/12*x^4，再求导回到 1/3*x^3"
+    },
+    "x^2 + 3x@x": {
+      "input": "x^2+3*x",
+      "var": "x",
+      "result": "2x + 3",
+      "rules": [
+        "sum_rule|和差求导法则",
+        "power_rule|幂函数求导法则",
+        "constant_multiple_rule|常数倍求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.673Z",
+      "last_at": "2026-11-12T06:24:17.376Z",
+      "verified_at": "2026-11-12T06:13:39.677Z",
+      "verified_note": "∫f = 1/3*x^3 + 3/2*x^2，再求导回到 x^2 + 3x"
+    },
+    "x^4*sin(x)@x": {
+      "input": "x^4*sin(x)",
+      "var": "x",
+      "result": "4*x^3*sin(x) + x^4*cos(x)",
+      "rules": [
+        "product_rule|乘积求导法则",
+        "power_rule|幂函数求导法则",
+        "sine_rule|正弦求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": false,
+      "first_at": "2026-11-12T06:13:39.678Z",
+      "last_at": "2026-11-12T06:24:17.381Z"
+    },
+    "sqrt(x)*ln(x)@x": {
+      "input": "sqrt(x)*ln(x)",
+      "var": "x",
+      "result": "1/(2sqrt(x))*ln(x) + sqrt(x)/x",
+      "rules": [
+        "product_rule|乘积求导法则",
+        "sqrt_rule|平方根求导法则",
+        "ln_rule|自然对数求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "binomial_theorem|二项式定理"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.678Z",
+      "last_at": "2026-11-12T06:24:17.381Z",
+      "verified_at": "2026-11-12T06:24:17.380Z",
+      "verified_note": "∫f = 2/3*ln(x)*x^(3/2) - 4/9*x^(3/2)，再求导回到 ln(x)*x^(1/2)"
+    },
+    "tan(3x)@x": {
+      "input": "tan(3*x)",
+      "var": "x",
+      "result": "3/cos(3x)^2",
+      "rules": [
+        "constant_multiple_rule|常数倍求导法则",
+        "tangent_rule|正切求导法则"
+      ],
+      "roots": [
+        "derivative|导数",
+        "angle_sum_formula|和角公式",
+        "basic_limit_sine|重要极限（sin h / h）"
+      ],
+      "count": 4,
+      "verified": true,
+      "first_at": "2026-11-12T06:13:39.678Z",
+      "last_at": "2026-11-12T06:24:17.381Z",
+      "verified_at": "2026-11-12T06:24:17.380Z",
+      "verified_note": "∫f = -1/3ln(cos(3x))，再求导回到 sin(3x)/cos(3x)"
+    }
+  }
+}

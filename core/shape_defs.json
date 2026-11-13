@@ -1,0 +1,223 @@
+{
+ "block": "shape_defs",
+ "version": "1.0",
+ "kind": "compositional-definition",
+ "note": "几何图形的组合式定义。图形不是义原 —— 义原是「边」「角」「平行」「垂直」「相等」「封闭」这些不可再分的最小单位，图形是它们的组合。每个图形只写「由什么构成」，不写父。is-a 从条件包含推出：a 的条件集盖住 b 的条件集，a 就是 b 的一种。所以「正方形是矩形」和「正方形是菱形」都不用写两条父链 —— 它的条件同时盖住两边，两句自然都成立。",
+ "rule": {
+  "extends": "继承一个已有图形的全部条件，再追加",
+  "add[].s": "义原 id",
+  "add[].n": "至少几个。默认 1",
+  "add[].only": "true 表示「恰好这么多个，不多不少」，用来表达互斥",
+  "add[].exact": "true 表示「恰好 n 个」，缺省是「至少 n 个」。边数用 exact（五条边就不是四边形），相等的边数用至少（三条边相等当然也算两条边相等）",
+  "add[].on": "限定在什么上，只给人读，不参与推理",
+  "add[].rel": "adjacent=相邻两条边（菱形、正方形）；legs=两腰（等腰梯形）。不写就是任意两条"
+ },
+ "entries": {
+  "polygon|多边形": {
+   "zh": "多边形",
+   "en": "polygon",
+   "extends": "shape|图形",
+   "add": [
+    {
+     "s": "edge|边",
+     "n": 3,
+     "on": "边三条以上"
+    },
+    {
+     "s": "closed|封闭",
+     "n": 1,
+     "on": "首尾相接"
+    }
+   ]
+  },
+  "quadrilateral|四边形": {
+   "zh": "四边形",
+   "en": "quadrilateral",
+   "extends": "polygon|多边形",
+   "add": [
+    {
+     "s": "edge|边",
+     "n": 4,
+     "exact": true,
+     "on": "边恰好四条"
+    },
+    {
+     "s": "closed|封闭",
+     "on": "首尾相接"
+    }
+   ]
+  },
+  "triangle|三角形": {
+   "zh": "三角形",
+   "en": "triangle",
+   "extends": "polygon|多边形",
+   "add": [
+    {
+     "s": "edge|边",
+     "n": 3,
+     "exact": true,
+     "on": "边恰好三条"
+    },
+    {
+     "s": "closed|封闭",
+     "on": "首尾相接"
+    }
+   ]
+  },
+  "parallelogram|平行四边形": {
+   "zh": "平行四边形",
+   "en": "parallelogram",
+   "extends": "quadrilateral|四边形",
+   "add": [
+    {
+     "s": "parallel|平行",
+     "n": 2,
+     "on": "两组对边分别平行"
+    }
+   ]
+  },
+  "trapezoid|梯形": {
+   "zh": "梯形",
+   "en": "trapezoid",
+   "extends": "quadrilateral|四边形",
+   "add": [
+    {
+     "s": "parallel|平行",
+     "n": 1,
+     "only": true,
+     "on": "只有一组对边平行"
+    }
+   ]
+  },
+  "rectangle|矩形": {
+   "zh": "矩形",
+   "en": "rectangle",
+   "extends": "parallelogram|平行四边形",
+   "add": [
+    {
+     "s": "right_angle|直角",
+     "n": 1,
+     "on": "有一个角是直角"
+    }
+   ]
+  },
+  "rhombus|菱形": {
+   "zh": "菱形",
+   "en": "rhombus",
+   "extends": "parallelogram|平行四边形",
+   "add": [
+    {
+     "s": "equal|相等",
+     "n": 1,
+     "rel": "adjacent",
+     "on": "有一组邻边相等"
+    }
+   ]
+  },
+  "square|正方形": {
+   "zh": "正方形",
+   "en": "square",
+   "extends": "rectangle|矩形",
+   "add": [
+    {
+     "s": "equal|相等",
+     "n": 1,
+     "rel": "adjacent",
+     "on": "有一组邻边相等"
+    }
+   ]
+  },
+  "isosceles_trapezoid|等腰梯形": {
+   "zh": "等腰梯形",
+   "en": "isosceles trapezoid",
+   "extends": "trapezoid|梯形",
+   "add": [
+    {
+     "s": "equal|相等",
+     "n": 1,
+     "rel": "legs",
+     "on": "两腰相等"
+    }
+   ]
+  },
+  "right_trapezoid|直角梯形": {
+   "zh": "直角梯形",
+   "en": "right trapezoid",
+   "extends": "trapezoid|梯形",
+   "add": [
+    {
+     "s": "right_angle|直角",
+     "n": 1,
+     "on": "有一个角是直角"
+    }
+   ]
+  },
+  "right_triangle|直角三角形": {
+   "zh": "直角三角形",
+   "en": "right triangle",
+   "extends": "triangle|三角形",
+   "add": [
+    {
+     "s": "right_angle|直角",
+     "n": 1,
+     "on": "有一个角是直角"
+    }
+   ]
+  },
+  "isosceles_triangle|等腰三角形": {
+   "zh": "等腰三角形",
+   "en": "isosceles triangle",
+   "extends": "triangle|三角形",
+   "add": [
+    {
+     "s": "equal|相等",
+     "n": 2,
+     "on": "两条边相等"
+    }
+   ]
+  },
+  "equilateral_triangle|等边三角形": {
+   "zh": "等边三角形",
+   "en": "equilateral triangle",
+   "extends": "isosceles_triangle|等腰三角形",
+   "add": [
+    {
+     "s": "equal|相等",
+     "n": 3,
+     "on": "三条边都相等"
+    }
+   ]
+  },
+  "acute_triangle|锐角三角形": {
+   "zh": "锐角三角形",
+   "en": "acute triangle",
+   "extends": "triangle|三角形",
+   "add": [
+    {
+     "s": "acute_angle|锐角",
+     "n": 3,
+     "on": "三个角都是锐角"
+    }
+   ]
+  },
+  "obtuse_triangle|钝角三角形": {
+   "zh": "钝角三角形",
+   "en": "obtuse triangle",
+   "extends": "triangle|三角形",
+   "add": [
+    {
+     "s": "obtuse_angle|钝角",
+     "n": 1,
+     "on": "有一个角是钝角"
+    }
+   ]
+  }
+ },
+ "known_gaps": [
+  "等边三角形是锐角三角形 —— 数学上成立（三个 60 度），但条件里只写了「三条边相等」，推不出「三个角是锐角」。要推得补一条「等边 ⇒ 三角相等且各 60 度」的定理，那是几何定理不是定义，不塞进条件里。",
+  "两组对边都不平行的一般四边形 —— 既不是平行四边形也不是梯形。课本不给它名字，这里也不造。",
+  "等腰直角三角形、等腰直角梯形这类交叉 —— 需要多继承（同时 extends 两条链），现在的 extends 只认一条。",
+  "正多边形要两个条件（各边相等、各角相等），但义原库没有「等角」这个义原 —— 只有 equal|相等，同一个条件键用两次会被 shapeConditions 合并成「2个相等」，说不清是边还是角。所以正多边形暂不进条件式，定义走 note。"
+ ],
+ "count": 15
+}

@@ -1,0 +1,318 @@
+{
+ "block": "physical_props",
+ "kind": "property-assertion",
+ "note": "物理属性承载：物 → 属性维度 → 值。和 is-a 不同 —— 铁不是一种硬，铁是硬的。属性值本身有 up 指向维度（hard → hardness），判断时拿宾语那条链去对上物身上记的维度。  hardness|硬度 是定性档（soft/hard/very_hard），mohs 是莫氏序数数值。  两个字段并存：能同标度比就用数字，只有定性档就用定性档，定性档相同且无数字则不出结论。  莫氏只适用于矿物和金属 —— 木材用 Janka、工程金属用布氏/洛氏/维氏，跨标度不可比，不混填。  定性档按\"小刀（莫氏5.5）划得动吗\"分：划得动是软，划不动是硬。  和 mohs 数值不矛盾 —— 铁莫氏4.0（石英能划它）但日常说铁硬（压不动），  划痕硬度和压入硬度本来就不是一个量。  透明度和光泽是从光学引申出来的：透射比例决定透明度，反射性质决定光泽。  颜色也是 —— 物体反射哪些波长，就呈现什么颜色。",
+ "entries": {
+  "iron|铁": {
+   "hardness|硬度": "hard|硬",
+   "ColorValue|颜色值": "white|白",
+   "conductivity|导电性": "conductive|导电的",
+   "mohs": 4.0,
+   "hard_class": 3,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "steel|钢": {
+   "hardness|硬度": "hard|硬",
+   "ColorValue|颜色值": "white|白",
+   "mohs_note": "随含碳量与热处理变化，普通钢约4-4.5，淬火钢约8",
+   "hard_class": [
+    3,
+    5
+   ],
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "copper|铜": {
+   "hardness|硬度": "hard|硬",
+   "ColorValue|颜色值": "red|红",
+   "conductivity|导电性": "conductive|导电的",
+   "mohs": 3.0,
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "silver|银": {
+   "hardness|硬度": "hard|硬",
+   "ColorValue|颜色值": "white|白",
+   "mohs": 2.53,
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "aluminium|铝": {
+   "hardness|硬度": "hard|硬",
+   "ColorValue|颜色值": "white|白",
+   "mohs": 2.75,
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "lead|铅": {
+   "hardness|硬度": "soft|软",
+   "mohs": 1.5,
+   "hard_class": 1,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "gold|金": {
+   "hardness|硬度": "soft|软",
+   "ColorValue|颜色值": "yellow|黄",
+   "mohs": 2.53,
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "metallic_luster|金属光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "wood|木": {
+   "hardness|硬度": "hard|硬",
+   "hard_class": 2,
+   "note": "软木莫氏当量1-2，硬木2-4，跨度大不给单一精确值。定性档给\"硬\"是相对纸、布这类；相对金属矿物它其实是软的 —— 两个参照系都对 颜色填褐是主色，不是全部 —— 也有浅黄、深红、近乎黑的木材，「木头大多是褐色的」这句才是准的。",
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "ColorValue|颜色值": "brown|褐",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "glass|玻璃": {
+   "hardness|硬度": "hard|硬",
+   "conductivity|导电性": "insulating|绝缘的",
+   "hard_class": 4,
+   "transparency|透明度": "transparent|透明",
+   "luster|光泽": "glassy_luster|玻璃光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "plastic|塑料": {
+   "hardness|硬度": "hard|硬",
+   "conductivity|导电性": "insulating|绝缘的",
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "ceramic|陶瓷": {
+   "hardness|硬度": "hard|硬",
+   "conductivity|导电性": "insulating|绝缘的",
+   "hard_class": 4,
+   "transparency|透明度": "opaque|不透明",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "rock|石": {
+   "hardness|硬度": "hard|硬",
+   "hard_class": 4,
+   "note": "砂岩约3-4档，花岗岩约5-6档，跨度大取中",
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "ice|冰": {
+   "hardness|硬度": "hard|硬",
+   "mohs": 2.5,
+   "hard_class": 2,
+   "transparency|透明度": "transparent|透明",
+   "luster|光泽": "glassy_luster|玻璃光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "bone|骨": {
+   "hardness|硬度": "hard|硬",
+   "hard_class": 3,
+   "transparency|透明度": "opaque|不透明",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "diamond|钻石": {
+   "hardness|硬度": "very_hard|很硬",
+   "mohs": 10.0,
+   "hard_class": 6,
+   "transparency|透明度": "transparent|透明",
+   "luster|光泽": "adamantine_luster|金刚光泽",
+   "ColorValue|颜色值": "colorless|无色",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "cotton|棉花": {
+   "hardness|硬度": "soft|软",
+   "ColorValue|颜色值": "white|白",
+   "hard_class": 1,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "rubber|橡胶": {
+   "hardness|硬度": "soft|软",
+   "conductivity|导电性": "insulating|绝缘的",
+   "hard_class": 1,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "paper|纸": {
+   "hardness|硬度": "soft|软",
+   "ColorValue|颜色值": "white|白",
+   "hard_class": 1,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "cloth|布": {
+   "hardness|硬度": "soft|软",
+   "hard_class": 1,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "leather|皮革": {
+   "hardness|硬度": "soft|软",
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "wax|蜡": {
+   "hardness|硬度": "soft|软",
+   "hard_class": 1,
+   "transparency|透明度": "translucent|半透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "coal|煤": {
+   "ColorValue|颜色值": "black|黑",
+   "hard_class": 2,
+   "transparency|透明度": "opaque|不透明",
+   "luster|光泽": "dull|无光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "blood|血": {
+   "ColorValue|颜色值": "red|红",
+   "transparency|透明度": "opaque|不透明",
+   "PhysicState|物理状态": "StateLiquid|液态"
+  },
+  "snow|雪": {
+   "ColorValue|颜色值": "white|白",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "grass|草": {
+   "ColorValue|颜色值": "green|绿"
+  },
+  "milk|牛奶": {
+   "ColorValue|颜色值": "white|白",
+   "transparency|透明度": "opaque|不透明",
+   "PhysicState|物理状态": "StateLiquid|液态"
+  },
+  "graphite|石墨": {
+   "mohs": 1.0,
+   "hardness|硬度": "soft|软",
+   "hard_class": 1,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "zinc|锌": {
+   "mohs": 2.5,
+   "hard_class": 2,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "platinum|铂": {
+   "mohs": 3.5,
+   "hard_class": 3,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "nickel|镍": {
+   "mohs": 4.0,
+   "hard_class": 3,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "chromium|铬": {
+   "mohs": 8.5,
+   "hard_class": 5,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "tungsten|钨": {
+   "mohs": 7.5,
+   "hard_class": 5,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "cobalt|钴": {
+   "mohs": 5.0,
+   "hard_class": 3,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "tin|锡": {
+   "mohs": 1.5,
+   "hard_class": 1,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "quartz|石英": {
+   "mohs": 7.0,
+   "hardness|硬度": "hard|硬",
+   "hard_class": 5,
+   "transparency|透明度": "transparent|透明",
+   "luster|光泽": "glassy_luster|玻璃光泽",
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "corundum|刚玉": {
+   "mohs": 9.0,
+   "hardness|硬度": "hard|硬",
+   "hard_class": 5,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "calcite|方解石": {
+   "mohs": 3.0,
+   "hardness|硬度": "soft|软",
+   "hard_class": 2,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "gypsum|石膏": {
+   "mohs": 2.0,
+   "hardness|硬度": "soft|软",
+   "hard_class": 1,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "talc|滑石": {
+   "mohs": 1.0,
+   "hardness|硬度": "soft|软",
+   "hard_class": 1,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "fluorite|萤石": {
+   "mohs": 4.0,
+   "hardness|硬度": "soft|软",
+   "hard_class": 3,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "apatite|磷灰石": {
+   "mohs": 5.0,
+   "hardness|硬度": "soft|软",
+   "hard_class": 3,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "feldspar|正长石": {
+   "mohs": 6.0,
+   "hardness|硬度": "hard|硬",
+   "hard_class": 4,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "topaz|黄玉": {
+   "mohs": 8.0,
+   "hardness|硬度": "hard|硬",
+   "hard_class": 5,
+   "PhysicState|物理状态": "StateSolid|固态"
+  },
+  "water|水": {
+   "transparency|透明度": "transparent|透明",
+   "luster|光泽": "glassy_luster|玻璃光泽",
+   "PhysicState|物理状态": "StateLiquid|液态"
+  },
+  "air|空气": {
+   "transparency|透明度": "transparent|透明",
+   "PhysicState|物理状态": "StateGas|气态"
+  },
+  "cloud|云": {
+   "transparency|透明度": "translucent|半透明"
+  },
+  "smoke|烟": {
+   "transparency|透明度": "translucent|半透明"
+  }
+ },
+ "hard_class_note": "跨标度粗档，1-6。所有硬度标度（莫氏划痕、Janka压陷、布氏/洛氏/维氏压入）最终都在回答同一个问题：什么能划动它。所以用\"能划动它的东西\"当公共尺子：\n  1 很软  指甲能划（莫氏当量 <2.5）\n  2 软    指甲划不动、铜币能划（2.5-3.5）\n  3 中等  铜币划不动、小刀能划（3.5-5.5）\n  4 硬    小刀划不动、玻璃能划（5.5-7）\n  5 很硬  玻璃划不动、能划玻璃（7-9）\n  6 极硬  只有钻石级能划（>9）\n这是粗档不是精确值 —— 只能判谁更硬，判不出硬多少倍。精确值仍然只在同标度内比（mohs 对 mohs）。\n  hard_class 可以是数字，也可以是 [min,max] 区间（跨度大的材料用区间，如钢 [3,5]）。  比较时区间不重叠才判，重叠就说不出 —— 低碳钢和淬火钢差三档，给一个数就是骗人。"
+}

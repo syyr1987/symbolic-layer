@@ -1,0 +1,24 @@
+{
+ "meta": {
+  "block": "core/entity_schema",
+  "kind": "entity_instance",
+  "note": "义原层分概念和个体。概念是义原（无状态、无身份）；个体是概念的实例，带状态、身份、来历。量词是 concept → instance 的路由。",
+  "built": "2026-11-08"
+ },
+ "fields": {
+  "id": "个体标识。变形时保持不变（撞了还是那辆车），分裂时新生成（一片不再是那根）",
+  "type": "概念，指向 lexicon 里的词",
+  "dim": "维度，取 DimensionalityValue|维值 下位；null = 不标维度",
+  "state": "状态来源：whole / split / deform / aggregate / contain / wrap",
+  "from": "来源个体 id。分裂时指向被切的整体；天然存在时为 null",
+  "op": "造成当前状态的动作义原，如 cut|切削 / AlterForm|变形状"
+ },
+ "state_transitions": {
+  "whole": ["split", "deform", "aggregate", "contain", "wrap"],
+  "split": [],
+  "deform": ["deform"],
+  "aggregate": ["split"],
+  "contain": ["split"],
+  "wrap": ["split"]
+ }
+}
