@@ -577,6 +577,17 @@ export function prove(goal, facts, laws, opts = {}) {
         if (r) { if (ck !== null) cache.set(ck, r); return [...known, ...r]; }
       }
 
+      // 结构谓词不许盲枚举。
+      //   congruent_tri / similar_tri / ang_eq 每个带六个点参数，两个以上未知就是
+      //   |points|^4 到 |points|^6 种组合 —— 一个目标就能烧掉全部节点预算。
+      //   而且语义上也说不通：这类关系的正确用法是「已知两个三角形全等，推出对应边角」，
+      //   不是「枚举所有可能全等的三角形」。所以只允许两条路：
+      //   ① 和已有事实 unify（上面那一步）；② 走判定定理，前提全具体。
+      //   前提里还带变量，就说明这条路本来就走不通，直接放弃。
+      const gpv = parse(g);
+      const STRUCT = new Set(['congruent_tri', 'similar_tri', 'ang_eq']);
+      if (gpv && STRUCT.has(gpv.pred) && vs.length >= 2) return null;
+
       const v = vs[0];
       const rx = new RegExp(v.replace('?', '\\?') + '(?![a-z0-9_])', 'gi');
       // 同组其他目标里如果有 `in(?v, 面)` 或 `meet(?v, 线)`，候选就缩到那张表里
@@ -681,6 +692,7 @@ export function prove(goal, facts, laws, opts = {}) {
     const lineOf = gp && gp.pred === 'perp_lp' && !isVar(gp.args[0]) ? `L:${gp.args[0]}` : null;
     if (lineOf && onPath.has(lineOf)) { onPath.delete(g); return null; }
     if (lineOf) onPath.add(lineOf);
+
 
     const tried = [];
     for (const law of usable) {
