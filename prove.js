@@ -111,6 +111,26 @@ function buildTypes(facts) {
         set(a[0], 'plane'); set(a[1], 'plane'); break;
       case 'meet_planes':
         set(a[0], 'plane'); set(a[1], 'plane'); set(a[2], 'line'); break;
+
+      // ── 平面几何族 ──
+      //   这几条以前是盲区：不认识谓词 → 参数拿不到类型 → 变量枚举时
+      //   候选池退化成「全部名字」，一个六点谓词就是 |names|^6 种组合。
+      //   登记类型之后，每个变量只在自己的类型里挑，组合数掉几个数量级。
+      case 'congruent_tri': case 'similar_tri': case 'ang_eq':
+        for (let i = 0; i < 6; i++) set(a[i], 'point'); break;
+      case 'tri': case 'isosceles_tri': case 'midpoint':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); break;
+      case 'eq_len':
+        for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
+
+      // 度量的第三个参数是数值，不是点名。
+      //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
+      //   推出 sq(A,B,A) 这种没有意义的东西，还把真正的 4、9、16 排在后面。
+      case 'sq':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'num'); break;
+      case 'ang':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); set(a[3], 'num'); break;
+
       default: break;
     }
   }
@@ -132,6 +152,16 @@ const VAR_TYPE = {
   //   多数是 build 算出来的，不走枚举；但三线合一的 ?qr 出现在前提 midpoint 里，
   //   必须在这里登记成 line，否则变量枚举会拿点名去匹配线段名。
   pq: 'line', qr: 'line', pr: 'line', qs: 'line', ps: 'line',
+
+  // 平面几何族。
+  //   ?t/?u 是全等判定里第二个三角形的后两个顶点（?p?q?r 对 ?s?t?u）。
+  //   ?m 是「两平面交线」那条线 —— rule_para_lp_two_planes 用的。
+  t: 'point', u: 'point', m: 'line',
+
+  // 数值位。?v/?v1..?v3 装的是长度平方、面积这类数，不是对象名。
+  //   登记成 num 之后，枚举只会从「在 sq/ang 里当过数值位」的候选里挑，
+  //   不会再拿点名去填 —— 那既错又慢。
+  v: 'num', v1: 'num', v2: 'num', v3: 'num', value: 'num',
 };
 
 function candidatesFor(v, names, types) {
