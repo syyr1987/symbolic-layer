@@ -346,11 +346,14 @@ function sectionPlanes(C, faces) {
       for (let k = j + 1; k < names.length; k++) {
         const p = C[names[i]], q = C[names[j]], r = C[names[k]];
         const n = cross(sub(q, p), sub(r, p));
-        const len = Math.hypot(n[0], n[1], n[2]);
-        if (len < 1e-9) continue;                     // 三点共线，确定不了平面
-        const nn = n.map(x => x / len);
-        const d = dot(nn, p);
-        const on = names.filter(x => Math.abs(dot(nn, C[x]) - d) < 1e-9);
+        // 判零用整数，不用容差。
+        //   原来是先求模长、再除以模长得到单位法向量 nn，然后比
+        //   |dot(nn, C[x]) - d| < 1e-9 —— 那一步除法把整数变成了无理数，
+        //   容差就是被这步除法逼出来的。
+        //   「点在平面上」等价于 dot(n, C[x] - p) === 0，n 是叉积（整数），
+        //   全程不做除法。三点共线同理：叉积为零向量就是共线。
+        if (n[0] === 0 && n[1] === 0 && n[2] === 0) continue;   // 三点共线
+        const on = names.filter(x => dot(n, sub(C[x], p)) === 0);
         if (on.length < 3) continue;
         // 名字必须按环序拼，不能按字母序。
         //   「矩形 A-B1-C1-D」按字母序会写成 ADB1C1，邻边变成 AD 和 DB1 ——
@@ -374,9 +377,13 @@ function isSquareFace(face, C) {
   if (!C) return false;
   const ps = facePoints(face);
   if (ps.length !== 4 || !ps.every(p => C[p])) return false;
-  const len = (a, b) => Math.hypot(C[a][0]-C[b][0], C[a][1]-C[b][1], C[a][2]-C[b][2]);
-  const e = [len(ps[0],ps[1]), len(ps[1],ps[2]), len(ps[2],ps[3]), len(ps[3],ps[0])];
-  return e.every(x => Math.abs(x - e[0]) < 1e-9);
+  // 比长度平方，不比长度 —— 长度要开方，平方不用，整数域里就能判。
+  const lenSq = (a, b) => {
+    const dx = C[a][0]-C[b][0], dy = C[a][1]-C[b][1], dz = C[a][2]-C[b][2];
+    return dx*dx + dy*dy + dz*dz;
+  };
+  const e = [lenSq(ps[0],ps[1]), lenSq(ps[1],ps[2]), lenSq(ps[2],ps[3]), lenSq(ps[3],ps[0])];
+  return e.every(x => x === e[0]);
 }
 
 /**
@@ -418,11 +425,12 @@ function quadParas(pts, C) {
   if (pts.length !== 4) return [];
   const sub = (p, q) => [p[0]-q[0], p[1]-q[1], p[2]-q[2]];
   const dot = (u, v) => u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
-  const unit = v => { const l = Math.hypot(...v); return l ? v.map(x => x / l) : null; };
-  const sameDir = (u, v) => {
-    const a = unit(u), b = unit(v);
-    return !!(a && b && Math.abs(Math.abs(dot(a, b)) - 1) < 1e-9);
-  };
+  // 判据全部不归一化 —— 归一化要除法，除法出根号，根号才需要容差。
+  //   平行 = 叉积为零向量；垂直 = 点积为零；等长 = 长度平方相等。
+  //   三个判据都是齐次的，除不除模长不影响判零。
+  const cross = (u, v) => [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+  const isZeroVec = v => v[0] === 0 && v[1] === 0 && v[2] === 0;
+  const sameDir = (u, v) => isZeroVec(cross(u, v));
 
   const r = ringOrder(pts, C);
   if (r.length !== 4) return [];
@@ -433,17 +441,14 @@ function quadParas(pts, C) {
   //   分这一层不是为了好看 —— rect_quad 能推出「邻边垂直」，para_quad 推不出。
   //   斜截面 AB1C1D 恰好是矩形（AB1 ⊥ AD），以前一刀切给 para_quad，
   //   于是「AB1 ⊥ AD」这条事实在库里根本没有。
-  const perp = (u, v) => {
-    const a = unit(u), b = unit(v);
-    return !!(a && b && Math.abs(dot(a, b)) < 1e-9);
-  };
+  const perp = (u, v) => dot(u, v) === 0;
   const isRect = perp(e[0], e[1]);
   // 正方形 = 矩形 + 四边等长。这一层不能省：
   //   「正方形对角线互相垂直」这条公理挂在 square_quad 上，
   //   丢了它正方体连 AC ⊥ BD 都推不出。
   //   以前靠面级函数 squareFacts 手工判，平面改成自动发现后所有四边形都走这里，必须补。
-  const lens = e.map(x => Math.hypot(...x));
-  const isSquare = isRect && lens.every(x => Math.abs(x - lens[0]) < 1e-9);
+  const lens = e.map(v => dot(v, v));   // 长度平方，不开方
+  const isSquare = isRect && lens.every(x => x === lens[0]);
   const pred = isSquare ? 'square_quad' : isRect ? 'rect_quad' : 'para_quad';
   const rots = isRect ? 4 : 2;   // 矩形要四个轮换才能出四个角，平行四边形两组对边就够
   const out = Array.from({ length: rots }, (_, i) =>
@@ -561,24 +566,24 @@ function structureFacts(C, opts = {}) {
   //   所以每个面都能拿到自己的垂棱。
   if (edges.length) {
     const dirv = (u, v) => [C[v][0] - C[u][0], C[v][1] - C[u][1], C[v][2] - C[u][2]];
-    const unit = v => { const l = Math.hypot(...v); return l ? v.map(x => x / l) : null; };
     const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+    const isZeroVec = v => v[0] === 0 && v[1] === 0 && v[2] === 0;
     for (const s of sections) {
       const ps = s.pts;
       if (ps.length < 3) continue;
-      const o = C[ps[0]];
-      const d1 = unit([C[ps[1]][0] - o[0], C[ps[1]][1] - o[1], C[ps[1]][2] - o[2]]);
-      if (!d1) continue;
+      // 不归一化：垂直就是点积为零，除模长是多余的，除完反而要容差。
+      const d1 = dirv(ps[0], ps[1]);
+      if (isZeroVec(d1)) continue;
       // 再找一条与 d1 垂直的方向 —— 平面内的第二条基
       let d2 = null;
       for (let i = 2; i < ps.length; i++) {
-        const t = unit([C[ps[i]][0] - o[0], C[ps[i]][1] - o[1], C[ps[i]][2] - o[2]]);
-        if (t && Math.abs(dot(d1, t)) < 1e-9) { d2 = t; break; }
+        const t = dirv(ps[0], ps[i]);
+        if (!isZeroVec(t) && dot(d1, t) === 0) { d2 = t; break; }
       }
       if (!d2) continue;
       for (const [u, v] of edges) {
-        const e = unit(dirv(u, v));
-        if (e && Math.abs(dot(e, d1)) < 1e-9 && Math.abs(dot(e, d2)) < 1e-9) {
+        const e = dirv(u, v);
+        if (!isZeroVec(e) && dot(e, d1) === 0 && dot(e, d2) === 0) {
           facts.push(`perp_lp(${normLine(u, v)}, ${s.name})`);
         }
       }
