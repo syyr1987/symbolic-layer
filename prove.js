@@ -22,6 +22,30 @@
  * 名字里带类型不是为了好看，是为了让错配根本匹配不上。
  */
 
+import * as R from './ratio.js';
+
+/**
+ * 数值位的内置构造：把两条边的平方折成一个比值。
+ *
+ * 为什么走 ratio.js 而不是自己算：分数这一层早就有了 ——
+ *   fraction|分数 是义原，ratio.js 是它的实现（parse/addR/mulR/divR/eqR，eqR 用交叉相乘）。
+ * 证明层要做的只是把两条边的平方喂进去、拿回一个规范写法，
+ * 不需要另立一套数值谓词，更不该动 unify —— unify 是所有证明都要过的地方。
+ *
+ * 规范写法很重要：证明层是字符串精确匹配，0.75 和 3/4 必须只出现一种。
+ * 这里统一用 R.str 的输出，同一个值永远同一个串。
+ */
+const MATH_FNS = {
+  ratio: (a, b) => {
+    const x = R.parse(String(a)), y = R.parse(String(b));
+    if (R.eqR(y, R.parse('0'))) return null;
+    return R.str(R.divR(x, y));
+  },
+  ratio_add: (a, b) => R.str(R.addR(R.parse(String(a)), R.parse(String(b)))),
+  ratio_sub: (a, b) => R.str(R.subR(R.parse(String(a)), R.parse(String(b)))),
+  ratio_mul: (a, b) => R.str(R.mulR(R.parse(String(a)), R.parse(String(b)))),
+};
+
 /** 解析一个原子：`perp_ll(AC, BD)` → { pred:'perp_ll', args:['AC','BD'] } */
 export function parse(s) {
   const t = String(s).trim();
@@ -177,6 +201,11 @@ function buildTypes(facts) {
       case 'arc_eq':
         for (let i = 0; i < 5; i++) set(a[i], 'point'); break;
 
+      // 三角函数的平方值。三个点定一个角，第四位是比值 —— 数是 num，
+      //   不登记的话候选池会拿点名去填这个位置。
+      case 'sin2': case 'cos2': case 'tan2':
+        set(a[0], 'point'); set(a[1], 'point'); set(a[2], 'point'); set(a[3], 'num'); break;
+
       // 度量的第三个参数是数值，不是点名。
       //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
       //   推出 sq(A,B,A) 这种没有意义的东西，还把真正的 4、9、16 排在后面。
@@ -220,6 +249,11 @@ const VAR_TYPE = {
   // 切线长定理里的两条切线名。必须登记成 line，
   //   否则候选池会掺进点名 —— tangent_at 第一个位置是线，拿点去填必然失败。
   pa: 'line', pb: 'line',
+
+  // 三角函数的比值位。?r/?r1/?r2 是 sin²/cos²/tan² 的值，
+  //   ?n1/?n2 是参与相除的两个平方。都是数，不是对象名。
+  //   注意 ?s 已经被占用（点是 point），所以平方和的中间量用 ?s1。
+  r: 'num', r1: 'num', r2: 'num', n1: 'num', n2: 'num', s1: 'num',
 
   // 平行线那章的中间点：?g/?h/?i 是「同一个角」的三个顶点占位。
   h: 'point', i: 'point',
@@ -368,7 +402,7 @@ export function prove(goal, facts, laws, opts = {}) {
   function evalBuild(expr, b) {
     const m = /^([a-z_][a-z0-9_]*)\(([^()]*)\)$/i.exec(String(expr).trim());
     if (!m) return null;
-    const fn = (opts.buildFns || {})[m[1]];
+    const fn = (opts.buildFns || {})[m[1]] || MATH_FNS[m[1]];
     if (!fn) return null;
     const args = m[2].split(',').map(x => x.trim()).filter(Boolean)
       .map(x => (isVar(x) ? b[x] : x));

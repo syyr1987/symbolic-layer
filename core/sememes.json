@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3672,
+  "count": 3677,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -47103,6 +47103,111 @@
         "central_ang(?c,?d,?o)"
       ],
       "for_calc": "plane_circle_central_eq_arc"
+    },
+    "plane_trig_sin2_def|正弦平方的定义": {
+      "zh": "正弦平方的定义",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "sine_squared_definition",
+      "up": [
+        "sine|正弦"
+      ],
+      "note": "直角三角形中，锐角的正弦等于它的对边比斜边。这里记的是平方 —— sin²∠ABC = AC²/AB²，因为边长只有平方没有开方。平方形式和原式等价：两边都是正数，平方是一一对应的。",
+      "form": "∠ACB = 90°  =>  sin²∠ABC = AC² / AB²",
+      "concludes": "sin2(?a,?b,?c, ?r)",
+      "premises": [
+        "ang_right(?a,?c,?b)",
+        "sq(?a,?c, ?n1)",
+        "sq(?a,?b, ?n2)"
+      ],
+      "build": {
+        "?r": "ratio(?n1,?n2)"
+      },
+      "for_calc": "plane_trig_sin2_def"
+    },
+    "plane_trig_cos2_def|余弦平方的定义": {
+      "zh": "余弦平方的定义",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "cosine_squared_definition",
+      "up": [
+        "cosine|余弦"
+      ],
+      "note": "直角三角形中，锐角的余弦等于它的邻边比斜边。sin 和 cos 的分母都是斜边，只有分子换了一条边 —— 这就是为什么同一个锐角的 sin² + cos² 恒等于 1。",
+      "form": "∠ACB = 90°  =>  cos²∠ABC = BC² / AB²",
+      "concludes": "cos2(?a,?b,?c, ?r)",
+      "premises": [
+        "ang_right(?a,?c,?b)",
+        "sq(?b,?c, ?n1)",
+        "sq(?a,?b, ?n2)"
+      ],
+      "build": {
+        "?r": "ratio(?n1,?n2)"
+      },
+      "for_calc": "plane_trig_cos2_def"
+    },
+    "plane_trig_tan2_def|正切平方的定义": {
+      "zh": "正切平方的定义",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "tangent_squared_definition",
+      "up": [
+        "tangent|正切"
+      ],
+      "note": "直角三角形中，锐角的正切等于它的对边比邻边。tan 和 sin、cos 的区别是不含斜边 —— 所以 tan 只跟两条直角边有关，斜边怎么变都不影响它。",
+      "form": "∠ACB = 90°  =>  tan²∠ABC = AC² / BC²",
+      "concludes": "tan2(?a,?b,?c, ?r)",
+      "premises": [
+        "ang_right(?a,?c,?b)",
+        "sq(?a,?c, ?n1)",
+        "sq(?b,?c, ?n2)"
+      ],
+      "build": {
+        "?r": "ratio(?n1,?n2)"
+      },
+      "for_calc": "plane_trig_tan2_def"
+    },
+    "plane_trig_comp|互余两角的正余弦关系": {
+      "zh": "互余两角的正余弦关系",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "complementary_angles_sin_cos",
+      "up": [
+        "sine|正弦",
+        "cosine|余弦"
+      ],
+      "note": "直角三角形两个锐角互余，其中一个角的正弦等于另一个角的余弦。这条不用算 —— 直接看出 sin²∠ABC 和 cos²∠BAC 是同一个比值 AC²/AB²，所以共享 ?r。",
+      "form": "∠ACB = 90°  =>  sin²∠ABC = cos²∠BAC",
+      "concludes": "sin2(?a,?b,?c, ?r)",
+      "premises": [
+        "ang_right(?a,?c,?b)",
+        "cos2(?b,?a,?c, ?r)"
+      ],
+      "for_calc": "plane_trig_comp"
+    },
+    "plane_trig_pythagorean|同角正余弦平方和为一": {
+      "zh": "同角正余弦平方和为一",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "sin_squared_plus_cos_squared",
+      "up": [
+        "trigonometric_identity|三角恒等式"
+      ],
+      "note": "同一个锐角的正弦平方与余弦平方之和等于 1。写成「已知 sin² 求 cos²」的形式 —— 恒等式本身没法当结论证，但「由 sin² 算出 cos²」是实打实能用的。这也是勾股定理换了个说法：AC²/AB² + BC²/AB² = (AC²+BC²)/AB² = 1。",
+      "form": "sin²∠ABC 已知  =>  cos²∠ABC = 1 − sin²∠ABC",
+      "concludes": "cos2(?a,?b,?c, ?r)",
+      "premises": [
+        "sin2(?a,?b,?c, ?s1)"
+      ],
+      "build": {
+        "?r": "ratio_sub(1, ?s1)"
+      },
+      "for_calc": "plane_trig_pythagorean"
     }
   }
 }
