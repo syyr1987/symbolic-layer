@@ -880,7 +880,10 @@ export function proveSolid(text, sememes, opts = {}) {
   const derived = loadDerived(shape);
   const facts = [...new Set([...structural, ...given, ...mid.facts, ...derived])];
   // 只留这条图形里成立的规则 —— 「正方形对角线垂直」在长方体里是错的
-  const laws = lawsFrom(sememes || {}, ['solid_'])
+  // plane_ 前缀是平面几何法则（全等/相似/角关系），反向链要用，正向闭包不用 ——
+  //   反向链按目标绑定变量，不会爆炸；正向枚举 6 个自由点就是组合爆炸。
+  //   所以只加进 laws（prove 用），不加进 refLaws（refute 正向推）。
+  const laws = lawsFrom(sememes || {}, ['solid_', 'plane_'])
     .filter(l => !l.applies_to || l.applies_to === shape)
     // 零前提的法则 = 直接给结论。正方体那几条「侧棱垂直底面」「对边平行」「相邻面垂直」
     //   就是这么来的 —— 留着它们，推理层第一步就「证完了」，永远走不到判定定理。

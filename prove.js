@@ -173,17 +173,25 @@ export function prove(goal, facts, laws, opts = {}) {
   //   不补反序的话，推理层明明手里握着这条事实，却因为参数顺序对不上认不出来，
   //   于是绕一大圈用「一垂则全垂」从别的线换回来。
   const SYM = new Set(['perp_ll', 'para_ll', 'meet']);
+
+  // 事实的规范形式：谓词(参数,参数,...) —— 参数之间不加空格。
+  //   为什么需要：factSet 是字符串精确匹配，而定理模板里的空格写法千差万别。
+  //   `congruent_tri(?p,?q,?r, ?s,?t,?u)` 绑出来是 `congruent_tri(A,B,C, D,E,F)`，
+  //   事实集里存的却是 `congruent_tri(A, B, C, D, E, F)` —— 差几个空格，
+  //   明明在手边的事实认不出来，于是又去证一遍，白烧一轮深度。
+  //   所以进出 factSet 的字符串统一过 norm，把空格彻底抹平。
+  const norm = s0 => { const p = parse(s0); return p ? `${p.pred}(${p.args.join(',')})` : String(s0).trim(); };
   const factSet = new Set();
   for (const f0 of facts) {
     const f = String(f0).trim();
-    factSet.add(f);
+    factSet.add(norm(f));
     const fp = parse(f);
     if (fp && SYM.has(fp.pred) && fp.args.length === 2) {
-      factSet.add(`${fp.pred}(${fp.args[1]}, ${fp.args[0]})`);
+      factSet.add(norm(`${fp.pred}(${fp.args[1]}, ${fp.args[0]})`));
     }
     // 两个平面的交线，谁写在前面都一样
     if (fp && fp.pred === 'meet_planes' && fp.args.length === 3) {
-      factSet.add(`meet_planes(${fp.args[1]}, ${fp.args[0]}, ${fp.args[2]})`);
+      factSet.add(norm(`meet_planes(${fp.args[1]}, ${fp.args[0]}, ${fp.args[2]})`));
     }
   }
   const names = collectNames(facts);
@@ -307,7 +315,7 @@ export function prove(goal, facts, laws, opts = {}) {
       for (const b of binds) {
         const inst = instantiate([p], b)[0];
         if (!varsOf(inst).length) {
-          if (factSet.has(inst)) next.push(b);
+          if (factSet.has(norm(inst))) next.push(b);
           continue;
         }
         for (const f of facts) {
@@ -377,7 +385,7 @@ export function prove(goal, facts, laws, opts = {}) {
         let hits = 0, cost = 0;
         for (const sub of instantiate(law.premises, bind)) {
           if (!varsOf(sub).length) {
-            if (factSet.has(sub)) hits++; else cost += 100;
+            if (factSet.has(norm(sub))) hits++; else cost += 100;
             continue;
           }
           const sp = parse(sub);
@@ -408,7 +416,7 @@ export function prove(goal, facts, laws, opts = {}) {
       for (const b of binds) {
         const g = instantiate([g0], b)[0];
         if (!varsOf(g).length) {
-          if (factSet.has(g)) next.push(b);
+          if (factSet.has(norm(g))) next.push(b);
           continue;
         }
         for (const f of facts) {
@@ -431,7 +439,8 @@ export function prove(goal, facts, laws, opts = {}) {
    *  只跑带 build 的法则，普通的定理不参与 —— 它们能反向绑定，不需要预计算。
    */
   function saturateBuild(facts, laws) {
-    const set = new Set(facts);
+    // set 用规范形式存，比较才可靠；added 保留原串，因为要并进 facts 供后续索引使用
+    const set = new Set(facts.map(f => { const p = parse(f); return p ? `${p.pred}(${p.args.join(',')})` : String(f).trim(); }));
     const added = [];
     // 记下每条推出来的事实出自哪条定理 —— 否则证明里它只会印「已知」，
     //   看起来像题面给的，其实是定理算出来的。教学场景这个区别很要命。
@@ -443,7 +452,7 @@ export function prove(goal, facts, laws, opts = {}) {
         const next = [];
         for (const b of binds) {
           const inst = instantiate([p], b)[0];
-          if (!varsOf(inst).length) { if (set.has(inst)) next.push(b); continue; }
+          if (!varsOf(inst).length) { const np = parse(inst); const nk = np ? `${np.pred}(${np.args.join(',')})` : String(inst).trim(); if (set.has(nk)) next.push(b); continue; }
           for (const f of facts) {
             const nb = unify(inst, f);
             if (nb) next.push({ ...b, ...nb });
@@ -462,10 +471,12 @@ export function prove(goal, facts, laws, opts = {}) {
         }
         if (!ok) continue;
         const concl = instantiate([law.concludes], full)[0];
-        if (!varsOf(concl).length && !set.has(concl)) {
-          set.add(concl);
+        const cp = parse(concl);
+        const ck = cp ? `${cp.pred}(${cp.args.join(',')})` : String(concl).trim();
+        if (!varsOf(concl).length && !set.has(ck)) {
+          set.add(ck);
           added.push(concl);
-          derivedFrom.set(concl, { by: law.zh || law.key, form: law.form || null });
+          derivedFrom.set(ck, { by: law.zh || law.key, form: law.form || null });
         }
       }
     }
@@ -496,8 +507,8 @@ export function prove(goal, facts, laws, opts = {}) {
     const known = [];
     const pending = [];
     for (const x of goals) {
-      if (!varsOf(x).length && factSet.has(x)) {
-        const src = derivedFrom.get(x);
+      if (!varsOf(x).length && factSet.has(norm(x))) {
+        const src = derivedFrom.get(norm(x));
         known.push(src ? { goal: x, by: src.by, form: src.form, derived: true }
                        : { goal: x, by: 'fact' });
       }
@@ -517,6 +528,25 @@ export function prove(goal, facts, laws, opts = {}) {
     //   各自独立枚举，绑出来的东西互相矛盾 —— 假链就是这么来的。
     const vs = varsOf(g);
     if (vs.length) {
+      // 带变量的子目标先试「直接和已有事实 unify」。
+      //   为什么必须有这一步：`sq(?s,?t, 4)` 这种目标，靠逐个枚举 ?s、?t 的候选
+      //   要试 |names|² 次；而事实里可能正好躺着 `sq(D, E, 4)`，一次 unify 就绑上了。
+      //   全等推对应边就是典型：证 `sq(A,B,4)` 要先证 `congruent_tri(A,B,?r,?s,?t,?u)`，
+      //   这条已经是已知事实，但枚举式求解会拿 ?r 去挨个试点名，永远撞不上。
+      //   放在枚举之前，是因为它几乎零成本，且命中率远高于盲枚举。
+      for (const f of facts) {
+        const b = unify(g, f);
+        if (!b) continue;
+        const keys = Object.keys(b).sort((x, y) => y.length - x.length);
+        const sub = x => {
+          let t = x;
+          for (const k of keys) t = t.replace(new RegExp(k.replace('?', '\\?') + '(?![a-z0-9_])', 'gi'), b[k]);
+          return t;
+        };
+        const r = solve([sub(g), ...rest.map(sub)], depth);
+        if (r) { if (ck !== null) cache.set(ck, r); return [...known, ...r]; }
+      }
+
       const v = vs[0];
       const rx = new RegExp(v.replace('?', '\\?') + '(?![a-z0-9_])', 'gi');
       // 同组其他目标里如果有 `in(?v, 面)` 或 `meet(?v, 线)`，候选就缩到那张表里
@@ -566,7 +596,7 @@ export function prove(goal, facts, laws, opts = {}) {
 
       const rank = c => {
         const s = sub0(g).replace('__C__', c);
-        if (factSet.has(s)) return 0;
+        if (factSet.has(norm(s))) return 0;
         if (perpHint.has(c)) return 0;
         const p = parse(s);
         if (p) {
@@ -591,7 +621,7 @@ export function prove(goal, facts, laws, opts = {}) {
 
     // 走到这里 g 一定带变量或不在事实里；事实已在函数开头摘走。
     //   万一漏网（变量替换后正好等于某条事实），就地判定。
-    if (!varsOf(g).length && factSet.has(g)) {
+    if (!varsOf(g).length && factSet.has(norm(g))) {
       const r = solve(rest, depth);
       return r ? [...known, { goal: g, by: 'fact' }, ...r] : null;
     }
@@ -637,7 +667,7 @@ export function prove(goal, facts, laws, opts = {}) {
           let bad = false;
           for (const sp of law.strict_premises) {
             const inst = instantiate([sp], bind)[0];
-            if (!factSet.has(inst)) { bad = true; break; }
+            if (!factSet.has(norm(inst))) { bad = true; break; }
           }
           if (bad) continue;
         }
