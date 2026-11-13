@@ -22,7 +22,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const BASELINE = {
   scratchScripts: 304,   // 主目录 `_` 开头的一次性脚本（含 .py）
   bakFiles: 45,          // 主目录 .bak 备份
-  topLevelFiles: 411,    // 主目录文件总数（含 PROJECT_RULES.md + tools/）
+  topLevelFiles: 404,    // 主目录文件总数（不含目录、不含隐藏文件）
   readmeLines: 100,      // README 目标上限（当前超标，见下方 warning）
 };
 
@@ -33,6 +33,8 @@ const oks = [];
 const ls = (d) => { try { return readdirSync(d); } catch { return []; } };
 // 隐藏文件（.git / .gitignore / .DS_Store）不算污染 —— 它们是工程设施，不是内容
 const top = ls(ROOT).filter(f => !f.startsWith('.'));
+// 目录不算污染 —— 新建 docs/、tools/ 是整理，不是乱放。只有文件数才是信噪比指标。
+const topFiles = top.filter(f => { try { return statSync(join(ROOT, f)).isFile(); } catch { return false; } });
 
 /* ── 1. 一次性脚本冻结 ── */
 const scratch = top.filter(f => /^_.*\.(m?js|py)$/.test(f));
@@ -53,10 +55,10 @@ if (baks.length > BASELINE.bakFiles) {
 }
 
 /* ── 3. 顶层文件总数 ── */
-if (top.length > BASELINE.topLevelFiles) {
-  issues.push(`顶层文件 ${top.length} 个，超过基线 ${BASELINE.topLevelFiles} —— 新文件必须进子目录`);
+if (topFiles.length > BASELINE.topLevelFiles) {
+  issues.push(`顶层文件 ${topFiles.length} 个，超过基线 ${BASELINE.topLevelFiles} —— 新文件必须进子目录`);
 } else {
-  oks.push(`顶层文件 ${top.length} 个（基线 ${BASELINE.topLevelFiles}）`);
+  oks.push(`顶层文件 ${topFiles.length} 个（基线 ${BASELINE.topLevelFiles}）`);
 }
 
 /* ── 4. git ── */
@@ -79,11 +81,11 @@ if (existsSync(readme)) {
 
 /* ── 6. 核心代码信噪比 ── */
 const core = top.filter(f => f.endsWith('.js') && !f.startsWith('_') && !/\.bak/.test(f));
-const ratio = top.length ? core.length / top.length : 0;
+const ratio = topFiles.length ? core.length / topFiles.length : 0;
 if (ratio < 0.15) {
-  warns.push(`核心代码信噪比 ${(ratio * 100).toFixed(0)}%（${core.length}/${top.length}）—— 低于 15%，找文件会开始费劲`);
+  warns.push(`核心代码信噪比 ${(ratio * 100).toFixed(0)}%（${core.length}/${topFiles.length}）—— 低于 15%，找文件会开始费劲`);
 } else {
-  oks.push(`核心代码信噪比 ${(ratio * 100).toFixed(0)}%（${core.length}/${top.length}）`);
+  oks.push(`核心代码信噪比 ${(ratio * 100).toFixed(0)}%（${core.length}/${topFiles.length}）`);
 }
 
 /* ── 7. 核心模块必须有 export ── */
