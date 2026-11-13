@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3679,
+  "count": 3680,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -47246,6 +47246,28 @@
         "?bd": "line_of(?q, ?s)"
       },
       "for_calc": "plane_square_diag_perp"
+    },
+    "prop_square_adjacent_perp|正方形邻边互相垂直": {
+      "zh": "正方形邻边互相垂直",
+      "en": "square_adjacent_sides_perpendicular",
+      "up": [
+        "square|正方形",
+        "perpendicular|垂直"
+      ],
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "note": "正方形的四个角都是直角，任意一组邻边互相垂直。和「矩形邻边垂直」是同一条性质，但前提必须是 square_quad —— 事实层对正方形只给 square_quad，rect_quad 得先推一步；而带 build 的法则在绑定阶段只认事实库，推不出来的前提绑不上。",
+      "form": "四边形 PQRS 是正方形  =>  PQ ⊥ QR",
+      "concludes": "perp_ll(?pq, ?qr)",
+      "premises": [
+        "square_quad(?p, ?q, ?r, ?s)"
+      ],
+      "build": {
+        "?pq": "line_of(?p, ?q)",
+        "?qr": "line_of(?q, ?r)"
+      },
+      "for_calc": "plane_square_adjacent_perp"
     }
   }
 }

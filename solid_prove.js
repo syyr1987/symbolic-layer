@@ -114,7 +114,14 @@ export function setOrder(order) {
 }
 
 const normLine = (a, b) =>
-  POINT_ORDER.indexOf(a) <= POINT_ORDER.indexOf(b) ? a + b : b + a;
+  // a === b 时返回 null，不是 'AA'。
+  //   线要有两个不同的端点才叫线。build 里 ?p/?q 都是自由变量时，枚举会撞上
+  //   p === q，生成 AA / CC / PP 这种退化的「点」，然后它们作为线去参与
+  //   perp_ll / para_ll，把搜索预算全烧在明显不成立的组合上 ——
+  //   四棱锥那道 BD ⊥ 平面 PAC 就是被这些空线拖垮的。
+  //   evalBuild 见到 null 会跳过这个绑定，等于把退化组合挡在门外。
+  a === b ? null :
+  (POINT_ORDER.indexOf(a) <= POINT_ORDER.indexOf(b) ? a + b : b + a);
 
 /** 两条共顶点的线段，除了公共顶点之外，另外两端连成的那条线。
  *
@@ -696,7 +703,8 @@ function pyramidEdges(sp) {
  * 底面「是正方形」也不再硬判（以前直接 squareFacts(base.join(''))），
  * 交给 quadParas 按坐标量 —— 跟长方体那两个恰好是正方形的面走同一条判据。
  */
-function pyramidFacts(sp) {
+/** 棱锥的结构事实。export 出来是给测试和 debug 用的 —— 出题时得能看见到底有哪些事实。 */
+export function pyramidFacts(sp) {
   return structureFacts(pyramidCoords(sp), {
     edges: pyramidEdges(sp),
     withSq: false,

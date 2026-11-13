@@ -46,23 +46,51 @@ const PLANE_ARGS = {
   meet_planes: [0, 1],
 };
 
+/**
+ * 哪些参数位置是线段，按谓词定。
+ *
+ * 和 PLANE_ARGS 是同一个毛病的两半：平面名不归一让「面 ABA1B1」和「面 ABB1A1」
+ *   成了两个面；线名不归一让「PA ⊥ 平面 ABCD」推不出「BD ⊥ PA」——
+ *   题面写 PA，事实库里 normLine 排出来是 AP，字符串精确匹配认不出同一条线。
+ *   四棱锥那道 BD ⊥ 平面 PAC 卡的就是这里：判定定理要 perp_ll(BD, PA)，
+ *   事实里只有 perp_ll(BD, AP)。
+ */
+const LINE_ARGS = {
+  in: [0], not_in: [0], point_in: [],
+  perp_lp: [0], para_lp: [0],
+  perp_ll: [0, 1], para_ll: [0, 1],
+  meet: [0, 1], meet_planes: [2],
+  intersect: [1, 2],
+  tangent_at: [0],
+};
+
+const orderIdx = (order, x) => { const i = order.indexOf(x); return i === -1 ? 1e6 : i; };
+
 /** 平面名 → 顶点排序后的规范名。不足三个点的不是平面，原样返回。 */
 function canonPlane(name, order) {
   const pts = String(name).match(/[A-Z][0-9]*/g);
   if (!pts || pts.length < 3) return name;
-  const idx = x => { const i = order.indexOf(x); return i === -1 ? 1e6 : i; };
-  const sorted = pts.slice().sort((a, b) => idx(a) - idx(b) || String(a).localeCompare(String(b)));
+  const sorted = pts.slice().sort((a, b) => orderIdx(order, a) - orderIdx(order, b) || String(a).localeCompare(String(b)));
   return sorted.join('');
 }
 
-/** 把一条事实里所有平面位上的名字规范化。 */
+/** 线名 → 两个端点按点序排好的规范名。不是恰好两点的，原样返回。 */
+function canonLine(name, order) {
+  const pts = String(name).match(/[A-Z][0-9]*/g);
+  if (!pts || pts.length !== 2) return name;
+  return orderIdx(order, pts[0]) <= orderIdx(order, pts[1]) ? pts[0] + pts[1] : pts[1] + pts[0];
+}
+
+/** 把一条事实里平面位和线段位上的名字都规范化。 */
 function canonFact(s, order) {
   const p = parse(s);
   if (!p) return s;
-  const pos = PLANE_ARGS[p.pred];
-  if (!pos) return s;
+  const pl = PLANE_ARGS[p.pred] || [];
+  const ln = LINE_ARGS[p.pred] || [];
+  if (!pl.length && !ln.length) return s;
   const args = p.args.slice();
-  for (const i of pos) if (args[i] !== undefined) args[i] = canonPlane(args[i], order);
+  for (const i of pl) if (args[i] !== undefined) args[i] = canonPlane(args[i], order);
+  for (const i of ln) if (args[i] !== undefined) args[i] = canonLine(args[i], order);
   return `${p.pred}(${args.join(', ')})`;
 }
 
