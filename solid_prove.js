@@ -17,6 +17,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { prove, renderProof, lawsFrom } from './prove.js';
 import { refute } from './refute.js';
+import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, eqNum, sameDir, perp, toFloat, isF, strN } from './solid_exact.js';
 
 /* ── 派生结论库 ──
  *
@@ -336,24 +337,23 @@ function sectionPlanes(C, faces) {
   const known = new Map();
   for (const f of faces) known.set([...facePoints(f)].sort().join('|'), f);
 
-  const sub = (p, q) => [p[0]-q[0], p[1]-q[1], p[2]-q[2]];
-  const cross = (u, v) => [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
-  const dot = (u, v) => u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
+  // 向量运算统一走 solid_exact —— 整数和 a+b√n 两个数域跑同一套逻辑。
+  //   以前每个函数各写一份浮点版，判零只能靠容差；现在坐标带根号也能精确判。
 
   const out = new Map();
   for (let i = 0; i < names.length; i++) {
     for (let j = i + 1; j < names.length; j++) {
       for (let k = j + 1; k < names.length; k++) {
         const p = C[names[i]], q = C[names[j]], r = C[names[k]];
-        const n = cross(sub(q, p), sub(r, p));
+        const n = vcross(vsub(q, p), vsub(r, p));
         // 判零用整数，不用容差。
         //   原来是先求模长、再除以模长得到单位法向量 nn，然后比
         //   |dot(nn, C[x]) - d| < 1e-9 —— 那一步除法把整数变成了无理数，
         //   容差就是被这步除法逼出来的。
         //   「点在平面上」等价于 dot(n, C[x] - p) === 0，n 是叉积（整数），
         //   全程不做除法。三点共线同理：叉积为零向量就是共线。
-        if (n[0] === 0 && n[1] === 0 && n[2] === 0) continue;   // 三点共线
-        const on = names.filter(x => dot(n, sub(C[x], p)) === 0);
+        if (isZeroVec(n)) continue;   // 三点共线
+        const on = names.filter(x => isZeroN(vdot(n, vsub(C[x], p))));
         if (on.length < 3) continue;
         // 名字必须按环序拼，不能按字母序。
         //   「矩形 A-B1-C1-D」按字母序会写成 ADB1C1，邻边变成 AD 和 DB1 ——
@@ -397,20 +397,23 @@ function isSquareFace(face, C) {
  */
 function ringOrder(pts, C) {
   if (pts.length < 4) return pts;
+  // 排序用近似，不是判定 —— atan2 只要顺序对，不需要精确。
+  //   所以这里先把坐标转成浮点，后面还是原来那套浮点运算。
+  const pf = p => C[p].map(toFloat);
   const sub = (p, q) => [p[0]-q[0], p[1]-q[1], p[2]-q[2]];
   const cross = (u, v) => [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
   const dot = (u, v) => u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
   const unit = v => { const l = Math.hypot(...v); return l ? v.map(x => x / l) : null; };
 
-  const c = pts.reduce((a, p) => [a[0]+C[p][0], a[1]+C[p][1], a[2]+C[p][2]], [0,0,0])
+  const c = pts.reduce((a, p) => { const q = pf(p); return [a[0]+q[0], a[1]+q[1], a[2]+q[2]]; }, [0,0,0])
                .map(x => x / pts.length);
-  const n = unit(cross(sub(C[pts[1]], C[pts[0]]), sub(C[pts[2]], C[pts[0]])));
+  const n = unit(cross(sub(pf(pts[1]), pf(pts[0])), sub(pf(pts[2]), pf(pts[0]))));
   if (!n) return pts;
-  const u = unit(sub(C[pts[0]], c));
+  const u = unit(sub(pf(pts[0]), c));
   if (!u) return pts;
   const v = cross(n, u);
 
-  const ang = p => Math.atan2(dot(sub(C[p], c), v), dot(sub(C[p], c), u));
+  const ang = p => { const q = pf(p); return Math.atan2(dot(sub(q, c), v), dot(sub(q, c), u)); };
   return [...pts].sort((a, b) => ang(a) - ang(b));
 }
 
@@ -423,32 +426,27 @@ function ringOrder(pts, C) {
  */
 function quadParas(pts, C) {
   if (pts.length !== 4) return [];
-  const sub = (p, q) => [p[0]-q[0], p[1]-q[1], p[2]-q[2]];
-  const dot = (u, v) => u[0]*v[0] + u[1]*v[1] + u[2]*v[2];
   // 判据全部不归一化 —— 归一化要除法，除法出根号，根号才需要容差。
   //   平行 = 叉积为零向量；垂直 = 点积为零；等长 = 长度平方相等。
   //   三个判据都是齐次的，除不除模长不影响判零。
-  const cross = (u, v) => [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
-  const isZeroVec = v => v[0] === 0 && v[1] === 0 && v[2] === 0;
-  const sameDir = (u, v) => isZeroVec(cross(u, v));
+  //   向量运算走 solid_exact：整数和 a+b√n 两个数域跑同一套逻辑。
 
   const r = ringOrder(pts, C);
   if (r.length !== 4) return [];
-  const e = [sub(C[r[1]], C[r[0]]), sub(C[r[2]], C[r[1]]), sub(C[r[3]], C[r[2]]), sub(C[r[0]], C[r[3]])];
+  const e = [vsub(C[r[1]], C[r[0]]), vsub(C[r[2]], C[r[1]]), vsub(C[r[3]], C[r[2]]), vsub(C[r[0]], C[r[3]])];
   if (!sameDir(e[0], e[2]) || !sameDir(e[1], e[3])) return [];
 
   // 再验一个角：对边平行只说明是平行四边形，四个角都是直角才是矩形。
   //   分这一层不是为了好看 —— rect_quad 能推出「邻边垂直」，para_quad 推不出。
   //   斜截面 AB1C1D 恰好是矩形（AB1 ⊥ AD），以前一刀切给 para_quad，
   //   于是「AB1 ⊥ AD」这条事实在库里根本没有。
-  const perp = (u, v) => dot(u, v) === 0;
   const isRect = perp(e[0], e[1]);
   // 正方形 = 矩形 + 四边等长。这一层不能省：
   //   「正方形对角线互相垂直」这条公理挂在 square_quad 上，
   //   丢了它正方体连 AC ⊥ BD 都推不出。
   //   以前靠面级函数 squareFacts 手工判，平面改成自动发现后所有四边形都走这里，必须补。
-  const lens = e.map(v => dot(v, v));   // 长度平方，不开方
-  const isSquare = isRect && lens.every(x => x === lens[0]);
+  const lens = e.map(v => vdot(v, v));   // 长度平方，不开方
+  const isSquare = isRect && lens.every(x => eqNum(x, lens[0]));
   const pred = isSquare ? 'square_quad' : isRect ? 'rect_quad' : 'para_quad';
   const rots = isRect ? 4 : 2;   // 矩形要四个轮换才能出四个角，平行四边形两组对边就够
   const out = Array.from({ length: rots }, (_, i) =>
@@ -565,9 +563,7 @@ function structureFacts(C, opts = {}) {
   //   这条棱就垂直于这个面。正方体里竖直的四条棱对上下两个面各成立一次，
   //   所以每个面都能拿到自己的垂棱。
   if (edges.length) {
-    const dirv = (u, v) => [C[v][0] - C[u][0], C[v][1] - C[u][1], C[v][2] - C[u][2]];
-    const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
-    const isZeroVec = v => v[0] === 0 && v[1] === 0 && v[2] === 0;
+    const dirv = (u, v) => vsub(C[v], C[u]);
     for (const s of sections) {
       const ps = s.pts;
       if (ps.length < 3) continue;
@@ -578,12 +574,12 @@ function structureFacts(C, opts = {}) {
       let d2 = null;
       for (let i = 2; i < ps.length; i++) {
         const t = dirv(ps[0], ps[i]);
-        if (!isZeroVec(t) && dot(d1, t) === 0) { d2 = t; break; }
+        if (!isZeroVec(t) && isZeroN(vdot(d1, t))) { d2 = t; break; }
       }
       if (!d2) continue;
       for (const [u, v] of edges) {
         const e = dirv(u, v);
-        if (!isZeroVec(e) && dot(e, d1) === 0 && dot(e, d2) === 0) {
+        if (!isZeroVec(e) && isZeroN(vdot(e, d1)) && isZeroN(vdot(e, d2))) {
           facts.push(`perp_lp(${normLine(u, v)}, ${s.name})`);
         }
       }
@@ -602,9 +598,14 @@ function structureFacts(C, opts = {}) {
   //   两条路都对，这里选便宜的。
   if (withSq) {
     for (const [u, v] of edges) {
-      const d = C[u].reduce((s, x, i) => s + (x - C[v][i]) ** 2, 0);
-      facts.push(`sq(${u}, ${v}, ${d})`);
-      facts.push(`sq(${v}, ${u}, ${d})`);
+      // 边长平方走精确层，不走 (dx)**2 求和 ——
+      //   后者对整数没问题，对带根号的坐标会算出 NaN（字符串减数字）。
+      //   整数坐标算完还是整数，直接当 number 写进事实，和以前逐字一致；
+      //   带根号坐标算完是 field 值，化成字符串（"√3"、"3/2"）。
+      const d = vlenSq(vsub(C[u], C[v]));
+      const t = isF(d) ? strN(d) : d;
+      facts.push(`sq(${u}, ${v}, ${t})`);
+      facts.push(`sq(${v}, ${u}, ${t})`);
     }
   }
 
@@ -636,6 +637,19 @@ export function solidFacts(kind) {
 }
 
 export const CUBE = solidFacts('cube');
+
+/**
+ * 从自定义坐标生成事实 —— 给带根号的图形用。
+ *
+ * 为什么要有这个入口：SHAPES 里写死的是整数坐标（正方体 1×1×1、长方体 2×1×1）。
+ *   题目给「底面是菱形，∠BAD = 60°」这种，坐标里带 √3，得由调用方传进来。
+ *   坐标分量可以是整数，也可以是字符串（"√3"、"1/2√3"、"3/2"）——
+ *   字符串走 field 的 a+b√n，判定精确，不需要容差。
+ *   浮点会直接抛错：1.732 到底是不是 √3，只有调用方知道，这里不猜。
+ */
+export function factsFromCoords(C, opts = {}) {
+  return structureFacts(C, opts);
+}
 
 /** 长方体：六个面都是矩形，底面不是正方形，所以没有「对角线垂直」。 */
 export const CUBOID = solidFacts('cuboid');
