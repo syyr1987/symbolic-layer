@@ -105,6 +105,9 @@ function meetsOf(lines) {
  */
 let POINT_ORDER = ['A', 'B', 'C', 'D', 'A1', 'B1', 'C1', 'D1'];
 
+/** 读回当前点序 —— 平面名规范化要用它，两边顺序必须一致。 */
+export function getOrder() { return POINT_ORDER; }
+
 /** 切换当前图形的顶点顺序。solidFacts 入口调用。 */
 export function setOrder(order) {
   POINT_ORDER = order;
@@ -436,8 +439,25 @@ function quadParas(pts, C) {
   const isSquare = isRect && lens.every(x => Math.abs(x - lens[0]) < 1e-9);
   const pred = isSquare ? 'square_quad' : isRect ? 'rect_quad' : 'para_quad';
   const rots = isRect ? 4 : 2;   // 矩形要四个轮换才能出四个角，平行四边形两组对边就够
-  return Array.from({ length: rots }, (_, i) =>
+  const out = Array.from({ length: rots }, (_, i) =>
     `${pred}(${[0,1,2,3].map(k => r[(i + k) % 4]).join(', ')})`);
+
+  // 对边平行 —— 直接给事实，不走 para_quad 推。
+  //
+  // 为什么：零前提法则只能写一条结论。cube_edges_parallel 的 form 写着
+  //   「AB ∥ DC ∥ A1B1 ∥ D1C1；AD ∥ BC ∥ ……」共 12 对，concludes 却只能是
+  //   para_ll(AB, DC)。于是「AA1 ∥ BB1」这条正方体最基础的性质，得绕
+  //   正方形 → 矩形 → 平行四边形 → 对边平行 四步才拿得到 —— 而它本来是
+  //   四边形定义里就有的东西，根本不该「证」。
+  //
+  // 这里和 sq 的处理是同一个原则：事实层只给「定义本身」，斜边、对角线
+  //   这些要算的才留给推理。对边平行属于定义，所以给。
+  //
+  // 上面已经验过 sameDir(e[0], e[2]) 和 sameDir(e[1], e[3])，这两对必然平行，
+  //   不需要再判一次。
+  out.push(`para_ll(${normLine(r[0], r[1])}, ${normLine(r[2], r[3])})`);
+  out.push(`para_ll(${normLine(r[1], r[2])}, ${normLine(r[3], r[0])})`);
+  return out;
 }
 
 /**
@@ -898,6 +918,9 @@ export function proveSolid(text, sememes, opts = {}) {
   const res = prove(goal, facts, laws, {
     invalid: makeInvalid(facts),
     buildFns: { line_of: normLine, other_ends: otherEnds },
+    // 平面名规范化要用同一份点序，否则 prove 里排出来的面名
+    //   和这里 normLine 排出来的线名各走各的。
+    pointOrder: getOrder(),
     ...opts,
   });
 

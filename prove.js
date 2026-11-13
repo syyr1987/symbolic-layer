@@ -24,6 +24,48 @@
 
 import * as R from './ratio.js';
 
+/* ── 平面名规范化 ──
+ *
+ * 同一个平面有不止一种写法。题面写「平面 ABCD」，事实库里可能是「DABC」——
+ * 因为事实是按环序拼的，起点不同名字就不同。字符串精确匹配认不出它们是同一个面，
+ * 于是「BB1 ⊥ 平面 ABCD」明明在手边，证「BB1 ⊥ 平面 DABC」却要重走一遍，还证不出。
+ *
+ * 规范化的依据很朴素：一个平面由它的顶点集合决定，跟谁先谁后无关。
+ * 所以把顶点拆出来、按统一点序排一遍，同一个面永远同一个名字。
+ * 顺序必须和 normLine 用的那份一致 —— 线名和面名混用两套顺序，
+ * 「面 ABA1B1 里的线」和「线 ABA1B1」就对不上了。
+ *
+ * 哪些参数位置是平面，按谓词定。这张表漏一个，那个谓词的平面名就不归一。
+ */
+const DEFAULT_ORDER = ['A', 'B', 'C', 'D', 'A1', 'B1', 'C1', 'D1'];
+
+const PLANE_ARGS = {
+  in: [1], not_in: [1], point_in: [1],
+  perp_lp: [1], para_lp: [1],
+  perp_pp: [0, 1], para_pp: [0, 1],
+  meet_planes: [0, 1],
+};
+
+/** 平面名 → 顶点排序后的规范名。不足三个点的不是平面，原样返回。 */
+function canonPlane(name, order) {
+  const pts = String(name).match(/[A-Z][0-9]*/g);
+  if (!pts || pts.length < 3) return name;
+  const idx = x => { const i = order.indexOf(x); return i === -1 ? 1e6 : i; };
+  const sorted = pts.slice().sort((a, b) => idx(a) - idx(b) || String(a).localeCompare(String(b)));
+  return sorted.join('');
+}
+
+/** 把一条事实里所有平面位上的名字规范化。 */
+function canonFact(s, order) {
+  const p = parse(s);
+  if (!p) return s;
+  const pos = PLANE_ARGS[p.pred];
+  if (!pos) return s;
+  const args = p.args.slice();
+  for (const i of pos) if (args[i] !== undefined) args[i] = canonPlane(args[i], order);
+  return `${p.pred}(${args.join(', ')})`;
+}
+
 /**
  * 数值位的内置构造：把两条边的平方折成一个比值。
  *
@@ -280,6 +322,13 @@ export function prove(goal, facts, laws, opts = {}) {
   const maxDepth = opts.maxDepth ?? 5;
   const maxNodes = opts.maxNodes ?? 50000;
 
+  // 平面名先归一，之后整条链都只见规范名 —— 事实、目标、法则结论全过一遍。
+  //   放在 saturateBuild 之前：正向推那一轮也会产出带平面名的结论，
+  //   晚一步就会有一半规范、一半不规范，反而更乱。
+  const order = opts.pointOrder || DEFAULT_ORDER;
+  facts = facts.map(f => canonFact(f, order));
+  goal = canonFact(String(goal).trim(), order);
+
   // 先把带构造的定理正向跑一轮，结论并进事实集。
   //   必须在建索引之前 —— factSet、paraOf、inFace 都是照着 facts 建的，
   //   晚一步，新推出来的平行关系就进不了索引。
@@ -307,9 +356,23 @@ export function prove(goal, facts, laws, opts = {}) {
   //   所以进出 factSet 的字符串统一过 norm，把空格彻底抹平。
   const norm = s0 => { const p = parse(s0); return p ? `${p.pred}(${p.args.join(',')})` : String(s0).trim(); };
   const factSet = new Set();
+  /**
+   * 按谓词分桶的事实索引。
+   *
+   * 为什么必须有：正方体的结构事实有 736 条，而证明一个「线面垂直」要枚举
+   *   两条垂线、一个交点、两个所属平面 —— 每个自由变量都去扫 736 条，
+   *   两三个变量就是 736² 次字符串 unify，实测一个目标烧 24 秒还证不出。
+   * 而谓词一旦确定，候选立刻掉到几十条：枚举 perp_ll 的 ?a，只需要在
+   *   perp_ll 那一桶里找，根本没有理由去碰 sq、square_quad、in 这些。
+   * 这不是启发式，是纯等价变换 —— 谓词不同的原子本来就 unify 不上。
+   */
+  const factsByPred = new Map();
+  const factsOf = pred => (pred ? (factsByPred.get(pred) || []) : facts);
   for (const f0 of facts) {
     const f = String(f0).trim();
     factSet.add(norm(f));
+    const fp0 = parse(f);
+    if (fp0) { if (!factsByPred.has(fp0.pred)) factsByPred.set(fp0.pred, []); factsByPred.get(fp0.pred).push(f); }
     const fp = parse(f);
     if (fp && SYM.has(fp.pred) && fp.args.length === 2) {
       factSet.add(norm(`${fp.pred}(${fp.args[1]}, ${fp.args[0]})`));
@@ -443,7 +506,7 @@ export function prove(goal, facts, laws, opts = {}) {
           if (factSet.has(norm(inst))) next.push(b);
           continue;
         }
-        for (const f of facts) {
+        for (const f of factsOf(parse(inst) && parse(inst).pred)) {
           const nb = unify(inst, f);
           if (nb) next.push({ ...b, ...nb });
         }
@@ -516,7 +579,7 @@ export function prove(goal, facts, laws, opts = {}) {
           const sp = parse(sub);
           if (!sp) continue;
           let cnt = 0;
-          for (const f of facts) {
+          for (const f of factsOf(sp.pred)) {
             const fp = parse(f);
             if (!fp || fp.pred !== sp.pred || fp.args.length !== sp.args.length) continue;
             if (sp.args.every((a, i) => isVar(a) || a === fp.args[i])) cnt++;
@@ -544,7 +607,7 @@ export function prove(goal, facts, laws, opts = {}) {
           if (factSet.has(norm(g))) next.push(b);
           continue;
         }
-        for (const f of facts) {
+        for (const f of factsOf(parse(g) && parse(g).pred)) {
           const nb = unify(g, f);
           if (nb) next.push({ ...b, ...nb });
         }
@@ -566,6 +629,13 @@ export function prove(goal, facts, laws, opts = {}) {
   function saturateBuild(facts, laws) {
     // set 用规范形式存，比较才可靠；added 保留原串，因为要并进 facts 供后续索引使用
     const set = new Set(facts.map(f => { const p = parse(f); return p ? `${p.pred}(${p.args.join(',')})` : String(f).trim(); }));
+    // 这一层自己的按谓词分桶 —— 外层那份 factsOf 要等这里跑完才建得出来，
+    //   而这里恰恰是最需要索引的地方：前提里有几个自由变量，每个都扫全表就是平方级。
+    const localByPred = new Map();
+    for (const f of facts) {
+      const fp = parse(f);
+      if (fp) { if (!localByPred.has(fp.pred)) localByPred.set(fp.pred, []); localByPred.get(fp.pred).push(f); }
+    }
     const added = [];
     // 记下每条推出来的事实出自哪条定理 —— 否则证明里它只会印「已知」，
     //   看起来像题面给的，其实是定理算出来的。教学场景这个区别很要命。
@@ -578,7 +648,8 @@ export function prove(goal, facts, laws, opts = {}) {
         for (const b of binds) {
           const inst = instantiate([p], b)[0];
           if (!varsOf(inst).length) { const np = parse(inst); const nk = np ? `${np.pred}(${np.args.join(',')})` : String(inst).trim(); if (set.has(nk)) next.push(b); continue; }
-          for (const f of facts) {
+          const ip = parse(inst);
+          for (const f of (ip ? (localByPred.get(ip.pred) || []) : facts)) {
             const nb = unify(inst, f);
             if (nb) next.push({ ...b, ...nb });
           }
@@ -659,7 +730,8 @@ export function prove(goal, facts, laws, opts = {}) {
       //   全等推对应边就是典型：证 `sq(A,B,4)` 要先证 `congruent_tri(A,B,?r,?s,?t,?u)`，
       //   这条已经是已知事实，但枚举式求解会拿 ?r 去挨个试点名，永远撞不上。
       //   放在枚举之前，是因为它几乎零成本，且命中率远高于盲枚举。
-      for (const f of facts) {
+      const gpred0 = parse(g) && parse(g).pred;
+      for (const f of factsOf(gpred0)) {
         const b = unify(g, f);
         if (!b) continue;
         const keys = Object.keys(b).sort((x, y) => y.length - x.length);

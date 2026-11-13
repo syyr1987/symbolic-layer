@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3677,
+  "count": 3679,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -47208,6 +47208,44 @@
         "?r": "ratio_sub(1, ?s1)"
       },
       "for_calc": "plane_trig_pythagorean"
+    },
+    "concept_square_is_para|正方形是平行四边形": {
+      "zh": "正方形是平行四边形",
+      "en": "square_is_parallelogram",
+      "up": [
+        "square|正方形"
+      ],
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "note": "正方形是平行四边形。这条不是定理，是概念包含 —— 正方形定义里就写着「四边相等且四个角是直角」，对边自然平行。单独写出来是因为正方体的六个面全是正方形，一条 para_quad 都没有；不短路的话「AA1 ∥ BB1」要绕正方形→矩形→平行四边形三步。",
+      "form": "四边形 PQRS 是正方形  =>  四边形 PQRS 是平行四边形",
+      "concludes": "para_quad(?p, ?q, ?r, ?s)",
+      "premises": [
+        "square_quad(?p, ?q, ?r, ?s)"
+      ],
+      "for_calc": "plane_square_is_para"
+    },
+    "prop_square_diag_perp|正方形对角线互相垂直": {
+      "zh": "正方形对角线互相垂直",
+      "en": "square_diagonals_perpendicular",
+      "up": [
+        "square|正方形"
+      ],
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "note": "正方形（也是菱形）的对角线互相垂直。前提必须是 square_quad —— 光写 perp_ll(AC, BD) 当零前提法则，在立体几何里用不上：立体场景的 shape 是 cube，applies_to 对不上，而且零前提法则会被 proveSolid 滤掉。",
+      "form": "四边形 PQRS 是正方形  =>  对角线 PR ⊥ QS",
+      "concludes": "perp_ll(?ac, ?bd)",
+      "premises": [
+        "square_quad(?p, ?q, ?r, ?s)"
+      ],
+      "build": {
+        "?ac": "line_of(?p, ?r)",
+        "?bd": "line_of(?q, ?s)"
+      },
+      "for_calc": "plane_square_diag_perp"
     }
   }
 }
