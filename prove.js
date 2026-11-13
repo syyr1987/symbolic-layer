@@ -162,6 +162,17 @@ function buildTypes(facts) {
       case 'ang_double':
         for (let i = 0; i < 6; i++) set(a[i], 'point'); break;
 
+      // 交点谓词。meet(L1,L2) 只说相交、不说交在哪，垂径定理就写不出来 ——
+      //   它要说「弦 CD 与直径 AB 交于 M」，结论 midpoint(M,C,D) 里的 M 必须绑得上。
+      case 'intersect':
+        set(a[0], 'point'); set(a[1], 'line'); set(a[2], 'line'); break;
+      // 相交弦定理的 PA·PB = PC·PD。平方域里没法直接算乘积，
+      //   就把「两个平方的积等于另两个平方的积」整个当成一个关系谓词。
+      case 'sq_mul':
+        for (let i = 0; i < 8; i++) set(a[i], 'point'); break;
+      case 'concyclic':
+        for (let i = 0; i < 4; i++) set(a[i], 'point'); break;
+
       // 度量的第三个参数是数值，不是点名。
       //   不登记的话 `sq(A,B,?v)` 会拿 A、B、C 去当面积/长度，
       //   推出 sq(A,B,A) 这种没有意义的东西，还把真正的 4、9、16 排在后面。
@@ -201,6 +212,10 @@ const VAR_TYPE = {
   //   登记成 num 之后，枚举只会从「在 sq/ang 里当过数值位」的候选里挑，
   //   不会再拿点名去填 —— 那既错又慢。
   v: 'num', v1: 'num', v2: 'num', v3: 'num', value: 'num',
+
+  // 切线长定理里的两条切线名。必须登记成 line，
+  //   否则候选池会掺进点名 —— tangent_at 第一个位置是线，拿点去填必然失败。
+  pa: 'line', pb: 'line',
 
   // 平行线那章的中间点：?g/?h/?i 是「同一个角」的三个顶点占位。
   h: 'point', i: 'point',

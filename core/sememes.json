@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3660,
+  "count": 3668,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -46856,6 +46856,175 @@
         "?op": "line_of(?o,?p)"
       },
       "for_calc": "plane_circle_tangent_judge"
+    },
+    "plane_circle_perp_chord_bisect|垂径定理": {
+      "zh": "垂径定理",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "perpendicular_diameter_bisects_chord",
+      "up": [
+        "perpendicular_diameter|垂径"
+      ],
+      "note": "垂直于弦的直径平分这条弦。课本原话是「垂直于弦的直径平分弦，并且平分弦所对的两条弧」，这里只写平分弦这一半 —— 弧的相等需要一个弧谓词，这一批没立。前提里必须有 intersect，否则 M 是谁说不出来，结论里的 midpoint(M,...) 永远绑不上。",
+      "form": "AB 是直径，AB ⊥ CD，AB 与 CD 交于 M  =>  M 是 CD 中点",
+      "concludes": "midpoint(?m, ?c, ?d)",
+      "premises": [
+        "diameter(?a,?b,?o)",
+        "on_circle(?c,?o)",
+        "on_circle(?d,?o)",
+        "perp_ll(?ab, ?cd)",
+        "intersect(?m, ?ab, ?cd)"
+      ],
+      "build": {
+        "?ab": "line_of(?a,?b)",
+        "?cd": "line_of(?c,?d)"
+      },
+      "for_calc": "plane_circle_perp_chord_bisect"
+    },
+    "plane_circle_chord_bisect_perp|垂径定理推论": {
+      "zh": "垂径定理推论",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "diameter_perpendicular_to_bisected_chord",
+      "up": [
+        "perpendicular_diameter|垂径"
+      ],
+      "note": "平分弦（不是直径）的直径垂直于弦。注意括号里那句 —— 被平分的如果本身就是直径，两条直径互相平分但不垂直，所以课本特意排除了这种情况。",
+      "form": "AB 是直径，AB 与 CD 交于 M，M 是 CD 中点  =>  AB ⊥ CD",
+      "concludes": "perp_ll(?ab, ?cd)",
+      "premises": [
+        "diameter(?a,?b,?o)",
+        "on_circle(?c,?o)",
+        "on_circle(?d,?o)",
+        "midpoint(?m, ?c, ?d)",
+        "intersect(?m, ?ab, ?cd)"
+      ],
+      "build": {
+        "?ab": "line_of(?a,?b)",
+        "?cd": "line_of(?c,?d)"
+      },
+      "for_calc": "plane_circle_chord_bisect_perp"
+    },
+    "plane_circle_chord_product|相交弦定理": {
+      "zh": "相交弦定理",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "intersecting_chords_theorem",
+      "up": [
+        "intersecting_chords|相交弦"
+      ],
+      "note": "圆内两条相交弦，被交点分成的两段乘积相等：PA·PB = PC·PD。乘积在平方域里是 sq 的乘积，用 sq_mul 谓词记「两个平方的积等于另两个平方的积」—— 我们没法直接算乘积，只能把关系本身当成一个谓词。",
+      "form": "弦 AB 与 CD 交于 P  =>  PA·PB = PC·PD",
+      "concludes": "sq_mul(?p,?a, ?p,?b, ?p,?c, ?p,?d)",
+      "premises": [
+        "on_circle(?a,?o)",
+        "on_circle(?b,?o)",
+        "on_circle(?c,?o)",
+        "on_circle(?d,?o)",
+        "intersect(?p, ?ab, ?cd)"
+      ],
+      "build": {
+        "?ab": "line_of(?a,?b)",
+        "?cd": "line_of(?c,?d)"
+      },
+      "for_calc": "plane_circle_chord_product"
+    },
+    "plane_circle_cyclic_quad_supp|圆内接四边形对角互补": {
+      "zh": "圆内接四边形对角互补",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "cyclic_quadrilateral_opposite_angles_supplementary",
+      "up": [
+        "cyclic_quadrilateral|圆内接四边形"
+      ],
+      "note": "圆内接四边形的对角互补。这是「圆 → 角」方向最有用的一条：题里给了圆内接四边形，就等于白送两组互补。",
+      "form": "四边形 ABCD 内接于圆 O  =>  ∠ABC 与 ∠ADC 互补",
+      "concludes": "ang_supp2(?a,?b,?c, ?a,?d,?c)",
+      "premises": [
+        "on_circle(?a,?o)",
+        "on_circle(?b,?o)",
+        "on_circle(?c,?o)",
+        "on_circle(?d,?o)"
+      ],
+      "for_calc": "plane_circle_cyclic_quad_supp"
+    },
+    "plane_circle_cyclic_quad_judge|对角互补的四边形内接于圆": {
+      "zh": "对角互补的四边形内接于圆",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "cyclic_quadrilateral_judgment",
+      "up": [
+        "cyclic_quadrilateral|圆内接四边形"
+      ],
+      "note": "对角互补的四边形内接于圆。上一条的逆定理，用来判定四点共圆 —— 四点共圆是圆里证明角相等的一条捷径。",
+      "form": "∠ABC 与 ∠ADC 互补  =>  A、B、C、D 四点共圆",
+      "concludes": "concyclic(?a,?b,?c,?d)",
+      "premises": [
+        "ang_supp2(?a,?b,?c, ?a,?d,?c)"
+      ],
+      "for_calc": "plane_circle_cyclic_quad_judge"
+    },
+    "plane_circle_concyclic_inscribed|同侧等角四点共圆": {
+      "zh": "同侧等角四点共圆",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "concyclic_same_side_equal_angles",
+      "up": [
+        "concyclic|四点共圆"
+      ],
+      "note": "若线段 AB 同侧的两个点 P、Q 满足 ∠APB = ∠AQB，则 A、B、P、Q 四点共圆。这是四点共圆最常用的判定，比对角互补更常出现在压轴题里。",
+      "form": "∠APB = ∠AQB，P、Q 在 AB 同侧  =>  A、B、P、Q 四点共圆",
+      "concludes": "concyclic(?a,?b,?p,?q)",
+      "premises": [
+        "ang_eq(?a,?p,?b, ?a,?q,?b)"
+      ],
+      "for_calc": "plane_circle_concyclic_inscribed"
+    },
+    "plane_circle_concyclic_ang_eq|四点共圆则同弧圆周角相等": {
+      "zh": "四点共圆则同弧圆周角相等",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "concyclic_implies_equal_inscribed_angles",
+      "up": [
+        "concyclic|四点共圆"
+      ],
+      "note": "A、B、P、Q 四点共圆，则 ∠APB = ∠AQB（对着同一段弧 AB）。这条把 concyclic 和 ang_eq 连起来，四点共圆判定出来的结论才有地方用。",
+      "form": "A、B、P、Q 四点共圆  =>  ∠APB = ∠AQB",
+      "concludes": "ang_eq(?a,?p,?b, ?a,?q,?b)",
+      "premises": [
+        "concyclic(?a,?b,?p,?q)"
+      ],
+      "for_calc": "plane_circle_concyclic_ang_eq"
+    },
+    "plane_circle_tangent_length|切线长定理": {
+      "zh": "切线长定理",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "tangent_segments_from_external_point",
+      "up": [
+        "tangent_line|切线"
+      ],
+      "note": "从圆外一点引圆的两条切线，它们的切线长相等。前提要表达「两条切线都从 P 出发」—— 用 intersect(P, PA, PB) 不行（那是同一点的两条线，不构成交点）。这里换一种写法：两条切线的线名都以 P 开头，由 build 保证 P 确实是这两条线的端点。",
+      "form": "PA、PB 都是圆 O 的切线，切于 A、B  =>  PA = PB",
+      "concludes": "sq(?p,?a, ?v)",
+      "premises": [
+        "tangent_at(?pa, ?o, ?a)",
+        "tangent_at(?pb, ?o, ?b)",
+        "sq(?p,?b, ?v)"
+      ],
+      "build": {
+        "?pa": "line_of(?p,?a)",
+        "?pb": "line_of(?p,?b)"
+      },
+      "for_calc": "plane_circle_tangent_length"
     }
   }
 }
