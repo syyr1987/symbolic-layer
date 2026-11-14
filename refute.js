@@ -248,8 +248,20 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
       if (cp && /_quad$/.test(cp.pred) && new Set(cp.args).size !== cp.args.length) continue;
 
       for (const c of withSym(concl)) {
-        if (!set.has(c)) {
+        // 判存在性走规范化，不走字符串 —— 和前提那一侧同一条原则。
+        //   set 里可能存着 "rhombus_quad(D, A, B, C)"（正方形来源带空格），
+        //   这里推出来的是 "rhombus_quad(D,A,B,C)"（instantiate 生成不带空格），
+        //   set.has 判不出来，同一个几何事实就存了两份。
+        if (!normSet.has(canon(c))) {
           set.add(c);
+          // 新事实要同步进规范化集合 —— normSet 原来只在函数开头建一次，
+          //   于是「同一轮里刚推出来的结论」在规范化视角下仍然不存在，
+          //   后面别的法则再用同样含义、不同写法把它推一遍，就重复入库了。
+          //   实测：补了「邻边相等的平行四边形是菱形」之后，正方体闭包多出 24 条
+          //   rhombus_quad，全部是既有 24 条的无空格版本（instantiate 生成
+          //   "rhombus_quad(D,A,B,C)"，正方形来源是 "rhombus_quad(D, A, B, C)"）——
+          //   同一个几何事实，闭包里存了两份。
+          normSet.add(canon(c));
           idxAdd(c);
           added.push(c);
           if (origin) origin.set(c, law.zh || law.key);
