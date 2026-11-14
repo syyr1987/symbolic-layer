@@ -368,12 +368,17 @@ for (const [q, key] of NOT_YET) {
   }
 
   // 垂直判定是证明题，不是算数值 —— 不能落进体积分支答「V = …」
+  //   这条用例原来期望「报证明题没做」，因为那时 prove.js 还没接进 ask()。
+  //   现在接上了，能证出来：底面 ⊥ 对角面 BB1D1D，交线是 BD，
+  //   AC ⊥ BD，由面面垂直性质得 AC ⊥ 平面 BB1D1D。结论是对的。
+  //   所以判据从「报没做」改成「证出来 + 结论对 + 不误答体积」。
   {
     const q = '正方体ABCD-A1B1C1D1棱长为2，证明AC垂直于平面BB1D1D';
     const r = ask(q);
-    check('垂直判定报证明题没做，不误答体积',
-          r && r.ok === false && /证明题/.test(r.reason || ''),
-          r ? (r.reason || r.text) : 'null');
+    const body = (r && (r.text || '')) || '';
+    check('垂直判定走证明通道，结论正确且不误答体积',
+          r && r.ok === true && /成立/.test(body) && /perp_lp\(AC/.test(body) && !/V\s*=/.test(body),
+          r ? (r.text || r.reason) : 'null');
   }
 
   // 题面说「相交」但算出来相离：必须指出题面矛盾，不能顺着题面把弦长硬算出来。
