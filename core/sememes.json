@@ -44934,7 +44934,8 @@
     "quadratic_equation|一元二次方程"
    ],
    "for_calc": "conic_intersect",
-   "guard": "none"
+   "guard": "none",
+   "concludes": "quadratic_equation(?eq, ?a, ?b, ?c)"
   },
   "conic_position|直线与圆锥曲线的位置关系": {
    "zh": "直线与圆锥曲线的位置关系",
@@ -44972,7 +44973,92 @@
     "vieta|韦达定理"
    ],
    "for_calc": "conic_chord",
-   "guard": "none"
+   "guard": "none",
+   "symbols": {
+    "a": "quad.a",
+    "b": "quad.b",
+    "c": "quad.c",
+    "k": "line.k"
+   },
+   "assume": [
+    "a != 0",
+    "b^2 - 4*a*c >= 0"
+   ],
+   "calc": {
+    "expr": "sqrt(b^2 - 4*a*c)/abs(a)*sqrt(1 + k^2)",
+    "from": 6
+   },
+   "derive": [
+    {
+     "kind": "construct",
+     "step": "设直线 y = k*x + m 与曲线交于 A、B，横坐标 x1、x2 是联立后那个二次方程 a*x^2 + b*x + c = 0 的两根",
+     "why": "弦的两个端点不是随便两个点 —— 它们被「同时在直线上」和「同时在曲线上」这两件事同时锁死，所以横坐标只能是那个二次方程的根。这一步不产生式子，只把「弦」翻译成「一元二次方程的两个根」。",
+     "produces": "a*x^2 + b*x + c = 0 及其两根 x1、x2"
+    },
+    {
+     "kind": "define",
+     "step": "给判别式的平方根起名字 s",
+     "name": "s",
+     "expr": "sqrt(b^2 - 4*a*c)",
+     "why": "后面所有地方都只通过 s 用到判别式。写一次名字，省得每次重复 b^2-4*a*c，也让「Δ<0 时没有实根」这件事在 s 这里就挡住。"
+    },
+    {
+     "kind": "define",
+     "step": "写出第一个根 x1",
+     "name": "x1",
+     "expr": "(-b + s)/(2*a)",
+     "check": {
+      "lhs": "a*x1^2 + b*x1 + c",
+      "rhs": "0"
+     },
+     "why": "求根公式。这里把根解出来，不是为了真的去算 x1 是多少 —— 是为了让「两根之差」变成一个能算的式子。实际套公式时这一步根本不做。"
+    },
+    {
+     "kind": "define",
+     "step": "写出第二个根 x2",
+     "name": "x2",
+     "expr": "(-b - s)/(2*a)",
+     "check": {
+      "lhs": "a*x2^2 + b*x2 + c",
+      "rhs": "0"
+     },
+     "why": "同上。两个根只差 s 的符号，这正是「两根关于 -b/(2a) 对称」的代数来源。"
+    },
+    {
+     "kind": "identity",
+     "step": "两根之差：含 s 的项没有抵消，判别式留在了分子上",
+     "lhs": "abs(x1 - x2)",
+     "rhs": "s/abs(a)",
+     "why": "x1-x2 = 2s/(2a) = s/a，而 s≥0，所以 |x1-x2| = s/|a|。这是整条公式的枢纽：两点隔多远，只取决于判别式开方再除以二次项系数，和 b 本身无关 —— b 只决定这段距离落在哪个位置，不决定它有多长。"
+    },
+    {
+     "kind": "identity",
+     "step": "两点距离：纵坐标的差是横坐标的差乘 k，提公因式",
+     "free": [
+      "k"
+     ],
+     "lhs": "sqrt((x1-x2)^2 + (k*(x1-x2))^2)",
+     "rhs": "abs(x1-x2)*sqrt(1 + k^2)",
+     "why": "A、B 都在 y=kx+m 上，所以 y1-y2 = k*(x1-x2)。距离公式里 (x1-x2)^2 提出来，剩下 1+k^2 —— 斜率决定「横向走一段，斜着走多远」，k=0 时两者相等，k 越大斜得越狠。"
+    },
+    {
+     "kind": "identity",
+     "step": "把「差」换成判别式，整条弦长不用解根",
+     "lhs": "sqrt(b^2 - 4*a*c)/abs(a)*sqrt(1 + k^2)",
+     "rhs": "abs(x1-x2)*sqrt(1 + k^2)",
+     "why": "把「两根之差 = sqrt(Δ)/|a|」代进距离式。到这一步 x1、x2 已经完全消失 —— 这就是弦长公式的用处：不解方程也知道两点隔多远。"
+    }
+   ],
+   "compress": "弦长公式不是一条独立公式，是「两点距离」和「韦达」两件事的合成：距离公式要 |x1-x2|，韦达告诉你 |x1-x2| = sqrt(Δ)/|a|。所以它一句话就说清了为什么可以不解方程 —— 要的从来不是那两个根，是两根之差，而差由判别式直接给。derive 里把根显式解出来，只是为了验证时有个能算的东西；真正用的时候那三步是跳过的。",
+   "shared_by": [
+    "解析几何：所有「直线截圆锥曲线求弦长」的题，联立得 a、b、c 之后直接套",
+    "圆：弦长 = 2*sqrt(r^2 - d^2) 是它在「k 换成圆心到直线的垂距」时的等价写法，两者说的是同一件事",
+    "微积分：弧长公式 ∫sqrt(1 + y'^2) dx 是它在「曲线上取一小段当弦」时的极限形式",
+    "测量：斜坡上两点距离 = 水平距离 × sqrt(1 + 坡度^2)，同一个式子"
+   ],
+   "premises": [
+    "vieta(?a, ?b, ?c, ?sum, ?product, ?diff)"
+   ]
   },
   "ball_volume|球的体积": {
    "zh": "球的体积",
@@ -45638,8 +45724,8 @@
    "form": "E、F 分别是 AB、AC 的中点  =>  EF ∥ BC",
    "concludes": "para_ll(?ef, ?bc)",
    "premises": [
-    "midpoint(?e, ?ab)",
-    "midpoint(?f, ?ac)",
+    "midpoint(?e, ?a, ?b)",
+    "midpoint(?f, ?a, ?c)",
     "share_vertex(?ab, ?ac)"
    ],
    "build": {
@@ -45899,7 +45985,7 @@
    "concludes": "perp_ll(?ps, ?qr)",
    "premises": [
     "isosceles_tri(?p, ?q, ?r)",
-    "midpoint(?s, ?qr)"
+    "midpoint(?s, ?q, ?r)"
    ],
    "build": {
     "?ps": "line_of(?p, ?s)",
@@ -48052,7 +48138,7 @@
    "form": "u(x - a) + v(y - b) = r²，其中 (u,v) = (x0-a, y0-b) 是半径方向",
    "concludes": "tangent_line(?circle, ?p, ?line)",
    "premises": [
-    "line_parallel_perp(?l1, ?l2, ?rel)"
+    "on_circle(?p, ?circle)"
    ],
    "for_calc": "circle_tangent"
   },
@@ -48284,7 +48370,7 @@
    "guard": "none",
    "note": "二次方程 ax²+bx+c=0 的两根满足 x1+x2 = -b/a、x1·x2 = c/a。前提是 a≠0 且判别式 Δ ≥ 0 —— Δ<0 时没有实根，谈不上「两根之和」，硬套公式会得到一个复数结果却不报错，这类错误在代码里最难查。它的价值是「不解方程也能算对称式」：x1²+x2² = (x1+x2)² - 2x1x2、1/x1+1/x2 = (x1+x2)/(x1x2) 都能直接算。解析几何里的弦长、中点、斜率乘积全都靠这一步，所以弦长公式把韦达定理列为前提，而不是自己再解一遍方程。逆定理也成立：两数满足和 s、积 p，就是 x²-sx+p=0 的两根 —— 这是「构造方程」这一路解法的根据。",
    "form": "x1+x2 = -b/a，x1·x2 = c/a，|x1-x2| = sqrt(b²-4ac)/|a|",
-   "concludes": "vieta(?a, ?b, ?c, ?sum, ?product)",
+   "concludes": "vieta(?a, ?b, ?c, ?sum, ?product, ?diff)",
    "premises": [
     "quadratic_equation(?eq, ?a, ?b, ?c)"
    ],
@@ -48405,5 +48491,20 @@
     "数列：递推式的特征方程有两根时，通项写成 A·x1ⁿ + B·x2ⁿ，系数由初值解出，中间要用和与积"
    ]
   }
- }
+ },
+ "given_predicates": [
+  "on_circle",
+  "meet_planes",
+  "tri",
+  "central_ang",
+  "collinear",
+  "inscribed_ang",
+  "meet",
+  "intersect",
+  "point_in",
+  "not_in",
+  "share_vertex",
+  "isosceles_tri",
+  "first_order_linear_recurrence"
+ ]
 }
