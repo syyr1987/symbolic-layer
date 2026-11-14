@@ -286,6 +286,21 @@ export function verifyDeriveSteps(law, opts = {}) {
   const baseNames = Object.keys(law.symbols || {});
   const out = [];
 
+  // 归纳命题的完备性：基例和归纳步必须都在。
+  //   这两步各自都是成立的等式，所以「删掉基例」不会让任何一步失败 ——
+  //   剩下的归纳步照样对，验证器照样说全绿。但少了基例，通项就可能整体
+  //   差一个常数倍：递推照样满足，通项却全错。
+  //   这不是「某一步写错了」，是「这条推导少了一条腿」，得单独查。
+  const roles = law.derive.map(s => s.role).filter(Boolean);
+  if (roles.length) {
+    const nBase = roles.filter(r => r === 'base').length;
+    const nStep = roles.filter(r => r === 'step').length;
+    if (nBase !== 1 || nStep !== 1) {
+      throw new Error(`法则「${law.zh}」声明了归纳（步骤带 role 标记），`
+        + `但基例 ${nBase} 个、归纳步 ${nStep} 个 —— 归纳必须两条腿都在，少一条就不成立`);
+    }
+  }
+
   /**
    * 取一组满足前提的随机值。
    *
@@ -297,10 +312,20 @@ export function verifyDeriveSteps(law, opts = {}) {
    *   那是「点到直线距离」这一条法则的前提，不该住在通用验证器里。
    *   现在写成该法则的 assume（A^2 + B^2 > 0），验证器不认识任何具体法则。
    */
-  const pickEnv = (names) => {
+  const pickEnv = (names, intNames) => {
     for (let tries = 0; tries < 500; tries++) {
       const env = {};
-      for (const n of names) env[n] = (rand() * 2 - 1) * 4;
+      // int 声明哪些变量必须取整数。数列的下标、幂次都要求整数 ——
+      //   取成 2.37 的话 p^(n-1) 在 p<0 时直接变 NaN，验出来的不是公式错，
+      //   是「这个值本来就没有定义」。不加这个字段，所有带下标的法则都没法验。
+      for (const n of names) {
+        let v = (rand() * 2 - 1) * 4;
+        // int 变量取下标的常用范围 1..10，不是把 [-4,4] 四舍五入。
+        //   后者只覆盖 -4..4，而数列的下标从 1 起、错误往往到 n≥5 才显形
+        //   （比如一个「前五项都对」的假通项）—— 范围不够就等于没验。
+        if (intNames && intNames.includes(n)) v = 1 + Math.floor(rand() * 10);
+        env[n] = v;
+      }
       // 先查 assume 再跑 define。顺序反了等于没拦 —— define 里 sqrt 会先抛，
       //   于是「前提不成立」和「前提没写对」变成同一件事，都是 continue。
       //   先查 assume，不合前提的值在跑 define 之前就被筛掉，报错才有意义。
@@ -352,7 +377,7 @@ export function verifyDeriveSteps(law, opts = {}) {
       for (let i = 0; i < trials && !counter; i++) {
         // 前面 define 出来的中间量由 pickEnv 带进来 —— 后面的步按名字用它们。
         //   不填会报「符号没有绑定值」，那其实是验证器的疏漏，不是推导的错。
-        const env = pickEnv(names);
+        const env = pickEnv(names, st.int);
         if (!env) { counter = { error: '取不到满足 assume 的随机值，前提可能写错了' }; break; }
         let l, r;
         try {
@@ -379,7 +404,7 @@ export function verifyDeriveSteps(law, opts = {}) {
       //   代进 check.lhs，看是否等于 check.rhs。
       let counter = null;
       for (let i = 0; i < trials && !counter; i++) {
-        const env = pickEnv(names);
+        const env = pickEnv(names, st.int);
         if (!env) { counter = { error: '取不到满足 assume 的随机值，前提可能写错了' }; break; }
         try {
           env[st.name] = evalExpr(st.expr, env);
