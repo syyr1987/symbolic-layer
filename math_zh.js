@@ -67,29 +67,29 @@ setDefinitionHooks(DEF);
 /* ══════════ 任务词 → 义原 → 引擎 ══════════ */
 
 const TASKS = [
-  { sem: 'directional_derivative|方向导数', engine: 'directional', words: ['方向导数'] },
-  { sem: 'gradient|梯度', engine: 'gradient', words: ['梯度'] },
-  { sem: 'partial_derivative|偏导数', engine: 'partial', words: ['偏导数', '偏微分', '偏导'] },
-  { sem: 'tangent_line|切线', engine: 'tangent', words: ['切线方程', '切线斜率', '切线'] },
-  { sem: 'extremum|极值', engine: 'extremum', words: ['极值点', '极值', '驻点'] },
+  { sem: 'directional_derivative|方向导数', words: ['方向导数'] },
+  { sem: 'gradient|梯度', words: ['梯度'] },
+  { sem: 'partial_derivative|偏导数', words: ['偏导数', '偏微分', '偏导'] },
+  { sem: 'tangent_line|切线', words: ['切线方程', '切线斜率', '切线'] },
+  { sem: 'extremum|极值', words: ['极值点', '极值', '驻点'] },
   // 最值和极值是两件事：极值只看驻点，最值还要跟端点比。
   //   混成一个 engine 会让「在 [0,1] 上的最大值」漏掉端点，答案直接错。
   //   所以它们本来就是两个义原（extremum 和 maximum_minimum），不是一个义原两个 engine。
-  { sem: 'maximum_minimum|最值', engine: 'range', words: ['最大值', '最小值', '最值', '值域'] },
-  { sem: 'function_value|函数值', engine: 'eval', words: ['函数值'] },
+  { sem: 'maximum_minimum|最值', words: ['最大值', '最小值', '最值', '值域'] },
+  { sem: 'function_value|函数值', words: ['函数值'] },
   // 加词就是加一行 —— 不用碰任何逻辑。「微商」「导函数」「变化率」都是求导的老说法，
   //   义原里 differentiation|求导 本来就该认得它们。
-  { sem: 'differentiation|求导', engine: 'd', words: ['求导', '导数', '微分', '微商', '导函数', '变化率'] },
+  { sem: 'differentiation|求导', words: ['求导', '导数', '微分', '微商', '导函数', '变化率'] },
   // 符号写法也要认：真题里「∫x²dx」「lim sinx/x」比「求积分」「求极限」更常见。
   //   不认符号，等于默认所有学生都写中文 —— 那是照着自己的实现出题，不是照着考卷。
-  { sem: 'integration|积分', engine: 'integrate', words: ['不定积分', '定积分', '积分', '原函数', '∫'] },
-  { sem: 'limit|极限', engine: 'limit', words: ['极限', 'lim'] },
-  { sem: 'inequality|不等式', engine: 'inequality', words: ['解集', '不等式'] },
+  { sem: 'integration|积分', words: ['不定积分', '定积分', '积分', '原函数', '∫'] },
+  { sem: 'limit|极限', words: ['极限', 'lim'] },
+  { sem: 'inequality|不等式', words: ['解集', '不等式'] },
   // 定义域不是「算一个值」，是「找出所有让式子有意义的 x」——
   //   它是集合题，不是函数值题，所以要单独一个义原。
-  { sem: 'domain|定义域', engine: 'domain', words: ['定义域'] },
+  { sem: 'domain|定义域', words: ['定义域'] },
   // 单调区间：判据是导数的符号，不是函数值本身。
-  { sem: 'monotonicity|单调性', engine: 'monotonic', words: ['单调区间', '单调性', '单调递增', '单调递减', '增区间', '减区间'] },
+  { sem: 'monotonicity|单调性', words: ['单调区间', '单调性', '单调递增', '单调递减', '增区间', '减区间'] },
 ];
 
 /**
@@ -125,7 +125,10 @@ const LAW_DRIVER = [
   // 求导不需要单独写一条「求导法则」—— prove 通道本来就把 22 条求导法则
   //   顺着 from 链展开到根（导数定义 / 定理），比 needLaws 串个名字强得多。
   //   这里只需要让「求导」这个义原接上它的法则族，路由就通了。
-  ['power_rule',                  'd'],
+  // 注意这里填的是 for_calc 不是 key：power_rule 的 for_calc 叫 pow，
+  //   而另外 21 条求导法则（sin / cos / ln / exp / sqrt / atan …）根本没有 for_calc。
+  //   只要命中一条就够 —— prove 通道自己会按 AST 类型挑该用哪条。
+  ['pow',                         'd'],
 ];
 const DRIVER_OF = new Map(LAW_DRIVER);
 
@@ -155,7 +158,13 @@ function semAncestors(key, all, seen) {
   const v = all[key];
   if (!v) return seen;
   for (const u of (v.up || [])) {
-    const uk = all[u] ? u : Object.keys(all).find(x => x.split('|')[1] === String(u).split('|')[1]);
+    // up 里可能写完整 key（domain|定义域），也可能只写中文（单调性）。
+    //   只写中文时 String(u).split('|')[1] 是 undefined —— 拿 undefined 去比
+    //   全表的 x.split('|')[1]，永远不相等，于是整条祖先链一步都爬不上去。
+    //   这个错很隐蔽：不报错、不抛异常，只是路由静默返回 null，
+    //   表现成「认得出是什么题，但算不了」。所以这里要显式补一步。
+    const uz = String(u).includes('|') ? String(u).split('|')[1] : String(u);
+    const uk = all[u] ? u : Object.keys(all).find(x => x.split('|')[1] === uz);
     if (uk) semAncestors(uk, all, seen);
   }
   return seen;
@@ -1185,8 +1194,17 @@ export function ask(q) {
   //   命中的词先落成义原（task.sem），再看这个义原上挂着哪条法则，
   //   法则指向哪段代码就走哪段。表里的 engine 降级成兜底：
   //   求导 / 积分 / 极限 / 多元这几块的法则还没补，先用它顶着。
+  //   路由必须命中：义原上挂的法则决定走哪段代码，挂不上就说明这个义原
+  //   还没接执行分支 —— 这时要明确报出来，不能靠表里写死的 engine 兜底。
+  //   以前 TASKS 里每条都带一个 engine，于是「义原接上了没有」永远看不出来：
+  //   接不上也照样能算，因为走的还是那个写死的字段。兜底一删，缺口立刻暴露。
   const routed = routeBySememe(task.sem);
-  if (routed) task = { ...task, engine: routed.engine, law: routed.law, laws: routed.laws };
+  if (!routed) {
+    return { ok: false, kind: 'not_implemented', input: raw,
+      reason: `「${String(task.sem).split('|')[1]}」这个义原上还没挂执行分支，`
+        + `LAW_DRIVER 里没有它下面的法则 —— 认得出是什么题，但算不了` };
+  }
+  task = { ...task, engine: routed.engine, law: routed.law, laws: routed.laws };
 
   /* 3. 剥掉任务词 */
   let body = hitWord ? raw.split(hitWord).join('') : raw;
