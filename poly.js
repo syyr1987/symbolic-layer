@@ -216,9 +216,18 @@ export function str(p) {
     const cs = D.str(c);
     const isOne = cs === '1', isNegOne = cs === '-1';
     const varPart = idx.map((e, i) => (e === 0 ? '' : e === 1 ? p.vars[i] : `${p.vars[i]}^${e}`)).join('');
-    const body = isOne || isNegOne ? varPart : `${cs}${varPart ? '*' + varPart : ''}`;
-    if (!out) out = isNegOne && varPart ? '-' + varPart : body;
-    else if (cs.startsWith('-')) out += ' - ' + body.slice(1);
+
+    // 常数项必须写系数 —— 早期版本在这里写成了「系数 1 就省略」，
+    //   于是常数 1 被渲染成空字符串，poly_field 里 √3 的 B 部分是常数 1，
+    //   拼出来就成了 "*√3"。系数 1 只在有变量的时候才省略。
+    let body;
+    if (!varPart) body = cs;
+    else if (isOne) body = varPart;
+    else if (isNegOne) body = '-' + varPart;
+    else body = `${cs}*${varPart}`;
+
+    if (!out) out = body;
+    else if (body.startsWith('-')) out += ' - ' + body.slice(1);
     else out += ' + ' + body;
   }
   return out;
