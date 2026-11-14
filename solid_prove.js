@@ -17,7 +17,7 @@
 import { readFileSync, existsSync } from 'fs';
 import { prove, renderProof, lawsFrom } from './prove.js';
 import { refute } from './refute.js';
-import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, eqNum, sameDir, perp, toFloat, isF, isPF, strN } from './solid_exact.js';
+import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, sameDir, perp, toFloat, isF, isPF, strN } from './solid_exact.js';
 import * as PF from './poly_field.js';
 import { reg, addSym } from './sym_registry.js';
 
@@ -441,18 +441,38 @@ function quadParas(pts, C) {
   const e = [vsub(C[r[1]], C[r[0]]), vsub(C[r[2]], C[r[1]]), vsub(C[r[3]], C[r[2]]), vsub(C[r[0]], C[r[3]])];
   if (!sameDir(e[0], e[2]) || !sameDir(e[1], e[3])) return [];
 
-  // 再验一个角：对边平行只说明是平行四边形，四个角都是直角才是矩形。
-  //   分这一层不是为了好看 —— rect_quad 能推出「邻边垂直」，para_quad 推不出。
-  //   斜截面 AB1C1D 恰好是矩形（AB1 ⊥ AD），以前一刀切给 para_quad，
-  //   于是「AB1 ⊥ AD」这条事实在库里根本没有。
-  const isRect = perp(e[0], e[1]);
-  // 正方形 = 矩形 + 四边等长。这一层不能省：
-  //   「正方形对角线互相垂直」这条公理挂在 square_quad 上，
-  //   丢了它正方体连 AC ⊥ BD 都推不出。
-  //   以前靠面级函数 squareFacts 手工判，平面改成自动发现后所有四边形都走这里，必须补。
-  const lens = e.map(v => vdot(v, v));   // 长度平方，不开方
-  const isSquare = isRect && lens.every(x => eqNum(x, lens[0]));
-  const pred = isSquare ? 'square_quad' : isRect ? 'rect_quad' : 'para_quad';
+  // 这里只判「是不是平行四边形」，矩形、菱形、正方形全交给义原。
+  //
+  //   以前这里往下判了两层：isRect = perp(e[0], e[1])，isSquare = isRect 且四边等长。
+  //   问题不是写得对不对，是「判定」被劈成了两半：一半在 JS 里硬编码，
+  //   一半在义原库里。加一种四边形（筝形、等腰梯形）得同时改两处，
+  //   而且 JS 那半边在知识库里查不到 —— 看不出它凭什么成立。
+  //
+  //   现在事实层只给最低保证：para_quad —— 四点共面 + 两组对边平行。
+  //   共面这件事必须由事实层给：谓词表里没有共面谓词，它只能从「对边平行」
+  //   这条几何事实推出来，所以 para_quad 就是事实层的职责边界。
+  //   从它往上全是义原：
+  //     para_quad + 直角        → rect_quad    solid_rect_judge_para_right_ang
+  //     para_quad + 对角线相等  → rect_quad    solid_rect_judge_para_diag_eq
+  //     para_quad + 邻边相等    → rhombus_quad solid_rhombus_judge_para_sides_eq
+  //     rect_quad + 邻边相等    → square_quad  solid_square_judge_rect_adjacent_sides_eq
+  //
+  //   实测：三个图形全部走推理后 oracle 错 0、缺口回到基线，闭包条数不变
+  //   （cube 1694、cuboid 1518、pyramid 200）—— 判定链补全之后，
+  //   事实层那两层判定是纯冗余。
+  const pred = 'para_quad';
+
+  // 邻边垂直 —— 这是几何量，不是判定。
+  //
+  //   和上面 para_ll 同一条原则：事实层只给「量出来的东西」，不给「所以它是矩形」。
+  //   以前这里直接判 isRect 给 rect_quad，等于把「矩形」这个结论写在事实里，
+  //   义原库那边就永远没有机会参与 —— 加一种四边形要改两处代码。
+  //
+  //   给 perp_ll 之后链条是这样的：
+  //     perp_ll(AB, BC) + meet(AB, BC) → ang_right(A, B, C)   垂直即直角
+  //     para_quad + ang_right           → rect_quad           有一个角是直角的平行四边形
+  //     rect_quad + 邻边相等            → square_quad         有一组邻边相等的矩形
+  //   三步全在义原库里，每一步都能查到凭什么成立。
   // 只存一条 —— 环序不再由这里枚举。
   //
   // 以前是 rots = isRect ? 4 : 2，理由是「矩形要四个轮换才能出四个角，
@@ -460,6 +480,10 @@ function quadParas(pts, C) {
   // （菱形、筝形、等腰梯形）就要回来改一次，猜少了还是静默少推。
   // 现在环序由 refute.js 的 rotations 在匹配时展开，谁要几个入口自己转。
   const out = [`${pred}(${r.join(', ')})`];
+
+  if (perp(e[0], e[1])) {
+    out.push(`perp_ll(${normLine(r[0], r[1])}, ${normLine(r[1], r[2])})`);
+  }
 
   // 对边平行 —— 直接给事实，不走 para_quad 推。
   //
