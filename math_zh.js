@@ -593,10 +593,16 @@ function runTangent(f, v, at, wantEquation) {
 
   // y = k(x - a) + f(a)
   const b = y0 - k * at;
-  const sign = b >= 0 ? '+' : '-';
-  const line = Math.abs(k - Math.round(k)) < 1e-10 && Math.abs(b - Math.round(b)) < 1e-10
-    ? `y = ${fmt(k)}x ${sign} ${fmt(Math.abs(b))}`.replace(' 1x', ' x')
-    : `y = ${fmt(k)}x ${sign} ${fmt(Math.abs(b))}`;
+  // 系数为 0 或 1 时把那一项省掉 —— 否则 x^2 在 0 处的切线会印成「y = 0x + 0」。
+  //   答案对，但没人这么写，而且看的人得自己再化简一遍才知道是 y = 0。
+  //   卷面上的写法就是 y = 0、y = 2、y = x、y = -x + 1 这几种。
+  const line = (() => {
+    const kz = Math.abs(k) < 1e-12, bz = Math.abs(b) < 1e-12;
+    if (kz) return bz ? 'y = 0' : `y = ${fmt(b)}`;
+    const kt = Math.abs(k - 1) < 1e-12 ? '' : Math.abs(k + 1) < 1e-12 ? '-' : fmt(k);
+    if (bz) return `y = ${kt}x`;
+    return `y = ${kt}x ${b > 0 ? '+' : '-'} ${fmt(Math.abs(b))}`;
+  })();
   return { ok: true, text: line, slope: k, at, point: y0, b };
 }
 
@@ -694,14 +700,37 @@ function runExtremum(f, v) {
       y = evalAt(f, { [v]: r, e: Math.E });
       s2 = evalAt(d2, { [v]: r, e: Math.E });
     } catch { return { x: r }; }
-    const kind = s2 > 1e-9 ? '极小' : s2 < -1e-9 ? '极大' : '需进一步判断';
+    let kind;
+    if (s2 > 1e-9) kind = '极小';
+    else if (s2 < -1e-9) kind = '极大';
+    else {
+      // f''=0 时「二阶导符号判极值类型」这条法则失效，退回变号判定。
+      //   x³ 在 0 处 f'=f''=0，左侧 f'=3x²>0、右侧也 >0 —— 不变号，不是极值。
+      //   x⁴ 在 0 处同样 f'=f''=0，但左侧 f'<0、右侧 f'>0 —— 变号，是极小。
+      //   同一个 f''=0 两种结论，所以这里必须真去比符号，不能猜一个填上。
+      //   以前这里写死「需进一步判断」就把两种情形一起糊过去了 ——
+      //   x³ 那道题的正确答案是「没有极值」，不是「需进一步判断」。
+      const h = 1e-5 * Math.max(1, Math.abs(r));
+      const dl = evalAt(df, { [v]: r - h, e: Math.E });
+      const dr = evalAt(df, { [v]: r + h, e: Math.E });
+      if (dl < 0 && dr > 0) kind = '极小';
+      else if (dl > 0 && dr < 0) kind = '极大';
+      else kind = '非极值';
+    }
     return { x: r, y, kind };
   });
 
   // 印法跟求根一致：数值干净用数值，不干净用符号式。
   //   三角函数的驻点天生是 pi 的有理倍，印成 -1.5708 等于没说它是 -pi/2。
   const lab = v => labelOf({ value: v });
-  const text = detail.map(o => `x=${lab(o.x)}（${o.kind}，y=${lab(o.y)}）`).join('，');
+  // 变号判定为「非极值」的驻点不是答案，剔掉。
+  //   全被剔掉就说明这个函数根本没有极值 —— 这句话本身是答案，
+  //   不能因为「算出了一个驻点」就当成有极值报出去。
+  const real = detail.filter(o => o.kind !== '非极值');
+  if (!real.length) {
+    return { ok: true, text: `驻点 x=${lab(detail[0].x)} 处导数不变号，所以没有极值`, roots, detail };
+  }
+  const text = real.map(o => `x=${lab(o.x)}（${o.kind}，y=${lab(o.y)}）`).join('，');
   return { ok: true, text, roots, detail };
 }
 
@@ -801,6 +830,23 @@ function lawByPrefix(prefix) {
     if (k.startsWith(prefix + '|')) return { key: k, ...all[k] };
   }
   return null;
+}
+
+/**
+ * 一次查一组法则 —— 全在就返回依据串，缺了就报缺哪几条。
+ *
+ *   以前每个分支各写一遍 missing.filter(...)，报的措辞也各不一样：
+ *   定义域那边说「定不了定义域」，不等式那边说「解不出不等式」，
+ *   切线那边干脆什么都不说，直接算。
+ *   现在统一走这里：缺什么报什么，一条不缺就把名字串起来当依据。
+ */
+function needLaws(need) {
+  const missing = need.filter(([p]) => !lawByPrefix(p));
+  if (missing.length) {
+    return { ok: false, missing: missing.map(([, n]) => n),
+      reason: `义原库里缺「${missing.map(([, n]) => n).join('、')}」这条法则` };
+  }
+  return { ok: true, why: need.map(([p]) => lawByPrefix(p).key.split('|')[1]) };
 }
 
 /** 表达式里的约束点：分母、偶次根号、对数真数。 */
@@ -1140,14 +1186,32 @@ export function ask(q) {
 
     if (task.engine === 'tangent') {
       if (!point) return { ...base, ok: false, reason: '切线要指定在哪一点（比如「在 x=2 处」）' };
+      // 切线 = 导数的几何意义（斜率等于 f'(x₀)）+ 代入求值（点和纵坐标）。
+      //   以前这两件事都藏在 runTangent 里，一句依据都没有 ——
+      //   读者看不出「为什么斜率是导数」，也看不出这一步能不能被别处复用。
+      const need = needLaws([
+        ['deriv_tangent_line', '切线方程与导数的几何意义'],
+        ['func_value_substitute', '代入求函数值'],
+      ]);
+      if (!need.ok) return { ...base, ok: false, kind: 'not_implemented', reason: need.reason + '，切线算不出' };
       const wantEq = hitWord.includes('方程');
       const r = runTangent(f, v, point.at, wantEq);
-      return { ...base, ...r, ok: r.ok, kind: wantEq ? '切线方程' : '切线斜率' };
+      return { ...base, ...r, ok: r.ok, kind: wantEq ? '切线方程' : '切线斜率', why: need.why };
     }
 
     if (task.engine === 'extremum') {
+      // 极值三步：驻点（f'=0）→ 判类型（二阶导符号）→ 算纵坐标（代入）。
+      //   这三步是三条独立的法则，不是一件事。
+      //   尤其第一步和第二步必须分开：驻点只是候选，x³ 在 0 处 f'=0 却不是极值，
+      //   混成一句「导数为零就是极值点」是错的。
+      const need = needLaws([
+        ['deriv_stationary', '驻点即导数为零的点'],
+        ['deriv_extremum_second', '二阶导符号判极值类型'],
+        ['func_value_substitute', '代入求函数值'],
+      ]);
+      if (!need.ok) return { ...base, ok: false, kind: 'not_implemented', reason: need.reason + '，极值判不出' };
       const r = runExtremum(f, v);
-      return { ...base, ...r, ok: r.ok };
+      return { ...base, ...r, ok: r.ok, why: need.why };
     }
 
     if (task.engine === 'domain') {
@@ -1181,6 +1245,17 @@ export function ask(q) {
     }
 
     if (task.engine === 'monotonic') {
+      // 单调区间就是「导数符号定单调」这条法则在具体函数上的展开：
+      //   端点来自驻点（f'=0）和定义域断点，每一段里符号不变，一段一个单调区间。
+      //   两条法则缺一条都不行 —— 缺前者不知道为什么端点在这，
+      //   缺后者不知道一段里为什么符号不变。
+      const needMono = needLaws([
+        ['deriv_sign_monotonic', '导数符号定单调'],
+        ['deriv_stationary', '驻点即导数为零的点'],
+      ]);
+      if (!needMono.ok) {
+        return { ...base, ok: false, kind: 'not_implemented', reason: needMono.reason + '，单调区间定不了' };
+      }
       const f = parse(expr);
       const vars = [...varsOf(f)];
       if (vars.length !== 1) return { ...base, ok: false, reason: '单调区间要一个自变量' };
@@ -1193,51 +1268,80 @@ export function ask(q) {
       const dom = scanDomain(f, v);
       if (!dom.length) return { ...base, ok: false, reason: `${show(f)} 在实数范围内没有定义` };
 
-      // 先找 f' 的零点（符号变化处），再按零点分段判符号。
-      //   端点必须二分 —— 直接取扫描网格点会得到 -0.99、1.01 这种「差一点」的边界，
+      // 找 f' 的变号点，按它把每一段定义域切开，逐段判符号。
+      //
+      //   扫描范围必须跟着定义域走，不能写死 [-30, 30]。
+      //   以前是写死的，于是 ln(x)+x 报出增区间 (-∞, -1) —— 那一段 ln(x) 根本没定义，
+      //   答案直接错，而且错得看不出来（形式上很像个正常答案）。
+      //   现在按 scanDomain 给出的每一段分别扫，段外的东西进不来。
+      //
+      //   端点仍然要二分：直接取扫描网格点会得到 -0.99、1.01 这种「差一点」的边界，
       //   而卷面答案是 -1 和 1。
-      const LO = -30, HI = 30, N = 6000, step = (HI - LO) / N;
-      const roots = [];
-      let prevX = null, prevS = 0;
-      for (let i = 0; i <= N; i++) {
-        const x = LO + step * i;
-        const s0 = Math.sign(gv(x)) || 0;
-        if (s0 === 0) continue;
-        if (prevS !== 0 && s0 !== prevS) {
-          let a = prevX, b = x;
-          for (let k = 0; k < 90; k++) {
-            const m = (a + b) / 2;
-            const sm = Math.sign(gv(m)) || 0;
-            if (sm === prevS) a = m; else b = m;
-          }
-          roots.push(cleanify((a + b) / 2));
-        }
-        prevS = s0; prevX = x;
-      }
-
-      const bounds = [...new Set(roots)].sort((a, b) => a - b);
       const segs = [];
-      const cuts = [-30, ...bounds, 30];
-      for (let i = 0; i + 1 < cuts.length; i++) {
-        const lo = cuts[i], hi = cuts[i + 1];
-        const mid = (lo + hi) / 2;
-        const s0 = Math.sign(gv(mid)) || 0;
-        if (s0 !== 0) segs.push({ lo, hi, s: s0 });
+      for (const d of dom) {
+        const A = d.lo === -Infinity ? -30 : d.lo;
+        const B = d.hi === Infinity ? 30 : d.hi;
+        if (!(B > A)) continue;
+        const N = 4000, step = (B - A) / N;
+        const rs = [];
+        let prevX = null, prevS = 0;
+        for (let i = 0; i <= N; i++) {
+          const x = A + step * i;
+          const s0 = Math.sign(gv(x)) || 0;
+          if (s0 === 0) continue;
+          if (prevS !== 0 && s0 !== prevS) {
+            let a = prevX, b = x;
+            for (let k = 0; k < 90; k++) {
+              const m = (a + b) / 2;
+              const sm = Math.sign(gv(m)) || 0;
+              if (sm === prevS) a = m; else b = m;
+            }
+            rs.push(cleanify((a + b) / 2));
+          }
+          prevS = s0; prevX = x;
+        }
+        const cuts = [A, ...rs.filter(x => x > A && x < B).sort((p, q) => p - q), B];
+        for (let i = 0; i + 1 < cuts.length; i++) {
+          const lo = cuts[i], hi = cuts[i + 1];
+          if (!(hi > lo)) continue;
+          const mid = (lo + hi) / 2;
+          const s0 = Math.sign(gv(mid)) || 0;
+          if (s0 === 0) continue;
+          // 段的两端：碰到定义域端点就沿用它的开闭（ln 的 0 是开，闭区间的端点是闭），
+          //   碰到驻点一律开（驻点处导数为 0，既不算增也不算减）。
+          // 用下标判，不用数值比 —— 无穷那一端 B 是 30（扫描截断值），
+          //   拿 hi === d.hi 去比永远不成立，会把 +∞ 印成 30。
+          const atLo = i === 0, atHi = i + 2 === cuts.length;
+          const loTxt = atLo ? (d.lo === -Infinity ? '-∞' : niceNum(d.lo)) : niceNum(lo);
+          const hiTxt = atHi ? (d.hi === Infinity ? '+∞' : niceNum(d.hi)) : niceNum(hi);
+          const loB = atLo && d.loClosed ? '[' : '(';
+          const hiB = atHi && d.hiClosed ? ']' : ')';
+          segs.push({ s: s0, txt: `${loB}${loTxt}, ${hiTxt}${hiB}` });
+        }
       }
-      if (!segs.length) return { ...base, ok: false, reason: `导数 ${show(g)} 在这段上没有变号，单调区间要靠定义域端点判断，这块还没做` };
+      if (!segs.length) {
+        return { ...base, ok: false, reason: `导数 ${show(g)} 在定义域内恒为 0 或算不出符号，单调区间定不了` };
+      }
 
       const inc = segs.filter(x => x.s > 0), dec = segs.filter(x => x.s < 0);
-      const segStr = arr => arr.map(x => {
-        const L = x.lo <= -30 ? '-∞' : niceNum(x.lo);
-        const R = x.hi >= 30 ? '+∞' : niceNum(x.hi);
-        return `(${L}, ${R})`;
-      }).join('、');
-      return { ...base, ok: true, derivative: show(g),
+      const segStr = arr => arr.map(x => x.txt).join('、');
+      return { ...base, ok: true, derivative: show(g), why: needMono.why,
         text: `f'(x) = ${show(g)}。令 f'(x) > 0 得增区间：${inc.length ? segStr(inc) : '无'}；`
           + `f'(x) < 0 得减区间：${dec.length ? segStr(dec) : '无'}` };
     }
 
     if (task.engine === 'range') {
+      // 最值和极值不是一回事：极值只看驻点，最值还要跟端点比。
+      //   缺「驻点」就不知道候选点在哪，缺「比端点」就会漏掉端点，
+      //   缺「代入求值」就报不出具体数值。三条都要。
+      const needRange = needLaws([
+        ['func_range_endpoint_compare', '区间最值要在驻点和端点里比'],
+        ['deriv_stationary', '驻点即导数为零的点'],
+        ['func_value_substitute', '代入求函数值'],
+      ]);
+      if (!needRange.ok) {
+        return { ...base, ok: false, kind: 'not_implemented', reason: needRange.reason + '，最值算不出' };
+      }
       // 没给区间就不是最值题 —— 全局最值要看两端趋向，那是极限的活，别硬算。
       //   只有一个例外：二次函数。抛物线的顶点唯一确定极值，而且它是全局的，
       //   不需要区间也成立。三次以上不行（两端趋向无穷，根本没有全局最值），
@@ -1274,7 +1378,7 @@ export function ask(q) {
         : hitWord === '最小值' ? 'min'
         : hitWord === '值域' ? 'range' : 'both';
       const r = runRange(f, v, range.a, range.b, range, want);
-      return { ...base, ...r, ok: r.ok, closedLo: range.closedLo, closedHi: range.closedHi };
+      return { ...base, ...r, ok: r.ok, closedLo: range.closedLo, closedHi: range.closedHi, why: needRange.why };
     }
 
     if (task.engine === 'gradient' || task.engine === 'directional') {
@@ -1313,8 +1417,13 @@ export function ask(q) {
 
     if (task.engine === 'eval') {
       if (!point) return { ...base, ok: false, reason: '求函数值要指定代入哪个点' };
+      // 求函数值就是「代入」这一条法则。
+      //   看着最基础，但切线斜率、极值纵坐标、最值、值域的数值答案全都要它 ——
+      //   它是所有数值答案的最后一步，单独成条之后每个数都能追到凭什么来。
+      const needEval = needLaws([['func_value_substitute', '代入求函数值']]);
+      if (!needEval.ok) return { ...base, ok: false, kind: 'not_implemented', reason: needEval.reason + '，求不出函数值' };
       const r = runEval(f, v, point.at);
-      return { ...base, ...r, ok: r.ok };
+      return { ...base, ...r, ok: r.ok, why: needEval.why };
     }
   } catch (e) {
     return { ...base, ok: false, reason: '算的时候出错：' + e.message };

@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3687,
+  "count": 3693,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -47394,6 +47394,104 @@
         "quad_open(?a, ?up)"
       ],
       "for_calc": "ineq_quadratic"
+    },
+    "deriv_sign_monotonic|导数符号定单调": {
+      "zh": "导数符号定单调",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "derivative_sign_determines_monotonicity",
+      "up": [
+        "单调性"
+      ],
+      "note": "在区间 I 上 f'(x)>0 恒成立，则 f 在 I 上单调递增；f'(x)<0 恒成立，则单调递减。这条把「函数增减」和「导数正负」接成同一件事：判断增减不用再取两点比大小，看导数符号就够了。所以单调区间的端点必然是导数的零点或者定义域的断点 —— 这两类点把数轴切开，每一段里导数符号不变，一段就是一个单调区间。注意前提是「在区间上恒成立」：只知道某一点 f'(a)>0 说明不了任何事，f'(a)>0 只表示该点附近在上升，一个点谈不上单调。这也是为什么单调区间要用「导数零点 + 定义域断点」来分段，而不是在某个点上看符号。",
+      "form": "在区间 I 上 f'(x)>0 ⇒ f 在 I 上单调递增；f'(x)<0 ⇒ f 在 I 上单调递减",
+      "concludes": "monotonic_on(?f, ?lo, ?hi, ?dir)",
+      "premises": [],
+      "for_calc": "deriv_sign_monotonic"
+    },
+    "deriv_stationary|驻点即导数为零的点": {
+      "zh": "驻点即导数为零的点",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "stationary_point_is_zero_derivative",
+      "up": [
+        "驻点",
+        "导数"
+      ],
+      "note": "f'(x₀)=0 的点叫驻点，几何上就是切线水平的地方。极值只可能在驻点或者导数不存在的点（尖点、端点）取到，所以求极值第一步永远是解 f'(x)=0。但反过来不成立 —— 驻点不一定是极值点：x³ 在 0 处导数为 0，可它单调递增穿过 0，既不是极大也不是极小。这条只给「候选」，判「是不是真的极值」是另一条法则（二阶导符号或者变号）。把这两件事分开写，是因为它们经常被混成一句「导数为零就是极值点」，那句话是错的。",
+      "form": "f'(x₀)=0 ⇔ x₀ 是 f 的驻点（极值的必要条件，不是充分条件）",
+      "concludes": "stationary(?f, ?x)",
+      "premises": [],
+      "for_calc": "deriv_stationary"
+    },
+    "deriv_extremum_second|二阶导符号判极值类型": {
+      "zh": "二阶导符号判极值类型",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "second_derivative_test_for_extremum",
+      "up": [
+        "极值",
+        "导数"
+      ],
+      "note": "f'(x₀)=0 且 f''(x₀)>0，则 x₀ 是极小值点（曲线在该点向上弯，驻点是谷底）；f''(x₀)<0 则是极大值点。这是驻点之后判类型的快捷办法，比看 f' 在两侧变号省事。但它有失效区：f''(x₀)=0 时判不出来，x³ 在 0 处 f'=f''=0 而它不是极值，x⁴ 在 0 处 f'=f''=0 而它是极小值 —— 同样是 f''=0，结论相反。所以 f''=0 不是「没有极值」，是「这条法则用不上」，得退回变号判定。写法则时必须把这个失效条件写出来，否则会静默给出错答案。",
+      "form": "f'(x₀)=0 且 f''(x₀)>0 ⇒ x₀ 为极小值点；f'(x₀)=0 且 f''(x₀)<0 ⇒ x₀ 为极大值点；f''(x₀)=0 时本法则失效",
+      "concludes": "extremum_at(?f, ?x, ?kind)",
+      "premises": [
+        "stationary(?f, ?x)"
+      ],
+      "for_calc": "deriv_extremum_second"
+    },
+    "deriv_tangent_line|切线方程与导数的几何意义": {
+      "zh": "切线方程与导数的几何意义",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "tangent_line_and_geometric_meaning_of_derivative",
+      "up": [
+        "切线",
+        "导数"
+      ],
+      "note": "曲线 y=f(x) 在点 (x₀, f(x₀)) 处的切线斜率等于 f'(x₀)，切线方程是 y - f(x₀) = f'(x₀)(x - x₀)。这条就是导数定义式的重写：导数是割线斜率的极限，取到极限之后割线变成切线，斜率还在，所以 f'(x₀) 同时是「变化率」和「切线斜率」两个身份。注意和圆、圆锥曲线那边的切线（tangent_at）区分：那边是几何定义「与曲线只有一个公共点、到圆心距离等于半径」，这边是分析定义「斜率等于导数值」，两者在圆上恰好一致，但圆锥曲线的一般点切线要靠联立 + 判别式，不能直接套 f'(x₀)。同名不同源，写代码时不能混用一个函数。",
+      "form": "y - f(x₀) = f'(x₀)(x - x₀)，其中 f'(x₀) 为切线斜率",
+      "concludes": "tangent_line(?f, ?x0, ?k, ?line)",
+      "premises": [],
+      "for_calc": "deriv_tangent_line"
+    },
+    "func_range_endpoint_compare|区间最值要在驻点和端点里比": {
+      "zh": "区间最值要在驻点和端点里比",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "range_on_interval_compare_stationary_and_endpoints",
+      "up": [
+        "极值",
+        "函数"
+      ],
+      "note": "闭区间 [a,b] 上 f 的最大值、最小值，只可能在两类点取到：区间内部的驻点（含导数不存在的点）和两个端点。把这几处的函数值全算出来比大小，最大的是最大值，最小的是最小值。这条和极值不是一回事，而且混起来会出错：极值只看驻点，最值必须带端点。x² 在 [0,1] 上，0 是端点不是驻点（f'(0)=0 但 0 不在区间内部），只看驻点会得出「没有极值」，可最大值明明在 1 处取到。开区间还要多一层：端点取不到，那一点的值不是最值，只是上确界或下确界，答案得写成「趋近于」。",
+      "form": "f 在 [a,b] 上的最值 ∈ {f(驻点)} ∪ {f(a), f(b)}，取其中最大/最小者",
+      "concludes": "range_on(?f, ?lo, ?hi, ?min, ?max)",
+      "premises": [
+        "stationary(?f, ?x)"
+      ],
+      "for_calc": "func_range_endpoint_compare"
+    },
+    "func_value_substitute|代入求函数值": {
+      "zh": "代入求函数值",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "function_value_by_substitution",
+      "up": [
+        "函数值"
+      ],
+      "note": "f(x₀) 就是把 x₀ 代进 f 的表达式算出来的那个数。看起来太基础不值得写成法则，但它是所有数值答案的最后一步：切线斜率要 f'(x₀)、极值纵坐标要 f(x₀)、最值要 f(端点)、值域要 f(端点)，全都是它。以前这一步散在 evalAt 里，每处调用都默认「代进去就有数」，没有一处说得出「这个数是凭什么来的」。单独成条之后，任何数值答案都能追到这条法则，而不是追到某个 JS 函数。附带一条限制：代进去可能无定义（分母为零、负数开偶次方、对数真数非正），这时不是「算不出」，是「该点不在定义域内」，要报这个而不是报数值错误。",
+      "form": "f(x₀) = f 的表达式在 x=x₀ 处的值（要求 x₀ 在定义域内）",
+      "concludes": "func_value(?f, ?x0, ?y0)",
+      "premises": [],
+      "for_calc": "func_value_substitute"
     }
   }
 }
