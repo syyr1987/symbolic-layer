@@ -22,56 +22,35 @@
 //   tan∠Q = √(4ab - (a+b-c)²) / (a+b-c)         2√(ab) 约掉了
 //   a、b、c 都是 sq 给的整数，乘加之后才开方，开完就进根式结构。
 
-import { R, rAdd, rSub, rMul, rDiv, rNeg, rStr, simpK, parseR } from './school_trig.js';
+import {
+  R, rAdd, rSub, rMul, rDiv, rNeg, rStr, simpK, parseR, lawOf, setSememes,
+  rat, ratAdd, ratSub, ratMul, ratEq, ratToNum, ratStr, parseRat, sqrtRat, rToNum,
+} from './school_trig.js';
+import { calcLaw } from './sememe_calc.js';
+
+export { rat, ratAdd, ratSub, ratMul, ratEq, ratToNum, ratStr, parseRat, sqrtRat, rToNum };
+
+/**
+ * 义原注入。三角比现在从 law_of_cosines / trig_same_angle 的 calc 读公式，
+ *   没注入就等于公式表是空的 —— 所以这里必须转发出去，让调用方一条命令搞定。
+ *
+ * 为什么 measure.js 要暴露这个而不是让调用方自己去 school_trig 拿：
+ *   调用方只 import 了 measure.js，它不该知道公式放在哪个文件里。
+ *   注入点越少，漏注入的机会越少。
+ */
+export { setSememes };
 
 // ───────────────────────────── 有理数 ─────────────────────────────
 //
-// 为什么要有这一层：sq 是「距离的平方」，它不一定是整数。
+// 为什么需要这一层：sq 是「距离的平方」，它不一定是整数。
 //   正方体棱长 1 时体对角线平方是 3，整数；棱长 1/2 时就是 3/4，分数。
 //   原来 measureIndex 用 Number(g[3]) 硬转 —— Number("3/4") 是 NaN，
 //   整条链当场坏掉，而它坏得很安静：查不到就当「缺数据」，没人会想到
 //   是解析失败。
 //
-// 这一层不做符号推导，只把「距离平方」这个值本身表示精确。
-//   分数只在这里出现，出了 measure.js 就是整数或根式串。
-//   √(a/b) = √(ab)/b，分母有理化，全程整数运算，一步浮点都没有。
-
-const gcdOf = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
-
-/** 有理数 { num, den }，已约分，den > 0。 */
-export function rat(num, den = 1) {
-  if (!den) return null;
-  if (den < 0) { num = -num; den = -den; }
-  const g = gcdOf(num, den);
-  return { num: num / g, den: den / g };
-}
-export const ratAdd = (x, y) => rat(x.num * y.den + y.num * x.den, x.den * y.den);
-export const ratSub = (x, y) => rat(x.num * y.den - y.num * x.den, x.den * y.den);
-export const ratMul = (x, y) => rat(x.num * y.num, x.den * y.den);
-export const ratEq = (x, y) => x.num === y.num && x.den === y.den;
-export const ratToNum = x => x.num / x.den;
-export function ratStr(x) {
-  if (!x) return null;
-  return x.den === 1 ? String(x.num) : `${x.num}/${x.den}`;
-}
-
-/** "3" / "3/4" / "-2/3" → 有理数。解析不了返回 null（不静默变 NaN）。 */
-export function parseRat(s) {
-  const t = String(s).trim();
-  let m = /^(-?\d+)\s*\/\s*(\d+)$/.exec(t);
-  if (m) return rat(Number(m[1]), Number(m[2]));
-  m = /^(-?\d+)$/.exec(t);
-  if (m) return rat(Number(m[1]));
-  return null;
-}
-
-/** √x 的根式对象，x 是有理数。√(a/b) = √(ab)/b。 */
-export function sqrtRat(x) {
-  if (!x || x.num < 0) return null;
-  if (x.num === 0) return R([{ coef: 0, k: 1 }]);
-  const s = simpK(x.num * x.den);
-  return R([{ coef: s.out, k: s.k }], x.den);
-}
+// 定义已经搬去 school_trig.js —— 根式对象的系数和分母都是有理数，
+//   √(a/b) 要算，它属于根式域而不是几何。度量层只是第一个用户，
+//   不该独占它。这里转发，调用方不用改。
 
 // ───────────────────────────── 根式基础 ─────────────────────────────
 
@@ -90,14 +69,8 @@ export function rToStr(A) {
   return rStr(A);
 }
 
-/** 根式对象 → 浮点（只在必须求度数、比大小时用）。 */
-export function rToNum(A) {
-  if (!A) return null;
-  if (!A.den) return null;
-  let s = 0;
-  for (const t of A.terms) s += t.coef * Math.sqrt(t.k);
-  return s / A.den;
-}
+// rToNum 也搬去 school_trig.js —— 「根式 → 浮点」属于根式域的能力，
+//   不是几何的东西。这里转发。
 
 /** 根式对象平方回有理数。平方后不是有理数（比如 1+√2）返回 null。 */
 export function squareR(A) {
@@ -137,7 +110,7 @@ export function measureIndex(cl) {
   for (const f of cl.facts) {
     if (f.startsWith('len(')) {
       // 以 len( 开头却匹配不上，说明写法不在支持的形状里 —— 静默跳过比报错危险。
-      const g = /^len\(([^,]+), ([^,]+), (.+)\)$/.exec(f);
+      const g = /^len\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*(.+?)\s*\)$/.exec(f);
       if (!g) throw new Error(`len 事实格式不认识：「${f}」—— 形如 len(A, B, sqrt(2))`);
       const A = parseR(g[3]);
       if (!A) throw new Error(`len 的值解析不了：「${g[3]}」（${f}）—— 只认整数、分数和根式`);
@@ -150,7 +123,7 @@ export function measureIndex(cl) {
     // 以 sq( 开头却匹配不上，说明这一条的写法不在支持的形状里 ——
     //   静默跳过比报错危险：它看起来像 sq 事实，其实被无声丢了。
     //   典型例子 sq(A, B, sqrt(2))：值里带括号，正则的 [^)]+ 吃不下。
-    const g = /^sq\(([^,]+), ([^,]+), ([^)]+)\)$/.exec(f);
+    const g = /^sq\(\s*([^,]+?)\s*,\s*([^,]+?)\s*,\s*([^)]+?)\s*\)$/.exec(f);
     if (!g) throw new Error(`sq 事实格式不认识：「${f}」—— 形如 sq(A, B, 3) 或 sq(A, B, 3/4)`);
     const v = parseRat(g[3]);
     // 解析不了就跳过，但不再静默 —— 原来 Number("3/4") 得 NaN 会一路
@@ -207,43 +180,57 @@ function sidesOf(idx, P, Q, Rr) {
 
 /**
  * cos∠PQR（Q 是顶点），根式对象。
- *   (a + b - c) / (2√(ab))，分子整数、分母单项根式，rDiv 会顺手有理化。
+ *
+ * 公式从义原库的 law_of_cosines 读，不在这里手写 —— 余弦定理是「已知三边求角」
+ *   的唯一公式，它属于义原层。写在这里就等于开了第二个计算层：公式改了要改两处，
+ *   义原库说一套、代码做一套，而且没人会发现。
+ *
+ * 传进去的 sq_a/sq_b 是夹角的两个邻边平方，sq_c 是对边平方。这里只负责把
+ *   索引里的数取出来、摆到法则的符号位置上，不负责算。
  */
 export function cosR(idx, P, Q, Rr) {
   const s = sidesOf(idx, P, Q, Rr);
   if (!s) return null;
-  const num = R([{ coef: s.k.num, k: 1 }], s.k.den);
-  const q = sqrtRat(ratMul(s.a, s.b));
-  const den = R(q.terms.map(t => ({ coef: 2 * t.coef, k: t.k })), q.den);
-  return rDiv(num, den);
+  const law = lawOf('trig_law_cosines');
+  if (!law || !law.calc) {
+    throw new Error('义原库没有 law_of_cosines 的 calc —— 余弦定理没接上计算层，'
+      + '调用方要先 setSememes（见 school.js 的 setSchoolSememes）');
+  }
+  return calcLaw(law, { sq_a: ratStr(s.a), sq_b: ratStr(s.b), sq_c: ratStr(s.c) }, { exact: true });
 }
 
 /**
  * sin∠PQR，根式对象。
- *   √(4ab-(a+b-c)²) / (2√(ab))。
- *   h = 0 表示三点共线，sin 就是 0（此时 2√(ab) 仍非零，直接给 0 而不是 sqrt(0)）。
+ *
+ * 走的是恒等式 sin²+cos²=1（义原 trig_same_angle），不是另写一遍海伦公式。
+ *   原来这里用 √(4ab-(a+b-c)²)/(2√(ab)) —— 数值上等价，但那是余弦定理的变形，
+ *   义原库里没有这一条，等于公式在代码里又存了一份。
+ *
+ * 为什么不直接用 h 判共线：h=0 时 cos=±1，1-cos²=0，开方就是 0，同一条路能走通。
+ *   少一个分支，少一处可能对不上的地方。
  */
 export function sinR(idx, P, Q, Rr) {
-  const s = sidesOf(idx, P, Q, Rr);
-  if (!s) return null;
-  if (s.h.num === 0) return R([{ coef: 0, k: 1 }]);
-  const p = sqrtRat(s.h);
-  const q = sqrtRat(ratMul(s.a, s.b));
-  const den = R(q.terms.map(t => ({ coef: 2 * t.coef, k: t.k })), q.den);
-  return rDiv(p, den);
+  const c = cosR(idx, P, Q, Rr);
+  if (!c) return null;
+  const law = lawOf('trig_same_angle');
+  if (!law || !law.calc) {
+    throw new Error('义原库没有 trig_pythagorean 的 calc —— sin²+cos²=1 没接上计算层');
+  }
+  const cos2 = rMul(c, c);
+  const out = calcLaw(law, { cos2: rStr(cos2) }, { exact: true });
+  return out.sin;
 }
 
 /**
- * tan∠PQR，根式对象。
- *   √(4ab-(a+b-c)²) / (a+b-c)，两边的 2√(ab) 约掉了。
- *   a+b-c = 0 就是 cos = 0，即 90°，tan 不存在 —— 返回 null。
+ * tan∠PQR，根式对象。就是 sin/cos，不需要义原 —— 它是定义，不是定理。
+ *   cos = 0 就是 90°，tan 不存在，rDiv 会返回 null。
  */
 export function tanR(idx, P, Q, Rr) {
-  const s = sidesOf(idx, P, Q, Rr);
+  const c = cosR(idx, P, Q, Rr);
+  if (!c) return null;
+  const s = sinR(idx, P, Q, Rr);
   if (!s) return null;
-  if (s.k.num === 0) return null;         // 90°：tan 不存在
-  if (s.h.num === 0) return R([{ coef: 0, k: 1 }]);
-  return rDiv(sqrtRat(s.h), R([{ coef: s.k.num, k: 1 }], s.k.den));
+  return rDiv(s, c);
 }
 
 /** 三角比的精确串。fn 是 'sin' | 'cos' | 'tan'。 */

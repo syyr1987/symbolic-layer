@@ -17,9 +17,14 @@
 
 import {
   rat, ratStr, parseRat, sqrtRat, squareR, measureIndex, sqOf,
-  sideLenExact, lenR, cosR, sinR, rToStr, ratToNum,
+  sideLenExact, lenR, cosR, sinR, rToStr, ratToNum, setSememes,
 } from './measure.js';
 import { R, rStr, parseR, rAdd, rSub, rMul, rDiv } from './school_trig.js';
+import fs from 'node:fs';
+
+// 三角比现在从义原库的 calc 读公式（余弦定理、平方和恒等式），
+//   不注入就是空表 —— 这一行是必须的，不是仪式。
+setSememes(JSON.parse(fs.readFileSync(new URL('./core/sememes.json', import.meta.url), 'utf8')).entries);
 
 let pass = 0, fail = 0;
 function chk(name, got, want) {

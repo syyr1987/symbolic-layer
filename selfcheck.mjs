@@ -6,6 +6,12 @@ import { COORDS } from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer
 import { buildClosure } from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/closure.js';
 import { verifyClosure } from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/oracle.js';
 import * as M from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/measure.js';
+import fs from 'node:fs';
+
+// 三角比现在从义原库的 calc 读公式（余弦定理、平方和恒等式）。
+//   这个自检直接 import measure.js，不经过 math_zh.js，所以注入要自己做 ——
+//   少了这一行，cosR 会明确抛错，而不是悄悄给个旧公式的结果。
+M.setSememes(JSON.parse(fs.readFileSync('/Coze/Drive/岚客/所有对话/主对话/semantic-layer/core/sememes.json', 'utf8')).entries);
 
 let allBad = 0;
 for (const kind of ['cube', 'cuboid', 'pyramid']) {

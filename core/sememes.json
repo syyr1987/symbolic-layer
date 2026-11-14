@@ -42963,7 +42963,7 @@
     "theorem|定理"
    ],
    "world": "science:math",
-   "note": "三角形任一边的平方，等于另两边平方和减去它们乘积的两倍再乘夹角的余弦。它是勾股定理的推广 —— 夹角是直角时余弦为零，就退化成勾股定理。",
+   "note": "三角形任一边的平方，等于另两边平方和减去它们乘积的两倍再乘夹角的余弦。它是勾股定理的推广 —— 夹角是直角时余弦为零，就退化成勾股定理。 这条的 calc 直接给「夹角的余弦」，不是它的平方 —— 因为余弦定理的用处就是「已知三边求角」，cos 本身就是要的量。写成平方反而要在外面再开方，开方还要判象限，多一步就多一个错处。",
    "src": "manual",
    "form": "c^2 = a^2 + b^2 - 2*a*b*cos(C)",
    "for_calc": "trig_law_cosines",
@@ -42973,7 +42973,14 @@
     "cosine|余弦",
     "triangle|三角形",
     "pythagorean_identity|平方关系"
-   ]
+   ],
+   "symbols": {
+    "sq_a": "sq_a",
+    "sq_b": "sq_b",
+    "sq_c": "sq_c"
+   },
+   "calc": "(sq_a + sq_b - sq_c) / (2 * sqrt(sq_a) * sqrt(sq_b))",
+   "calc_note": "sq_a、sq_b 是夹角两边的长度平方，sq_c 是对边的长度平方。分母的 sqrt 是开边长的方 —— 这一步在根式域里做，√(a²) 就是 a，不开成小数。"
   },
   "sequence|数列": {
    "zh": "数列",
@@ -45431,7 +45438,15 @@
     "trigonometry|三角"
    ],
    "for_calc": "trig_same_angle",
-   "guard": "none"
+   "guard": "none",
+   "symbols": {
+    "cos2": "cos2"
+   },
+   "calc": {
+    "sin2": "1 - cos2",
+    "sin": "sqrt(1 - cos2)"
+   },
+   "calc_note": "只给「由 cos 求 sin」这一支，因为几何里量到的就是余弦（余弦定理），正弦是派生的。反过来的支（由 sin 求 cos）在三角形里要判钝角，符号不能从公式定 —— 那一步留给调用方，公式只给绝对值。"
   },
   "trig_universal|万能公式": {
    "zh": "万能公式",

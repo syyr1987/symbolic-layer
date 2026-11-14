@@ -210,6 +210,63 @@ export function simpK(k) {
   return { out, k: r };
 }
 export function R(terms, den = 1) { return { terms, den }; }
+
+/* ══════════ 有理数层 ══════════
+ *
+ * 为什么放在根式层里而不是度量层：根式对象的系数和分母都是有理数，
+ *   √(a/b) 要在这里算。它是根式域的一部分，不是几何的东西。
+ *   度量层（measure.js）只是第一个用户，不该独占它。
+ *
+ * 这一层不做符号推导，只把「值」本身表示精确。分数只在这里出现，
+ *   出了这一层就是整数或根式串。√(a/b) = √(ab)/b，分母有理化，
+ *   全程整数运算，一步浮点都没有。
+ */
+
+const gcdOf = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+
+/** 有理数 { num, den }，已约分，den > 0。 */
+export function rat(num, den = 1) {
+  if (!den) return null;
+  if (den < 0) { num = -num; den = -den; }
+  const g = gcdOf(num, den);
+  return { num: num / g, den: den / g };
+}
+export const ratAdd = (x, y) => rat(x.num * y.den + y.num * x.den, x.den * y.den);
+export const ratSub = (x, y) => rat(x.num * y.den - y.num * x.den, x.den * y.den);
+export const ratMul = (x, y) => rat(x.num * y.num, x.den * y.den);
+export const ratEq = (x, y) => x.num === y.num && x.den === y.den;
+export const ratToNum = x => x.num / x.den;
+export function ratStr(x) {
+  if (!x) return null;
+  return x.den === 1 ? String(x.num) : `${x.num}/${x.den}`;
+}
+
+/** "3" / "3/4" / "-2/3" → 有理数。解析不了返回 null（不静默变 NaN）。 */
+export function parseRat(s) {
+  const t = String(s).trim();
+  let m = /^(-?\d+)\s*\/\s*(\d+)$/.exec(t);
+  if (m) return rat(Number(m[1]), Number(m[2]));
+  m = /^(-?\d+)$/.exec(t);
+  if (m) return rat(Number(m[1]));
+  return null;
+}
+
+/** 根式对象 → 浮点。只在必须求度数、比大小、判符号时用，算完就扔。 */
+export function rToNum(A) {
+  if (!A) return null;
+  if (!A.den) return null;
+  let s = 0;
+  for (const t of A.terms) s += t.coef * Math.sqrt(t.k);
+  return s / A.den;
+}
+
+/** √x 的根式对象，x 是有理数。√(a/b) = √(ab)/b。 */
+export function sqrtRat(x) {
+  if (!x || x.num < 0) return null;
+  if (x.num === 0) return R([{ coef: 0, k: 1 }]);
+  const s = simpK(x.num * x.den);
+  return R([{ coef: s.out, k: s.k }], x.den);
+}
 export function rMerge(list, den) {
   const m = new Map();
   for (const t of list) { if (!t.coef) continue; m.set(t.k, (m.get(t.k) || 0) + t.coef); }

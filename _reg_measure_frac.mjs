@@ -12,8 +12,10 @@
  */
 import {
   measureIndex, sqOf, sideLenExact, lenR, rToStr,
-  rat, ratStr, parseRat, sqrtRat, cosR, sinR, sideLen,
+  rat, ratStr, parseRat, sqrtRat, cosR, sinR, sideLen, setSememes,
 } from './measure.js';
+import fs from 'node:fs';
+setSememes(JSON.parse(fs.readFileSync(new URL('./core/sememes.json', import.meta.url), 'utf8')).entries);
 
 let ok = 0, bad = 0;
 const chk = (name, got, want) => {

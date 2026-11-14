@@ -33,6 +33,10 @@
  *
  * 支持：数字、变量、+ - * / ^、括号、abs()、sqrt()、min()、max()、pi
  */
+
+import { R, rAdd, rSub, rMul, rDiv, rNeg, rStr, parseR } from './school_trig.js';
+import { rat, parseRat, sqrtRat, rToNum } from './school_trig.js';
+
 export function evalExpr(expr, env) {
   const s = String(expr).replace(/\s+/g, '');
   let i = 0;
@@ -121,6 +125,160 @@ export function evalExpr(expr, env) {
   return v;
 }
 
+/* ══════════ 精确求值 ══════════
+ *
+ * 为什么要有第二个求值器：evalExpr 是纯 JS 浮点。1/3 + 1/3 + 1/3 算出来
+ * 是 0.9999…，而推理层靠字符串精确匹配 —— 差最后一位就是「推不出」。
+ * 度量层早就在根式域上算了（measure.js），但那条路是手写公式，不是表达式；
+ * 法则里的 calc 还是走浮点。这一版把「表达式」和「精确」接起来。
+ *
+ * 支持：整数、分数（3/4 这种字面量）、根式（sqrt(2)、sqrt(3)/2）、
+ *       + - * /、整数次幂、sqrt()、abs()、括号。
+ * 不支持：比较运算、pi、e、非整数次幂 —— 这些在根式域里不闭合，
+ *       遇到就抛错，不悄悄降级成浮点。降级一次，整条链的结果就是错的，
+ *       而且不报错。
+ *
+ * 和 evalExpr 的关系：同一套语法骨架，只换操作数的域。所以法则里写
+ *   "(b + c - a) / (2 * sqrt(b) * sqrt(c))"
+ * 两种求值器都能跑，一个出浮点，一个出 sqrt(2)/2。
+ */
+
+const ONE = () => R([{ coef: 1, k: 1 }]);
+
+/** 值 → 根式对象。数字、分数串、根式串都收；收不了就抛，不猜。 */
+function asR(v, whole) {
+  if (v && typeof v === 'object' && Array.isArray(v.terms)) return v;
+  if (typeof v === 'number') {
+    if (!Number.isFinite(v)) throw new Error(`值 ${v} 不是有限数（${whole}）`);
+    if (Number.isInteger(v)) return R([{ coef: v, k: 1 }]);
+    throw new Error(`小数 ${v} 在根式域里表示不了 —— 传分数（"3/4"）或根式（"sqrt(2)"）（${whole}）`);
+  }
+  const p = parseRat(String(v));
+  if (p) return R([{ coef: p.num, k: 1 }], p.den);
+  const q = parseR(String(v));
+  if (q) return q;
+  throw new Error(`值「${v}」在根式域里表示不了（${whole}）`);
+}
+
+/** 根式对象开方。只有「单项且不带根号」时能开成根式，其余抛错。 */
+function sqrtRObj(A, whole) {
+  if (!A || A.terms.length !== 1) {
+    throw new Error(`sqrt() 的参数是多项式 ${rStr(A)}（${whole}）—— 多项式的开方不是根式`);
+  }
+  const t = A.terms[0];
+  if (t.coef < 0) {
+    throw new Error(`sqrt() 的参数是负数 ${rStr(A)}（${whole}）—— 距离、长度这类量出现负数，说明前面某一步符号错了`);
+  }
+  if (t.k !== 1) {
+    throw new Error(`sqrt() 的参数带根号：${rStr(A)}（${whole}）—— 根式的开方不是根式，根式域表示不了`);
+  }
+  return sqrtRat(rat(t.coef, A.den));
+}
+
+function callFnExact(name, args, whole) {
+  const need = (n) => {
+    if (args.length !== n) throw new Error(`${name}() 要 ${n} 个参数，给了 ${args.length} 个（${whole}）`);
+  };
+  switch (name) {
+    case 'abs': need(1); return rToNum(args[0]) < 0 ? rNeg(args[0]) : args[0];
+    case 'sqrt': need(1); return sqrtRObj(args[0], whole);
+    default:
+      throw new Error(`根式域里没有函数 ${name}()（${whole}）—— 只支持 abs、sqrt`);
+  }
+}
+
+/**
+ * 精确求值。返回根式对象 R，不是数字。
+ *
+ * 用法和 evalExpr 一样：evalExprExact("(b+c-a)/(2*sqrt(b)*sqrt(c))", {a, b, c})，
+ * 只是 a、b、c 可以是 "2"、"1/4"、"sqrt(2)" 这种精确串。
+ */
+export function evalExprExact(expr, env) {
+  const s = String(expr).replace(/\s+/g, '');
+  let i = 0;
+  const eat = (ch) => {
+    if (s.startsWith(ch, i)) { i += ch.length; return true; }
+    return false;
+  };
+
+  function parseAdd() {
+    let v = parseTerm();
+    for (;;) {
+      if (eat('+')) v = rAdd(v, parseTerm());
+      else if (eat('-')) v = rSub(v, parseTerm());
+      else return v;
+    }
+  }
+  function parseTerm() {
+    let v = parseUnary();
+    for (;;) {
+      if (eat('*')) v = rMul(v, parseUnary());
+      else if (eat('/')) {
+        const d = parseUnary();
+        const q = rDiv(v, d);
+        if (!q) throw new Error(`除法在根式域里不闭合：${rStr(v)} / ${rStr(d)}（${s}）`);
+        v = q;
+      } else return v;
+    }
+  }
+  function parseUnary() {
+    if (eat('-')) return rNeg(parseUnary());
+    if (eat('+')) return parseUnary();
+    return parseFactor();
+  }
+  function parseFactor() {
+    const base = parseAtom();
+    if (!eat('^')) return base;
+    const e = parseUnary();
+    const ev = rToNum(e);
+    if (!Number.isInteger(ev)) throw new Error(`指数必须是整数，得到 ${rStr(e)}（${s}）—— 根式域里没有非整数次幂`);
+    let out = ONE();
+    for (let k = 0; k < Math.abs(ev); k++) out = rMul(out, base);
+    if (ev >= 0) return out;
+    const q = rDiv(ONE(), out);
+    if (!q) throw new Error(`负次幂不闭合：${rStr(base)}^${ev}（${s}）`);
+    return q;
+  }
+  function parseAtom() {
+    if (eat('(')) { const v = parseAdd(); if (!eat(')')) throw new Error('缺右括号: ' + s); return v; }
+    const num = s.slice(i).match(/^\d+/);
+    if (num) {
+      i += num[0].length;
+      const n = Number(num[0]);
+      // 紧跟着 /数字 就是分数字面量。6/3*2 按左结合是 (6/3)*2，和普通除法一致。
+      if (eat('/')) {
+        const d = s.slice(i).match(/^\d+/);
+        if (!d) throw new Error(`/ 后面不是数字（${s}）`);
+        i += d[0].length;
+        const den = Number(d[0]);
+        if (!den) throw new Error(`分数分母不能是 0（${s}）`);
+        return R([{ coef: n, k: 1 }], den);
+      }
+      return R([{ coef: n, k: 1 }]);
+    }
+    const id = s.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    if (id) {
+      i += id[0].length;
+      const name = id[0];
+      if (eat('(')) {
+        const args = [];
+        if (!eat(')')) {
+          do { args.push(parseAdd()); } while (eat(','));
+          if (!eat(')')) throw new Error('缺右括号: ' + s);
+        }
+        return callFnExact(name, args, s);
+      }
+      if (!(name in env)) throw new Error(`表达式里的符号 ${name} 没有绑定值（表达式：${s}）`);
+      return asR(env[name], s);
+    }
+    throw new Error('看不懂的表达式片段: ' + s.slice(i) + '（完整：' + s + '）');
+  }
+
+  const v = parseAdd();
+  if (i < s.length) throw new Error('表达式没读完: ' + s.slice(i) + '（完整：' + s + '）');
+  return v;
+}
+
 function callFn(name, args, whole) {
   const need = (n) => {
     if (args.length !== n) throw new Error(`${name}() 要 ${n} 个参数，给了 ${args.length} 个（${whole}）`);
@@ -179,9 +337,14 @@ export function bindSymbols(symbols, bind) {
  *
  * define 出来的中间量在这里也要先算出来：calc 里可能直接引用它们。
  */
-export function calcLaw(law, bind) {
+export function calcLaw(law, bind, opts = {}) {
   if (!law) throw new Error('calcLaw 收到空法则');
   if (!law.calc) throw new Error(`法则「${law.zh}」没有 calc —— 它只声明了公式，没有可执行的算法`);
+  // exact：走根式域求值，返回 R 对象而不是数字。
+  //   几何要的是「√2/2」不是「0.7071…」—— 那个值后面还要和别的精确值比，
+  //   一旦化成小数，字符串就对不上，整条链断在这里。
+  //   前提判断（assume）仍然走浮点：它只问「成不成立」，不问「是多少」。
+  const EV = opts.exact ? evalExprExact : evalExpr;
   const env = bindSymbols(law.symbols, bind);
 
   // 前提先过一遍。这一步必须做，不能靠「算到一半 sqrt 抛错」兜底：
@@ -209,13 +372,16 @@ export function calcLaw(law, bind) {
   }
 
   for (const st of (law.derive || [])) {
-    if (st.kind === 'define') env[st.name] = evalExpr(st.expr, env);
+    if (st.kind === 'define') env[st.name] = EV(st.expr, env);
   }
   const c = law.calc;
-  if (typeof c === 'string') return evalExpr(c, env);
-  if (c.expr) return evalExpr(c.expr, env);
+  if (typeof c === 'string') return EV(c, env);
+  if (c.expr) return EV(c.expr, env);
+  // 多字段形态里每个值可以是纯字符串，也可以是 { expr, from }。
+  //   两种都要认 —— 韦达那种带 from 的写法是给 verifyDerive 对步用的，
+  //   这里只管求值，from 与求值无关。
   const out = {};
-  for (const [k, v] of Object.entries(c)) out[k] = evalExpr(v.expr, env);
+  for (const [k, v] of Object.entries(c)) out[k] = EV(typeof v === 'string' ? v : v.expr, env);
   return out;
 }
 
