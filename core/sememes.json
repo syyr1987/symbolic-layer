@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3698,
+  "count": 3708,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -43129,6 +43129,7 @@
       "zh": "求导法则",
       "en": "derivation rule",
       "up": [
+        "differentiation|求导",
         "theorem|定理"
       ],
       "world": "science:math",
@@ -43434,9 +43435,10 @@
       ],
       "world": "science:math",
       "integral_of": [
-        "e^(-x^2)"
+        "e^(-x^2)",
+        "e^(x^2)"
       ],
-      "note": "∫e^(-x²)dx。概率论里到处都是它，但它本身写不成初等函数。原函数存在（每个连续函数都有原函数），只是不在初等函数范围内。"
+      "note": "∫e^(-x²)dx。概率论里到处都是它，但它本身写不成初等函数。原函数存在（每个连续函数都有原函数），只是不在初等函数范围内。符号反过来也一样：∫e^(x²)dx 同样非初等（它等于 e^(x²) 的虚自变量版本，写成 erfi），所以两条都归在这一个义原下 —— 判非初等看的是「有没有超出初等函数范围」，不是「指数是正是负」。"
     },
     "sine_integral|正弦积分": {
       "en": "sine integral",
@@ -47573,6 +47575,158 @@
         "gradient(?f, ?vars, ?vec)"
       ],
       "for_calc": "directional_derivative_dot"
+    },
+    "limit_continuous_substitute|连续点极限等于函数值": {
+      "zh": "连续点极限等于函数值",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "limit_at_continuity_point_equals_function_value",
+      "up": [
+        "极限"
+      ],
+      "note": "如果 f 在 x₀ 处连续，那么 lim(x→x₀) f(x) = f(x₀) —— 求极限就是代进去算。这是所有极限题的第一步：先代，代得出来就是答案，代出 0/0 或 ∞/∞ 才说明该点不连续（或者是连续但形式看不出来），才需要换方法。所以「直接代入」不是偷懒，它是一条有前提的法则：前提是连续。不连续的点上代入会得到错的数，比如 lim(x→0) sin(x)/x 代进去是 0/0，不是 1。把这条和后面几条分开写，是因为代入法只在前提出成立时有效，混在一起会让人以为「极限就是代进去」。",
+      "form": "f 在 x₀ 连续 ⇒ lim(x→x₀) f(x) = f(x₀)",
+      "concludes": "limit_value(?f, ?x0, ?l)",
+      "premises": [],
+      "for_calc": "limit_continuous_substitute"
+    },
+    "limit_lhopital|洛必达法则": {
+      "zh": "洛必达法则",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "lhopital_rule",
+      "up": [
+        "极限"
+      ],
+      "note": "0/0 型或 ∞/∞ 型的极限，lim f/g = lim f'/g'。前提必须验：只对这两种未定式成立，别的型（∞-∞、0·∞、1^∞）要先化成分式才能用。而且用完还得验 —— 如果 f'/g' 的极限不存在（震荡，比如 sin(1/x)），洛必达不能反推原极限不存在，只能说这条路走不通。这是最容易出错的地方：把「洛必达算不出来」当成「极限不存在」。所以引擎里的做法是先算候选值，再回到数值上验证收敛，解析方法只负责找候选。",
+      "form": "lim f/g 为 0/0 或 ∞/∞ ⇒ lim f/g = lim f'/g'",
+      "concludes": "limit_value(?f, ?x0, ?l)",
+      "premises": [],
+      "for_calc": "limit_lhopital"
+    },
+    "limit_basic_table|基本极限表": {
+      "zh": "基本极限表",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "basic_limit_table",
+      "up": [
+        "极限"
+      ],
+      "note": "sin u/u → 1、tan u/u → 1、arcsin u/u → 1、(1-cos u)/u² → 1/2、(e^u-1)/u → 1、ln(1+u)/u → 1、(1+u)^(1/u) → e，都在 u→0 时成立。这几条是推导其他极限的起点 —— 它们本身不能再用洛必达证（用洛必达证 sin u/u 会循环论证，因为 sin 的导数就是用这个极限定义的）。所以引擎里它们是独立的第三条路，排在洛必达之后：能结构匹配上就直接给值，匹配不上才退回洛必达。匹配时要看的是「分子分母是不是同一个 u」，不是看式子长得像不像。",
+      "form": "u→0 时：sin u/u → 1，(1-cos u)/u² → 1/2，(e^u-1)/u → 1，ln(1+u)/u → 1，(1+u)^(1/u) → e",
+      "concludes": "limit_value(?f, ?x0, ?l)",
+      "premises": [],
+      "for_calc": "limit_basic_table"
+    },
+    "int_constant|常数的积分": {
+      "zh": "常数的积分",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "integral_of_constant",
+      "up": [
+        "积分"
+      ],
+      "note": "∫c dx = cx（c 是常数）。看起来最没用的一条，但它是「积分是求导的逆运算」最直接的体现：常数的导数是 0，所以积分回去只能还原到 cx，那个常数项 C 永远丢失 —— 这就是不定积分必须写 +C 的来源。也是为什么积分出来的结果只能验不能反推：对 F(x)+C 求导，任何 C 都得到同一个 f。所以积分引擎的判据只能是「把结果求导回去看对不对」，不能是「看结果长得像不像标准答案」。",
+      "form": "∫c dx = cx + C",
+      "concludes": "antideriv(?f, ?var, ?F)",
+      "premises": [],
+      "for_calc": "int_constant"
+    },
+    "int_power|幂函数的原函数": {
+      "zh": "幂函数的原函数",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "antiderivative_of_power",
+      "up": [
+        "积分"
+      ],
+      "note": "∫xⁿ dx = x^(n+1)/(n+1)（n≠-1），n=-1 时是 ln|x|。为什么 n=-1 要单独拎出来？因为通用公式的分母 n+1 在 n=-1 时变成 0，公式失效 —— 而这一点的原函数恰好是 ln，是唯一一个「跳出幂函数族」的。这也是最容易写错的地方：代码里如果只写通用公式，∫1/x 会算出除以 0。注意 ln 里要加绝对值，x<0 时 ln(x) 没有定义，但 1/x 在负半轴照样可积。",
+      "form": "∫xⁿ dx = x^(n+1)/(n+1) + C（n≠-1）；∫x⁻¹ dx = ln|x| + C",
+      "concludes": "antideriv(?f, ?var, ?F)",
+      "premises": [],
+      "for_calc": "int_power"
+    },
+    "int_sum|和差的积分": {
+      "zh": "和差的积分",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "integral_of_sum",
+      "up": [
+        "积分"
+      ],
+      "note": "∫(f ± g) dx = ∫f dx ± ∫g dx。积分是线性的，所以和差可以逐项拆开各自积。这一条是所有积分算法实际跑起来的第一步 —— 一个多项式拆成若干单项，各自套幂公式，再合起来。如果这条不成立，积分就完全做不了，只能查表。注意拆的时候常数项要留着，不能因为「常数积分很平凡」就跳过。",
+      "form": "∫(f ± g) dx = ∫f dx ± ∫g dx",
+      "concludes": "antideriv(?f, ?var, ?F)",
+      "premises": [],
+      "for_calc": "int_sum"
+    },
+    "int_const_mult|常数因子提出积分号": {
+      "zh": "常数因子提出积分号",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "constant_factor_out_of_integral",
+      "up": [
+        "积分"
+      ],
+      "note": "∫c·f dx = c·∫f dx（c 与积分变量无关）。这条让积分可以先化简再算：3x² 先提 3，积 x² 得 x³/3，再乘回去得 x³。不提也能算，但会多绕一圈，而且容易在分数上出错。注意「与积分变量无关」这个前提：∫x·y dx 里的 y 可以提，∫x·x dx 里的第二个 x 不能提 —— 判断标准是「这个式子里有没有积分变量」，不是「它看起来像不像字母」。",
+      "form": "∫c·f dx = c·∫f dx（c 不含积分变量）",
+      "concludes": "antideriv(?f, ?var, ?F)",
+      "premises": [],
+      "for_calc": "int_const_mult"
+    },
+    "int_linear_substitution|线性换元": {
+      "zh": "线性换元",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "linear_substitution",
+      "up": [
+        "积分"
+      ],
+      "note": "∫f(ax+b) dx = (1/a)·F(ax+b)，其中 F 是 f 的原函数。这是换元法里唯一能机械判定的情形 —— 内层是线性式（ax+b），所以 du = a dx，代进去就多一个 1/a。非线性的换元（比如 ∫2x·e^(x²) dx 令 u=x²）需要识别「内层导数恰好在外层」，那是模式匹配，不是公式。所以引擎里线性换元写成规则，一般换元只能靠试探。1/a 这个因子是最常漏的：∫e^(2x) dx = e^(2x)/2，不是 e^(2x)。",
+      "form": "∫f(ax+b) dx = (1/a)·F(ax+b) + C",
+      "concludes": "antideriv(?f, ?var, ?F)",
+      "premises": [],
+      "for_calc": "int_linear_substitution"
+    },
+    "int_by_parts|分部积分": {
+      "zh": "分部积分",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "integration_by_parts",
+      "up": [
+        "积分"
+      ],
+      "note": "∫u dv = uv - ∫v du。乘积的积分不能直接拆，要转成另一对函数的积分 —— 转得好会变简单，转得差会更复杂，所以选 u 有讲究（LIATE：对数、反三角、代数、三角、指数，越靠前越当 u）。这条和乘积求导法则是同一件事的两面：(uv)' = u'v + uv'，移项再积分就是分部积分。所以它不需要新原理，只是把乘积求导反着用。引擎里判据仍是「算完求导验回去」，因为分部积分走错方向时会绕不出来。",
+      "form": "∫u dv = uv - ∫v du",
+      "concludes": "antideriv(?f, ?var, ?F)",
+      "premises": [],
+      "for_calc": "int_by_parts"
+    },
+    "int_newton_leibniz|牛顿-莱布尼茨公式": {
+      "zh": "牛顿-莱布尼茨公式",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "newton_leibniz_formula",
+      "up": [
+        "定积分"
+      ],
+      "note": "∫[a,b] f(x) dx = F(b) - F(a)，其中 F 是 f 的任一原函数。这条把定积分和不定积分接上了：定积分本来是用「分割、求和、取极限」定义的，是个极限过程；牛顿-莱布尼茨说不用求极限，找到原函数代两个端点相减就行。这是整个微积分最核心的一条，也是「积分和求导是逆运算」这句话的真正含义。注意 F 可以带任意常数 C，但相减时 C 会消掉 —— 所以定积分不需要 +C，不定积分才需要。前提是 f 在 [a,b] 上连续（或者分段连续），有瑕点时不能直接用，那是瑕积分。",
+      "form": "∫[a,b] f(x) dx = F(b) - F(a)，F' = f",
+      "concludes": "definite_integral(?f, ?a, ?b, ?val)",
+      "premises": [
+        "antideriv(?f, ?var, ?F)"
+      ],
+      "for_calc": "int_newton_leibniz"
     }
   }
 }

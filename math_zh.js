@@ -120,6 +120,12 @@ const LAW_DRIVER = [
   ['partial_derivative_fix_others','partial'],
   ['gradient_is_partial_vector', 'gradient'],
   ['directional_derivative_dot', 'directional'],
+  ['limit_continuous_substitute', 'limit'],
+  ['int_constant',                'integrate'],
+  // 求导不需要单独写一条「求导法则」—— prove 通道本来就把 22 条求导法则
+  //   顺着 from 链展开到根（导数定义 / 定理），比 needLaws 串个名字强得多。
+  //   这里只需要让「求导」这个义原接上它的法则族，路由就通了。
+  ['power_rule',                  'd'],
 ];
 const DRIVER_OF = new Map(LAW_DRIVER);
 
@@ -131,18 +137,55 @@ const DRIVER_OF = new Map(LAW_DRIVER);
  *   找不到就返回 null，让 TASKS 里的 engine 兜底（求导 / 积分 / 极限 / 多元
  *   这几块的法则还没补，阶段 4 补完就能把兜底整个删掉）。
  */
+/**
+ * 一条义原的祖先链（含自己）。
+ *
+ *   义原是分层的：幂函数求导法则 → 求导法则 → 求导 → 导数 → 数学分析。
+ *   以前路由只比一层 up，于是「求导」这个词永远接不上那 22 条求导法则 ——
+ *   它们挂在「求导法则」下面，而「求导」和「求导法则」在库里是兄弟不是父子。
+ *   结果就是「求导」只能靠 TASKS 里写死的 engine 兜底，义原层整个是空的。
+ *
+ *   爬链时按中文名容错：up 里可能写的是不带 key 的中文（老条目就是这样），
+ *   拿不到 key 就按中文名反查。
+ */
+function semAncestors(key, all, seen) {
+  seen = seen || new Set();
+  if (seen.has(key)) return seen;
+  seen.add(key);
+  const v = all[key];
+  if (!v) return seen;
+  for (const u of (v.up || [])) {
+    const uk = all[u] ? u : Object.keys(all).find(x => x.split('|')[1] === String(u).split('|')[1]);
+    if (uk) semAncestors(uk, all, seen);
+  }
+  return seen;
+}
+
+let ROUTE_IDX = null, ROUTE_IDX_SL = null;
+function routeIndex(all) {
+  if (ROUTE_IDX && ROUTE_IDX_SL === all) return ROUTE_IDX;
+  ROUTE_IDX = new Map();
+  for (const k of Object.keys(all)) {
+    const v = all[k];
+    if (!v || !v.for_calc) continue;
+    if (!ROUTE_IDX.has(v.for_calc)) ROUTE_IDX.set(v.for_calc, []);
+    ROUTE_IDX.get(v.for_calc).push(k);
+  }
+  ROUTE_IDX_SL = all;
+  return ROUTE_IDX;
+}
+
 function routeBySememe(semKey) {
   if (!semKey) return null;
   const zh = semKey.split('|')[1];
   const all = (sl && sl.sememes) || {};
+  const idx = routeIndex(all);
   const hit = [];
   for (const [forCalc, engine] of LAW_DRIVER) {
-    for (const k of Object.keys(all)) {
-      const v = all[k];
-      if (!v || v.for_calc !== forCalc) continue;
-      const ups = v.up || [];
-      if (!ups.some(u => u === semKey || u.split('|')[1] === zh)) continue;
-      hit.push({ key: k, ...v, engine });
+    for (const k of (idx.get(forCalc) || [])) {
+      const anc = semAncestors(k, all);
+      if (![...anc].some(a => a === semKey || a.split('|')[1] === zh)) continue;
+      hit.push({ key: k, ...all[k], engine });
       break;
     }
   }
@@ -1070,8 +1113,20 @@ export function ask(q) {
   //   复数是一对数 (re,im)，集合是离散对象，都不该硬塞进求导的 AST。
   //   入口在这一层统一，底下各走各的 —— 没做的板块也要认出来并说清缺什么，
   //   不能一律回「没听懂要做什么运算」：那句话把「题超纲」和「我缺功能」混成一件事。
-  const school = trySchool(raw);
-  if (school) return school;
+  // 「求 y=sin(x)*cos(x) 的导数」—— 含 sin/cos，但问的是导数，不是三角题。
+  //   以前 trySchool 排在最前面，一看到 sin 就当三角板块截走，然后落不到
+  //   求值 / 恒等变换任何一条路上，报「认出是三角题，但落不到…任何一条路上」。
+  //   答案能算，却被板块词抢走了 —— 这是板块路由和任务路由的边界没划清。
+  //
+  //   判据是「有明确的微积分任务词」：求导 / 积分 / 极限 / 切线 / 偏导 / 梯度，
+  //   这些词一旦出现，题目性质就定了。不把「极值 / 单调 / 最值」放进来，
+  //   是因为它们在三角板块里另有专门处理（y=A·sin(ωx+φ) 的图象性质），
+  //   抢过来反而会把 π 端点算成 3.14159…
+  const CALC_WORDS = /导数|求导|微分|积分|极限|切线|偏导|梯度|方向导数/;
+  if (!CALC_WORDS.test(raw)) {
+    const school = trySchool(raw);
+    if (school) return school;
+  }
 
   /* 1. 找任务 —— 长词优先，避免「不定积分」被「积分」截走 */
   let task = null, hitWord = null;
@@ -1135,6 +1190,13 @@ export function ask(q) {
 
   /* 3. 剥掉任务词 */
   let body = hitWord ? raw.split(hitWord).join('') : raw;
+  // 同一个任务的其它写法也一起剥掉。
+  //   hitWord 只取第一个命中的词，于是「求 lim sin(x)/x 当 x 趋于 0 的极限」里
+  //   只剥了 lim，尾巴上还剩「的极限」—— 两个中文字一路进 toExpr 就报
+  //   「看不懂的字符：极」。而口语和卷面上「说了两遍任务词」几乎是常态
+  //   （求极限…的极限 / 求定积分…的积分 / 求导数…的导数）。
+  //   剥的顺序按 words 里的长短排，长词先剥不会被短词吃掉。
+  if (task) for (const w of task.words) body = body.split(w).join('');
   // 「解不等式 2x+1>5」剥掉「不等式」后剩「解 2x+1>5」——
   //   「解」是动词不是式子的一部分，不去掉 toExpr 会报「看不懂的字符：解」。
   body = body.replace(/^[\s，,]*(?:解|求|计算|化简|判断)[\s]*/, '');
@@ -1197,6 +1259,10 @@ export function ask(q) {
     if (r && (task.engine === 'integrate' || task.engine === 'range')) {
       range = r;
       body = body.replace(r.matched, '');
+      // 抽掉区间后还剩「在…上」「在…中」这类方位词，它们不是式子的一部分。
+      //   不去掉 toExpr 会报「看不懂的字符：上」—— 而「在 [a,b] 上」恰恰是
+      //   定积分和最值题最标准的写法，几乎每道题都这么写，等于这类题全进不来。
+      body = body.replace(/在\s*/g, '').replace(/\s*[上中内]\s*/g, '');
     }
     const p = parsePoint(body);
     if (p) {
@@ -1247,24 +1313,62 @@ export function ask(q) {
       // prove 比 d 多一步：把每条法则的依据顺着 from 链展开到根（导数定义 / 定理）。
       //   正则方案只能给结果，给不出这个 —— 它没有「依据」这个字段可展开。
       const r = prove(expr, v);
-      return { ...base, ok: true, text: r.text, why: r.why, proof: r.proof, roots: r.roots, mem: r.mem, definition: r.definition };
+      // prove 的 why 是法则对象（带 form 和 from），比别处的名字串信息多；
+      //   但对外统一成名字数组 —— 调用方不该为了拿依据去判断
+      //   why 里装的是字符串还是对象。完整链留在 proof 里，要深挖的去那儿。
+      const whyNames = (r.why || []).map(x =>
+        (x && typeof x === 'object') ? (x.zh || String(x.ruleKey || '').split('|')[1]) : x);
+      return { ...base, ok: true, text: r.text, why: whyNames, proof: r.proof, roots: r.roots, mem: r.mem, definition: r.definition };
     }
 
     if (task.engine === 'integrate') {
+      // 积分的法则和导数不一样：它们不是「缺一条就算不了」，而是「一条条路」。
+      //   ∫f 积不出来可能是缺幂公式，也可能是缺分部积分 —— 缺哪条决定下一步补什么。
+      //   所以这里不阻断，只把「手上有哪几条、缺哪几条」查清楚：
+      //   算出来了就把用到的法则串成依据；算不出来就把缺的法则报出来，
+      //   这样 missing_rule 才不是一句空话 —— 它得说得出我缺的是哪条。
+      const intNeed = [
+        ['int_constant', '常数的积分'],
+        ['int_power', '幂函数的原函数'],
+        ['int_sum', '和差的积分'],
+        ['int_const_mult', '常数因子提出积分号'],
+        ['int_linear_substitution', '线性换元'],
+        ['int_by_parts', '分部积分'],
+      ];
+      if (range) intNeed.push(['int_newton_leibniz', '牛顿-莱布尼茨公式']);
+      const intHave = intNeed.filter(([p]) => lawByPrefix(p));
+      const intMiss = intNeed.filter(([p]) => !lawByPrefix(p));
+      const intWhy = intHave.map(([p]) => lawByPrefix(p).key.split('|')[1]);
+      const missTxt = intMiss.length ? `（义原库里还缺「${intMiss.map(([, n]) => n).join('、')}」）` : '';
+
       if (range) {
         const r = runDefinite(f, v, range.a, range.b);
-        return { ...base, ...r, ok: r.ok, definite: true, a: range.a, b: range.b };
+        return { ...base, ...r, ok: r.ok, definite: true, a: range.a, b: range.b, why: intWhy };
       }
       const r = integrateChecked(expr, v);
       // kind 是「积不出来」的两种：nonelementary（证明了不可能）/ missing_rule（我缺规则）。
       //   混成一句就是在自欺 —— 前者是数学的边界，后者是我的缺口。
-      return { ...base, ok: r.ok, text: r.anti, reason: r.reason, kind: r.kind, sem: r.sem, by: r.by };
+      //   缺口那一支现在能指名道姓：手上有哪些法则、缺哪些，一眼看出该补哪条。
+      if (!r.ok && r.kind === 'missing_rule') {
+        return { ...base, ok: false, kind: r.kind,
+          reason: r.reason + missTxt,
+          have: intWhy, missing: intMiss.map(([, n]) => n) };
+      }
+      return { ...base, ok: r.ok, text: r.anti, reason: r.reason, kind: r.kind, sem: r.sem, by: r.by, why: intWhy };
     }
 
     if (task.engine === 'limit') {
+      // 极限三条路，各自是一条法则：连续点直接代入、未定式用洛必达、结构匹配基本极限表。
+      //   引擎里按这个顺序试，试到哪条就报哪条 —— 报不出方法的极限不能算答案。
+      const needL = needLaws([
+        ['limit_continuous_substitute', '连续点极限等于函数值'],
+        ['limit_lhopital', '洛必达法则'],
+        ['limit_basic_table', '基本极限表'],
+      ]);
+      if (!needL.ok) return { ...base, ok: false, kind: 'not_implemented', reason: needL.reason + '，极限算不出' };
       const to = point ? point.at : 0;
       const r = limitChecked(expr, v, to);
-      return { ...base, ok: r.ok, text: r.text, reason: r.reason, to };
+      return { ...base, ok: r.ok, text: r.text, reason: r.reason, to, why: needL.why };
     }
 
     if (task.engine === 'tangent') {

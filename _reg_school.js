@@ -638,6 +638,99 @@ console.log('\n区间上的最值');
           r.ok && r.text === 'y',
           r.ok ? r.text : r.reason);
   }
+
+  // ── 极限：三条路各是一条法则 ──
+
+  {
+    const r = ask('求 lim sin(x)/x 当 x 趋于 0 的极限');
+    check('基本极限表：sin(x)/x → 1',
+          r.ok && r.text === '1',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // 0/0 型，代入算不出，必须走洛必达或结构约分。
+    const r = ask('求 lim (x^2-1)/(x-1) 当 x 趋于 1 的极限');
+    check('洛必达 / 未定式：(x²-1)/(x-1) → 2',
+          r.ok && r.text === '2',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // 连续点直接代入 —— 这条最基础，但它是「代进去就是答案」的唯一合法前提。
+    const r = ask('求 lim (x^2+1) 当 x 趋于 2 的极限');
+    check('连续点代入：x²+1 在 2 处 → 5',
+          r.ok && r.text === '5',
+          r.ok ? r.text : r.reason);
+  }
+
+  // ── 积分：每条法则是一段路，不是一道关卡 ──
+
+  {
+    // 定积分以前根本进不来：抽掉 [0,1] 后还剩「在…上」，
+    //   toExpr 当场报「看不懂的字符：上」—— 而这是定积分最标准的写法。
+    const r = ask('求 x^2 在 [0,1] 上的定积分');
+    check('牛顿-莱布尼茨：∫[0,1] x² dx = 1/3',
+          r.ok && r.text === '1/3'
+            && [].concat(r.why || []).includes('牛顿-莱布尼茨公式'),
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // n=-1 时幂公式的分母变成 0，必须跳出幂函数族走 ln|x|。
+    const r = ask('求 1/x 的不定积分');
+    check('幂公式在 n=-1 失效，∫1/x = ln(x)',
+          r.ok && r.text === 'ln(x)',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // 线性换元的 1/a 因子最容易漏：∫e^(2x) 是 e^(2x)/2，不是 e^(2x)。
+    const r = ask('求 e^(2*x) 的不定积分');
+    check('线性换元带上 1/a：∫e^(2x) = e^(2x)/2',
+          r.ok && r.text === '1/2e^(2x)',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // 乘积不能直接拆，要转成另一对函数的积分。
+    const r = ask('求 x*e^x 的不定积分');
+    check('分部积分：∫x·e^x = x·e^x - e^x',
+          r.ok && r.text === 'x*e^x - e^x',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // 积不出来分两种：被证明不可能的（这里）和我缺规则的。
+    //   混成一句就是在自欺 —— 前者是数学的边界，后者是我的缺口。
+    const r = ask('求 sin(x)/x 的不定积分');
+    check('非初等积分报「被证明不可能」，不报「我缺规则」',
+          !r.ok && r.kind === 'nonelementary' && /刘维尔|证明/.test(r.reason || ''),
+          r.ok ? r.text : (r.kind + '：' + r.reason));
+  }
+
+  // ── 求导：义原爬链接上 22 条法则族，why 统一成名字数组 ──
+
+  {
+    // 「求导」和「求导法则」在库里是兄弟不是父子，只比一层 up 永远接不上，
+    //   于是「求导」只能靠 TASKS 里写死的 engine 兜底，义原层是空的。
+    //   改成沿 up 爬祖先链之后，幂函数 / 和差 / 常数倍这几条都接上了。
+    const r = ask('求 y=x^3-3x 的导数');
+    check('求导走 prove 通道，依据能报出具体法则名',
+          r.ok && r.text === '3*x^2 - 3'
+            && [].concat(r.why || []).includes('和差求导法则')
+            && [].concat(r.why || []).includes('幂函数求导法则'),
+          r.ok ? r.text + ' | ' + [].concat(r.why || []).join('、') : r.reason);
+  }
+
+  {
+    // 「求 y=sin(x)*cos(x) 的导数」含 sin/cos，以前被三角板块先截走，
+    //   报「认出是三角题，但落不到任何一条路上」—— 答案能算，被板块词抢了。
+    const r = ask('求 y=sin(x)*cos(x) 的导数');
+    check('含三角函数的求导题不被三角板块抢走',
+          r.ok && /cos\(x\)\*cos\(x\)/.test(r.text),
+          r.ok ? r.text : r.reason);
+  }
 }
 
 /* ══════════ 汇总 ══════════ */
