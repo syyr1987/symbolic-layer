@@ -22,7 +22,7 @@
 //   tan∠Q = √(4ab - (a+b-c)²) / (a+b-c)         2√(ab) 约掉了
 //   a、b、c 都是 sq 给的整数，乘加之后才开方，开完就进根式结构。
 
-import { R, rAdd, rSub, rMul, rDiv, rNeg, rStr, simpK } from './school_trig.js';
+import { R, rAdd, rSub, rMul, rDiv, rNeg, rStr, simpK, parseR } from './school_trig.js';
 
 // ───────────────────────────── 有理数 ─────────────────────────────
 //
@@ -99,12 +99,53 @@ export function rToNum(A) {
   return s / A.den;
 }
 
+/** 根式对象平方回有理数。平方后不是有理数（比如 1+√2）返回 null。 */
+export function squareR(A) {
+  if (!A) return null;
+  const S = rMul(A, A);
+  if (!S || S.terms.length !== 1) return null;
+  const t = S.terms[0];
+  if (t.k !== 1) return null;   // 平方后还带根号，不是有理数
+  return rat(t.coef, S.den);
+}
+
 // ───────────────────────────── sq 索引 ─────────────────────────────
 
-/** 从闭包建 sq 索引。键是「点-点」，值是距离的平方（有理数 { num, den }）。 */
+/**
+ * 从闭包建 sq 索引。键是「点-点」，值是距离的平方（有理数 { num, den }）。
+ *
+ * 两种写法都收，因为它们说的是同一件事的两个面：
+ *   sq(P, Q, 2)        —— 距离的平方是 2，内部计算用这个（勾股定理是平方关系）
+ *   len(P, Q, sqrt(2)) —— 距离是 √2，卷面上就是这么写的
+ *
+ * 为什么两种都要：把「√2」写成「平方是 2」是为了避开根式，而根式本来就该
+ *   保留 —— 但勾股定理 a²+b²=c² 确实只在平方层面是加法。所以分工是：
+ *   事实层写长度（根式原样），计算层用平方。这里负责把前者转成后者。
+ *
+ * 同一个点对两种写法同时出现且值不一致时报错 —— 那是数据错了，不是取一个就行。
+ */
 export function measureIndex(cl) {
   const m = new Map();
+  const put = (P, Q, v, f) => {
+    const key = `${P}-${Q}`;
+    const old = m.get(key);
+    if (old && !ratEq(old, v)) {
+      throw new Error(`「${P}-${Q}」的距离平方有两个不同的值：${ratStr(old)} 和 ${ratStr(v)}（${f}）`);
+    }
+    m.set(key, v);
+  };
   for (const f of cl.facts) {
+    if (f.startsWith('len(')) {
+      // 以 len( 开头却匹配不上，说明写法不在支持的形状里 —— 静默跳过比报错危险。
+      const g = /^len\(([^,]+), ([^,]+), (.+)\)$/.exec(f);
+      if (!g) throw new Error(`len 事实格式不认识：「${f}」—— 形如 len(A, B, sqrt(2))`);
+      const A = parseR(g[3]);
+      if (!A) throw new Error(`len 的值解析不了：「${g[3]}」（${f}）—— 只认整数、分数和根式`);
+      const sqv = squareR(A);
+      if (!sqv) throw new Error(`len 的值平方后不是有理数：「${g[3]}」（${f}）—— 内部计算需要平方是有理数`);
+      put(g[1], g[2], sqv, f);
+      continue;
+    }
     if (!f.startsWith('sq(')) continue;
     // 以 sq( 开头却匹配不上，说明这一条的写法不在支持的形状里 ——
     //   静默跳过比报错危险：它看起来像 sq 事实，其实被无声丢了。
@@ -115,7 +156,7 @@ export function measureIndex(cl) {
     // 解析不了就跳过，但不再静默 —— 原来 Number("3/4") 得 NaN 会一路
     //   传下去，最后表现成「这个三角形的数据缺了」，很难倒推回来。
     if (!v) throw new Error(`sq 的值解析不了：「${g[3]}」（${f}）—— 只认整数和 a/b 形式`);
-    m.set(`${g[1]}-${g[2]}`, v);
+    put(g[1], g[2], v, f);
   }
   return m;
 }

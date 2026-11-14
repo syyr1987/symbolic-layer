@@ -264,7 +264,11 @@ export function rStr(A) {
   }
   const cs = A.terms.map(t => ({ coef: Math.round(t.coef * L), k: t.k }));
   let den = Math.round(A.den * L);
-  let g = den;
+  // 从 |den| 起算 —— rDiv 会产出负分母（-6），拿负数去求 gcd 会得负数，
+  //   后面 g > 1 判不成立，于是 -4/-6 印成 -4/6 不约分。
+  //   数值上等价，但闭包是字符串集合、unify 是精确匹配：-4/6 和 -2/3 是两个
+  //   不同的串，对不上就是推不出。所以这里必须从正数起算。
+  let g = Math.abs(den);
   for (const t of cs) g = gcd2(g, Math.abs(t.coef));
   if (g > 1) { den /= g; for (const t of cs) t.coef /= g; }
   if (den < 0) { den = -den; for (const t of cs) t.coef = -t.coef; }
@@ -289,6 +293,51 @@ export function rStr(A) {
     return (t.coef < 0 ? '-' : '+') + body;
   }).join('');
   return den === 1 ? `(${num})` : `(${num})/${den}`;
+}
+
+/**
+ * 根式串 → R 对象。rStr 的反函数。
+ *
+ * 为什么需要它：sq 存的是「距离的平方」，值是有理数就够了。
+ *   len 存的是距离本身 —— 卷面上写 √2，事实里也写 √2，不平方。
+ *   要把这种值读回来参与运算，就得先把 "sqrt(3)/2" 解析成 R。
+ *
+ * 只认 rStr 自己写得出的形状：整数、"a/b"、"sqrt(k)"、"c*sqrt(k)"、
+ *   "c*sqrt(k)/d"、以及这些项用 +- 连起来再除以 d。别的形状返回 null，
+ *   不猜 —— 解析错一次，后面整条链都是错的，而且不报错。
+ */
+export function parseR(src) {
+  const s = String(src).replace(/\s+/g, '');
+  if (!s) return null;
+  // 分母只认末尾的 /数字。rStr 只会写出这一种分母。
+  let body = s, den = 1;
+  const md = /^(.*)\/(\d+)$/.exec(s);
+  if (md) { body = md[1]; den = Number(md[2]); if (!den) return null; }
+  // 多项式形式 rStr 会整体加括号：(1+sqrt(3))、(-1+sqrt(3))/2。去掉一层。
+  if (body.startsWith('(') && body.endsWith(')')) body = body.slice(1, -1);
+  // 末尾挂着的 +- 是断句不是符号 —— "sqrt(2)+" 不该被当成合法的 sqrt(2)。
+  if (!body || body.endsWith('+') || body.endsWith('-')) return null;
+  const terms = [];
+  let i = 0, sign = 1;
+  while (i < body.length) {
+    if (body[i] === '+') { sign = 1; i++; continue; }
+    if (body[i] === '-') { sign = -1; i++; continue; }
+    let j = i;
+    while (j < body.length && body[j] !== '+' && body[j] !== '-') j++;
+    const tok = body.slice(i, j);
+    if (!tok) return null;
+    i = j;
+    // rStr 写系数时不带星号（2sqrt(2)），手写时可能带（2*sqrt(2)），两种都认。
+    let m = /^(\d+)\*?sqrt\((\d+)\)$/.exec(tok);
+    if (m) { terms.push({ coef: sign * Number(m[1]), k: Number(m[2]) }); continue; }
+    m = /^sqrt\((\d+)\)$/.exec(tok);
+    if (m) { terms.push({ coef: sign, k: Number(m[1]) }); continue; }
+    m = /^(\d+)$/.exec(tok);
+    if (m) { terms.push({ coef: sign * Number(m[1]), k: 1 }); continue; }
+    return null;
+  }
+  if (!terms.length) return null;
+  return rMerge(terms, den);
 }
 
 /** 特殊角的根式值。只列 0~90 五个基准角，其余象限靠符号推。 */
