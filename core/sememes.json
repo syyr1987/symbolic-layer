@@ -5,7 +5,7 @@
  "kind": "sememe_tree",
  "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
  "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
- "count": 3719,
+ "count": 3739,
  "entries": {
   "1stPerson|我": {
    "zh": "我",
@@ -44730,16 +44730,14 @@
    "zh": "一阶线性递推",
    "en": "recur_linear",
    "up": [
-    "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "sequence|数列"
    ],
    "world": "science:math",
    "src": "manual",
    "note": "把 a(n+1)=p·a(n)+q 配成 a(n+1)-c = p(a(n)-c)，其中 c = q/(1-p)。配完之后它就是等比数列，通项直接出来。p=1 时这个式子除零，那是等差数列（a(n+1)=a(n)+q），要单独走；q=0 时是等比数列，c=0 也自然退化成 a(n)=a1·p^(n-1)。所以一条公式包住了三种情况，只要在 p=1 那一处分岔。",
    "form": "a(n+1) = p*a(n) + q => a(n) = (a1 - q/(1-p))*p^(n-1) + q/(1-p)",
    "from": [
-    "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "sequence|数列"
    ],
    "for_calc": "seq_recur_linear",
    "guard": "none"
@@ -44749,7 +44747,7 @@
    "en": "recur_accumulate",
    "up": [
     "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "summation|求和"
    ],
    "world": "science:math",
    "src": "manual",
@@ -44757,7 +44755,7 @@
    "form": "a(n+1) - a(n) = f(n) => a(n) = a1 + sum(f(k), k=1..n-1)",
    "from": [
     "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "summation|求和"
    ],
    "for_calc": "seq_recur_accumulate",
    "guard": "none"
@@ -44766,16 +44764,14 @@
    "zh": "累乘法",
    "en": "recur_multiply",
    "up": [
-    "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "sequence|数列"
    ],
    "world": "science:math",
    "src": "manual",
    "note": "和累加法是一对：差求和、比求积。用它的标志是「递推式能整理成 a(n+1)/a(n) = 某个关于 n 的式子」。",
    "form": "a(n+1)/a(n) = f(n) => a(n) = a1 * prod(f(k), k=1..n-1)",
    "from": [
-    "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "sequence|数列"
    ],
    "for_calc": "seq_recur_multiply",
    "guard": "none"
@@ -44785,7 +44781,7 @@
    "en": "telescoping_sum",
    "up": [
     "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "summation|求和"
    ],
    "world": "science:math",
    "src": "manual",
@@ -44793,7 +44789,7 @@
    "form": "1/(n*(n+k)) = (1/k)*(1/n - 1/(n+k))",
    "from": [
     "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "summation|求和"
    ],
    "for_calc": "seq_telescoping",
    "guard": "none"
@@ -44803,7 +44799,7 @@
    "en": "aritho_geometric_sum",
    "up": [
     "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "summation|求和"
    ],
    "world": "science:math",
    "src": "manual",
@@ -44811,7 +44807,7 @@
    "form": "sum((a*n+b)*q^n) = 用错位相减求，结果形如 (A*n+B)*q^n + C",
    "from": [
     "sequence|数列",
-    "mathematical_induction|数学归纳法"
+    "summation|求和"
    ],
    "for_calc": "seq_aritho_geo_sum",
    "guard": "none"
@@ -47911,6 +47907,234 @@
     "line_parallel_perp(?l1, ?l2, ?rel)"
    ],
    "for_calc": "circle_tangent"
+  },
+  "parallel_lines|平行线": {
+   "zh": "平行线",
+   "en": "parallel lines",
+   "up": [
+    "linear|线"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "同一平面内不相交的两条直线。「同一平面内」这个前提不能省 —— 空间里两条不相交的直线还可能异面，异面不算平行。中学只谈平面内的平行，所以这条挂在「线」下面。判定和性质是方向相反的两套：判定是「角的关系 → 平行」（同位角相等、内错角相等、同旁内角互补），性质是「平行 → 角的关系」。做题时最容易的错不是记不住定理，是把判定和性质用反了 —— 题里已经给了平行，却去用判定。"
+  },
+  "isosceles_triangle|等腰三角形": {
+   "zh": "等腰三角形",
+   "en": "isosceles triangle",
+   "up": [
+    "triangle|三角形"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "两边相等的三角形。「等边对等角」是性质（已知边等推角等），「等角对等边」是判定（已知角等推边等），两条互为逆定理。「三线合一」要小心：只有顶角的角平分线、底边上的中线、底边上的高三条重合，腰上的中线和高不重合。这是最常见的误用 —— 题里给的是腰上的中线，却去用三线合一。"
+  },
+  "right_triangle|直角三角形": {
+   "zh": "直角三角形",
+   "en": "right triangle",
+   "up": [
+    "triangle|三角形"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "有一个角是直角的三角形。勾股定理、斜边上的中线等于斜边一半、锐角三角函数的定义全建在它上面。注意勾股定理的逆定理成立：三边满足 a²+b²=c² 就是直角三角形 —— 中学里同时有正定理和逆定理、并且两个都当定理用的，勾股是典型。"
+  },
+  "adjacent_angle|邻补角": {
+   "zh": "邻补角",
+   "en": "adjacent supplementary angles",
+   "up": [
+    "angular|角"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "两个角有一条公共边、另一边互为反向延长线，它们互补（和为 180°）。跟对顶角最容易混：对顶角是相等的，邻补角是互补的。这个区分决定了做题时该列「相等」还是「相加等于 180°」，列错了整道题就废了。"
+  },
+  "exterior_angle|外角": {
+   "zh": "外角",
+   "en": "exterior angle",
+   "up": [
+    "angular|角",
+    "triangle|三角形"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "三角形的一边与另一边的延长线组成的角。定理是「外角等于不相邻的两个内角之和」——「不相邻」三个字是关键：外角和它相邻的那个内角是互补关系，加起来 180°，不是外角定理说的那个关系。同一个外角有两种算法，得到的是两个不同的等式，混用必错。"
+  },
+  "angle_bisector|角平分线": {
+   "zh": "角平分线",
+   "en": "angle bisector",
+   "up": [
+    "angular|角"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "把角分成两个相等角的射线。性质定理（线上的点到角两边距离相等）和判定定理（到角两边距离相等的点在线上）互为逆。这里的「距离」是到两条边所在直线的垂直距离，不是到线段端点的距离 —— 写错这一步，后面全错。它和垂直平分线是一对镜像：一个是到两点等距，一个是到两线等距。"
+  },
+  "perpendicular_bisector|垂直平分线": {
+   "zh": "垂直平分线",
+   "en": "perpendicular bisector",
+   "up": [
+    "linear|线"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "过线段中点且垂直于这条线段的直线。性质（线上的点到线段两端距离相等）和判定（到两端距离相等的点在线上）互为逆。它和角平分线是一对镜像：角平分线是到两条直线等距的点的轨迹，垂直平分线是到两个点等距的点的轨迹。做题时看见「到两点等距」就该想到它，而不是去设坐标解方程。"
+  },
+  "chord|弦": {
+   "zh": "弦",
+   "en": "chord",
+   "up": [
+    "round|圆",
+    "linear|线"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "圆上两点之间的线段。注意它是线段，不是直线 —— 题目里说「弦所在直线」时才是直线，两者在求交点、算距离时完全不同。直径是过圆心的弦，也是最长的弦。同圆或等圆中，等弦对等弧、等弧对等弦，但前提「同圆或等圆」不能省。"
+  },
+  "diameter|直径": {
+   "zh": "直径",
+   "en": "diameter",
+   "up": [
+    "round|圆",
+    "chord|弦"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "过圆心的弦，长度是半径的两倍。有两条方向相反的定理：直径所对的圆周角是直角（性质）；90° 的圆周角所对的弦是直径（判定）。后者是「判断一条弦是不是直径」的唯一几何办法，考试常考。"
+  },
+  "perpendicular_diameter|垂径": {
+   "zh": "垂径",
+   "en": "perpendicular diameter theorem",
+   "up": [
+    "chord|弦",
+    "round|圆"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "垂径定理：垂直于弦的直径平分这条弦，并且平分弦所对的两条弧。五个条件（过圆心、垂直于弦、平分弦、平分优弧、平分劣弧）里知二推三。但有一个必须记住的例外：被平分的弦本身是直径时，任何一条直径都平分它却不垂直于它 —— 所以「平分弦的直径垂直于弦」这句话在弦是直径时是假的。这是垂径定理最容易翻车的地方，也是唯一需要单独判一下的地方。"
+  },
+  "inscribed_angle|圆周角": {
+   "zh": "圆周角",
+   "en": "inscribed angle",
+   "up": [
+    "round|圆",
+    "angular|角"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "顶点在圆上、两边都与圆相交的角。定理：圆周角等于同弧所对圆心角的一半。由它推出一串结论：同弧所对的圆周角相等、直径对直角、圆内接四边形对角互补。所以这些结论分别挂在它、diameter、cyclic_quadrilateral 下面 —— 不是三条独立定理，是同一条定理在不同位置上的用法。"
+  },
+  "central_angle|圆心角": {
+   "zh": "圆心角",
+   "en": "central angle",
+   "up": [
+    "round|圆",
+    "angular|角"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "顶点在圆心的角。在同圆或等圆中，圆心角相等 ⇔ 弧相等 ⇔ 弦相等，三者一一对应，可以互相推。「同圆或等圆」这个前提不能省 —— 半径不同的两个圆里，相等的圆心角所对的弧长不一样，弧长还跟半径有关。"
+  },
+  "intersecting_chords|相交弦": {
+   "zh": "相交弦",
+   "en": "intersecting chords",
+   "up": [
+    "chord|弦"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "圆内两条相交的弦。相交弦定理：交点分每条弦所得两段的乘积相等，PA·PB = PC·PD。它不是独立公理，是「四点共圆 + 相似三角形」的推论 —— 所以它和四点共圆是一套东西的两种说法，看见连乘等式就该想到共圆。"
+  },
+  "concyclic|四点共圆": {
+   "zh": "四点共圆",
+   "en": "concyclic points",
+   "up": [
+    "round|圆"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "四个点落在同一个圆上。判定常用两条：同侧看同一条线段的两点张角相等；四边形对角互补。它的价值在于把「圆的性质」搬到题面里根本没有圆的题上 —— 看见等角就想到共圆，有了圆就能用圆周角定理、相交弦定理，原本要设坐标硬算的题变成一眼。"
+  },
+  "cyclic_quadrilateral|圆内接四边形": {
+   "zh": "圆内接四边形",
+   "en": "cyclic quadrilateral",
+   "up": [
+    "quadrilateral|四边形",
+    "round|圆"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "四个顶点都在圆上的四边形。性质：对角互补；判定：对角互补的四边形内接于圆。这一对互为逆定理，两个方向都考。它和四点共圆说的是同一件事 —— 四边形内接于圆，就是它的四个顶点共圆，只是前者从四边形看、后者从点看。"
+  },
+  "trigonometry|三角": {
+   "zh": "三角",
+   "en": "trigonometry",
+   "up": [
+    "math|数学"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "研究角与边的关系的数学分支。中学的三角有两副面孔：解三角形（正弦定理、余弦定理，输入是边和角的具体数值）和三角恒等变换（和角公式、倍角公式，输入是角本身）。两副面孔的入口完全不同 —— 前者给的是图形和数值，后者给的是式子，所以它们在代码里也走两条路，不能混在一个入口里判。"
+  },
+  "identity|恒等式": {
+   "zh": "恒等式",
+   "en": "identity",
+   "up": [
+    "algebra|代数"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "对式中字母的任意取值都成立的等式。它和方程是并列关系，不是包含关系 —— 方程是「求使等式成立的未知数」，解出来是有限个值；恒等式是「代什么都成立」，不需要解。三角公式全部是恒等式。这个区分很实用：如果一道题让你「解」一个对任意角都成立的式子，那它根本不是方程，题出错了；反过来，看到三角公式别想着去解它。"
+  },
+  "summation|求和": {
+   "zh": "求和",
+   "en": "summation",
+   "up": [
+    "sequence|数列",
+    "operation|运算"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "把一列数加起来。中学的求和方法就那么几种，每种有明确标志：等差用公式、等比用公式（q=1 要单独讨论）、等差乘等比用错位相减、分式用裂项、差分用累加。选错方法的代价不是算错，是根本算不出来 —— 所以这类题第一步永远是「看通项长什么样」，而不是「套哪个公式」。"
+  },
+  "mathematical_induction|数学归纳法": {
+   "zh": "数学归纳法",
+   "en": "mathematical induction",
+   "up": [
+    "prove|证明"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "证明「对一切正整数成立」的方法：先证 n=1（或第一个取值）成立，再假设 n=k 成立推出 n=k+1 成立。它是证明方法，不是求值方法 —— 这一点最容易搞错：它证明不了一个公式是怎么来的，只能验证猜出来的公式对不对。所以求通项的那几条（构造等比、累加、累乘、裂项、错位相减）不该挂在它下面，它们是「求」，不是「证」。这条 up 关系原来写错了，2026-11-14 改掉。"
+  },
+  "vieta|韦达定理": {
+   "zh": "韦达定理",
+   "en": "Vieta's formulas",
+   "up": [
+    "equation|方程"
+   ],
+   "world": "science:math",
+   "layer": "concept",
+   "src": "manual",
+   "note": "二次方程 ax²+bx+c=0 的两根满足 x1+x2 = -b/a、x1·x2 = c/a。前提是判别式 Δ ≥ 0 —— Δ<0 时没有实根，谈不上「两根之和」，硬套公式会得到一个复数结果却不报错，这类错误在代码里最难查。它的价值是「不解方程也能算对称式」：x1²+x2² = (x1+x2)² - 2x1x2、1/x1+1/x2 = (x1+x2)/(x1x2) 都能直接算。解析几何里的弦长、中点、斜率乘积全都靠这一步，所以弦长公式把韦达定理列为前提，而不是自己再解一遍方程。逆定理也成立：两数满足和 s、积 p，就是 x²-sx+p=0 的两根 —— 这是「构造方程」这一路解法的根据。"
   }
  }
 }
