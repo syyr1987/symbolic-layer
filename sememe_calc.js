@@ -38,13 +38,34 @@ export function evalExpr(expr, env) {
   let i = 0;
 
   const peek = () => s[i];
-  const eat = (ch) => { if (s[i] === ch) { i++; return true; } return false; };
+  // 吃一个记号。支持多字符（>=、<=、==、!=）—— 原来只比单字符，
+  //   于是 s[i] === '!=' 永远为假，a!=0 在 != 处卡住报「表达式没读完」。
+  const eat = (ch) => {
+    if (s.startsWith(ch, i)) { i += ch.length; return true; }
+    return false;
+  };
 
-  function parseExpr() {
+  function parseAdd() {
     let v = parseTerm();
     for (;;) {
       if (eat('+')) v += parseTerm();
       else if (eat('-')) v -= parseTerm();
+      else return v;
+    }
+  }
+  // 比较运算符只给 assume 用（「这个前提成不成立」），但放在求值器里比单开一套
+  //   解析器省事，也保证 assume 里的表达式和公式里的表达式是同一套语法。
+  // 返回 1/0 而不是布尔，这样 assume 可以写成一个「值」被统一处理。
+  //   注意 >= 必须先于 > 判断：eat 是逐字符吃，先吃 '>' 会把 '=' 留在流里报错。
+  function parseCompare() {
+    let v = parseAdd();
+    for (;;) {
+      if (eat('>=')) v = v >= parseAdd() ? 1 : 0;
+      else if (eat('<=')) v = v <= parseAdd() ? 1 : 0;
+      else if (eat('==')) { const r = parseAdd(); v = Math.abs(v - r) < 1e-9 ? 1 : 0; }
+      else if (eat('!=')) { const r = parseAdd(); v = Math.abs(v - r) < 1e-9 ? 0 : 1; }
+      else if (eat('>')) v = v > parseAdd() ? 1 : 0;
+      else if (eat('<')) v = v < parseAdd() ? 1 : 0;
       else return v;
     }
   }
@@ -72,7 +93,7 @@ export function evalExpr(expr, env) {
     return base;
   }
   function parseAtom() {
-    if (eat('(')) { const v = parseExpr(); if (!eat(')')) throw new Error('缺右括号: ' + s); return v; }
+    if (eat('(')) { const v = parseCompare(); if (!eat(')')) throw new Error('缺右括号: ' + s); return v; }
     const num = s.slice(i).match(/^\d+(?:\.\d+)?(?:e[+-]?\d+)?/i);
     if (num) { i += num[0].length; return Number(num[0]); }
     const id = s.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
@@ -82,7 +103,7 @@ export function evalExpr(expr, env) {
       if (eat('(')) {
         const args = [];
         if (!eat(')')) {
-          do { args.push(parseExpr()); } while (eat(','));
+          do { args.push(parseCompare()); } while (eat(','));
           if (!eat(')')) throw new Error('缺右括号: ' + s);
         }
         return callFn(name, args, s);
@@ -95,7 +116,7 @@ export function evalExpr(expr, env) {
     throw new Error('看不懂的表达式片段: ' + s.slice(i) + '（完整：' + s + '）');
   }
 
-  const v = parseExpr();
+  const v = parseCompare();
   if (i < s.length) throw new Error('表达式没读完: ' + s.slice(i) + '（完整：' + s + '）');
   return v;
 }
@@ -142,11 +163,35 @@ export function bindSymbols(symbols, bind) {
  * 查不到 calc 就明确报错，不兜底 —— 兜底的代价是让「义原没接上算法」和
  * 「接上了但算错」变成同一件事，那种错最难查。
  */
+/**
+ * 执行法则的 calc。
+ *
+ * calc 有三种形态，因为「一条法则给出一个量」不是普遍情况：
+ *
+ *   "…"                      一个表达式，返回一个数
+ *   {expr, from}             一个表达式，但声明它对应 derive 的第 from 步
+ *   {键: {expr, from}, …}    一组量，每个键对应 derive 的一步
+ *
+ * 第三种是韦达定理逼出来的：它天然给两个量（两根之和、两根之积），
+ * 硬塞进一个表达式就只能拆成两条法则，而拆开之后「同一个推导」这件事就丢了。
+ * 现在一条法则给一组量，每个量指回推导链里的一步 —— 公式和推导的对应关系
+ * 从「和最后一步比」变成「各自指自己的那一步」，更准。
+ *
+ * define 出来的中间量在这里也要先算出来：calc 里可能直接引用它们。
+ */
 export function calcLaw(law, bind) {
   if (!law) throw new Error('calcLaw 收到空法则');
   if (!law.calc) throw new Error(`法则「${law.zh}」没有 calc —— 它只声明了公式，没有可执行的算法`);
   const env = bindSymbols(law.symbols, bind);
-  return evalExpr(law.calc, env);
+  for (const st of (law.derive || [])) {
+    if (st.kind === 'define') env[st.name] = evalExpr(st.expr, env);
+  }
+  const c = law.calc;
+  if (typeof c === 'string') return evalExpr(c, env);
+  if (c.expr) return evalExpr(c.expr, env);
+  const out = {};
+  for (const [k, v] of Object.entries(c)) out[k] = evalExpr(v.expr, env);
+  return out;
 }
 
 /* ══════════ derive 的可执行验证 ══════════
@@ -216,6 +261,35 @@ export function verifyDeriveSteps(law, opts = {}) {
   const baseNames = Object.keys(law.symbols || {});
   const out = [];
 
+  /**
+   * 取一组满足前提的随机值。
+   *
+   * assume 是法则自己声明的前提，比如韦达定理要求 a≠0 且 Δ≥0。
+   * 前提不成立的取值不是在验公式错，是在验一个根本没定义的量 ——
+   *   混在一起会让人以为公式坏了。所以取不到合规值就直接报，不静默跳过。
+   *
+   * 顺带：原来「A 和 B 不能同时为 0」是硬编码在验证器里的特判，
+   *   那是「点到直线距离」这一条法则的前提，不该住在通用验证器里。
+   *   现在写成该法则的 assume（A^2 + B^2 > 0），验证器不认识任何具体法则。
+   */
+  const pickEnv = (names) => {
+    for (let tries = 0; tries < 500; tries++) {
+      const env = {};
+      for (const n of names) env[n] = (rand() * 2 - 1) * 4;
+      try {
+        for (const prev of law.derive) {
+          if (prev.kind === 'define' && prev.name) env[prev.name] = evalExpr(prev.expr, env);
+        }
+      } catch (e) { continue; }   // 比如 sqrt 里是负数 —— 这组值不合前提，换一组
+      let ok = true;
+      for (const a of (law.assume || [])) {
+        if (!(evalExpr(a, env) > 0.5)) { ok = false; break; }
+      }
+      if (ok) return env;
+    }
+    return null;
+  };
+
   for (const st of law.derive) {
     const kind = st.kind || 'construct';
 
@@ -245,24 +319,12 @@ export function verifyDeriveSteps(law, opts = {}) {
       const names = [...new Set([...baseNames, ...(st.free || [])])];
       let counter = null;
       for (let i = 0; i < trials && !counter; i++) {
-        const env = {};
-        for (const n of names) env[n] = (rand() * 2 - 1) * 4;
-        // A 和 B 同时为 0 就不是直线了，这种取值要避开 —— 它验的不是公式错，
-        //   是前提不成立，混在一起会让人以为公式坏了。
-        if ('A' in env && 'B' in env) {
-          let guard = 0;
-          while (Math.abs(env.A) < 1e-6 && Math.abs(env.B) < 1e-6 && guard++ < 10) {
-            env.A = (rand() * 2 - 1) * 4;
-          }
-        }
-        // 前面 define 出来的中间量要带进来 —— 后面的步按名字用它们。
-        //   不填就会报「符号没有绑定值」，而那其实是验证器自己的疏漏，
-        //   不是推导的错，报出来的信息会误导人。
+        // 前面 define 出来的中间量由 pickEnv 带进来 —— 后面的步按名字用它们。
+        //   不填会报「符号没有绑定值」，那其实是验证器的疏漏，不是推导的错。
+        const env = pickEnv(names);
+        if (!env) { counter = { error: '取不到满足 assume 的随机值，前提可能写错了' }; break; }
         let l, r;
         try {
-          for (const prev of law.derive) {
-            if (prev.kind === 'define' && prev.name) env[prev.name] = evalExpr(prev.expr, env);
-          }
           l = evalExpr(st.lhs, env);
           r = evalExpr(st.rhs, env);
         } catch (e) {
@@ -286,14 +348,8 @@ export function verifyDeriveSteps(law, opts = {}) {
       //   代进 check.lhs，看是否等于 check.rhs。
       let counter = null;
       for (let i = 0; i < trials && !counter; i++) {
-        const env = {};
-        for (const n of names) env[n] = (rand() * 2 - 1) * 4;
-        if ('A' in env && 'B' in env) {
-          let guard = 0;
-          while (Math.abs(env.A) < 1e-6 && Math.abs(env.B) < 1e-6 && guard++ < 10) {
-            env.A = (rand() * 2 - 1) * 4;
-          }
-        }
+        const env = pickEnv(names);
+        if (!env) { counter = { error: '取不到满足 assume 的随机值，前提可能写错了' }; break; }
         try {
           env[st.name] = evalExpr(st.expr, env);
           if (st.check) {
@@ -331,19 +387,42 @@ export function verifyDerive(law, bind, tol = 1e-9) {
     throw new Error(`法则「${law.zh}」的推导第「${b.step}」步不成立：`
       + `${b.note || JSON.stringify(b.counterexample)}`);
   }
-  const ids = law.derive.filter(s => s.kind === 'identity');
-  const last = ids[ids.length - 1];
-  if (!last) throw new Error(`法则「${law.zh}」的 derive 里没有可验证的等式步`);
 
-  // 走一遍 define，把中间量填进 env —— 最后一步用到了它们。
   const env = bindSymbols(law.symbols, bind);
   for (const st of law.derive) {
     if (st.kind === 'define') env[st.name] = evalExpr(st.expr, env);
   }
-  const fast = evalExpr(law.calc, env);
-  const slow = evalExpr(last.lhs, env);
-  const ok = Math.abs(fast - slow) <= tol * Math.max(1, Math.abs(fast), Math.abs(slow));
-  return { fast, slow, ok, steps };
+
+  /** 拿 calc 的某个表达式，和 derive 里它该对应的那一步的 lhs 比。
+   *
+   *  有 from 就比那一步，没有就比最后一个等式步（老法则没写 from，保持兼容）。
+   *  「比哪一步」这件事能声明，是这一轮的重要区别：原来一律和最后一步比，
+   *  而韦达定理的推导最后一步是「两根之差」，和、积分别在更前面。
+   */
+  const cmp = (exprStr, fromIdx) => {
+    let slowExpr, label;
+    if (fromIdx != null) {
+      const st = law.derive[fromIdx];
+      if (!st) throw new Error(`法则「${law.zh}」的 calc 声明 from=${fromIdx}，但 derive 只有 ${law.derive.length} 步`);
+      if (st.kind !== 'identity') throw new Error(`法则「${law.zh}」的 calc 指向第 ${fromIdx + 1} 步，但那步是 ${st.kind}，没有 lhs 可比`);
+      slowExpr = st.lhs; label = `第 ${fromIdx + 1} 步`;
+    } else {
+      const ids = law.derive.filter(s => s.kind === 'identity');
+      if (!ids.length) throw new Error(`法则「${law.zh}」的 derive 里没有可验证的等式步`);
+      slowExpr = ids[ids.length - 1].lhs; label = '最后一步';
+    }
+    const fast = evalExpr(exprStr, env);
+    const slow = evalExpr(slowExpr, env);
+    const ok = Math.abs(fast - slow) <= tol * Math.max(1, Math.abs(fast), Math.abs(slow));
+    return { label, fast, slow, ok };
+  };
+
+  const c = law.calc;
+  if (typeof c === 'string') return { ...cmp(c), steps };
+  if (c.expr) return { ...cmp(c.expr, c.from), steps };
+  const parts = {};
+  for (const [k, v] of Object.entries(c)) parts[k] = cmp(v.expr, v.from);
+  return { parts, ok: Object.values(parts).every(x => x.ok), steps };
 }
 
 export const CALC_FNS = ['abs', 'sqrt', 'min', 'max'];
