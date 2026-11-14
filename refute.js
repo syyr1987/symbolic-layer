@@ -28,6 +28,33 @@ import { parse, instantiate, varsOf, unify } from './prove.js';
 /** 对易谓词 —— 假设 X ⊥ Y 的时候，Y ⊥ X 也一起假设。 */
 const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'perp_pp', 'para_pp']);
 
+/**
+ * 环状谓词 —— 参数是四边形的四个顶点，绕一圈回到起点。
+ *
+ * 同一个四边形的四种环旋转写法在几何上是同一件事，但作为绑定入口它们不一样：
+ *   rect_quad(?p,?q,?r,?s) 从 (A,B,C,D) 出发只能绑出 AB ⊥ BC，
+ *   从 (B,C,D,A) 出发才能绑出 BC ⊥ CD。
+ * 所以「库里存几条环序」不是书写重复问题，是「给下游几个入口」的问题 ——
+ * 这也是 quadParas 里那个 rots = isRect ? 4 : 2 的来源。
+ *
+ * 但那个参数是把答案写在上游：上游得预先知道「矩形要四个入口、平行四边形要两个」。
+ * 加一种四边形就要回来改一次，而且猜错就是静默少推。
+ * 改成匹配时展开 —— 上游只存一条，谁要用几个入口，自己在匹配时转。
+ */
+const CYCLIC = new Set(['para_quad', 'rect_quad', 'rhombus_quad', 'square_quad']);
+
+/** 四元环状谓词的全部环旋转。非环状谓词原样返回。 */
+function rotations(f) {
+  const p = parse(f);
+  if (!p || !CYCLIC.has(p.pred) || p.args.length !== 4) return [f];
+  const out = [];
+  for (let i = 0; i < 4; i++) {
+    const a = [0, 1, 2, 3].map(k => p.args[(i + k) % 4]);
+    out.push(`${p.pred}(${a.join(', ')})`);
+  }
+  return out;
+}
+
 /** 把一条事实连同它的反序版本一起塞进数组。 */
 function withSym(f) {
   const out = [f];
@@ -168,7 +195,24 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
   //   格式统一只能靠约定，约定就会破。按 parse 结果比，是唯一不看书写习惯的办法。
   const canon = f => {
     const p = parse(f);
-    return p ? `${p.pred}(${p.args.join(',')})` : f;
+    if (!p) return f;
+    let args = p.args;
+    // 环状谓词再往前一步：四种环旋转是同一个几何事实，归一成字典序最小的那种。
+    //   这样 sq(A, B, 1) 和 sq(A,B, 1) 认得出是同一条，
+    //   para_quad(A,B,C,D) 和 para_quad(B,C,D,A) 也认得出是同一条。
+    //   存储层只留一个代表，推理入口由 rotations 在匹配时补齐 ——
+    //   两件事分开：存几条是书写问题，能绑几次是推理问题，不该混在一起。
+    if (CYCLIC.has(p.pred) && args.length === 4) {
+      let best = args;
+      let bestKey = args.join(',');
+      for (let i = 1; i < 4; i++) {
+        const a = [0, 1, 2, 3].map(k => args[(i + k) % 4]);
+        const k2 = a.join(',');
+        if (k2 < bestKey) { best = a; bestKey = k2; }
+      }
+      args = best;
+    }
+    return `${p.pred}(${args.join(',')})`;
   };
   const normSet = new Set(facts.map(canon));
 
@@ -202,8 +246,11 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
         const sp = parse(inst);
         if (!sp) continue;
         for (const f of byPred.get(sp.pred) || []) {
-          const nb = unify(inst, f);
-          if (nb) next.push({ ...b, ...nb });
+          // 环状谓词要四种旋转都试一遍 —— 一个四边形事实就是四个绑定入口。
+          for (const ff of rotations(f)) {
+            const nb = unify(inst, ff);
+            if (nb) next.push({ ...b, ...nb });
+          }
         }
       }
       binds = next.slice(0, cap);

@@ -453,9 +453,13 @@ function quadParas(pts, C) {
   const lens = e.map(v => vdot(v, v));   // 长度平方，不开方
   const isSquare = isRect && lens.every(x => eqNum(x, lens[0]));
   const pred = isSquare ? 'square_quad' : isRect ? 'rect_quad' : 'para_quad';
-  const rots = isRect ? 4 : 2;   // 矩形要四个轮换才能出四个角，平行四边形两组对边就够
-  const out = Array.from({ length: rots }, (_, i) =>
-    `${pred}(${[0,1,2,3].map(k => r[(i + k) % 4]).join(', ')})`);
+  // 只存一条 —— 环序不再由这里枚举。
+  //
+  // 以前是 rots = isRect ? 4 : 2，理由是「矩形要四个轮换才能出四个角，
+  // 平行四边形两组对边就够」。但那是上游替下游猜需求：加一种四边形
+  // （菱形、筝形、等腰梯形）就要回来改一次，猜少了还是静默少推。
+  // 现在环序由 refute.js 的 rotations 在匹配时展开，谁要几个入口自己转。
+  const out = [`${pred}(${r.join(', ')})`];
 
   // 对边平行 —— 直接给事实，不走 para_quad 推。
   //
