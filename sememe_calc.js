@@ -151,20 +151,28 @@ export function calcLaw(law, bind) {
 
 /* ══════════ derive 的可执行验证 ══════════
  *
- * derive 原来是纯文本，写在库里但没人读、没人验。现在分成两种步：
+ * derive 原来是纯文本，写在库里但没人读、没人验。现在分三种步：
  *
  *   construct  构造步 —— 「过 P 作垂线」这种动作，产出新对象。
  *              不可数值验证，但产出什么要写清楚。
  *   identity   等式步 —— 给 lhs 和 rhs，两者对所有取值都相等。
- *              这是可验证的：随机取若干组值，两边算出来必须一样。
+ *   define     命名步 —— 解出一个中间量，给它起名字，后面按名字用。
+ *              可以带 check（一个待验的等式），验的是「这个名字真的是解」。
  *
- * 为什么随机取值就够：两个不同的多项式在随机点的取值相等的概率极低
- * （Schwartz–Zippel）。取 8 组还全部撞上的，实际上只能是同一个式子。
- * 这不是「证明」，是「极强的反例搜索」—— 写错了几乎一定被抓到，
- * 写对了不会被误判。对推导链来说这个强度够用：它挡的是笔误和符号错，
- * 不是要证明代数基本定理。
+ * 三种步合起来，链的连贯性有了一个能机器查的定义：
  *
- * 随机数用固定种子，所以每次跑结果一样，出问题能复现。
+ *   每一步用到的符号，必须在 symbols 里，或者在前面的 define 步里定义过。
+ *
+ * 这比「上一步的 rhs 等于这一步的 lhs」实用 —— 真实推导不是一条直线。
+ * 点到直线的距离里，第 4 步验的是「t 这个解代回去归零」，第 5 步用的是
+ * 「t 的解」而不是第 4 步那个 0。硬要连成一条线，只能造假式子。
+ * 而「符号必须先定义」这条约束，抓的正好是真正的断点：某一步凭空用了一个
+ * 前面没算出来的量。人在推导里断链，断的就是这个。
+ *
+ * 为什么随机取值够：两个不同的多项式在随机点取到相同值的概率极低
+ * （Schwartz–Zippel）。8 组全撞上，实际上只能是同一个式子。这不是证明，
+ * 是极强的反例搜索 —— 写错了几乎一定被抓，写对了不会被误判。
+ * 随机数用固定种子，每次结果一样，出问题能原样复现。
  */
 
 /** 确定性伪随机：同一种子出同一串数，出问题能原样复现。 */
@@ -175,6 +183,22 @@ function mulberry32(a) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** 从表达式里抽出用到的标识符，用来查「有没有用没定义的符号」。 */
+function identsOf(expr) {
+  const out = new Set();
+  const s = String(expr);
+  const re = /[A-Za-z_][A-Za-z0-9_]*/g;
+  let m;
+  while ((m = re.exec(s))) {
+    // 函数名和常量不算符号
+    if (CALC_FNS.includes(m[0]) || m[0] === 'pi' || m[0] === 'e') continue;
+    // 紧跟在字母数字后面的（不会出现），以及作为函数名出现的，都排除
+    if (s[re.lastIndex] === '(') continue;
+    out.add(m[0]);
+  }
+  return out;
 }
 
 /**
@@ -193,40 +217,101 @@ export function verifyDeriveSteps(law, opts = {}) {
   const out = [];
 
   for (const st of law.derive) {
-    if (st.kind !== 'identity') {
-      out.push({ step: st.step, kind: st.kind || 'construct', verified: null,
-        note: '构造步，不做数值验证' });
+    const kind = st.kind || 'construct';
+
+    if (kind === 'construct') {
+      out.push({ step: st.step, kind, verified: null, note: '构造步，不做数值验证' });
       continue;
     }
-    if (!st.lhs || !st.rhs) {
-      throw new Error(`法则「${law.zh}」的等式步「${st.step}」缺 lhs 或 rhs`);
+
+    if (kind === 'identity') {
+      if (!st.lhs || !st.rhs) {
+        throw new Error(`法则「${law.zh}」的等式步「${st.step}」缺 lhs 或 rhs`);
+      }
+      // 先查符号：用到的每个符号，要么来自 symbols，要么在前面 define 过。
+      //   这一步在随机取值之前做 —— 缺符号不是「某个取值下不对」，是「永远算不了」。
+      const declared = new Set([...baseNames, ...(st.free || [])]);
+      for (const prev of law.derive) {
+        if (prev.kind === 'define' && prev.name) declared.add(prev.name);
+      }
+      const missing = [...identsOf(st.lhs), ...identsOf(st.rhs)]
+        .filter(n => !declared.has(n));
+      if (missing.length) {
+        out.push({ step: st.step, kind, verified: false,
+          missingSymbols: [...new Set(missing)],
+          note: `用了没有定义的符号：${[...new Set(missing)].join('、')} —— 这一步凭空冒出来一个量` });
+        continue;
+      }
+      const names = [...new Set([...baseNames, ...(st.free || [])])];
+      let counter = null;
+      for (let i = 0; i < trials && !counter; i++) {
+        const env = {};
+        for (const n of names) env[n] = (rand() * 2 - 1) * 4;
+        // A 和 B 同时为 0 就不是直线了，这种取值要避开 —— 它验的不是公式错，
+        //   是前提不成立，混在一起会让人以为公式坏了。
+        if ('A' in env && 'B' in env) {
+          let guard = 0;
+          while (Math.abs(env.A) < 1e-6 && Math.abs(env.B) < 1e-6 && guard++ < 10) {
+            env.A = (rand() * 2 - 1) * 4;
+          }
+        }
+        // 前面 define 出来的中间量要带进来 —— 后面的步按名字用它们。
+        //   不填就会报「符号没有绑定值」，而那其实是验证器自己的疏漏，
+        //   不是推导的错，报出来的信息会误导人。
+        let l, r;
+        try {
+          for (const prev of law.derive) {
+            if (prev.kind === 'define' && prev.name) env[prev.name] = evalExpr(prev.expr, env);
+          }
+          l = evalExpr(st.lhs, env);
+          r = evalExpr(st.rhs, env);
+        } catch (e) {
+          counter = { error: e.message, env };
+          break;
+        }
+        const scale = Math.max(1, Math.abs(l), Math.abs(r));
+        if (Math.abs(l - r) > 1e-8 * scale) counter = { env, lhs: l, rhs: r };
+      }
+      out.push({ step: st.step, kind, verified: !counter,
+        ...(counter ? { counterexample: counter } : {}) });
+      continue;
     }
-    const names = [...new Set([...baseNames, ...(st.free || [])])];
-    let counter = null;
-    for (let i = 0; i < trials && !counter; i++) {
-      const env = {};
-      for (const n of names) env[n] = (rand() * 2 - 1) * 4;
-      // A 和 B 同时为 0 就不是直线了，这种取值要避开 —— 它验的不是公式错，
-      //   是前提不成立，混在一起会让人以为公式坏了。
-      if ('A' in env && 'B' in env) {
-        let guard = 0;
-        while (Math.abs(env.A) < 1e-6 && Math.abs(env.B) < 1e-6 && guard++ < 10) {
-          env.A = (rand() * 2 - 1) * 4;
+
+    if (kind === 'define') {
+      if (!st.name || !st.expr) {
+        throw new Error(`法则「${law.zh}」的命名步「${st.step}」缺 name 或 expr`);
+      }
+      const names = [...new Set([...baseNames, ...(st.free || [])])];
+      // 命名步的 check 要验：这个名字真的是解。做法是把 expr 算出来，
+      //   代进 check.lhs，看是否等于 check.rhs。
+      let counter = null;
+      for (let i = 0; i < trials && !counter; i++) {
+        const env = {};
+        for (const n of names) env[n] = (rand() * 2 - 1) * 4;
+        if ('A' in env && 'B' in env) {
+          let guard = 0;
+          while (Math.abs(env.A) < 1e-6 && Math.abs(env.B) < 1e-6 && guard++ < 10) {
+            env.A = (rand() * 2 - 1) * 4;
+          }
+        }
+        try {
+          env[st.name] = evalExpr(st.expr, env);
+          if (st.check) {
+            const l = evalExpr(st.check.lhs, env);
+            const r = evalExpr(st.check.rhs, env);
+            const scale = Math.max(1, Math.abs(l), Math.abs(r));
+            if (Math.abs(l - r) > 1e-8 * scale) counter = { env, lhs: l, rhs: r };
+          }
+        } catch (e) {
+          counter = { error: e.message, env };
         }
       }
-      let l, r;
-      try {
-        l = evalExpr(st.lhs, env);
-        r = evalExpr(st.rhs, env);
-      } catch (e) {
-        counter = { error: e.message, env };
-        break;
-      }
-      const scale = Math.max(1, Math.abs(l), Math.abs(r));
-      if (Math.abs(l - r) > 1e-8 * scale) counter = { env, lhs: l, rhs: r };
+      out.push({ step: st.step, kind, name: st.name, verified: !counter,
+        ...(counter ? { counterexample: counter } : {}) });
+      continue;
     }
-    out.push({ step: st.step, kind: 'identity', verified: !counter,
-      ...(counter ? { counterexample: counter } : {}) });
+
+    throw new Error(`法则「${law.zh}」的 derive 里有不认识的步类型「${kind}」`);
   }
   return out;
 }
@@ -244,16 +329,18 @@ export function verifyDerive(law, bind, tol = 1e-9) {
   if (bad.length) {
     const b = bad[0];
     throw new Error(`法则「${law.zh}」的推导第「${b.step}」步不成立：`
-      + `${JSON.stringify(b.counterexample)}`);
+      + `${b.note || JSON.stringify(b.counterexample)}`);
   }
   const ids = law.derive.filter(s => s.kind === 'identity');
   const last = ids[ids.length - 1];
   if (!last) throw new Error(`法则「${law.zh}」的 derive 里没有可验证的等式步`);
 
+  // 走一遍 define，把中间量填进 env —— 最后一步用到了它们。
   const env = bindSymbols(law.symbols, bind);
+  for (const st of law.derive) {
+    if (st.kind === 'define') env[st.name] = evalExpr(st.expr, env);
+  }
   const fast = evalExpr(law.calc, env);
-  // 最后一步的 lhs 是「推导算出来的式子」，rhs 是化简后的公式。
-  //   拿 calc 和 lhs 比，比的是「压缩后的式子」和「推导出的式子」是不是一回事。
   const slow = evalExpr(last.lhs, env);
   const ok = Math.abs(fast - slow) <= tol * Math.max(1, Math.abs(fast), Math.abs(slow));
   return { fast, slow, ok, steps };

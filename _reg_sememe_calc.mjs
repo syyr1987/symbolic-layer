@@ -73,16 +73,64 @@ for (const st of steps) {
     + (st.counterexample ? `\n    反例：${JSON.stringify(st.counterexample)}` : ''));
 }
 const idSteps = steps.filter(s => s.kind === 'identity');
-console.log(`  等式步 ${idSteps.length} 个，全部通过：${idSteps.every(s => s.verified)}`);
+const defSteps = steps.filter(s => s.kind === 'define');
+console.log(`  等式步 ${idSteps.length} 个、命名步 ${defSteps.length} 个，全部通过：`
+  + `${[...idSteps, ...defSteps].every(s => s.verified)}`);
+
+/* ── 链的连贯性：每一步用到的符号，都得有来处 ──
+ *
+ * 这一条比「上一步 rhs 等于这一步 lhs」实用。真实推导不是一条直线：
+ * 第 4 步验的是「t 这个解代回去归零」，第 5 步用的是「t 的解」而不是第 4 步那个 0。
+ * 硬连成一条线只能造假式子。而「符号必须先定义」抓的正好是真正的断点 ——
+ * 某一步凭空用了一个前面没算出来的量。人在推导里断链，断的就是这个。
+ */
+console.log('\n=== 链的连贯性：有没有凭空冒出来的量 ===');
+const declared = new Set(Object.keys(law.symbols));
+let chainOk = true;
+for (const st of law.derive) {
+  if (st.kind === 'define') {
+    if (declared.has(st.name)) { console.log(`✗ 命名步重复定义 ${st.name}`); chainOk = false; }
+    declared.add(st.name);
+    console.log(`· 定义 ${st.name} = ${st.expr}`);
+  } else if (st.kind === 'identity') {
+    // free 里声明的也是「有来处」—— 它代表这一步里任意取值的位置变量，
+    //   不是凭空冒出来的常量。
+    const here = new Set([...declared, ...(st.free || [])]);
+    const freeInExpr = new Set();
+    const re = /[A-Za-z_][A-Za-z0-9_]*/g;
+    for (const src of [st.lhs, st.rhs]) {
+      let m; re.lastIndex = 0;
+      while ((m = re.exec(String(src)))) {
+        if (['abs', 'sqrt', 'min', 'max', 'pi', 'e'].includes(m[0])) continue;
+        if (String(src)[re.lastIndex] === '(') continue;
+        freeInExpr.add(m[0]);
+      }
+    }
+    const undef = [...freeInExpr].filter(n => !here.has(n));
+    if (undef.length) {
+      console.log(`✗ 「${st.step}」用了没定义的 ${undef.join('、')}`);
+      chainOk = false;
+    } else {
+      console.log(`· 「${st.step}」用到的符号都有来处（${[...freeInExpr].sort().join(' ')}）`);
+    }
+  }
+}
+chainOk ? ok++ : bad++;
+console.log(`${chainOk ? '✓' : '✗'} 整条链没有凭空冒出来的量`);
 
 /* ── 反向验证：把 derive 写错，验证器必须抓到 ── */
 console.log('\n=== 反向验证：写错了能不能抓到 ===');
 const mutateCases = [
   ['第3步 t 的系数写成 A+B（少乘自己）', l => { l.derive[2].rhs = '(A*x0 + B*y0 + C) + t*(A + B)'; }],
-  ['第4步 t 的符号写反', l => { l.derive[3].lhs = '(A*x0 + B*y0 + C) + ((A*x0 + B*y0 + C)/(A^2 + B^2))*(A^2 + B^2)'; }],
-  ['第5步 分母去掉 sqrt', l => { l.derive[4].rhs = 'abs(A*x0 + B*y0 + C) / (A^2 + B^2)'; }],
-  ['第5步 漏掉绝对值', l => { l.derive[4].lhs = '(-(A*x0 + B*y0 + C)/(A^2 + B^2)) * sqrt(A^2 + B^2)'; }],
   ['第3步 少一个 B 的项', l => { l.derive[2].lhs = 'A*(x0 + A*t) + C'; }],
+  ['第4步 解 t 时漏掉负号', l => { l.derive[3].expr = '(A*x0 + B*y0 + C)/(A^2 + B^2)'; }],
+  ['第4步 check 的右边写成 1', l => { l.derive[3].check.rhs = '1'; }],
+  ['第5步 分母去掉 sqrt', l => { l.derive[4].rhs = 'abs(A*x0 + B*y0 + C) / (A^2 + B^2)'; }],
+  ['第5步 漏掉绝对值', l => { l.derive[4].lhs = '-(A*x0 + B*y0 + C)/(A^2 + B^2) * sqrt(A^2 + B^2)'; }],
+  // 断链：后面用了一个前面没算出来的量
+  ['第5步 用了一个没定义的 t_solution（拼错）', l => { l.derive[4].lhs = 'abs(t_solution)*sqrt(A^2 + B^2)'; }],
+  // 断链：把命名步整段删掉，后面就无源可溯
+  ['删掉第4步的命名步，第5步无源可溯', l => { l.derive.splice(3, 1); }],
 ];
 for (const [name, mutate] of mutateCases) {
   const l = JSON.parse(JSON.stringify(law));
