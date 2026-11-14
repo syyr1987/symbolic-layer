@@ -161,21 +161,20 @@ export function sideLen(idx, P, Q) {
 
 // ───────────────────────────── 三角比（根式域） ─────────────────────────────
 
-// 三个函数共用的前置：取 a=QP²、b=QR²、c=PR²，以及三角形判据 h=4ab-(a+b-c)²。
-//   h 就是三角形不等式 —— h>0 正常、h=0 三点共线退化、h<0 不可能（若 a/b/c 来自真实点）。
-//   h 是整数，判据是精确的，不需要容差。
+// 三个函数共用的前置：把 a=QP²、b=QR²、c=PR² 取出来。
+//
+// 这里只剩「取数」，没有「公式」—— 公式全在义原库的 calc 里。
+//   原来这里还顺手算 h=4ab-(a+b-c)² 和 k=a+b-c，那是余弦定理的中间量，
+//   等于把公式抄了一份在代码里。公式改了要改两处，义原库说一套、代码做一套，
+//   而且没人会发现。现在 cosR 直接把 a/b/c 交给 law_of_cosines，sinR 用
+//   sin²+cos²=1，k 和 h 一个都不需要了。
 function sidesOf(idx, P, Q, Rr) {
   const a = sqOf(idx, Q, P);
   const b = sqOf(idx, Q, Rr);
   const c = sqOf(idx, P, Rr);
   if (a === null || b === null || c === null) return null;
   if (a.num === 0 || b.num === 0) return null;   // Q 和 P 或 Q 和 R 重合，不成角
-  // h 和 k 都在有理数上算 —— 判据仍然是精确的，只是不再假设 a/b/c 是整数。
-  //   h > 0 正常、h = 0 三点共线退化、h < 0 不可能。分母约掉不影响符号。
-  const ab = ratMul(a, b);
-  const k = ratSub(ratAdd(a, b), c);
-  const h = ratSub(ratMul(rat(4), ab), ratMul(k, k));
-  return { a, b, c, h, k };
+  return { a, b, c };
 }
 
 /**
