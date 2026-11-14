@@ -1,8 +1,10 @@
 // 度量层 —— 把闭包里的 sq 事实翻译成边长、角度、三角比。
 //
 // 分三层，每层的数域不同：
-//   ① 整数域（推理层）：sq(P,Q) 是距离的平方，正方体只有 1/2/3，长方体 1/2/4/5/6。
-//      闭包是字符串集合、unify 是精确匹配，所以这里绝不能出现浮点。
+//   ① 有理数域（推理层）：sq(P,Q) 是距离的平方，可以是整数也可以是分数
+//      （棱长 1/2 时体对角线平方就是 3/4）。闭包是字符串集合、unify 是
+//      精确匹配，所以这里绝不能出现浮点 —— 但「不能有浮点」不等于
+//      「只能是整数」，分数照样是精确的。
 //   ② 根式域（本文件主体）：边长 √2、√3，三角比 √2/2、√6/4。
 //      这些是符号不是数值 —— √2 乘 √2 就是 2，不需要先变成 1.4142135623730951。
 //   ③ 数值域（只在必须时）：反三角算度数。arccos 没有根式表示，这一步躲不掉，
@@ -21,6 +23,55 @@
 //   a、b、c 都是 sq 给的整数，乘加之后才开方，开完就进根式结构。
 
 import { R, rAdd, rSub, rMul, rDiv, rNeg, rStr, simpK } from './school_trig.js';
+
+// ───────────────────────────── 有理数 ─────────────────────────────
+//
+// 为什么要有这一层：sq 是「距离的平方」，它不一定是整数。
+//   正方体棱长 1 时体对角线平方是 3，整数；棱长 1/2 时就是 3/4，分数。
+//   原来 measureIndex 用 Number(g[3]) 硬转 —— Number("3/4") 是 NaN，
+//   整条链当场坏掉，而它坏得很安静：查不到就当「缺数据」，没人会想到
+//   是解析失败。
+//
+// 这一层不做符号推导，只把「距离平方」这个值本身表示精确。
+//   分数只在这里出现，出了 measure.js 就是整数或根式串。
+//   √(a/b) = √(ab)/b，分母有理化，全程整数运算，一步浮点都没有。
+
+const gcdOf = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+
+/** 有理数 { num, den }，已约分，den > 0。 */
+export function rat(num, den = 1) {
+  if (!den) return null;
+  if (den < 0) { num = -num; den = -den; }
+  const g = gcdOf(num, den);
+  return { num: num / g, den: den / g };
+}
+export const ratAdd = (x, y) => rat(x.num * y.den + y.num * x.den, x.den * y.den);
+export const ratSub = (x, y) => rat(x.num * y.den - y.num * x.den, x.den * y.den);
+export const ratMul = (x, y) => rat(x.num * y.num, x.den * y.den);
+export const ratEq = (x, y) => x.num === y.num && x.den === y.den;
+export const ratToNum = x => x.num / x.den;
+export function ratStr(x) {
+  if (!x) return null;
+  return x.den === 1 ? String(x.num) : `${x.num}/${x.den}`;
+}
+
+/** "3" / "3/4" / "-2/3" → 有理数。解析不了返回 null（不静默变 NaN）。 */
+export function parseRat(s) {
+  const t = String(s).trim();
+  let m = /^(-?\d+)\s*\/\s*(\d+)$/.exec(t);
+  if (m) return rat(Number(m[1]), Number(m[2]));
+  m = /^(-?\d+)$/.exec(t);
+  if (m) return rat(Number(m[1]));
+  return null;
+}
+
+/** √x 的根式对象，x 是有理数。√(a/b) = √(ab)/b。 */
+export function sqrtRat(x) {
+  if (!x || x.num < 0) return null;
+  if (x.num === 0) return R([{ coef: 0, k: 1 }]);
+  const s = simpK(x.num * x.den);
+  return R([{ coef: s.out, k: s.k }], x.den);
+}
 
 // ───────────────────────────── 根式基础 ─────────────────────────────
 
@@ -50,12 +101,21 @@ export function rToNum(A) {
 
 // ───────────────────────────── sq 索引 ─────────────────────────────
 
-/** 从闭包建 sq 索引。键是「点-点」，值是长度的平方（整数）。 */
+/** 从闭包建 sq 索引。键是「点-点」，值是距离的平方（有理数 { num, den }）。 */
 export function measureIndex(cl) {
   const m = new Map();
   for (const f of cl.facts) {
+    if (!f.startsWith('sq(')) continue;
+    // 以 sq( 开头却匹配不上，说明这一条的写法不在支持的形状里 ——
+    //   静默跳过比报错危险：它看起来像 sq 事实，其实被无声丢了。
+    //   典型例子 sq(A, B, sqrt(2))：值里带括号，正则的 [^)]+ 吃不下。
     const g = /^sq\(([^,]+), ([^,]+), ([^)]+)\)$/.exec(f);
-    if (g) m.set(`${g[1]}-${g[2]}`, Number(g[3]));
+    if (!g) throw new Error(`sq 事实格式不认识：「${f}」—— 形如 sq(A, B, 3) 或 sq(A, B, 3/4)`);
+    const v = parseRat(g[3]);
+    // 解析不了就跳过，但不再静默 —— 原来 Number("3/4") 得 NaN 会一路
+    //   传下去，最后表现成「这个三角形的数据缺了」，很难倒推回来。
+    if (!v) throw new Error(`sq 的值解析不了：「${g[3]}」（${f}）—— 只认整数和 a/b 形式`);
+    m.set(`${g[1]}-${g[2]}`, v);
   }
   return m;
 }
@@ -68,10 +128,10 @@ export function sqOf(idx, P, Q) {
 
 // ───────────────────────────── 边长 ─────────────────────────────
 
-/** 两点距离，根式对象。 */
+/** 两点距离，根式对象。距离平方是分数时也能开：√(3/4) = √3/2。 */
 export function lenR(idx, P, Q) {
   const v = sqOf(idx, P, Q);
-  return v === null ? null : sqrtR(v);
+  return v === null ? null : sqrtRat(v);
 }
 
 /** 两点距离，精确串（√2、√3、1）。 */
@@ -82,7 +142,7 @@ export function sideLenExact(idx, P, Q) {
 /** 两点距离，浮点。只在需要排序或比较时用。 */
 export function sideLen(idx, P, Q) {
   const v = sqOf(idx, P, Q);
-  return v === null ? null : Math.sqrt(v);
+  return v === null ? null : Math.sqrt(ratToNum(v));
 }
 
 // ───────────────────────────── 三角比（根式域） ─────────────────────────────
@@ -95,9 +155,13 @@ function sidesOf(idx, P, Q, Rr) {
   const b = sqOf(idx, Q, Rr);
   const c = sqOf(idx, P, Rr);
   if (a === null || b === null || c === null) return null;
-  if (a === 0 || b === 0) return null;   // Q 和 P 或 Q 和 R 重合，不成角
-  const h = 4 * a * b - (a + b - c) ** 2;
-  return { a, b, c, h, k: a + b - c };
+  if (a.num === 0 || b.num === 0) return null;   // Q 和 P 或 Q 和 R 重合，不成角
+  // h 和 k 都在有理数上算 —— 判据仍然是精确的，只是不再假设 a/b/c 是整数。
+  //   h > 0 正常、h = 0 三点共线退化、h < 0 不可能。分母约掉不影响符号。
+  const ab = ratMul(a, b);
+  const k = ratSub(ratAdd(a, b), c);
+  const h = ratSub(ratMul(rat(4), ab), ratMul(k, k));
+  return { a, b, c, h, k };
 }
 
 /**
@@ -107,9 +171,9 @@ function sidesOf(idx, P, Q, Rr) {
 export function cosR(idx, P, Q, Rr) {
   const s = sidesOf(idx, P, Q, Rr);
   if (!s) return null;
-  const num = R([{ coef: s.k, k: 1 }]);
-  const q = simpK(s.a * s.b);
-  const den = R([{ coef: 2 * q.out, k: q.k }]);
+  const num = R([{ coef: s.k.num, k: 1 }], s.k.den);
+  const q = sqrtRat(ratMul(s.a, s.b));
+  const den = R(q.terms.map(t => ({ coef: 2 * t.coef, k: t.k })), q.den);
   return rDiv(num, den);
 }
 
@@ -121,10 +185,11 @@ export function cosR(idx, P, Q, Rr) {
 export function sinR(idx, P, Q, Rr) {
   const s = sidesOf(idx, P, Q, Rr);
   if (!s) return null;
-  if (s.h === 0) return R([{ coef: 0, k: 1 }]);
-  const p = simpK(s.h);
-  const q = simpK(s.a * s.b);
-  return rDiv(R([{ coef: p.out, k: p.k }]), R([{ coef: 2 * q.out, k: q.k }]));
+  if (s.h.num === 0) return R([{ coef: 0, k: 1 }]);
+  const p = sqrtRat(s.h);
+  const q = sqrtRat(ratMul(s.a, s.b));
+  const den = R(q.terms.map(t => ({ coef: 2 * t.coef, k: t.k })), q.den);
+  return rDiv(p, den);
 }
 
 /**
@@ -135,10 +200,9 @@ export function sinR(idx, P, Q, Rr) {
 export function tanR(idx, P, Q, Rr) {
   const s = sidesOf(idx, P, Q, Rr);
   if (!s) return null;
-  if (s.k === 0) return null;             // 90°：tan 不存在
-  if (s.h === 0) return R([{ coef: 0, k: 1 }]);
-  const p = simpK(s.h);
-  return rDiv(R([{ coef: p.out, k: p.k }]), R([{ coef: s.k, k: 1 }]));
+  if (s.k.num === 0) return null;         // 90°：tan 不存在
+  if (s.h.num === 0) return R([{ coef: 0, k: 1 }]);
+  return rDiv(sqrtRat(s.h), R([{ coef: s.k.num, k: 1 }], s.k.den));
 }
 
 /** 三角比的精确串。fn 是 'sin' | 'cos' | 'tan'。 */
@@ -253,7 +317,7 @@ export function explainSq(cl, P, Q) {
     if (m) {
       return {
         fact: s,
-        value: Number(m[1]),
+        value: ratStr(parseRat(m[1])),   // 原来 Number("3/4") 得 NaN，还带着正常的 by 字段
         by: cl.origin.get(s) || '结构事实（棱长，直接给的）',
       };
     }
@@ -267,8 +331,9 @@ export function measureReport(cl) {
   const rows = [];
   for (const [k, v] of idx) {
     const [P, Q] = k.split('-');
-    const src = cl.origin.get(`sq(${P}, ${Q}, ${v})`) || '结构事实（棱长，直接给的）';
-    rows.push({ P, Q, sq: v, lenExact: rStr(sqrtR(v)), len: Math.sqrt(v), by: src });
+    const vs = ratStr(v);
+    const src = cl.origin.get(`sq(${P}, ${Q}, ${vs})`) || '结构事实（棱长，直接给的）';
+    rows.push({ P, Q, sq: vs, lenExact: rStr(sqrtRat(v)), len: Math.sqrt(ratToNum(v)), by: src });
   }
   return rows;
 }
