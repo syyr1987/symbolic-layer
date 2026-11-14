@@ -45058,7 +45058,8 @@
    ],
    "premises": [
     "vieta(?a, ?b, ?c, ?sum, ?product, ?diff)"
-   ]
+   ],
+   "concludes": "chord_length(?a, ?b, ?c, ?k, ?len)"
   },
   "ball_volume|球的体积": {
    "zh": "球的体积",
