@@ -374,7 +374,7 @@ export function prove(goal, facts, laws, opts = {}) {
   //   「AB ⊥ BB1」和「BB1 ⊥ AB」是同一件事，但字符串不相等 ——
   //   不补反序的话，推理层明明手里握着这条事实，却因为参数顺序对不上认不出来，
   //   于是绕一大圈用「一垂则全垂」从别的线换回来。
-  const SYM = new Set(['perp_ll', 'para_ll', 'meet']);
+  const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'sq']);
 
   // 事实的规范形式：谓词(参数,参数,...) —— 参数之间不加空格。
   //   为什么需要：factSet 是字符串精确匹配，而定理模板里的空格写法千差万别。
@@ -402,8 +402,13 @@ export function prove(goal, facts, laws, opts = {}) {
     const fp0 = parse(f);
     if (fp0) { if (!factsByPred.has(fp0.pred)) factsByPred.set(fp0.pred, []); factsByPred.get(fp0.pred).push(f); }
     const fp = parse(f);
-    if (fp && SYM.has(fp.pred) && fp.args.length === 2) {
-      factSet.add(norm(`${fp.pred}(${fp.args[1]}, ${fp.args[0]})`));
+    // 反转前两个参数 —— sq 是三参数，距离相等没有方向，sq(A,C,1) ≡ sq(C,A,1)。
+    //   以前写死 length === 2，sq 落不进来：SSS 判定要 sq(?r,?p, ?v3)，
+    //   事实里是 sq(A,C,1)，对不上，报「缺事实」。
+    if (fp && SYM.has(fp.pred) && fp.args.length >= 2) {
+      const a = fp.args.slice();
+      [a[0], a[1]] = [a[1], a[0]];
+      factSet.add(norm(`${fp.pred}(${a.join(',')})`));
     }
     // 两个平面的交线，谁写在前面都一样
     if (fp && fp.pred === 'meet_planes' && fp.args.length === 3) {

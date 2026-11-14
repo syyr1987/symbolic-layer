@@ -26,7 +26,7 @@
 import { parse, instantiate, varsOf, unify } from './prove.js';
 
 /** 对易谓词 —— 假设 X ⊥ Y 的时候，Y ⊥ X 也一起假设。 */
-const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'perp_pp', 'para_pp']);
+const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'perp_pp', 'para_pp', 'sq']);
 
 /**
  * 环状谓词 —— 参数是四边形的四个顶点，绕一圈回到起点。
@@ -59,8 +59,15 @@ function rotations(f) {
 function withSym(f) {
   const out = [f];
   const p = parse(f);
-  if (p && SYM.has(p.pred) && p.args.length === 2 && p.args[0] !== p.args[1]) {
-    out.push(`${p.pred}(${p.args[1]}, ${p.args[0]})`);
+  // 反转的是「前两个参数」，不是「整个参数表」。
+  //   sq 是三参数（两点 + 长度平方），距离相等没有方向 —— sq(A,C,1) 和
+  //   sq(C,A,1) 是同一条。以前这里写死 args.length === 2，sq 落不进来，
+  //   于是 SSS 判定要 sq(?r,?p, ?v3) 时，事实里明明存着 sq(A,C,1)，
+  //   字符串对不上，证明链断在最后一步，报「缺事实」—— 其实不缺，是没认出来。
+  if (p && SYM.has(p.pred) && p.args.length >= 2 && p.args[0] !== p.args[1]) {
+    const a = p.args.slice();
+    [a[0], a[1]] = [a[1], a[0]];
+    out.push(`${p.pred}(${a.join(', ')})`);
   }
   return out;
 }
