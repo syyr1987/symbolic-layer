@@ -48506,6 +48506,28 @@
     "不等式：根的分布（两根都大于 m、一正一负）靠和与积的符号判，不用求根",
     "数列：递推式的特征方程有两根时，通项写成 A·x1ⁿ + B·x2ⁿ，系数由初值解出，中间要用和与积"
    ]
+  },
+  "rule_len_sq|长度的平方": {
+   "zh": "长度的平方",
+   "en": "length squared",
+   "up": [
+    "measure|测量"
+   ],
+   "world": "science:math",
+   "note": "两点间距离的平方，等于距离本身再乘自己。看着像废话，它是「记忆记长度、计算要平方」之间那座桥：事实层只记长度（卷面写 √2 就记 √2），勾股定理要的是平方，在这一步平方出来。不写成公理塞进事实层，是因为平方是算出来的，不是记住的。",
+   "src": "manual",
+   "premises": [
+    "len(?p, ?q, ?v1)"
+   ],
+   "concludes": "sq(?p, ?q, ?v2)",
+   "build": {
+    "?v2": "square(?v1)"
+   },
+   "for_calc": "solid_len_square",
+   "guard": "none",
+   "from": [
+    "measure|测量"
+   ]
   }
  },
  "given_predicates": [

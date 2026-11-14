@@ -19,7 +19,8 @@ import { prove, renderProof, lawsFrom } from './prove.js';
 import { refute } from './refute.js';
 import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, sameDir, perp, toFloat, isF, isPF, strN } from './solid_exact.js';
 import * as PF from './poly_field.js';
-import { reg, addSym } from './sym_registry.js';
+import { reg, addSym, get as getSym } from './sym_registry.js';
+import { parseR, rStr, rMul, rat, parseRat, sqrtRat } from './school_trig.js';
 
 /* ── 派生结论库 ──
  *
@@ -150,6 +151,33 @@ const otherEnds = (ab, ac) => {
  * 于是「平行四边形对边平行」写进义原也不生效，缺口照旧。
  * 抽成一个导出常量，闭包、反向链、反证三条路共用同一份，不会再各挂各的。
  */
+/**
+ * 距离平方 → 长度的字符串写法。
+ *
+ * 事实层记的是长度，不是平方。卷面写「AB = √2」，记忆里就写 len(A, B, sqrt(2))。
+ *   平方是计算层的事：勾股定理 a²+b²=c² 需要平方，算的时候自己平方。
+ *
+ *   曾经反着来 —— 记忆里存 sq(A, B, 2)，理由是「平方一定表示得出、开方不一定」。
+ *   那是拿计算能力去规定记忆格式：算不了的就不许记，等于让记忆层给计算层让路。
+ *   记忆层的职责是忠实记录「我知道什么」，不是「我能算什么」。算不了的时候
+ *   计算层该明确报错，而不是让记忆先改成好算的形状。
+ *
+ * 开不出来就保留 sqrt(...) 原样 —— 那仍然是忠实的写法，
+ *   只是计算层拿它没法继续而已，那是计算层的事。
+ */
+function lenStrOf(d) {
+  if (isPF(d)) {
+    const s = reg(d);                       // "a^2" / "sqrt(3)" / "1+sqrt(3)"
+    const m = /^([A-Za-z][A-Za-z0-9_]*)\^2$/.exec(s);
+    if (m) return m[1];                     // a^2 → a：单项平方开得干净
+    return `sqrt(${s})`;                    // 多项式开方开不成根式，原样保留
+  }
+  const s = isF(d) ? strN(d) : String(d);   // "3/2" 或 "3"
+  const p = parseRat(s);
+  const r = p ? sqrtRat(p) : null;
+  return r ? rStr(r) : `sqrt(${s})`;
+}
+
 export const BUILD_FNS = {
   // 同一点算不出直线 —— 必须抛，不能返回 'AA' 这种退化名字。
   //   前向链枚举前提组合时，会把「点 P 在 α 内」「点 Q 在 α 内」这两条前提
@@ -222,6 +250,21 @@ export const BUILD_FNS = {
     //   走注册表拿回多项式再相加，结果是新的规范字符串。
     //   查不到会抛 —— 不猜 "a^2" 是什么意思。
     return addSym(a, b);
+  },
+
+  // 长度的平方 —— 派生法则 rule_len_sq 用它把 len 变成 sq。
+  //   事实层只记长度，勾股定理要平方，这一步就是那座桥。
+  //   数值走根式域（"sqrt(2)" 平方回 "2"，一分不差），符号走多项式。
+  square: (a) => {
+    const x = Number(a);
+    if (Number.isFinite(x)) return String(x * x);
+    const A = parseR(String(a));
+    if (A) {
+      const S = rMul(A, A);
+      return S ? rStr(S) : `(${a})^2`;
+    }
+    const v = getSym(String(a));
+    return reg(PF.mul(v, v));
   },
 };
 
@@ -520,7 +563,7 @@ function quadParas(pts, C) {
  *
  * @param C          顶点坐标表 { 点名: [x,y,z] }，键顺序决定线名规范化
  * @param opts.edges 棱 —— 只用来生成 sq
- * @param opts.withSq 是否生成 sq（棱长平方）。棱锥默认关掉：
+ * @param opts.withLen 是否生成长度事实。棱锥默认关掉：
  *   三棱锥底面是「任意三角形」，棱长是题目给的条件、不是图形定义给的，
  *   凭空填一组坐标再生成 sq，等于替题目宣布「这个三棱锥棱长是这些」。
  * @param opts.knownFaces 已知面的名字。自动枚举出来的名字按 POINT_ORDER 拼，
@@ -528,7 +571,7 @@ function quadParas(pts, C) {
  *   名字对不上，闭包里就是两条不相干的事实。传进来让它沿用原名。
  */
 function structureFacts(C, opts = {}) {
-  const { edges = [], withSq = false, knownFaces = [] } = opts;
+  const { edges = [], withLen = false, knownFaces = [] } = opts;
   // order 可以省 —— 不给就用 points 的键顺序（JS 对象键按插入顺序，天然稳定）。
   //   它决定线名规范化，不能随手改：A1 排在 B 之后，normLine('A1','B') 才是 'BA1'。
   setOrder(Object.keys(C));
@@ -636,20 +679,18 @@ function structureFacts(C, opts = {}) {
   //   ang_right 决定（ang_right(A,B,C) 的顶点是 B，要的是 sq(B,A,1) 和 sq(B,C,1)），
   //   不受控。也可以靠一条对称法则推，但那要多跑一轮闭包，不如事实层直接给。
   //   两条路都对，这里选便宜的。
-  if (withSq) {
+  if (withLen) {
     for (const [u, v] of edges) {
-      // 边长平方走精确层，不走 (dx)**2 求和 ——
-      //   后者对整数没问题，对带根号的坐标会算出 NaN（字符串减数字）。
-      //   整数坐标算完还是整数，直接当 number 写进事实，和以前逐字一致；
-      //   带根号坐标算完是 field 值，化成字符串（"√3"、"3/2"）。
+      // 棱长走精确层，不走 Math.hypot ——
+      //   后者对整数没问题，对带根号的坐标会算出小数（√3 → 1.732…），
+      //   小数一进事实层，后面所有精确比对全部失效。
       const d = vlenSq(vsub(C[u], C[v]));
-      // 三种数域：整数直接写，带根号化字符串，符号数登记后写规范字符串。
-      //   符号数必须登记 —— 勾股定理的 add(?v1,?v2) 要把 "a^2" 和 "a^2"
-      //   加起来得 "2*a^2"，它得知道 "a^2" 是哪个多项式。字符串反解析太脆，
-      //   生成的时候顺手记下来更省事。
-      const t = isPF(d) ? reg(d) : isF(d) ? strN(d) : d;
-      facts.push(`sq(${u}, ${v}, ${t})`);
-      facts.push(`sq(${v}, ${u}, ${t})`);
+      // 事实层记长度，不记平方。开方在这里做一次，之后记忆里就是 √2 本身。
+      //   为什么不在事实层存平方：平方是勾股定理的内部形态，不是「我知道的东西」。
+      //   我知道的是「这条棱长 √2」，不是「这条棱长的平方是 2」—— 后者要算一次才知道。
+      const t = lenStrOf(d);
+      facts.push(`len(${u}, ${v}, ${t})`);
+      facts.push(`len(${v}, ${u}, ${t})`);
     }
   }
 
@@ -677,7 +718,7 @@ function structureFacts(C, opts = {}) {
 export function solidFacts(kind) {
   const SH = SHAPES[kind];
   if (!SH) throw new Error(`没有 ${kind} 的图形定义，SHAPES 里只有 ${Object.keys(SHAPES).join('、')}`);
-  return structureFacts(SH.points, { edges: SH.edges, withSq: true });
+  return structureFacts(SH.points, { edges: SH.edges, withLen: true });
 }
 
 export const CUBE = solidFacts('cube');
@@ -744,7 +785,7 @@ function symShape(kind) {
  */
 export function symbolicFacts(kind) {
   const { points, edges } = symShape(kind);
-  return structureFacts(points, { edges, withSq: true });
+  return structureFacts(points, { edges, withLen: true });
 }
 
 /** 长方体：六个面都是矩形，底面不是正方形，所以没有「对角线垂直」。 */
@@ -822,7 +863,7 @@ function pyramidEdges(sp) {
 export function pyramidFacts(sp) {
   return structureFacts(pyramidCoords(sp), {
     edges: pyramidEdges(sp),
-    withSq: false,
+    withLen: false,
     // 底面、侧面、对角截面沿用 pyramidFaces 起的名字 ——
     //   「平面 PBC」是题目里的写法，自动枚举会拼成 BCP，闭包里对不上。
     knownFaces: pyramidFaces(sp),
