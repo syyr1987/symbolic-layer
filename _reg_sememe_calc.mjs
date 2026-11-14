@@ -1,5 +1,5 @@
 import fs from 'fs';
-import { calcLaw, verifyDerive } from './sememe_calc.js';
+import { calcLaw, verifyDerive, verifyDeriveSteps } from './sememe_calc.js';
 import { makeLawSet } from './sememe_law.js';
 
 const sem = JSON.parse(fs.readFileSync('./core/sememes.json', 'utf8')).entries;
@@ -58,6 +58,43 @@ for (const [name, bind] of cases) {
   const r = verifyDerive(law, bind);
   r.ok ? ok++ : bad++;
   console.log(`${r.ok ? '✓' : '✗'} ${name}：calc ${r.fast}　derive ${r.slow}`);
+}
+
+/* ── derive 的每一步能不能被机器验证 ── */
+console.log('\n=== derive 逐步验证 ===');
+const steps = verifyDeriveSteps(law);
+for (const st of steps) {
+  if (st.verified === null) {
+    console.log(`· [${st.kind}] ${st.step}`);
+    continue;
+  }
+  st.verified ? ok++ : bad++;
+  console.log(`${st.verified ? '✓' : '✗'} [${st.kind}] ${st.step}`
+    + (st.counterexample ? `\n    反例：${JSON.stringify(st.counterexample)}` : ''));
+}
+const idSteps = steps.filter(s => s.kind === 'identity');
+console.log(`  等式步 ${idSteps.length} 个，全部通过：${idSteps.every(s => s.verified)}`);
+
+/* ── 反向验证：把 derive 写错，验证器必须抓到 ── */
+console.log('\n=== 反向验证：写错了能不能抓到 ===');
+const mutateCases = [
+  ['第3步 t 的系数写成 A+B（少乘自己）', l => { l.derive[2].rhs = '(A*x0 + B*y0 + C) + t*(A + B)'; }],
+  ['第4步 t 的符号写反', l => { l.derive[3].lhs = '(A*x0 + B*y0 + C) + ((A*x0 + B*y0 + C)/(A^2 + B^2))*(A^2 + B^2)'; }],
+  ['第5步 分母去掉 sqrt', l => { l.derive[4].rhs = 'abs(A*x0 + B*y0 + C) / (A^2 + B^2)'; }],
+  ['第5步 漏掉绝对值', l => { l.derive[4].lhs = '(-(A*x0 + B*y0 + C)/(A^2 + B^2)) * sqrt(A^2 + B^2)'; }],
+  ['第3步 少一个 B 的项', l => { l.derive[2].lhs = 'A*(x0 + A*t) + C'; }],
+];
+for (const [name, mutate] of mutateCases) {
+  const l = JSON.parse(JSON.stringify(law));
+  mutate(l);
+  let caught = false, at = '';
+  try {
+    const st = verifyDeriveSteps(l);
+    const b = st.find(x => x.verified === false);
+    if (b) { caught = true; at = b.step; }
+  } catch (e) { caught = true; at = '抛错'; }
+  caught ? ok++ : bad++;
+  console.log(`${caught ? '✓ 抓到' : '✗ 漏掉'}  ${name}${at ? `　（挂在：${at}）` : ''}`);
 }
 
 console.log(`\n合计 ${ok} 通过，${bad} 失败`);
