@@ -22,6 +22,7 @@ import { askConic, setSememes as setConicSememes } from './school_conic.js';
 import { askSolid, setSememes as setSolidSememes } from './school_solid.js';
 import { askPlane, setSememes as setPlaneSememes } from './school_plane.js';
 import { askVector } from './school_vec.js';
+import { askLine, setSememes as setLineSememes } from './school_line.js';
 import { askTrig, setSememes as setTrigSememes, getSememes as getTrigSememes } from './school_trig.js';
 export { setSolveSememes };
 
@@ -33,7 +34,8 @@ export { setSolveSememes };
  *    转发一下，上层只看见 setSchoolSememes 一个名字。
  *
  *  当前接了义原的是三角（school_trig.js）、数列（school_seq.js）、
- *  概率（school_prob.js）、解析几何（school_conic.js）。
+ *  概率（school_prob.js）、圆锥曲线（school_conic.js）、
+ *  直线与圆（school_line.js）。
  *  立体几何（school_solid.js）的义原只接了空间角三条法则，
  *  体积表面积那些公式还是文件里的函数 —— 那些是背下来的公式，不是推导规则。
  *  向量还是规则引擎，没有 setSememes 可转发。
@@ -45,6 +47,7 @@ export function setSchoolSememes(s) {
   setConicSememes(s);
   setSolidSememes(s);
   setPlaneSememes(s);
+  setLineSememes(s);
 }
 export function getSchoolSememes() {
   return getTrigSememes();
@@ -264,6 +267,14 @@ export const SECTORS = [
   { key: 'vector', name: '向量', impl: true,
     words: ['数量积', '向量的模', '共线', '向量'],
     need: '向量加减数乘、数量积、坐标运算' },
+  // 直线与圆放最后 —— 它的词表里有「圆」这个单字，而「椭圆」「圆锥」「圆柱」
+  //   都含「圆」。routeSector 是长词优先，只要别的位置有更长的词命中，这里就赢不了；
+  //   但同长度时比的是遍历顺序，所以它必须排在圆锥曲线和立体几何后面，
+  //   否则「求圆锥的体积」会被「圆」抢走。
+  { key: 'line', name: '直线与圆', impl: true,
+    words: ['直线方程', '圆的方程', '圆的标准方程', '圆的一般方程',
+            '圆心', '半径', '斜率', '点到直线', '直线', '圆'],
+    need: '直线方程、圆的方程、位置关系、点到直线的距离' },
 ];
 
 /** 认板块。返回命中的板块，认不出返回 null。
@@ -690,6 +701,7 @@ export function trySchool(q) {
   if (s.key === 'conic') return { ...head, ...askConic(raw) };
   if (s.key === 'solid') return { ...head, ...askSolid(raw) };
   if (s.key === 'vector') return { ...head, ...askVector(raw) };
+  if (s.key === 'line') return { ...head, ...askLine(raw) };
   if (s.key === 'plane') {
     // 模块返回 null 时必须兜底 —— 同三角那块的理由：展开 null 不报错，
     //   但会得到一条「既没成功也没失败」的记录，比报错还难查。

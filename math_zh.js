@@ -1131,8 +1131,14 @@ export function ask(q) {
   //   这些词一旦出现，题目性质就定了。不把「极值 / 单调 / 最值」放进来，
   //   是因为它们在三角板块里另有专门处理（y=A·sin(ωx+φ) 的图象性质），
   //   抢过来反而会把 π 端点算成 3.14159…
-  const CALC_WORDS = /导数|求导|微分|积分|极限|切线|偏导|梯度|方向导数/;
-  if (!CALC_WORDS.test(raw)) {
+  const CALC_WORDS = /导数|求导|微分|积分|极限|偏导|梯度|方向导数/;
+  // 「切线」不能直接算微积分词：圆和圆锥曲线也有切线，那两条是几何题，
+  //   解法是「半径垂直切线」「Δ=0」，跟求导没有关系。
+  //   区分靠题面里有没有图形 —— 有圆的方程、椭圆、双曲线、抛物线就是几何题。
+  //   不这么分，「求圆 x²+y²=4 在点 (2,0) 处的切线方程」会被微积分抢走，
+  //   而微积分那边只认 y=f(x) 形式的曲线，圆的方程喂进去当场报「看不懂的字符：圆」。
+  const tangentIsCalc = /切线/.test(raw) && !/圆|椭圆|双曲线|抛物线/.test(raw);
+  if (!CALC_WORDS.test(raw) && !tangentIsCalc) {
     const school = trySchool(raw);
     if (school) return school;
   }
