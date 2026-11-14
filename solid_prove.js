@@ -17,7 +17,9 @@
 import { readFileSync, existsSync } from 'fs';
 import { prove, renderProof, lawsFrom } from './prove.js';
 import { refute } from './refute.js';
-import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, eqNum, sameDir, perp, toFloat, isF, strN } from './solid_exact.js';
+import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, eqNum, sameDir, perp, toFloat, isF, isPF, strN } from './solid_exact.js';
+import * as PF from './poly_field.js';
+import { reg, addSym } from './sym_registry.js';
 
 /* ── 派生结论库 ──
  *
@@ -208,8 +210,11 @@ export const BUILD_FNS = {
   //   长方体是 4/1/1 起步，全部整数。开方推迟到查询层，那里不需要精确匹配。
   add: (a, b) => {
     const x = Number(a), y = Number(b);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error(`add 需要两个数（${a} / ${b}）`);
-    return String(x + y);
+    if (Number.isFinite(x) && Number.isFinite(y)) return String(x + y);
+    // 不是数字就是符号表达式（"a^2"、"1/2*a*√3"）。
+    //   走注册表拿回多项式再相加，结果是新的规范字符串。
+    //   查不到会抛 —— 不猜 "a^2" 是什么意思。
+    return addSym(a, b);
   },
 };
 
@@ -603,7 +608,11 @@ function structureFacts(C, opts = {}) {
       //   整数坐标算完还是整数，直接当 number 写进事实，和以前逐字一致；
       //   带根号坐标算完是 field 值，化成字符串（"√3"、"3/2"）。
       const d = vlenSq(vsub(C[u], C[v]));
-      const t = isF(d) ? strN(d) : d;
+      // 三种数域：整数直接写，带根号化字符串，符号数登记后写规范字符串。
+      //   符号数必须登记 —— 勾股定理的 add(?v1,?v2) 要把 "a^2" 和 "a^2"
+      //   加起来得 "2*a^2"，它得知道 "a^2" 是哪个多项式。字符串反解析太脆，
+      //   生成的时候顺手记下来更省事。
+      const t = isPF(d) ? reg(d) : isF(d) ? strN(d) : d;
       facts.push(`sq(${u}, ${v}, ${t})`);
       facts.push(`sq(${v}, ${u}, ${t})`);
     }
@@ -649,6 +658,58 @@ export const CUBE = solidFacts('cube');
  */
 export function factsFromCoords(C, opts = {}) {
   return structureFacts(C, opts);
+}
+
+/**
+ * 符号坐标 —— 边长是符号，不是具体数。
+ *
+ * 和 SHAPES 的关系：同一批顶点、同一批棱，只是坐标从整数换成多项式。
+ *   正方体 1×1×1 → a×a×a；长方体 2×1×1 → a×b×c。
+ *   不合并成一份数据，因为数值版有它的用处（oracle 要用具体坐标算夹角），
+ *   符号版是另一条通道，两边都保留。
+ *
+ * 为什么长方体用 a、b、c 而不是 a、b、h：课本写「长方体 ABCD-A1B1C1D1，
+ *   AB = a，AD = b，AA1 = c」，三个符号。用 h 会和棱锥的高混。
+ */
+const symVars = kind => (kind === 'cube' ? ['a'] : ['a', 'b', 'c']);
+
+function symShape(kind) {
+  const SH = SHAPES[kind];
+  if (!SH) throw new Error(`没有 ${kind} 的符号坐标定义，只支持 ${Object.keys(SHAPES).join('、')}`);
+  const vars = symVars(kind);
+  const V = name => PF.varPF(name, vars);
+  const Z = () => PF.zero(vars);
+
+  // 正方体：三个方向都是 a，只有 a 一个变量 —— 这时候不能去建 b、c，
+  //   varPF 会抛「变量 b 不在 a 里」。长方体才需要 b、c。
+  const ux = V('a');
+  const uy = kind === 'cube' ? ux : V('b');
+  const uz = kind === 'cube' ? ux : V('c');
+
+  const points = {
+    A: [Z(), Z(), Z()],
+    B: [ux, Z(), Z()],
+    C: [ux, uy, Z()],
+    D: [Z(), uy, Z()],
+    A1: [Z(), Z(), uz],
+    B1: [ux, Z(), uz],
+    C1: [ux, uy, uz],
+    D1: [Z(), uy, uz],
+  };
+  // 长方体 2×1×1 的顶点顺序和正方体一致，但坐标里的 b 只出现在 y 向。
+  return { points, edges: SH.edges, vars };
+}
+
+/**
+ * 从符号坐标生成事实 —— 通解那一层。
+ *
+ * 和 solidFacts 的区别只有坐标：sq 的第三参从 1 变成 a^2，
+ *   其余（平面发现、线面关系、四边形判定）走同一套 structureFacts。
+ *   这正是「两个数域跑同一套逻辑」，不是另写一遍。
+ */
+export function symbolicFacts(kind) {
+  const { points, edges } = symShape(kind);
+  return structureFacts(points, { edges, withSq: true });
 }
 
 /** 长方体：六个面都是矩形，底面不是正方形，所以没有「对角线垂直」。 */
