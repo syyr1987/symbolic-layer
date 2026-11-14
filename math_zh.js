@@ -117,6 +117,9 @@ const LAW_DRIVER = [
   ['func_value_substitute',      'eval'],
   ['ineq_quadratic',             'inequality'],
   ['domain_denominator',         'domain'],
+  ['partial_derivative_fix_others','partial'],
+  ['gradient_is_partial_vector', 'gradient'],
+  ['directional_derivative_dot', 'directional'],
 ];
 const DRIVER_OF = new Map(LAW_DRIVER);
 
@@ -323,10 +326,16 @@ function parseRange(s) {
 
 /** 「f(x)=x^3-3x」「y=x²」 */
 function parseDef(s) {
-  const m = s.match(/[a-zA-Z]\s*\(\s*([a-zA-Z])\s*\)\s*[=＝]\s*([^=＝在当求时]+)/);
-  if (m) return { v: m[1], body: m[2], matched: m[0] };
+  // f(x)=… 和 f(x,y)=… 都要认。
+  //   以前正则写死单变量，于是「求 f(x,y)=x²+y² 的梯度」在抽表达式这一步就死在
+  //   「看不懂的字符：=」—— 梯度那套代码本身是好的，卡在入口，而且报的错完全指不到原因。
+  const m = s.match(/[a-zA-Z]\s*\(\s*([a-zA-Z](?:\s*[,，]\s*[a-zA-Z])*)\s*\)\s*[=＝]\s*([^=＝在当求时]+)/);
+  if (m) {
+    const vs = m[1].split(/[,，]/).map(x => x.trim()).filter(Boolean);
+    return { v: vs[0], vars: vs, body: m[2], matched: m[0] };
+  }
   const m2 = s.match(/^\s*y\s*[=＝]\s*([^=＝在当求时]+)/);
-  if (m2) return { v: 'x', body: m2[1], matched: m2[0] };
+  if (m2) return { v: 'x', vars: ['x'], body: m2[1], matched: m2[0] };
   return null;
 }
 
@@ -1456,6 +1465,19 @@ export function ask(q) {
     }
 
     if (task.engine === 'gradient' || task.engine === 'directional') {
+      // 梯度就是偏导数的打包，方向导数就是梯度跟单位方向向量的内积 ——
+      //   三条法则串成一条链，缺哪条都断。
+      //   方向导数那条特别要强调「单位化」：不单位化算出来的是倍率不是导数，
+      //   给方向 (3,4) 直接点乘会得到真值的 5 倍。
+      const needMD = needLaws(task.engine === 'gradient'
+        ? [['gradient_is_partial_vector', '梯度是偏导数组成的向量'],
+           ['partial_derivative_fix_others', '偏导数就是把其余变量当常数求导']]
+        : [['directional_derivative_dot', '方向导数是梯度与单位方向向量的内积'],
+           ['gradient_is_partial_vector', '梯度是偏导数组成的向量'],
+           ['partial_derivative_fix_others', '偏导数就是把其余变量当常数求导']]);
+      if (!needMD.ok) {
+        return { ...base, ok: false, kind: 'not_implemented', reason: needMD.reason + '，算不出' };
+      }
       const vars = [...varsOf(f)].sort();
       if (vars.length === 0) return { ...base, ok: false, reason: '表达式里没有自变量，谈不上梯度' };
       if (!multiPoint) return { ...base, ok: false, reason: '要指定在哪一点，比如「在(1,2)处」' };
@@ -1475,18 +1497,24 @@ export function ask(q) {
 
       if (task.engine === 'gradient') {
         const r = runGradient(f, vars, env);
-        return { ...base, ...r, ok: r.ok, vars, env };
+        return { ...base, ...r, ok: r.ok, vars, env, why: needMD.why };
       }
 
       if (!dirVec) return { ...base, ok: false, reason: '方向导数要指定方向，比如「沿(3,4)方向」' };
       const r = runDirectional(f, vars, env, dirVec.vec);
-      return { ...base, ...r, ok: r.ok, vars, env, dir: dirVec.vec };
+      return { ...base, ...r, ok: r.ok, vars, env, dir: dirVec.vec, why: needMD.why };
     }
 
     if (task.engine === 'partial') {
+      // 偏导数不引入新算法 —— 就是把其余变量当常数，对指定变量用一元求导那一套。
+      //   所以这条法则的 note 里说「y 就是那个 3」：d/dx(x²·3) 和 ∂/∂x(x²y) 是同一件事。
+      const needP = needLaws([['partial_derivative_fix_others', '偏导数就是把其余变量当常数求导']]);
+      if (!needP.ok) {
+        return { ...base, ok: false, kind: 'not_implemented', reason: needP.reason + '，偏导算不出' };
+      }
       const w = partialW || v;
       const df = simp(diff(f, w));
-      return { ...base, ok: true, text: show(df), w, assumed: !partialW };
+      return { ...base, ok: true, text: show(df), w, assumed: !partialW, why: needP.why };
     }
 
     if (task.engine === 'eval') {

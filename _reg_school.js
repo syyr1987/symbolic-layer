@@ -606,6 +606,38 @@ console.log('\n区间上的最值');
           r.ok && /最小值是 -1/.test(r.text),
           r.ok ? r.text : r.reason);
   }
+
+  // ── 多元微分：偏导 → 梯度 → 方向导数，三条法则串成一条链 ──
+
+  {
+    const r = ask('求 f(x,y)=x^2*y 的偏导数');
+    check('偏导数：其余变量当常数',
+          r.ok && r.text === '2*x*y',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 f(x,y)=x^2+y^2 在(1,2)处的梯度');
+    check('梯度：偏导数打包成向量',
+          r.ok && r.text === '(2, 4)',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 f(x,y)=x^2+y^2 在(1,2)处沿(3,4)方向的方向导数');
+    // 方向必须单位化：(3,4) 的模是 5，不除就会得到 22 而不是 4.4。
+    check('方向导数：梯度点乘单位方向向量（(3,4) 要除以 5）',
+          r.ok && Math.abs(Number(r.text) - 4.4) < 1e-9,
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    // f(x,y)= 以前 parseDef 不认，多元题在抽表达式那步就死在「看不懂的字符：=」。
+    const r = ask('求 f(x,y)=x*y 的偏导');
+    check('多元函数定义 f(x,y)= 能抽出来',
+          r.ok && r.text === 'y',
+          r.ok ? r.text : r.reason);
+  }
 }
 
 /* ══════════ 汇总 ══════════ */
