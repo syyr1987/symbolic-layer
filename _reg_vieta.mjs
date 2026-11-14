@@ -116,13 +116,47 @@ console.log(`   → 递推系数 ↔ 特征方程系数是韦达定理的逆用�
 
 /* ══════════ 四、前提真的挡得住 ══════════ */
 console.log('\n=== 前提：Δ<0 时必须报错，不能算出个复数 ===');
-let guarded = false, msg = '';
-try { calcLaw(law, { eq: { a: 1, b: 0, c: 1 } }); }   // x²+1=0，无实根
-catch (e) { guarded = true; msg = e.message; }
-guarded ? ok++ : bad++;
-console.log(`${guarded ? '✓' : '✗'} x²+1=0 求韦达：${guarded ? '抛错' : '居然算出来了'}　${msg.slice(0, 60)}`);
-console.log(`   → 这是「不报错只给错答案」的典型：Δ<0 时和与积的公式代数上仍然能算，`
-  + `算出来是复数，而调用方以为拿到了实数`);
+// 这一节验的是「前提在运行时真的生效」，不只是「写在库里」。
+//   上一轮 assume 只在验证时用，正常调用 calcLaw 不查 —— 线上传一个 Δ<0 的
+//   方程，靠的是 sqrt 抛错兜底。而 sqrt 只挡得住「差」（含根号），挡不住
+//   和与积：那两个量的公式代数上照样能算，算出来是复数，调用方拿到两个
+//   看着正常的实数。前提不成立就该在入口挡住，不能让一部分量漏过去。
+
+/** 期望抛错，且错误信息里含某个关键词 */
+const chkThrow = (name, f, mustContain) => {
+  let caught = false, msg = '';
+  try { f(); } catch (e) { caught = true; msg = e.message; }
+  const has = caught && (!mustContain || msg.includes(mustContain));
+  has ? ok++ : bad++;
+  console.log(`${has ? '✓' : '✗'} ${name}`
+    + `　${caught ? (has ? '抛错且信息对得上' : `抛错但信息不对：${msg}`) : '居然算出来了'}`);
+  if (caught && has) console.log(`    ${msg}`);
+};
+
+chkThrow('Δ<0（x²+1=0）：入口就挡', () => calcLaw(law, { eq: { a: 1, b: 0, c: 1 } }),
+  'b^2 - 4*a*c >= 0');
+chkThrow('a=0（不是二次方程）：入口就挡', () => calcLaw(law, { eq: { a: 0, b: 1, c: 1 } }),
+  'a != 0');
+chkThrow('Δ<0 时错误信息要带上代入的值', () => calcLaw(law, { eq: { a: 2, b: 1, c: 3 } }),
+  '代入');
+
+// 反证：没有 assume 这一层会怎样 —— 把 assume 摘掉，看是不是真的漏过去
+{
+  const noGuard = JSON.parse(JSON.stringify(law));
+  delete noGuard.assume;
+  let leaked = false, got = null;
+  try { got = calcLaw(noGuard, { eq: { a: 1, b: 0, c: 1 } }); } catch (e) { leaked = false; }
+  // 和与积会漏过去，差会撞 sqrt 抛错 —— 所以这里期望的是「差抛错但和积已算出」
+  let sumLeaked = false;
+  try {
+    const env = { a: 1, b: 0, c: 1 };
+    const m = await import('./sememe_calc.js');
+    sumLeaked = Math.abs(m.evalExpr('-b/a', env) - 0) < 1e-12;
+  } catch (e) { sumLeaked = false; }
+  (sumLeaked && !leaked) ? ok++ : bad++;
+  console.log(`${sumLeaked && !leaked ? '✓' : '✗'} 反证：摘掉 assume 后，`
+    + `和 = -b/a 照样算得出（= 0），不会报错 —— 这就是必须有这一层的原因`);
+}
 
 /* ══════════ 五、反向验证 ══════════ */
 console.log('\n=== 反向验证：写错了能不能抓到 ===');

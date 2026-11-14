@@ -183,6 +183,31 @@ export function calcLaw(law, bind) {
   if (!law) throw new Error('calcLaw 收到空法则');
   if (!law.calc) throw new Error(`法则「${law.zh}」没有 calc —— 它只声明了公式，没有可执行的算法`);
   const env = bindSymbols(law.symbols, bind);
+
+  // 前提先过一遍。这一步必须做，不能靠「算到一半 sqrt 抛错」兜底：
+  //   韦达定理在 Δ<0 时，和与积的公式代数上照样能算出来，只是算的是复数。
+  //   靠 sqrt 兜底只挡得住「差」这一个量（它含根号），挡不住和与积 ——
+  //   调用方会拿到两个看着正常的实数，而那两个数在实数范围内没有意义。
+  //   前提不成立就该在入口挡住，而不是让一部分量漏过去。
+  if (law.assume && law.assume.length) {
+    const failed = [];
+    for (const a of law.assume) {
+      let v, why = '';
+      try { v = evalExpr(a, env); } catch (e) { why = e.message; }
+      if (why) { failed.push(`${a}（判断不了：${why}）`); continue; }
+      if (!(v > 0.5)) {
+        // 把这条前提用到的符号的当前值一起报出来 —— 只说「前提不成立」，
+        //   调用方还得自己回去找是哪个数不对。
+        const names = [...identsOf(a)].filter(n => n in env);
+        const vals = names.map(n => `${n} = ${env[n]}`).join('，');
+        failed.push(`${a}${vals ? `（代入 ${vals}）` : ''}`);
+      }
+    }
+    if (failed.length) {
+      throw new Error(`法则「${law.zh}」的前提不成立：${failed.join('；')}`);
+    }
+  }
+
   for (const st of (law.derive || [])) {
     if (st.kind === 'define') env[st.name] = evalExpr(st.expr, env);
   }
@@ -276,16 +301,22 @@ export function verifyDeriveSteps(law, opts = {}) {
     for (let tries = 0; tries < 500; tries++) {
       const env = {};
       for (const n of names) env[n] = (rand() * 2 - 1) * 4;
+      // 先查 assume 再跑 define。顺序反了等于没拦 —— define 里 sqrt 会先抛，
+      //   于是「前提不成立」和「前提没写对」变成同一件事，都是 continue。
+      //   先查 assume，不合前提的值在跑 define 之前就被筛掉，报错才有意义。
+      let ok = true;
+      for (const a of (law.assume || [])) {
+        let v;
+        try { v = evalExpr(a, env); } catch (e) { ok = false; break; }
+        if (!(v > 0.5)) { ok = false; break; }
+      }
+      if (!ok) continue;
       try {
         for (const prev of law.derive) {
           if (prev.kind === 'define' && prev.name) env[prev.name] = evalExpr(prev.expr, env);
         }
-      } catch (e) { continue; }   // 比如 sqrt 里是负数 —— 这组值不合前提，换一组
-      let ok = true;
-      for (const a of (law.assume || [])) {
-        if (!(evalExpr(a, env) > 0.5)) { ok = false; break; }
-      }
-      if (ok) return env;
+      } catch (e) { continue; }
+      return env;
     }
     return null;
   };

@@ -45,6 +45,18 @@ console.log(`   → 两边相等（${d1} = ${d2}），P 在角平分线上：${M
 chk('竖直线 x=3：点 (0,0) 到它的距离',
   calcLaw(law, { point: { x: 0, y: 0 }, line: { A: 1, B: 0, C: -3 } }), 3);
 
+/* ── 前提：A 和 B 不能同时为 0，否则不是直线 ── */
+// 这条前提原来硬编码在验证器里，现在写在法则自己的 assume 上，
+// 而且 calcLaw 在运行时也真的检查 —— 不是只写在库里给人看。
+console.log('\n=== 前提在运行时生效 ===');
+{
+  let caught = false, msg = '';
+  try { calcLaw(law, { point: { x: 0, y: 0 }, line: { A: 0, B: 0, C: 1 } }); }
+  catch (e) { caught = true; msg = e.message; }
+  caught ? ok++ : bad++;
+  console.log(`${caught ? '✓' : '✗'} A=B=0 不是直线，应当拒绝　${msg}`);
+}
+
 /* ── 两条路对账：derive 推的和 calc 直接算的是不是同一个数 ── */
 console.log('\n=== derive 与 calc 对账 ===');
 const cases = [
