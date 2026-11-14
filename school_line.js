@@ -24,6 +24,7 @@
 
 import { fmtNum } from './solve.js';
 import { makeLawSet } from './sememe_law.js';
+import { calcLaw } from './sememe_calc.js';
 
 /* ══════════ 零、义原法则 ══════════ */
 
@@ -256,9 +257,24 @@ function parseCircleEq(s) {
   return { a, b, r2, D, E, F };
 }
 
-/** 圆心到直线的距离。直线必须是一般式 —— 这是公式的前提，不是风格选择。 */
+/** 点到直线的距离。直线必须是一般式 —— 这是公式的前提，不是风格选择。
+ *
+ *  2026-11-14：改成调义原法则，不再自己写公式。
+ *  原来这行 Math.abs(...)/Math.sqrt(...) 是本文件自己的一份实现，
+ *  school_conic.js 里另有一份、school_plane.js 里还有一份 —— 三份一样的式子，
+ *  改一处漏两处。这就是「一到计算就搞出计算层」的最小样本：公式不长，
+ *  但它是知识，知识写在了三个地方，就不再有唯一真相。
+ *
+ *  现在算式只在义原条目里存一份（calc），三个板块都来调。
+ *  查不到就抛错，不兜底 —— 兜底会让「义原没接上」和「接上了但算错」
+ *  变成同一件事，那种错最难查。
+ */
 function distPointLine(p, L) {
-  return Math.abs(L.A * p.x + L.B * p.y + L.C) / Math.sqrt(L.A * L.A + L.B * L.B);
+  const law = LAW.lawOf('line_point_distance');
+  if (!law) {
+    throw new Error('义原库里没有「点到直线的距离」这条法则，或它的 for_calc 不是 line_point_distance');
+  }
+  return calcLaw(law, { point: p, line: L });
 }
 
 /**
