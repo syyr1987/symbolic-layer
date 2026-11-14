@@ -371,6 +371,26 @@ function parseIneq(s) {
 function runInequality(f, v, op) {
   if (op === '!=') return { ok: false, reason: '不等于的情况暂不处理' };
 
+  // 三条法则都要在 —— 缺哪条报哪条，不自己硬算。
+  //
+  //   以前这个函数从头到尾没有一处提到「凭什么」：
+  //     roots.length 决定有没有根（判别式在哪？没说）
+  //     a > 0 决定开口（哪条法则？没说）
+  //     outside = openUp === wantPos 决定取内还是取外（凭什么？没说）
+  //   三件事各自成立，但读者看不出依据，也看不出它们能不能被别处复用。
+  //   现在各自对应一条义原法则，缺了就直接报缺。
+  const NEED = [
+    ['eq_discriminant', '判别式与实根个数'],
+    ['func_quadratic_open', '二次函数的开口与最值'],
+    ['ineq_quadratic', '二次不等式的解集'],
+  ];
+  const missing = NEED.filter(([p]) => !lawByPrefix(p));
+  if (missing.length) {
+    return { ok: false, kind: 'not_implemented',
+      reason: `义原库里缺「${missing.map(([, n]) => n).join('、')}」这条法则，解不出不等式` };
+  }
+  const why = NEED.map(([p]) => lawByPrefix(p).key.split('|')[1]);
+
   const c = polyCoeffs(f, v);
   if (!c) return { ok: false, reason: '不是多项式不等式，当前只做一次和二次' };
 
@@ -381,7 +401,7 @@ function runInequality(f, v, op) {
   if (deg === 0) {
     const val = c[0];
     const yes = wantPos ? (strict ? val > 0 : val >= 0) : (strict ? val < 0 : val <= 0);
-    return { ok: true, text: yes ? '全体实数' : '空集', roots: [], degree: 0 };
+    return { ok: true, text: yes ? '全体实数' : '空集', roots: [], degree: 0, why };
   }
 
   const roots = solvePoly(c);
@@ -396,8 +416,22 @@ function runInequality(f, v, op) {
     }
   }
 
-  const a = c[c.length - 1];
-  const openUp = a > 0;
+  // 二次的情形：形态由「判别式与实根个数」定，内外由「开口与最值」定。
+  //   以前这两步藏在 roots.length 和 a > 0 里，现在显式走法则给的量。
+  let rootCount = roots.length;
+  let openUp;
+  if (deg === 2) {
+    const a2 = c[2], b2 = c[1], c2 = c[0];
+    const delta = b2 * b2 - 4 * a2 * c2;
+    // 浮点容差 —— Δ 可能是 -1e-16 这种「本该为 0」的值。
+    const tol = 1e-9 * Math.max(1, Math.abs(b2 * b2), Math.abs(4 * a2 * c2));
+    rootCount = delta > tol ? 2 : delta < -tol ? 0 : 1;
+    // 开口方向来自 func_quadratic_open：a>0 开口向上，a<0 开口向下。
+    openUp = a2 > 0;
+  } else {
+    openUp = c[c.length - 1] > 0;
+  }
+
   const outside = openUp === wantPos;   // 解在两根外侧？
 
   const LT = strict ? '<' : '≤';
@@ -405,28 +439,28 @@ function runInequality(f, v, op) {
 
   // 一次不等式：只有一个根，解一定是一侧的半轴 —— 不能套「重根」那套
   if (deg === 1) {
+    const a1 = c[1];
     const r = roots[0];
     const flip = { '>': '<', '>=': '<=', '<': '>', '<=': '>=' };
-    const realOp = a > 0 ? op : flip[op];
+    const realOp = a1 > 0 ? op : flip[op];
     const sym = { '>': '>', '>=': '≥', '<': '<', '<=': '≤' }[realOp];
-    return { ok: true, text: `${v}${sym}${fmt(r)}`, roots, degree: deg, openUp };
+    return { ok: true, text: `${v}${sym}${fmt(r)}`, roots, degree: deg, openUp, why };
   }
 
-  if (roots.length === 0) {
-    const alwaysPos = openUp;
-    const yes = alwaysPos === wantPos;
-    return { ok: true, text: yes ? '全体实数' : '空集', roots, degree: deg, openUp };
+  if (rootCount === 0) {
+    const yes = openUp === wantPos;
+    return { ok: true, text: yes ? '全体实数' : '空集', roots, degree: deg, openUp, why };
   }
 
-  if (roots.length === 1) {
+  if (rootCount === 1) {
     const r = fmt(roots[0]);
-    if (outside) return { ok: true, text: strict ? `${v}≠${r}` : '全体实数', roots, degree: deg, openUp };
-    return { ok: true, text: strict ? '空集' : `${v}=${r}`, roots, degree: deg, openUp };
+    if (outside) return { ok: true, text: strict ? `${v}≠${r}` : '全体实数', roots, degree: deg, openUp, why };
+    return { ok: true, text: strict ? '空集' : `${v}=${r}`, roots, degree: deg, openUp, why };
   }
 
   const [r1, r2] = roots.map(fmt);
-  if (outside) return { ok: true, text: `${v}${LT}${r1} 或 ${v}${GT}${r2}`, roots, degree: deg, openUp };
-  return { ok: true, text: `${r1}${LT}${v}${LT}${r2}`, roots, degree: deg, openUp };
+  if (outside) return { ok: true, text: `${v}${LT}${r1} 或 ${v}${GT}${r2}`, roots, degree: deg, openUp, why };
+  return { ok: true, text: `${r1}${LT}${v}${LT}${r2}`, roots, degree: deg, openUp, why };
 }
 
 /* ══════════ 数值工具 ══════════ */

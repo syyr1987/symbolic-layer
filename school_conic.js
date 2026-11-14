@@ -22,7 +22,12 @@ import { makeLawSet } from './sememe_law.js';
 /* ══════════ 零、义原法则 ══════════ */
 
 // 和三角、数列、概率共用同一套查询器，差别只有前缀：这里是 conic_。
-const LAW = makeLawSet(['conic_']);
+// 收 eq_ —— 圆锥曲线联立之后就是一个一元二次方程，判别式、求根、韦达定理
+//   用的都是代数那边的法则，不是解析几何自己另有一套。
+//   以前只收 conic_，于是「Δ>0 相交」和「Δ>0 两个不等实根」被当成两件事，
+//   各写一遍 b*b-4*a*c；改一处另一处不会跟着动。
+//   多前缀能力 makeLawSet 一直有（Array.isArray 那个分支），只是没人用上。
+const LAW = makeLawSet(['conic_', 'eq_']);
 export const setSememes = LAW.setSememes;
 export const getSememes = LAW.getSememes;
 export const lawOf = LAW.lawOf;
@@ -245,9 +250,15 @@ function lineConic(text) {
 
   const pos = dTol > 0 ? '相交于两点' : dTol === 0 ? '相切' : '相离';
   const whyPos = lawWhy('conic_position');
+  // 位置关系不是另一套判定 —— 它就是「判别式与实根个数」在几何上的说法。
+  //   Δ>0 两个不等实根 ⇔ 两个交点，Δ=0 两个等根 ⇔ 相切，Δ<0 无实根 ⇔ 相离。
+  //   以前这里自己算 delta、自己判 pos，跟解不等式那边各算各的；
+  //   现在报依据时把两条都报出来，读者能看见它们其实是同一件事。
+  const whyDisc = lawWhy('eq_discriminant');
   // qb 是负数时必须套括号：印成「-2²」会被读成 -(2²) = -4，而实际是 (-2)² = 4
   const deltaTxt = `Δ = ${qb < 0 ? `(${qb})` : qb}² - 4×(${qa})×(${qc}) = ${Math.round(delta * 1e6) / 1e6}`;
-  const base = `${subTxt}，得 ${eqTxt}。${deltaTxt}${dTol > 0 ? ' > 0' : dTol === 0 ? ' = 0' : ' < 0'}，所以${pos}`;
+  const base = `${subTxt}，得 ${eqTxt}。${deltaTxt}${dTol > 0 ? ' > 0' : dTol === 0 ? ' = 0' : ' < 0'}，所以${pos}`
+    + (whyDisc ? `（依据：${whyDisc}${whyPos ? '；' + whyPos : ''}）` : (whyPos ? `（依据：${whyPos}）` : ''));
 
   // 只有相交才问弦长 —— 相切时弦长是 0，相离时没有弦
   if (/弦长|弦\b|求\s*\|?\s*AB/.test(text) && dTol > 0) {
@@ -257,7 +268,7 @@ function lineConic(text) {
       ok: true, kind: '直线与圆锥曲线', position: pos, delta: dTol, chord,
       text: `${base}。弦长 |AB| = sqrt(1 + k²)·sqrt(Δ)/|a| = sqrt(1 + ${k * k})·sqrt(${Math.round(dTol * 1e6) / 1e6})/${Math.abs(qa)}`
         + ` = ${exactStr(chord)}`
-        + (whyC ? `（依据：${whyC}；${whyPos}）` : ''),
+        + (whyC ? `（依据：${whyC}）` : ''),
     };
   }
   if (/弦长|求\s*\|?\s*AB/.test(text) && dTol <= 0) {
@@ -267,7 +278,8 @@ function lineConic(text) {
   }
 
   return { ok: true, kind: '直线与圆锥曲线', position: pos, delta: dTol,
-    text: base + (whyPos ? `（依据：${whyPos}）` : '') };
+    // base 里已经带了依据，这里不再拼一次。
+    text: base };
 }
 
 /* ══════════ 三、入口 ══════════ */

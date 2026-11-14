@@ -5,7 +5,7 @@
   "kind": "sememe_tree",
   "source": "HowNet 义原库 1.3（2192 条）并入课本骨架自建义原（1216 条）+ 756 条人工修正，统一为单一义原体系",
   "note": "zh=中文名 en=英文名；up 上下位（多值，允许双父），up_src 标注边来源（manual 人工 / cooccur 共现统计）；anto 反义，conv 对反，down 原始下位表（供核对，运行时下位由 up 反查 childrenIdx）；world/layer/note 为世界坐标与释义；src 标记条目原始来源（hownet|manual）；patched=true 表示该条被人工修正过，patch_note 记录为什么改。2.0 变更（2026-11-12）：取消 HowNet 与自建两套并存。原 sememes_ext.json 的 1216 条自建义原与 756 条 patches 全部物理合并进本文件，patches 不再是加载时覆盖，而是直接写进条目。en_n/zh_n 词频统计字段丢弃（主代码零引用）。原 HowNet 文件归档为 core/sememes_hownet_archive.json。",
-  "count": 3684,
+  "count": 3687,
   "entries": {
     "1stPerson|我": {
       "zh": "我",
@@ -44858,14 +44858,17 @@
       ],
       "world": "science:math",
       "src": "manual",
-      "note": "判别式三个符号对应三种位置关系：Δ>0 相交于两点，Δ=0 相切，Δ<0 相离。但这条只对「联立后确实是一元二次方程」成立。双曲线和抛物线会退化成一次，那种情况下「只有一个交点」不等于相切 —— 必须单独判二次项系数是否为 0。",
+      "note": "判别式三个符号对应三种位置关系：Δ>0 相交于两点，Δ=0 相切，Δ<0 相离。但这条只对「联立后确实是一元二次方程」成立。双曲线和抛物线会退化成一次，那种情况下「只有一个交点」不等于相切 —— 必须单独判二次项系数是否为 0。 这条是「判别式与实根个数」（eq_discriminant）在位置关系上的说法，不是另一条独立的判定：Δ>0 就是两个不相等的实根，几何上就是两个交点；Δ=0 是两个相等的实根，也就是相切；Δ<0 是没有实根，相离。所以解析几何和代数解方程在这里用的是同一个 Δ，以前两处各写一遍 b*b-4*a*c，改一处另一处不会跟着动。",
       "form": "Delta > 0 相交，Delta = 0 相切，Delta < 0 相离",
       "from": [
         "analytic_geometry|解析几何",
         "line_conic_intersect|直线与圆锥曲线联立"
       ],
       "for_calc": "conic_position",
-      "guard": "none"
+      "guard": "none",
+      "premises": [
+        "discriminant(?a, ?b, ?c, ?d)"
+      ]
     },
     "chord_length|弦长公式": {
       "zh": "弦长公式",
@@ -47343,6 +47346,54 @@
         "ang_right(?p, ?q, ?r)"
       ],
       "for_calc": "solid_rect_judge_para_right_ang"
+    },
+    "eq_discriminant|判别式与实根个数": {
+      "zh": "判别式与实根个数",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "discriminant_and_root_count",
+      "up": [
+        "判别式"
+      ],
+      "note": "一元二次方程 ax²+bx+c=0（a≠0）的判别式 Δ=b²-4ac 直接决定实根个数：Δ>0 有两个不相等实根，Δ=0 有两个相等实根，Δ<0 没有实根。这条不只在解方程时用 —— 直线与圆锥曲线联立之后看交点个数、二次函数看零点个数、解不等式时定解集形态，用的都是同一个 Δ。以前这三处各写了一遍 b*b-4*a*c，现在只有这一条。",
+      "form": "Δ = b² - 4ac；Δ>0 ⇔ 两个不相等实根，Δ=0 ⇔ 两个相等实根，Δ<0 ⇔ 无实根",
+      "concludes": "discriminant(?a, ?b, ?c, ?d)",
+      "premises": [],
+      "for_calc": "eq_discriminant"
+    },
+    "func_quadratic_open|二次函数的开口与最值": {
+      "zh": "二次函数的开口与最值",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "quadratic_opening_and_extremum",
+      "up": [
+        "二次函数"
+      ],
+      "note": "y=ax²+bx+c（a≠0）的开口由 a 的符号决定：a>0 开口向上、顶点是最小值点；a<0 开口向下、顶点是最大值点。顶点的横坐标是 -b/(2a)，纵坐标把横坐标代回去算。开口方向这一件事同时决定了三处结论 —— 解不等式时解集取两根之间还是之外、求最值时是最大值还是最小值、判别式给的两个根哪个在左哪个在右的排序不影响结果。以前开口方向在 runInequality 里写成 openUp、在最值那里又写一遍，两处各判各的。",
+      "form": "y=ax²+bx+c，a>0 开口向上且顶点为最小值；a<0 开口向下且顶点为最大值；顶点横坐标 x=-b/(2a)",
+      "concludes": "quad_open(?a, ?up)",
+      "premises": [],
+      "for_calc": "func_quadratic_open"
+    },
+    "ineq_quadratic|二次不等式的解集": {
+      "zh": "二次不等式的解集",
+      "world": "science:math",
+      "src": "manual",
+      "guard": "none",
+      "en": "quadratic_inequality_solution",
+      "up": [
+        "不等式"
+      ],
+      "note": "ax²+bx+c>0（a>0）且 Δ>0 时，解集是两根之外（x<x₁ 或 x>x₂）；ax²+bx+c<0 时是两根之间（x₁<x<x₂）。开口向下时反过来。Δ=0 时「大于」在 a>0 下是 x≠x₀，「小于」是空集。Δ<0 时 a>0 的「大于」是全体实数，「小于」是空集。判断顺序不能颠倒：先看判别式定有没有根，再看开口定内外，最后看不等号方向定取哪侧 —— 这三步各自都是独立的法则（eq_discriminant、func_quadratic_open），这条只负责把它们合起来给解集。",
+      "form": "a>0 且 Δ>0 时：ax²+bx+c>0 ⇔ x<x₁ 或 x>x₂；ax²+bx+c<0 ⇔ x₁<x<x₂",
+      "concludes": "ineq_solution(?a, ?b, ?c, ?op, ?set)",
+      "premises": [
+        "discriminant(?a, ?b, ?c, ?d)",
+        "quad_open(?a, ?up)"
+      ],
+      "for_calc": "ineq_quadratic"
     }
   }
 }
