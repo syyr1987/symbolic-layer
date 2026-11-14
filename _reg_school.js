@@ -542,6 +542,70 @@ console.log('\n区间上的最值');
   check('极值仍然只报驻点（不被最值引擎抢走）',
         r.ok && /x=-1（极大，y=2）/.test(r.text) && !/最大值/.test(r.text),
         r.ok ? r.text : r.reason);
+
+  // ── 义原路由：分支由义原上挂的法则决定，不再由表里写死的 engine 决定 ──
+  //   这几条验的是「法则和任务对上了」—— 每条答案旁边都得说得出凭什么。
+
+  {
+    const r = ask('求 y=ln(x)+x 的单调区间');
+    // ln(x) 的定义域是 x>0，增区间里出现负数段就是错答案。
+    //   以前扫描范围写死 [-30,30]，报出「(-∞, -1)、(0, +∞)」——
+    //   形式上很像正常答案，但 (-∞,-1) 那一段 ln(x) 根本没定义。
+    check('单调区间不越出定义域（ln(x)+x 的增区间不含负数段）',
+          r.ok && /增区间：\(0, \+∞\)/.test(r.text) && !/-∞/.test(r.text),
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 y=x^3 的极值');
+    // x³ 在 0 处 f'=f''=0，二阶导判定失效。正确答案是「导数不变号，没有极值」，
+    //   不是「需进一步判断」—— 后者等于把问题原样退回给提问的人。
+    check('二阶导失效时退回变号判定（x³ 没有极值）',
+          r.ok && /没有极值/.test(r.text) && !/需进一步判断/.test(r.text),
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 y=x^4 的极值');
+    // 同样是 f'=f''=0，x⁴ 却是极小 —— 说明这里必须真去比符号，不能按「二阶导为零就无解」一刀切。
+    check('二阶导失效时退回变号判定（x⁴ 是极小）',
+          r.ok && /极小/.test(r.text),
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('f(x)=x^2+1，求 f(3)');
+    // 考卷上最常见的写法，题面里一个任务词都没有。以前直接回「没听懂」。
+    check('f(x)= 定义 + f(3) 调用认成求函数值',
+          r.ok && String(r.text).trim() === '10' && [].concat(r.why || []).includes('代入求函数值'),
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 y=x^2 在 x=0 处的切线方程');
+    // 系数为 0 或 1 要化简，不能印「y = 0x + 0」—— 答案对，但没人这么写。
+    check('切线方程系数为 0 时化简（y = 0）',
+          r.ok && r.text === 'y = 0',
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 y=x^2 在 x=2 处的切线方程');
+    check('切线方程带依据链（导数的几何意义 + 代入求值）',
+          r.ok && r.text === 'y = 4x - 4'
+            && [].concat(r.why || []).includes('切线方程与导数的几何意义')
+            && [].concat(r.why || []).includes('代入求函数值'),
+          r.ok ? r.text : r.reason);
+  }
+
+  {
+    const r = ask('求 y=x^2-4x+3 的最小值');
+    // 最值和极值是两个义原：极值只看驻点，最值要带端点。
+    //   以前最值那条任务挂的是 extremum|极值，义原上根本没说清这两件事的差别。
+    check('最值走独立义原（maximum_minimum）',
+          r.ok && /最小值是 -1/.test(r.text),
+          r.ok ? r.text : r.reason);
+  }
 }
 
 /* ══════════ 汇总 ══════════ */

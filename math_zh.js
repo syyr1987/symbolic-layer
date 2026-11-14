@@ -74,7 +74,8 @@ const TASKS = [
   { sem: 'extremum|极值', engine: 'extremum', words: ['极值点', '极值', '驻点'] },
   // 最值和极值是两件事：极值只看驻点，最值还要跟端点比。
   //   混成一个 engine 会让「在 [0,1] 上的最大值」漏掉端点，答案直接错。
-  { sem: 'extremum|极值', engine: 'range', words: ['最大值', '最小值', '最值', '值域'] },
+  //   所以它们本来就是两个义原（extremum 和 maximum_minimum），不是一个义原两个 engine。
+  { sem: 'maximum_minimum|最值', engine: 'range', words: ['最大值', '最小值', '最值', '值域'] },
   { sem: 'function_value|函数值', engine: 'eval', words: ['函数值'] },
   // 加词就是加一行 —— 不用碰任何逻辑。「微商」「导函数」「变化率」都是求导的老说法，
   //   义原里 differentiation|求导 本来就该认得它们。
@@ -85,11 +86,66 @@ const TASKS = [
   { sem: 'limit|极限', engine: 'limit', words: ['极限', 'lim'] },
   { sem: 'inequality|不等式', engine: 'inequality', words: ['解集', '不等式'] },
   // 定义域不是「算一个值」，是「找出所有让式子有意义的 x」——
-  //   它是集合题，不是函数值题，所以要单独一个 engine。
+  //   它是集合题，不是函数值题，所以要单独一个义原。
   { sem: 'domain|定义域', engine: 'domain', words: ['定义域'] },
   // 单调区间：判据是导数的符号，不是函数值本身。
-  { sem: 'monotonic|单调性', engine: 'monotonic', words: ['单调区间', '单调性', '单调递增', '单调递减', '增区间', '减区间'] },
+  { sem: 'monotonicity|单调性', engine: 'monotonic', words: ['单调区间', '单调性', '单调递增', '单调递减', '增区间', '减区间'] },
 ];
+
+/**
+ * 法则 → 执行分支。
+ *
+ *   这张表只回答一件事：「这条法则由哪段代码执行」。
+ *   词归词表（TASKS），义原归义原库（sememes.json），执行归这里 ——
+ *   三张表各管一件事，谁都不用知道别人的内部实现。
+ *
+ *   以前没有这张表，TASKS 里直接写 { sem: '单调性', engine: 'monotonic' }：
+ *   sem 只用来做一次「这个词真的是那个义原吗」的校验，校验完就扔，
+ *   真正算的是 engine 指向的 JS 函数。于是「义原」变成了一个标签，
+ *   而「计算」在另一层 —— 加一种题型要改表，加一条定理要改代码，
+ *   两边永远对不上。现在反过来了：义原上挂哪条法则，就走哪段代码。
+ *
+ *   数组顺序有意义：一个义原上挂多条法则时，排在前面的当主法则。
+ *   这不是随意的 —— 「不等式」同时挂着 ineq_quadratic 和 ineq_amgm，
+ *   前者是通用解集、后者是 x+a/x 那一类特例，通用路径必须优先。
+ */
+const LAW_DRIVER = [
+  ['deriv_sign_monotonic',       'monotonic'],
+  ['deriv_tangent_line',         'tangent'],
+  ['deriv_extremum_second',      'extremum'],
+  ['func_range_endpoint_compare','range'],
+  ['func_value_substitute',      'eval'],
+  ['ineq_quadratic',             'inequality'],
+  ['domain_denominator',         'domain'],
+];
+const DRIVER_OF = new Map(LAW_DRIVER);
+
+/**
+ * 词 → 义原 → 这个义原上挂的法则 → 执行分支。
+ *
+ *   匹配方式是「法则的 up 里有没有这个义原」—— 法则自己声明它属于哪个义原，
+ *   调用方不用维护任何对应关系。加一条法则，只要 up 写对，路由自动就通了。
+ *   找不到就返回 null，让 TASKS 里的 engine 兜底（求导 / 积分 / 极限 / 多元
+ *   这几块的法则还没补，阶段 4 补完就能把兜底整个删掉）。
+ */
+function routeBySememe(semKey) {
+  if (!semKey) return null;
+  const zh = semKey.split('|')[1];
+  const all = (sl && sl.sememes) || {};
+  const hit = [];
+  for (const [forCalc, engine] of LAW_DRIVER) {
+    for (const k of Object.keys(all)) {
+      const v = all[k];
+      if (!v || v.for_calc !== forCalc) continue;
+      const ups = v.up || [];
+      if (!ups.some(u => u === semKey || u.split('|')[1] === zh)) continue;
+      hit.push({ key: k, ...v, engine });
+      break;
+    }
+  }
+  if (!hit.length) return null;
+  return { engine: hit[0].engine, law: hit[0], laws: hit };
+}
 
 /**
  * 义原层确认这个词真的是那个义原，不是碰巧同字。
@@ -1019,11 +1075,20 @@ export function ask(q) {
     hitWord = null;
   }
   if (!task) {
+    // 「f(x)=x^2+1，求 f(3)」—— 考卷上最常见的写法，题面里一个任务词都没有。
+    //   判据：既有 f(x)= 的定义，又有 f(数字) 的调用，那就是求函数值。
+    //   必须放在方程兜底前面：题面含 =，否则会被当成「解方程」抢走，
+    //   而这里要解的恰恰不是 x，是算 f(3) 等于几。
+    //   只认 f 不认任意字母 —— 放宽到 [a-z] 会把 g(2)、v(3) 这种向量记号也吸进来。
+    if (/f\s*\(\s*[a-zA-Z]\s*\)\s*[=＝]/.test(raw) && /f\s*\(\s*-?[\d.]+\s*\)/.test(raw)) {
+      task = TASKS.find(t => t.sem === 'function_value|函数值');
+      hitWord = null;
+    }
     // 兜底：任务词一个都没命中，但题面本身就是一条含未知数的等式 —— 那就是方程。
     //   放在这里而不是板块词里，是因为「方程」「的解」这类词太宽：
     //   「切线方程」「不等式的解集」「x平方在x=3的函数值」都含这几个字，
     //   塞进词表会当场抢走 13 条回归。先让任务词认领，认领不了才按形状判。
-    if (!/[<>≤≥]/.test(raw) && /[=＝]/.test(raw)) {
+    if (!task && !/[<>≤≥]/.test(raw) && /[=＝]/.test(raw)) {
       const r = solveEquation(raw);
       if (r.ok) return r;
     }
@@ -1044,11 +1109,20 @@ export function ask(q) {
         }
       } catch { /* 不是纯算式，按原来的「没听懂」处理 */ }
     }
-    return { ok: false, why: '没听懂要做什么运算（求导 / 积分 / 极限 / 切线 / 极值 / 函数值 / 不等式）', input: raw };
+    // 必须带 !task —— 前面几条兜底可能已经把 task 认领了（f(x)= 那条就是），
+    //   无条件 return 会把刚认出来的任务又扔回「没听懂」。
+    if (!task) return { ok: false, why: '没听懂要做什么运算（求导 / 积分 / 极限 / 切线 / 极值 / 函数值 / 不等式）', input: raw };
   }
 
   /* 2. 义原确认 */
   const confirmed = hitWord ? confirmSememe(hitWord, task.sem) : false;
+
+  /* 2.5 义原路由 —— 分支由义原上挂的法则决定，不是由表里写死的 engine 决定 */
+  //   命中的词先落成义原（task.sem），再看这个义原上挂着哪条法则，
+  //   法则指向哪段代码就走哪段。表里的 engine 降级成兜底：
+  //   求导 / 积分 / 极限 / 多元这几块的法则还没补，先用它顶着。
+  const routed = routeBySememe(task.sem);
+  if (routed) task = { ...task, engine: routed.engine, law: routed.law, laws: routed.laws };
 
   /* 3. 剥掉任务词 */
   let body = hitWord ? raw.split(hitWord).join('') : raw;
