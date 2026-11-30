@@ -28,6 +28,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+// 加载完要把义原表注入推理引擎 —— 见文件末尾 setSememes 调用处的说明。
+import { setSememes } from './sememe_infer.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -335,7 +337,7 @@ export function tokenize(text, vocab) {
     buf += s[i]; i += 1;
   }
   flush();
-  return fixCrossAmbiguity(out);
+  return fixCrossAmbiguity(out, vocab);
 }
 
 /**
@@ -351,7 +353,7 @@ export function tokenize(text, vocab) {
  *   check3 这类校验拿的是 sl.tokenize 的结果，fixTokens 只在解析路径里跑。
  *   规则留在 fixTokens，分词层就还是错的，gold 和系统会按两种切法对齐。
  */
-function fixCrossAmbiguity(toks) {
+function fixCrossAmbiguity(toks, vocab) {
   if (!ZH_POS || !ZH_DICT) return toks;
   const out = [];
   for (let i = 0; i < toks.length; i++) {
@@ -364,6 +366,29 @@ function fixCrossAmbiguity(toks) {
           && bs.length && bs.every(p => p === 'adv' || p === 'conj')
           && hs.includes('noun')) {
         out.push(head, b[1]); i++; continue;
+      }
+    }
+    // 单字 + 双字：合首字成词、剩下一字也是词，且那个单字自己不成名词，重切。
+    //   「两条直线平行」被切成 直 / 线上 —— 逆向匹配从右往左吃，先命中 线上，
+    //   左边只剩个「直」。可 直线 和 上 都是词，直线 还带义原（straight_line）。
+    //   判据里那个「不成名词」是关键：成名词的单字多半是真词根（「地」在「殖民地」），
+    //   拆开就散了；不成名词的（直、斜、底）基本是黏在后面的修饰字，拆了才对。
+    if (a && b && a.length === 1 && b.length === 2) {
+      const head = a + b[0];
+      const tail = b[1];
+      const as = ZH_POS.get(a) || [];
+      // vocab 里的词是术语（lexicon_fix 手工登录的），术语优先整体成词：
+      //   底边 是词，可「底」单独也是名词，光看 POS 分不开 ——
+      //   「底边上的中线」于是切成 底 / 边上 / 的 / 中线。术语进了词表就该先认它。
+      const isTerm = !!(vocab && vocab.has(head));
+      // 反过来也得护住：后面那个双字本身就是登录过的术语时，不许拆。
+      //   「木头有光泽」切出 木头 / 有 / 光泽 是对的，可这条规则会拿「有」+「光」
+      //   拼出「有光」（base_zh 里正好有这个词），把「光泽」拆成「有光」+「泽」——
+      //   一个手工登录的术语，被一个碰巧存在的二字词切成了两半。
+      //   判据和上面 isTerm 同源：术语是人工认定的整体，词表说了算，不由词频说了算。
+      const bIsTerm = !!(vocab && vocab.has(b));
+      if (!bIsTerm && ZH_DICT.has(head) && ZH_DICT.has(tail) && (isTerm || !as.includes('noun'))) {
+        out.push(head, tail); i++; continue;
       }
     }
     out.push(a);
@@ -418,6 +443,9 @@ const BLOCK_PATHS = {
   correspondence: ['core/correspondence'],
   absences: ['core/absences'],
   math_lineage: ['core/math_lineage'],
+  // 跨领域接点：物理 ↔ 数学。单开一块，不并进 math_lineage ——
+  //   那边全是数学分科/问题/事件，物理一个节点都没有。
+  cross_index: ['core/cross_index'],
   // 演算记忆跟 math_lineage 同在事件层，但分开两个块 ——
   //   那边是人类数学史，这边是我算过的。混在一起会让「我算过」变成「数学史上成立」。
   calc_memory: ['core/calc_memory'],
@@ -452,6 +480,7 @@ const DEPS = {
   correspondence: ['core'],
   absences: ['core'],
   math_lineage: ['core'],
+  cross_index: ['core'],
   calc_memory: [],
   core: [],
 };
@@ -474,7 +503,7 @@ function resolveBlocks(want) {
 
 export function createSemanticLayer(opts = {}) {
   const dir = opts.dir || HERE;
-  const want = opts.blocks || ['core', 'chars', 'xinhua', 'roles', 'senses', 'taxonomy', 'periodic', 'history', 'geo_natural', 'geo_places', 'instances', 'shape_defs', 'lexicon_fix', 'physical_props', 'social_structure', 'interpretation', 'causation', 'correspondence', 'absences', 'math_lineage', 'calc_memory', 'world_dialects', 'grammar_zh', 'grammar_en', 'base_en', 'base_zh', 'morphology', 'closed_class', 'datetime', 'business'];
+  const want = opts.blocks || ['core', 'chars', 'xinhua', 'roles', 'senses', 'taxonomy', 'periodic', 'history', 'geo_natural', 'geo_places', 'instances', 'shape_defs', 'lexicon_fix', 'physical_props', 'social_structure', 'interpretation', 'causation', 'correspondence', 'absences', 'math_lineage', 'cross_index', 'calc_memory', 'world_dialects', 'grammar_zh', 'grammar_en', 'base_en', 'base_zh', 'morphology', 'closed_class', 'datetime', 'business'];
   const blocks = resolveBlocks(want);
 
   const data = {};
@@ -580,6 +609,9 @@ export function createSemanticLayer(opts = {}) {
   //   不是逻辑因果，混进 causation 会让反事实推理问出「没有第五公设之争，
   //   非欧几何还存在吗」这种不能这么问的问题。见 core/math_lineage.json 的 note。
   const mathLineage = data['core/math_lineage'] || {};
+  // 跨领域接点：物理侧的什么，靠数学侧的什么算出来。见 core/cross_index.json 的 note ——
+  //   这张表不写「A 属于 B」，只写「各自在干什么 + 为什么能接上」。
+  const crossIndex = data['core/cross_index'] || {};
   // 演算记忆：跟 mathLineage 同一个层（都记「发生过的事」），但两块数据互不相通。
   //   谁想读数学史就读 mathLineage，谁想读我算过什么就读 calcMemory —— 没有一条路能同时拿到。
   const calcMemory = data['core/calc_memory'] || null;
@@ -656,6 +688,17 @@ export function createSemanticLayer(opts = {}) {
     if (!z) continue;
     if (!shapeZhIndex.has(z)) shapeZhIndex.set(z, k);
     if (z.length >= 2 && /[\u4e00-\u9fa5]/.test(z)) { ZH_DICT.add(z); vocabSet.add(z); }
+  }
+  // 手工义原的中文名也要进分词词典。
+  //   base_zh 那 13.5 万词条是 HowNet 时代就有的词，后来手工补的义原它不认识：
+  //   「两条直线平行」被切成 两/条/直/线上/平行 —— 直线明明有义原（straight_line|直线），
+  //   但那个义原的 src 是 manual，不在 base_zh 里，分词阶段就看不见它。
+  //   判据用 src：hownet 来的 base_zh 已覆盖，不重复加（加了反而让最长匹配先吃短词，
+  //   见上面 ext 那段注释）；其余来源都是后来补的术语，必须补。
+  for (const v of Object.values(sememes)) {
+    if (!v || v.src === 'hownet') continue;
+    const z = v.zh;
+    if (z && z.length >= 2 && /[\u4e00-\u9fa5]/.test(z)) { ZH_DICT.add(z); vocabSet.add(z); }
   }
   for (const [k, p] of Object.entries(sememePatches)) {
     if (sememes[k]) sememes[k] = { ...sememes[k], ...p, patched: true };
@@ -1645,9 +1688,24 @@ export function createSemanticLayer(opts = {}) {
     return { word: w, type: '复合词', core: body[body.length - 1], affix, unsure: true };
   }
 
-  /** 世界层：按世界规则域取义原 */
+  /** 世界层：按世界规则域取义原。
+   *
+   *  前缀匹配，不是精确匹配 —— 查 `science:physics` 要能查到 `science:physics:classical`。
+   *  世界是分层的：物理下面分经典世界、相对论世界、量子世界。
+   *  问「物理有哪些」的时候，不该因为物理下面分了子世界就一条都查不到。
+   *  和 for_calc 的前缀匹配同一个道理：分类是树，查询从上往下扫。
+   *
+   *  但前缀必须落在冒号边界上：查 `science:physic` 不能匹配 `science:physics:classical`。
+   *  按字符串 startsWith 裸匹配会认错学科，这种错不会报错，只会静默多返回几条。
+   */
   function sememesInWorld(domain) {
-    return Object.keys(sememes).filter(k => sememes[k].world === domain);
+    const d = String(domain || '');
+    if (!d) return [];
+    return Object.keys(sememes).filter(k => {
+      const w = sememes[k].world;
+      if (!w) return false;
+      return w === d || w.startsWith(d + ':');
+    });
   }
 
   /** 语言层：取某条语法规则，如 grammar('zh','morphology.word_formation.suffix') */
@@ -1668,6 +1726,13 @@ export function createSemanticLayer(opts = {}) {
     return hit.length ? hit : rules.filter(r => r.clf === '个');
   }
 
+  // 把义原表注入推理引擎。
+  //   sememe_infer 的 calcById / lawOfCalc 全靠模块级 SEM；不注入它一直是 null，
+  //   lawOfCalc 永远返回 null，义原里写的 calc 从来没被执行过（2026-11-19 查 sq_len 时发现）。
+  //   加载器是唯一握着完整义原表的地方，注入点放这里 —— 调用方 createSemanticLayer()
+  //   之后就能直接 calcById，不用再记一步。
+  setSememes(sememes);
+
   return {
     sememes,
     physicalProps,
@@ -1676,11 +1741,14 @@ export function createSemanticLayer(opts = {}) {
     causation,
     correspondence,
     mathLineage,
+    crossIndex,
     calcMemory,
     absences,
     lookup,
     instances: instanceIndex,
-    tokenize,
+    // 对外暴露的 tokenize 必须带 vocabSet —— 不带就等于绕开词表做纯字典分词，
+    //   手工登录的术语（底边、直角边、互余）全部被切碎，跟 sememesOfText 切出两种结果。
+    tokenize: (t) => tokenize(t, vocabSet),
     qwordOf,
     askKind,
     QWORDS,

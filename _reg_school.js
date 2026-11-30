@@ -145,12 +145,15 @@ for (const [q, key] of NOT_YET) {
     ['a1=2，an+1=2an+1，求an', t => t.includes('a(n+1) + 1 = 2(a(n) + 1)') && t.includes('3·2^(n-1) - 1')],
     ['a1=3，a(n+1)=3a(n)-2，求通项', t => t.includes('2·3^(n-1) + 1')],
     // 累加：a(n+1)-a(n) = n 不是常数，等差那条走不通
-    ['a1=1，an+1=an+n，求an', t => t.includes('n(n-1)/2') && t.includes('累加法')],
+    // 排版说明：幂和模板代入 m=n-1 后印成「(n-1)*n/2」而不是「n(n-1)/2」——
+    //   同一个式子的两种写法，断言认数学结构，不认某一种印法。
+    ['a1=1，an+1=an+n，求an', t => t.includes('(n-1)*n/2') && t.includes('累加法')],
     // 差是 c·n（c≠1）：这是从真题里抓出来的答错，不是缺功能 ——
     //   原来的判据靠「正则里有没有 +n」，而抓系数时只看到「+2」，后面那个 n 它不管，
     //   于是 a(n+1)=a(n)+2n 被当成 d=2 的等差数列，答 1+(n-1)·2，正确是 n²-n+1。
-    ['a1=1，an+1=an+2n，求an', t => t.includes('n(n-1)') && t.includes('不是等差数列') && !t.includes('公差 d = 2')],
-    ['a1=1，an+1=an-3n，求an', t => t.includes('1 - 3·n(n-1)/2') && !t.includes('+ -')],
+    ['a1=1，an+1=an+2n，求an', t => t.includes('2·(n-1)*n/2') && t.includes('不是等差数列') && !t.includes('公差 d = 2')],
+    // 系数为负时首项拼接不能出「+ -3·…」：加号后面紧跟负号，下游会当成两个符号。
+    ['a1=1，an+1=an-3n，求an', t => t.includes('- 3·(n-1)*n/2') && !t.includes('+ -')],
     // 由 Sn 求 an：n≥2 用 Sn-S(n-1)，n=1 用 S1 单独算，再查是否合并
     ['已知Sn=n^2+n，求an', t => t.includes('a(n) = 2n') && t.includes('两者一致')],
     // a1 和公式在 n=1 处对不上时必须分段写，不能强行合并
@@ -228,6 +231,26 @@ for (const [q, key] of NOT_YET) {
     ['双曲线x^2/9-y^2/16=1的渐近线方程', t => t.includes('4/3')],
     ['双曲线x^2/9-y^2/16=1的离心率', t => t.includes('5/3')],
     ['抛物线y^2=8x的焦点坐标和准线方程', t => t.includes('(4, 0)') && t.includes('x = -4')],
+    // 中点弦：判据不能只认「为中点」——
+    //   最常见的写法是「弦AB的中点为(1,1)」，中间隔一个「的」。
+    //   2026-11-18 用 collect-all 探针扫出来的：这条原来一路落到「椭圆性质」去答离心率，
+    //   而且报 ok:true，所以从来没人发现。修的是路由的 when，不是 handler。
+    ['已知椭圆x^2/4+y^2/3=1的弦AB的中点为(1,1)，求直线AB的方程',
+     t => t.includes('点差法') && t.includes('k =') && !t.includes('离心率')],
+    ['已知双曲线x^2/4-y^2=1，弦AB中点为(2,1)，求直线AB的方程',
+     t => t.includes('点差法') && t.includes('双曲线')],
+    // 多问分解（2026-11-18）。一道题两问，原来只答第一问，第二问静默丢掉还报 ok:true。
+    //   这四条守的是：两问都得答，且第二问不能被题干里的板块词污染。
+    ['棱长为2的正方体，求其体积；求半径为1的球的表面积',
+     // 第二问裸跑是 solid/球 → S = 4π；拼上「正方体」题干会答成 S = 24（正方体的表面积）
+     t => t.includes('V = 8') && t.includes('S = 4π')],
+    ['已知等差数列{an}中a1=1，d=2，求a10，并求S10',
+     t => t.includes('a10 = 19') && t.includes('S10 = 100')],
+    ['在△ABC中，a=3，b=4，C=60°，求c；求三角形面积',
+     // 第二问裸跑没条件，必须拼题干才答得出
+     t => t.includes('sqrt(13)') && t.includes('3sqrt(3)')],
+    // 单问不能被切碎：「，求」不是分隔符，「的离心率，求焦点坐标」是一句话
+    ['已知sinα=3/5，求cos2α', t => t.includes('7/25')],
     // 立体几何：π 要留着，不能折成小数
     ['半径为3的球的体积和表面积', t => t.includes('36π')],
     ['半径为1的球的体积', t => t.includes('(4/3)π')],
@@ -312,10 +335,22 @@ for (const [q, key] of NOT_YET) {
     // 半角：sin(α/2) 恒非负（α/2 落在 (0,π)），cos(α/2) 只看 α 在上半还是下半。
     ['已知cosα=3/5，α为锐角，求sin(α/2)', t => t.includes('sqrt(5)/5') && t.includes('恒非负')],
     ['已知cosα=3/5，α为第三象限角，求cos(α/2)', t => t.includes('-2sqrt(5)/5') && t.includes('取负')],
+    // 半角三支的印法现在从义原 forms.pos/neg 取，不再手抄 sqrt((1∓cos)/2)。
+    //   第一条守的是「sin 支只印一遍公式」—— 改之前 lawText 的返回值拿去 replace，
+    //   而 replace 目标在 form 里不存在，于是公式印了两遍，前一遍还带 ±（sin 恒非负，那个 ± 是错的）。
+    ['已知cosα=3/5，且α在第一象限，求sin(α/2)', t => t.includes('sqrt(5)/5') && !t.includes('±')],
+    ['已知cosα=3/5，且α在第一象限，求tan(α/2)', t => t.includes('1/2')],
 
     // 降幂：先把 cos2α 算出来，再代进 (1∓cos2α)/2
     ['已知cosα=1/2，求sin²α', t => t.includes('3/4') && t.includes('cos2α = 2cos²α - 1')],
     ['已知sinα=3/5，求sin²α', t => t.includes('9/25')],
+
+    // 同角关系三条绝对值现在全从义原读（平方关系两支 + 由正切求正余弦 + 商数关系）。
+    //   这几条断言守的不是答案（手写时也对），是「三条路径都还在」：
+    //   只给 sin、只给 cos、只给 tan 各走一条义原，任何一条断链都该在这里露头。
+    ['已知sinα=3/5，求cosα和tanα', t => t.includes('±4/5') && t.includes('±3/4')],
+    ['已知cosα=3/5，求sinα', t => t.includes('±4/5')],
+    ['已知tanα=3/4，求sinα', t => t.includes('±3/5') && t.includes('4/5')],
 
     // 积化和差：cc 和 ss 都是「差角在前」，写反了 75°/15° 这组还能凑巧对，换成别的角就错
     ['化简sin75°cos15°', t => t.includes('sin(90°)') && t.includes('sqrt(3)/2')],
@@ -335,14 +370,126 @@ for (const [q, key] of NOT_YET) {
     const r = ask(q);
     check(q.slice(0, 30).padEnd(30), r && r.ok && ok(r.text || ''), r ? (r.text || r.reason) : 'null');
   }
+  //   具体项数（求 S5）和通式（求前 n 项和）是两个问题，答案也不一样：
+  //   前者要数字，后者要式子。原来只认后者，「求S5」答了通项就 ok:true 出去了。
+  {
+    const r = ask('已知数列{an}满足a1=1，an+1=2an，求S5');
+    check('问 S5 要给出具体值不是通式'.padEnd(32),
+          r && r.ok === true && /S5 = 31/.test(r.text || ''),
+          r ? (r.text || r.reason) : 'null');
+  }
+  {
+    const r = ask('已知数列{an}满足a1=1，an+1=an+2，求S10');
+    check('等差问 S10 要给出具体值'.padEnd(32),
+          r && r.ok === true && /S10 = 100/.test(r.text || ''),
+          r ? (r.text || r.reason) : 'null');
+  }
+
+  // ── 问句核对（2026-11-18）──
+  // handler 的「问哪个答哪个」都写在算完之后，算不出来的问句在它们眼里等于「没问」，
+  //   于是走默认分支把能算的全塞出来，还报 ok:true。
+  //   「求外接圆半径」答了面积、c、cosB、B、cosC，唯独没有外接圆半径。
+  //   这比答错难发现：答错至少数不对，答非所问连错都看不出来。
+  //
+  //   下面这几条守的**不是答对**（这几问确实还没做），是「不装作答了」。
+  //
+  //   「前 n 项和」原来也在这张表里 —— 递推数列只给通项，题面问 Sn 就报缺。
+  //   11-18 补了 recurSumTail / linearSumStr 之后真答得出了，所以它从
+  //   「不装作答了」升级成「要真答出」：ok 为真，且答案里得有 Sn =。
+  {
+    const r = ask('已知数列{an}满足a1=1，an+1=2an，求{an}的前n项和Sn');
+    check('递推数列问前 n 项和要真答出'.padEnd(32),
+          r && r.ok === true && /Sn = /.test(r.text || ''),
+          r ? (r.text || r.reason) : 'null');
+  }
+  //   一阶线性（a(n+1)=2a(n)+1）那条单独守一遍：它的 Sn 是「等比 + 常数」
+  //   两段拼的，比纯等比多一处会写错的地方。
+  {
+    const r = ask('已知数列{an}满足a1=1，an+1=2an+1，求通项公式和前n项和');
+    check('一阶线性问前 n 项和要真答出'.padEnd(32),
+          r && r.ok === true && /Sn = 2\(2\^n - 1\) - n/.test(r.text || ''),
+          r ? (r.text || r.reason) : 'null');
+  }
+
+  const NOT_ANSWERED = [
+    ['已知椭圆x^2/4+y^2/3=1的离心率，求焦点坐标', '焦点坐标'],
+    ['已知椭圆x^2/4+y^2/3=1，求其内接正方形的面积', '内接正方形'],
+  ];
+  for (const [q, what] of NOT_ANSWERED) {
+    const r = ask(q);
+    check(`问了「${what}」时不装作答了`.padEnd(32),
+          r && r.ok === false && /算不出/.test(r.reason || ''),
+          r ? (r.text || r.reason) : 'null');
+  }
+
+  // 外接圆半径原来是「答非所问」的样板题：面积、c、cosB、B、cosC 全给了，
+  //   唯独没有外接圆半径，还报 ok:true。补完两处断链（printOne 不认 circumradius
+  //   这个 goal；缺「由余弦值求角」的法则，正弦定理要 4 参数 ang 拿不到）之后能答了。
+  //   守住三件事：答的是它、式子印符号不印具体数、只印一条（三条边各能算一次）。
+  {
+    const r = ask('在△ABC中，a=3，b=4，C=60°，求外接圆半径');
+    const t = (r && r.text) || '';
+    check('求外接圆半径：答对且只一条',
+          r && r.ok === true && /外接圆半径 R/.test(t) && /sqrt\(39\)\/3/.test(t)
+            && (t.match(/外接圆半径 R/g) || []).length === 1,
+          t || (r && r.reason) || 'null');
+    check('求外接圆半径：式子印符号不印数字',
+          /R = a \/ \(2\*sinA\)/.test(t),
+          t || 'null');
+  }
+
+  // 内切圆半径：r = S/p。这条原来是「缺知识」—— inradius 在义原库里出现 0 次，
+  //   和外接圆半径的「缺管道」是两回事。建了 trig_inradius 之后能算了。
+  //   3-4-5 直角三角形 r = (3+4-5)/2 = 1，正好是个能手算核对的数。
+  {
+    const r = ask('在△ABC中，a=3，b=4，c=5，求内切圆半径');
+    const t = (r && r.text) || '';
+    check('求内切圆半径：3-4-5 得 r = 1',
+          r && r.ok === true && /内切圆半径 r/.test(t) && /=\s*1\b/.test(t),
+          t || (r && r.reason) || 'null');
+    const r2 = ask('在△ABC中，a=3，b=4，C=60°，求内切圆半径');
+    check('求内切圆半径：两边夹角也答得出',
+          r2 && r2.ok === true && /内切圆半径 r/.test(r2.text || ''),
+          (r2 && (r2.text || r2.reason)) || 'null');
+    check('内切圆半径：式子印符号不印数字',
+          /r = 2S \/ \(a\+b\+c\)/.test(t), t || 'null');
+  }
+
+  // 两问都要答：第 1 问 c，第 2 问外接圆半径。
+  {
+    const r = ask('在△ABC中，a=3，b=4，C=60°，求c；求外接圆半径');
+    const t = (r && r.text) || '';
+    check('求c和外接圆半径：两问都答',
+          r && r.ok === true && /sqrt\(13\)/.test(t) && /sqrt\(39\)\/3/.test(t),
+          t || (r && r.reason) || 'null');
+  }
+  // 反向守一条：同样的词出现在**条件**里而不是问句里，不能误伤。
+  //   「外接圆半径为 R，求 c」问的是 c，答 c 是对的。
+  //   核对只看「求 …」后面的宾语，就是为这一条。
+  {
+    const r = ask('在△ABC中，a=3，b=4，C=60°，外接圆半径为R，求c');
+    check('外接圆半径是给定条件不是问句，照常答 c',
+          r && r.ok === true && /sqrt\(13\)/.test(r.text || ''),
+          r ? (r.text || r.reason) : 'null');
+  }
 
   // 差是 n²：Σn² 还没做，必须报缺。不能因为 p=1、q=0 就落到「常数列」——
   //   那是把「差里有东西」当成「差是 0」，答出 a(n)=1，比报缺彻底。
   {
+    // 这条原来断言「报缺」——那时累加只认一次式。sum 形态（幂和公式）落地后
+    //   Σk² 有了闭式，二次差能算，所以断言从「报缺」改成「算对」。
+    //   断言该跟着能力走，不能把「当时不会」钉成永久契约。
     const q = 'a1=1，an+1=an+n^2，求an';
     const r = ask(q);
-    check('差是 n² 时报累加平方没做，不误答常数列',
-          r && r.ok === false && /n\^2/.test(r.reason || '') && !/常数列/.test(r.reason || ''),
+    check('差是 n² 时用幂和闭式算对，不误答常数列',
+          r && r.ok === true && (r.text||'').includes('(2n-1)/6') && !/常数列/.test(r.text||''),
+          r ? (r.text || r.reason) : 'null');
+  }
+  {
+    // 幂和闭式只覆盖 0~3 次，四次以上要 Bernoulli 数，超纲。这条守住「不瞎算」。
+    const r = ask('a1=1，an+1=an+n^5，求an');
+    check('差是 n^5 时报幂和公式没有这次闭式',
+          r && r.ok === false && /幂和公式/.test(r.reason || ''),
           r ? (r.reason || r.text) : 'null');
   }
 
@@ -400,14 +547,34 @@ for (const [q, key] of NOT_YET) {
           r ? (r.reason || r.text) : 'null');
   }
 
-  // 分组求和：通项是 n 的多项式时是真没做，必须报「没做」而不是「要说明是等差还是等比」。
-  //   后者是给「没给通项」的题说的 —— 这里通项给得清清楚楚，错报会让人以为是题目表述问题。
+  // 分组求和：通项是 n 的多项式时，拆成各次幂查幂和闭式再加。
+  //   这条断言原来钉的是「报缺」——那时 sum_power 还没落地。
+  //   现在能算，断言跟着能力走：认结果，也认「不误报要说明是等差还是等比」。
   {
     const q = 'an=n(n+1)，求前n项和';
     const r = ask(q);
-    check('多项式通项报分组求和没做，不误报「要说明是等差还是等比」',
-          r && r.ok === false && /分组求和还没做/.test(r.reason || ''),
-          r ? (r.reason || r.text) : 'null');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('多项式通项走分组求和，不误报「要说明是等差还是等比」',
+          r && r.ok === true && /分组求和/.test(txt) && /n\(n\+1\)\(2n\+1\)\/6/.test(txt),
+          txt);
+  }
+  // 倒序相加：通项一次式时，要给出「两式相加得 2Sn = n(a1+an)」这个过程，
+  //   而不只是把 Sn 公式抄一遍 —— 题面点名方法，要的就是这个过程。
+  {
+    const r = ask('用倒序相加法求an=n的前n项和');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('倒序相加给出推导过程，且结果 n²/2 + n/2',
+          r && r.ok === true && /2Sn/.test(txt) && /n²\/2 \+ n\/2/.test(txt),
+          txt);
+  }
+  // 倒序相加的前提是「首尾两项之和恒定」，等价于通项是一次式。
+  //   二次以上首尾和随位置变，倒过来加消不掉 —— 必须报缺而不是硬套。
+  {
+    const r = ask('an=n^2，用倒序相加法求前n项和');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('通项二次时倒序相加报缺，指出首尾和不恒定',
+          r && r.ok === false && /首尾/.test(txt),
+          txt);
   }
 
   // 递推缺首项：只给递推关系，通项是一族不是一个，必须拒绝而不是猜。
@@ -891,6 +1058,128 @@ console.log('\n区间上的最值');
           conic.ok && /e = 4\/5/.test(conic.text || '') && solid.ok,
           (conic.ok ? conic.text : conic.reason) + ' | ' + (solid.ok ? solid.text : solid.reason));
   }
+
+  // 「单调递减区间」是「单调递减」+「区间」两个词拼出来的，词表里原来只有
+  //   「单调递减」和「单调区间」两条，剥掉前者后尾巴剩「区间」，
+  //   「区」一路进 toExpr 报「看不懂的字符」—— 路由是对的，式子读不了。
+  //   这类组合写法是卷面主流（「单调递增区间」比「单调性」更常见），必须能剥干净。
+  {
+    const r = ask('y=x^2-4x+1的单调递减区间');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('「单调递减区间」剥词剥干净，不报看不懂的字符',
+          r && r.ok === true && /减区间：\(-∞, 2\)/.test(txt) && !/看不懂/.test(txt), txt);
+  }
+  {
+    const r = ask('求f(x)=x^3-3x的单调递增区间');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('「单调递增区间」同样剥干净，三次函数算对',
+          r && r.ok === true && /增区间：\(-∞, -1\)、\(1, \+∞\)/.test(txt) && !/看不懂/.test(txt), txt);
+  }
+
+  // 对称轴 / 对称中心从义原读，不再在 school_trig 里手写一遍。
+  //   验收点不是「答案对不对」（手写时也对），是「改义原答案跟着变」——
+  //   这一条在 _t_axis4 里单独验过：把义原的 ?b 从 π/2 改成 π/3，k=0 的位置跟着挪。
+  //   这里守的是「印出来的位置」和「依据挂上了」两件事。
+  {
+    const r = ask('y=2sin(2x+π/3)的对称轴');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('正弦型对称轴从义原读：x = pi/12 + k*pi/2',
+          r && r.ok === true && /x = pi\/12 \+ k\*pi\/2/.test(txt) && /正弦型函数对称轴/.test(txt), txt);
+  }
+  {
+    // cos 的对称轴是 ωx+φ = kπ（不是 sin 的 π/2+kπ）。两者共用一条义原，
+    //   差别只在 ?b —— 这条断言守的是「cos 没被按 sin 的式子算」。
+    const r = ask('y=cos(2x)的对称轴');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('cos 的对称轴按 k*pi 算，不套 sin 的 pi/2',
+          r && r.ok === true && /x = k\*pi\/2/.test(txt) && !/pi\/4/.test(txt), txt);
+  }
+  {
+    // 最值是第八条 solve 形态义原。free 为空、solution 是 abs(?A) —— 只写 JSON 就通，
+    //   执行器一行没改。这是「同一形态装新问题」的边际成本样本。
+    const r = ask('y=2sin(2x+π/3)的最大值');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('正弦型最大值从义原读，得 |A| = 2',
+          r && r.ok === true && /最大值 2/.test(txt) && /正弦型函数最大值/.test(txt), txt);
+  }
+  {
+    // A 带负号时最大值仍是 |A|：y=-3sin x 最大 3，不是 -3。
+    //   这是「振幅是 |A|」和「最大值是 |A|」必须分开记的原因。
+    const r = ask('y=-3sin(x)的最大值');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('A 为负时最大值仍是 |A|，不是 A',
+          r && r.ok === true && /最大值 3/.test(txt) && !/最大值 -3/.test(txt), txt);
+  }
+  {
+    // 「在 [0,pi/2] 上的最大值」是闭区间最值，要比端点，不是 |A|。
+    //   这类题不能被三角图象那条路抢走 —— 抢走就会答成「最大值 1」，恰好对但理由错，
+    //   换个函数就错（sin x 在 [pi/6,pi/2] 上最大还是 1，在 [pi/6,pi/3] 上就不是了）。
+    const r = ask('sin x 在 [0,pi/2] 上的最大值');
+    const txt = r ? (r.text || r.reason || '') : '';
+    check('闭区间最值不被三角图象抢走，按端点比较算',
+          r && r.ok === true && /f\(pi\/2\)/.test(txt) && !/振幅/.test(txt), txt);
+  }
+}
+
+/* ══════════ 圆的面积与周长（11-18） ══════════
+ *
+ * 这一组是补完 plane_circle_area / plane_circle_circumference /
+ * plane_circle_diam_radius 之后加的。之前全库既没有「圆的面积」这条义原，
+ * 也没有任何代码路径算它 —— 所以这几条题以前一条都答不出，而且没人发现：
+ * _t_multi 里那条 ['求半径为2的圆的面积', 0] 守的是「不被切碎」，不是「答得出」。
+ */
+console.log('\n圆的面积与周长');
+{
+  for (const [q, want] of [
+    ['求半径为2的圆的面积', '4π'],
+    ['求半径为3的圆的周长', '6π'],
+    ['圆的直径是6，求圆的面积', '9π'],
+    ['圆的半径为3，求面积', '9π'],
+    ['已知圆的方程为x^2+y^2=4，求圆的面积', '4π'],
+    ['圆x^2+y^2-4x=0的面积', '4π'],
+    // r = √5，r² = 5 —— 印 5π 而不是 15.708，验的是 piCoefStr 那一步
+    ['已知圆的方程为x^2+y^2=5，求圆的面积', '5π'],
+  ]) {
+    const r = trySchool(q);
+    check(`${q} → ${want}`,
+          r && r.ok && String(r.text).includes(want), r ? (r.text || r.reason) : 'null');
+  }
+
+  // 依据不能串：问周长时印的是圆的周长，不能印成圆的面积。
+  //   执行层不印「依据」（它的依据就是自己的名字），所以判据是
+  //   「没印依据」或「印了就是圆的周长」—— 不能要求必须印，
+  //   那是板块的印法习惯，不是正确性要求。
+  {
+    const r = trySchool('求半径为3的圆的周长');
+    const t = String((r && r.text) || '');
+    const okWhy = !/依据：/.test(t) || /依据：[^）]*圆的周长/.test(t);
+    check('只问周长时依据印圆的周长，不印圆的面积',
+          r && r.ok && okWhy && !/依据：[^）]*圆的面积/.test(t), t || (r && r.reason));
+  }
+
+  // 不该抢：球、圆锥各有自己的义原，「圆」字出现在它们身上很正常
+  {
+    const r = trySchool('求半径为2的球的表面积');
+    check('球的表面积不被圆的面积抢',
+          r && r.ok && String(r.text).includes('16π'), r && (r.text || r.reason));
+  }
+
+  // 跨板块：前半截数列、后半截平面几何。板块各报各的缺，执行层能串起来。
+  //   这条守的是「入口不再按板块切」这件事 —— 一旦有人把兜底拆了，它会红。
+  {
+    const r = trySchool('已知a10=19，求以a10为半径的圆的面积');
+    check('跨板块：数列的量当半径用',
+          r && r.ok && String(r.text).includes('361π'), r && (r.text || r.reason));
+  }
+
+  // 一句问两个，两个都得答 —— 拆成两条路由的话，先命中的只答一半就返回了
+  {
+    const r = trySchool('求半径为2的圆的面积和周长');
+    const txt = r && r.text ? r.text : '';
+    check('面积和周长同时问，两个都答',
+          r && r.ok && txt.includes('4π') && txt.includes('周长'), txt || (r && r.reason));
+  }
+
 }
 
 /* ══════════ 汇总 ══════════ */

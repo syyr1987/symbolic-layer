@@ -1,0 +1,40 @@
+
+// ── 板块 7 TRAPS 全量校验 ─────────────────────────────
+const checkTraps = (list, name, n, yes, no) => {
+  eq(list.length, n, `${name} ${n} 条`);
+  let y = 0, k = 0;
+  const qs = new Set();
+  for (let i = 0; i < list.length; i++) {
+    const t = list[i];
+    eq(keysOf(t), TPK, `${name}[${i}] 字段集`);
+    nonEmpty(t['q'], `${name}[${i}] 题干非空`);
+    ok(t['a'] === '对' || t['a'] === '错', `${name}[${i}] 答案为对/错（${t['a']}）`);
+    nonEmpty(t['why'], `${name}[${i}] 解析非空`);
+    ok(t['why'].length >= 6, `${name}[${i}] 解析不少于 6 字`);
+    eq(t['ok'], t['a'] === '对', `${name}[${i}] ok 与答案一致`);
+    ok(/[。？]$/.test(t['q']), `${name}[${i}] 题干带句末标点`);
+    ok(!qs.has(t['q']), `${name}[${i}] 题干唯一`);
+    qs.add(t['q']);
+    if (t['ok']) y++; else k++;
+  }
+  eq(y, yes, `${name} 对 ${yes} 条`);
+  eq(k, no, `${name} 错 ${no} 条`);
+};
+checkTraps(M.TRAPS_PROP, 'TRAPS_PROP', 12, 3, 9);
+checkTraps(M.TRAPS_INTER, 'TRAPS_INTER', 12, 7, 5);
+checkTraps(M.TRAPS_COMP, 'TRAPS_COMP', 12, 5, 7);
+checkTraps(M.TRAPS, 'TRAPS', 36, 15, 21);
+eq(M.TRAPS.length, M.TRAPS_PROP.length + M.TRAPS_INTER.length + M.TRAPS_COMP.length, 'TRAPS 为三组合并');
+eq(M.TRAPS[0], M.TRAPS_PROP[0], 'TRAPS 首条来自 PROP');
+eq(M.TRAPS[12], M.TRAPS_INTER[0], 'TRAPS 第 13 条来自 INTER');
+eq(M.TRAPS[24], M.TRAPS_COMP[0], 'TRAPS 第 25 条来自 COMP');
+const allQ = new Set(M.TRAPS.map((t) => t['q']));
+eq(allQ.size, 36, 'TRAPS 36 条题干互不重复');
+
+// ── 板块 8 汇总 ───────────────────────────────────────
+console.log(`${pass} / ${pass + fails.length} 通过`);
+if (fails.length) {
+  for (const f of fails) console.log('  ✗ ' + f);
+  process.exit(1);
+}
+console.log('全部通过 ✔');

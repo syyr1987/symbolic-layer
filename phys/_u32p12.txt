@@ -1,0 +1,164 @@
+// ── 统一路由表：每个词只归属一个对象，命中顺序由词长决定，不需要任何排除分支 ──
+export const ROUTES = [
+  // 能量层（10.1）
+  { key: 'WORK_PATH_INDEPENDENT', name: '静电力做功与路径无关', terms: ['静电力做功与路径无关', '做功与路径无关', '与路径无关', '路径无关'] },
+  { key: 'WORK_CALC_UNIFORM', name: '匀强电场中静电力做功的计算', terms: ['静电力做功的计算', '静电力做的功', '静电力做功', 'qE·AM', 'qEAM', 'W＝qEd'] },
+  { key: 'ELECTRIC_POTENTIAL_ENERGY', name: '电势能', terms: ['电荷在电场中具有的能量', '电势能'] },
+  { key: 'WORK_EP_RELATION', name: '静电力做功与电势能变化的关系', terms: ['静电力做功与电势能变化', '静电力做功与电势能', 'WAB＝EpA－EpB', 'EpA－EpB'] },
+  { key: 'ZERO_POTENTIAL_ENERGY', name: '零势能位置', terms: ['零势能位置', '零势能', '电势能为零', '电势能等于零'] },
+  { key: 'EP_SHARED', name: '电势能为电荷与电场共有', terms: ['电势能共有', '电荷与电场共有', '所共有', '共有'] },
+  { key: 'ELECTRIC_POTENTIAL', name: '电势', terms: ['电势能与电荷量之比', '电势能跟电荷量之比', 'φ＝Ep/q', 'Ep/q', '电势的定义', '电势'] },
+  { key: 'POTENTIAL_UNIT', name: '电势的单位', terms: ['电势的单位', '1V＝1J/C', '伏特', 'J/C'] },
+  { key: 'POTENTIAL_DECREASE_ALONG_LINE', name: '沿电场线方向电势降低', terms: ['沿电场线方向电势逐渐降低', '沿电场线方向电势降低', '沿电场线方向', '电势逐渐降低', '电势降低'] },
+  { key: 'POTENTIAL_SCALAR_ZERO', name: '电势是标量与零电势点', terms: ['电势是标量', '电势只有大小', '零电势点', '零电势', '标量'] },
+  // 电势层（10.2 + 10.3）
+  { key: 'POTENTIAL_DIFFERENCE', name: '电势差', terms: ['两点之间电势的差值', '电势差', '电压', 'UAB＝φA－φB'] },
+  { key: 'POTENTIAL_DIFFERENCE_SIGN', name: '电势差的正负与下标顺序', terms: ['UAB＝－UBA', 'UAB与UBA', '电势差的正负', 'UBA', '互为相反数'] },
+  { key: 'WORK_POTENTIAL_RELATION', name: '静电力做功与电势差的关系', terms: ['静电力做功与电势差', '静电力做的功与电势差', 'WAB＝qUAB', 'UAB＝WAB/q', 'qUAB', 'WAB/q'] },
+  { key: 'POTENTIAL_MORE_IMPORTANT', name: '电势差比电势更重要', terms: ['电势差比电势更重要', '比电势更重要', '更重要'] },
+  { key: 'EQUIPOTENTIAL_SURFACE', name: '等势面', terms: ['电势相同的各点构成的面', '等势面'] },
+  { key: 'EQUIPOTENTIAL_PERP', name: '等势面与电场线垂直', terms: ['等势面一定跟电场线垂直', '等势面与电场线垂直', '电场线与等势面垂直', '等势面跟电场线垂直', '垂直', '反证法'] },
+  { key: 'EQUIPOTENTIAL_EXAMPLES', name: '几种电场的等势面', terms: ['几种电场的等势面', '点电荷的等势面', '等势面实例', '等势面举例', '相邻等势面'] },
+  { key: 'U_E_RELATION', name: '匀强电场中 U ＝ Ed', terms: ['电势差与电场强度的关系', '电势差等于电场强度', 'UAB＝Ed', 'U＝Ed'] },
+  { key: 'E_U_D', name: 'E ＝ U/d', terms: ['E＝UAB/d', 'E＝U/d', '电场强度等于', '单位距离上降低的电势'] },
+  { key: 'UNIT_VM_NC', name: '1 V/m ＝ 1 N/C', terms: ['1V/m＝1N/C', '伏每米', '牛每库', 'V/m', 'N/C'] },
+  { key: 'EQUIPOTENTIAL_DENSITY', name: '等势线的疏密与场强', terms: ['电场线密的地方等势线也密', '等势线疏密', '等势线越密', '等势线密', '疏密'] },
+  // 应用层（10.4 + 10.5）
+  { key: 'CAPACITOR', name: '电容器', terms: ['电容器的构造', '平行板电容器', '电容器', '极板'] },
+  { key: 'CAPACITOR_CHARGE_DISCHARGE', name: '电容器的充电与放电', terms: ['电容器的充电与放电', '电容器的充放电', '充电与放电', '充放电', '充电', '放电'] },
+  { key: 'CAPACITOR_ENERGY_CONVERT', name: '电容器充放电中的能量转化', terms: ['电能转化为电场能', '储存在电容器中', '能量转化', '电场能', '转化为其他形式的能'] },
+  { key: 'CAPACITANCE', name: '电容', terms: ['电容器的电容', '电容的定义', 'C＝Q/U', 'Q/U', '电容'] },
+  { key: 'CAPACITANCE_UNIT', name: '电容的单位', terms: ['电容的单位', '1F＝1C/V', '法拉', '微法', '皮法', 'µF', 'pF'] },
+  { key: 'BREAKDOWN_VOLTAGE', name: '击穿电压与额定电压', terms: ['击穿电压', '额定电压', '工作电压', '击穿'] },
+  { key: 'PARALLEL_PLATE_CAP', name: '平行板电容器的电容公式', terms: ['平行板电容器的电容', 'C＝εrS/(4πkd)', '4πkd', '正对面积', '极板间距', '板间距离'] },
+  { key: 'DIELECTRIC', name: '电介质与相对介电常数', terms: ['电介质', '相对介电常数', '介电常数', 'εr'] },
+  { key: 'CAPACITOR_TYPES', name: '常见电容器的种类', terms: ['常见电容器的种类', '电容器的种类', '固定电容器', '可变电容器', '电解电容器', '聚苯乙烯电容器', '陶瓷电容器', '定片', '动片'] },
+  { key: 'SUPER_CAPACITOR', name: '超级电容器', terms: ['超级电容器', '充电时间短', '放电功率大', '新型动力电源'] },
+  { key: 'PARTICLE_ACCELERATION', name: '带电粒子在电场中的加速', terms: ['带电粒子在电场中的加速', '带电粒子的加速', '加速后获得的动能', 'qU＝½mv²', '½mv²', '加速电压'] },
+  { key: 'ACCELERATION_METHODS', name: '加速问题的两种思路', terms: ['加速问题的两种思路', '两种思路', '动能定理', '牛顿第二定律'] },
+  { key: 'PARTICLE_DEFLECTION', name: '带电粒子在电场中的偏转', terms: ['带电粒子在电场中的偏转', '带电粒子的偏转', '类平抛', '抛物线', '垂直进入', '偏转'] },
+  { key: 'DEFLECTION_FORMULA', name: '偏转位移与偏转角', terms: ['偏转位移', '偏转角', 'tanθ', 'eUl²/(2mdv0²)', 'y＝½at²'] },
+  { key: 'LINEAR_ACCELERATOR', name: '直线加速器', terms: ['直线加速器', '金属圆筒', '圆筒的长度', '圆筒长度', '第n个圆筒'] },
+  { key: 'OSCILLOSCOPE', name: '示波管', terms: ['示波管', '示波器', '电子枪', '偏转电极', '荧光屏', '扫描电压', '锯齿形电压'] },
+  { key: 'VAN_DE_GRAAFF', name: '范德格拉夫起电机', terms: ['范德格拉夫', '起电机', '加速管', '电刷', '金属球壳', '传送带', '尖端放电'] },
+  // 贯通
+  { key: 'CROSS_LAYER', name: '三层怎么串起来', terms: ['三层怎么串', '三层的关系', '跨层', '三层之间'] },
+  { key: 'CHAPTER_SUMMARY', name: '本章主线', terms: ['本章主线', '本章总结', '全章总结', '本章讲了什么'] },
+];
+
+const HINT = {
+  WORK_PATH_INDEPENDENT: '请改用「与路径无关」「静电力做功与路径无关」这样的说法提问',
+  WORK_CALC_UNIFORM: '请说明是匀强电场中沿哪一段移动电荷，或直接问「静电力做功怎么算」',
+  ELECTRIC_POTENTIAL_ENERGY: '请改用「电势能」「电荷在电场中具有的能量」这样的说法提问',
+  WORK_EP_RELATION: '请改用「静电力做功与电势能变化的关系」这样的说法提问',
+  ZERO_POTENTIAL_ENERGY: '请改用「零势能位置」「电势能为零」这样的说法提问',
+  EP_SHARED: '请改用「电势能共有」「电荷与电场共有」这样的说法提问',
+  ELECTRIC_POTENTIAL: '请改用「电势」「电势能与电荷量之比」这样的说法提问',
+  POTENTIAL_UNIT: '请改用「电势的单位」「1 V ＝ 1 J/C」这样的说法提问',
+  POTENTIAL_DECREASE_ALONG_LINE: '请改用「沿电场线方向电势降低」这样的说法提问',
+  POTENTIAL_SCALAR_ZERO: '请改用「电势是标量」「零电势点」这样的说法提问',
+  POTENTIAL_DIFFERENCE: '请改用「电势差」「电压」这样的说法提问',
+  POTENTIAL_DIFFERENCE_SIGN: '请改用「UAB 与 UBA」「电势差的正负」这样的说法提问',
+  WORK_POTENTIAL_RELATION: '请改用「静电力做功与电势差的关系」「W ＝ qU」这样的说法提问',
+  POTENTIAL_MORE_IMPORTANT: '请改用「电势差比电势更重要」这样的说法提问',
+  EQUIPOTENTIAL_SURFACE: '请改用「等势面」这样的说法提问',
+  EQUIPOTENTIAL_PERP: '请改用「等势面与电场线垂直」这样的说法提问',
+  EQUIPOTENTIAL_EXAMPLES: '请改用「几种电场的等势面」「点电荷的等势面」这样的说法提问',
+  U_E_RELATION: '请改用「U ＝ Ed」「电势差与电场强度的关系」这样的说法提问',
+  E_U_D: '请改用「E ＝ U/d」这样的说法提问',
+  UNIT_VM_NC: '请改用「1 V/m ＝ 1 N/C」这样的说法提问',
+  EQUIPOTENTIAL_DENSITY: '请改用「等势线的疏密」这样的说法提问',
+  CAPACITOR: '请改用「电容器」「平行板电容器」这样的说法提问',
+  CAPACITOR_CHARGE_DISCHARGE: '请改用「充电」「放电」「电容器的充放电」这样的说法提问',
+  CAPACITOR_ENERGY_CONVERT: '请改用「能量转化」「电场能」这样的说法提问',
+  CAPACITANCE: '请改用「电容」「C ＝ Q/U」这样的说法提问',
+  CAPACITANCE_UNIT: '请改用「电容的单位」「法拉」「微法」「皮法」这样的说法提问',
+  BREAKDOWN_VOLTAGE: '请改用「击穿电压」「额定电压」这样的说法提问',
+  PARALLEL_PLATE_CAP: '请改用「平行板电容器的电容」「正对面积」「极板间距」这样的说法提问',
+  DIELECTRIC: '请改用「电介质」「相对介电常数」这样的说法提问',
+  CAPACITOR_TYPES: '请改用「固定电容器」「可变电容器」「电解电容器」这样的说法提问',
+  SUPER_CAPACITOR: '请改用「超级电容器」这样的说法提问',
+  PARTICLE_ACCELERATION: '请改用「带电粒子的加速」「qU ＝ ½mv²」这样的说法提问',
+  ACCELERATION_METHODS: '请改用「加速问题的两种思路」「动能定理」这样的说法提问',
+  PARTICLE_DEFLECTION: '请改用「带电粒子的偏转」「类平抛」这样的说法提问',
+  DEFLECTION_FORMULA: '请改用「偏转位移」「偏转角」这样的说法提问',
+  LINEAR_ACCELERATOR: '请改用「直线加速器」「金属圆筒」这样的说法提问',
+  OSCILLOSCOPE: '请改用「示波管」「电子枪」「荧光屏」「扫描电压」这样的说法提问',
+  VAN_DE_GRAAFF: '请改用「范德格拉夫起电机」「电刷」「尖端放电」这样的说法提问',
+  CROSS_LAYER: '请改用「三层怎么串」「三层的关系」这样的说法提问',
+  CHAPTER_SUMMARY: '请改用「本章主线」「本章总结」这样的说法提问',
+};
+
+const OBJ_OF = {
+  WORK_PATH_INDEPENDENT: WORK_PATH_INDEPENDENT, WORK_CALC_UNIFORM: WORK_CALC_UNIFORM,
+  ELECTRIC_POTENTIAL_ENERGY: ELECTRIC_POTENTIAL_ENERGY, WORK_EP_RELATION: WORK_EP_RELATION,
+  ZERO_POTENTIAL_ENERGY: ZERO_POTENTIAL_ENERGY, EP_SHARED: EP_SHARED,
+  ELECTRIC_POTENTIAL: ELECTRIC_POTENTIAL, POTENTIAL_UNIT: POTENTIAL_UNIT,
+  POTENTIAL_DECREASE_ALONG_LINE: POTENTIAL_DECREASE_ALONG_LINE,
+  POTENTIAL_SCALAR_ZERO: POTENTIAL_SCALAR_ZERO,
+  POTENTIAL_DIFFERENCE: POTENTIAL_DIFFERENCE, POTENTIAL_DIFFERENCE_SIGN: POTENTIAL_DIFFERENCE_SIGN,
+  WORK_POTENTIAL_RELATION: WORK_POTENTIAL_RELATION, POTENTIAL_MORE_IMPORTANT: POTENTIAL_MORE_IMPORTANT,
+  EQUIPOTENTIAL_SURFACE: EQUIPOTENTIAL_SURFACE, EQUIPOTENTIAL_PERP: EQUIPOTENTIAL_PERP,
+  EQUIPOTENTIAL_EXAMPLES: EQUIPOTENTIAL_EXAMPLES, U_E_RELATION: U_E_RELATION,
+  E_U_D: E_U_D, UNIT_VM_NC: UNIT_VM_NC, EQUIPOTENTIAL_DENSITY: EQUIPOTENTIAL_DENSITY,
+  CAPACITOR: CAPACITOR, CAPACITOR_CHARGE_DISCHARGE: CAPACITOR_CHARGE_DISCHARGE,
+  CAPACITOR_ENERGY_CONVERT: CAPACITOR_ENERGY_CONVERT, CAPACITANCE: CAPACITANCE,
+  CAPACITANCE_UNIT: CAPACITANCE_UNIT, BREAKDOWN_VOLTAGE: BREAKDOWN_VOLTAGE,
+  PARALLEL_PLATE_CAP: PARALLEL_PLATE_CAP, DIELECTRIC: DIELECTRIC,
+  CAPACITOR_TYPES: CAPACITOR_TYPES, SUPER_CAPACITOR: SUPER_CAPACITOR,
+  PARTICLE_ACCELERATION: PARTICLE_ACCELERATION, ACCELERATION_METHODS: ACCELERATION_METHODS,
+  PARTICLE_DEFLECTION: PARTICLE_DEFLECTION, DEFLECTION_FORMULA: DEFLECTION_FORMULA,
+  LINEAR_ACCELERATOR: LINEAR_ACCELERATOR, OSCILLOSCOPE: OSCILLOSCOPE,
+  VAN_DE_GRAAFF: VAN_DE_GRAAFF, CROSS_LAYER: CROSS_LAYER, CHAPTER_SUMMARY: CHAPTER_SUMMARY,
+};
+
+const route = (key) => (q) => {
+  const s = NN(q);
+  if (!s) return null;
+  const r = pickRoute(s, ROUTES);
+  const obj = OBJ_OF[key];
+  if (r && r.key === key) return obj;
+  const hint = r ? `问的是「${r.name}」，${HINT[key]}` : `没有命中「${obj['对象']}」的任何专用词，${HINT[key]}`;
+  return EMPTY(K(obj), hint);
+};
+
+export const workPathIndependentOf = route('WORK_PATH_INDEPENDENT');
+export const workCalcUniformOf = route('WORK_CALC_UNIFORM');
+export const electricPotentialEnergyOf = route('ELECTRIC_POTENTIAL_ENERGY');
+export const workEpRelationOf = route('WORK_EP_RELATION');
+export const zeroPotentialEnergyOf = route('ZERO_POTENTIAL_ENERGY');
+export const epSharedOf = route('EP_SHARED');
+export const electricPotentialOf = route('ELECTRIC_POTENTIAL');
+export const potentialUnitOf = route('POTENTIAL_UNIT');
+export const potentialDecreaseAlongLineOf = route('POTENTIAL_DECREASE_ALONG_LINE');
+export const potentialScalarZeroOf = route('POTENTIAL_SCALAR_ZERO');
+export const potentialDifferenceOf = route('POTENTIAL_DIFFERENCE');
+export const potentialDifferenceSignOf = route('POTENTIAL_DIFFERENCE_SIGN');
+export const workPotentialRelationOf = route('WORK_POTENTIAL_RELATION');
+export const potentialMoreImportantOf = route('POTENTIAL_MORE_IMPORTANT');
+export const equipotentialSurfaceOf = route('EQUIPOTENTIAL_SURFACE');
+export const equipotentialPerpOf = route('EQUIPOTENTIAL_PERP');
+export const equipotentialExamplesOf = route('EQUIPOTENTIAL_EXAMPLES');
+export const uERelationOf = route('U_E_RELATION');
+export const eUDOf = route('E_U_D');
+export const unitVmNcOf = route('UNIT_VM_NC');
+export const equipotentialDensityOf = route('EQUIPOTENTIAL_DENSITY');
+export const capacitorOf = route('CAPACITOR');
+export const capacitorChargeDischargeOf = route('CAPACITOR_CHARGE_DISCHARGE');
+export const capacitorEnergyConvertOf = route('CAPACITOR_ENERGY_CONVERT');
+export const capacitanceOf = route('CAPACITANCE');
+export const capacitanceUnitOf = route('CAPACITANCE_UNIT');
+export const breakdownVoltageOf = route('BREAKDOWN_VOLTAGE');
+export const parallelPlateCapOf = route('PARALLEL_PLATE_CAP');
+export const dielectricOf = route('DIELECTRIC');
+export const capacitorTypesOf = route('CAPACITOR_TYPES');
+export const superCapacitorOf = route('SUPER_CAPACITOR');
+export const particleAccelerationOf = route('PARTICLE_ACCELERATION');
+export const accelerationMethodsOf = route('ACCELERATION_METHODS');
+export const particleDeflectionOf = route('PARTICLE_DEFLECTION');
+export const deflectionFormulaOf = route('DEFLECTION_FORMULA');
+export const linearAcceleratorOf = route('LINEAR_ACCELERATOR');
+export const oscilloscopeOf = route('OSCILLOSCOPE');
+export const vanDeGraaffOf = route('VAN_DE_GRAAFF');
+export const crossLayerObjectOf = route('CROSS_LAYER');
+export const chapterSummaryOf = route('CHAPTER_SUMMARY');

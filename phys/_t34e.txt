@@ -1,0 +1,219 @@
+
+// ── 板块 4：守恒层 + 贯通 ──
+
+objOf('ENERGY_CONSERVATION', Q4K, [
+  ['对象', '能量守恒定律'],
+  ['依据', '凭空产生'],
+  ['依据', '凭空消失'],
+  ['依据', '转化'],
+  ['依据', '转移'],
+  ['要点', 'law of energy conservation'],
+  ['注意', '机械能守恒定律'],
+  ['注意', '闭合电路'],
+]);
+
+objOf('ENERGY_DIRECTION', Q4K, [
+  ['对象', '方向性'],
+  ['依据', '热现象'],
+  ['依据', '不可逆'],
+  ['要点', '自发发生'],
+  ['注意', '热量'],
+  ['注意', '重新利用'],
+]);
+
+objOf('ENERGY_DISSIPATION', Q4K, [
+  ['对象', '能量的耗散'],
+  ['依据', '燃料燃烧'],
+  ['依据', '环境的内能'],
+  ['依据', '很难再收集'],
+  ['要点', '能量的耗散'],
+  ['注意', '方向性'],
+]);
+
+objOf('ENERGY_QUALITY', Q4K, [
+  ['对象', '能量的品质'],
+  ['依据', '数量上虽未减少'],
+  ['依据', '品质上降低'],
+  ['要点', '便于利用'],
+  ['要点', '不便于利用'],
+  ['注意', '能源危机'],
+  ['注意', '节约能源'],
+]);
+
+objOf('FOSSIL_ENERGY', Q4K, [
+  ['依据', '煤炭'],
+  ['依据', '石油'],
+  ['依据', '天然气'],
+  ['依据', '化石能源'],
+  ['要点', '不可再生能源'],
+  ['注意', '古代植物和动物'],
+]);
+
+objOf('RENEWABLE', Q4K, [
+  ['对象', '可再生能源'],
+  ['依据', '水能'],
+  ['依据', '风能'],
+  ['依据', '可以再生'],
+  ['要点', '太阳能'],
+  ['注意', '有条件的'],
+  ['注意', '有代价的'],
+]);
+
+objOf('SOLAR_ENERGY', Q4K, [
+  ['对象', '太阳能的转化链'],
+  ['依据', '水能'],
+  ['依据', '风能'],
+  ['依据', '电能'],
+  ['依据', '化学能'],
+  ['要点', '蒸发形成云'],
+  ['要点', '光合作用'],
+  ['注意', '太阳能电池'],
+  ['注意', '影响很小'],
+]);
+
+objOf('HYDRO_POWER', Q4K, [
+  ['对象', '水力发电'],
+  ['依据', '可再生能源'],
+  ['依据', '水电站'],
+  ['要点', '火电'],
+  ['要点', '成本低'],
+  ['注意', '3×10⁸ kW'],
+  ['注意', '四分之一'],
+]);
+
+objOf('WIND_POWER', Q4K, [
+  ['对象', '风能发电'],
+  ['依据', '风车田'],
+  ['要点', '西北'],
+  ['要点', '华北'],
+  ['要点', '华东'],
+  ['要点', '西南'],
+  ['注意', '全球第一'],
+]);
+
+objOf('NUCLEAR_FISSION', Q4K, [
+  ['对象', '核裂变发电'],
+  ['依据', '质量较大的原子核'],
+  ['依据', '裂变'],
+  ['要点', '可控核裂变'],
+  ['要点', '核电站'],
+  ['注意', '核废料'],
+  ['注意', '放射性'],
+]);
+
+objOf('NUCLEAR_FUSION', Q4K, [
+  ['对象', '核聚变'],
+  ['依据', '质量较小的原子核'],
+  ['依据', '聚合'],
+  ['要点', '产能效率'],
+  ['要点', '核废料'],
+  ['注意', '21 世纪中叶'],
+]);
+
+objOf('ENERGY_HISTORY', Q4K, [
+  ['对象', '三个时期'],
+  ['依据', '柴薪时期'],
+  ['依据', '煤炭时期'],
+  ['依据', '石油时期'],
+  ['要点', '火的使用'],
+  ['要点', '蒸汽机'],
+  ['注意', '多能源结构'],
+]);
+
+objOf('ENERGY_POLLUTION', Q4K, [
+  ['依据', '二氧化碳'],
+  ['依据', '温室效应'],
+  ['依据', '二氧化硫'],
+  ['依据', '酸雨'],
+  ['要点', '氮的氧化物'],
+  ['要点', '光化学烟雾'],
+  ['注意', '浮尘'],
+  ['注意', '海平面上升'],
+]);
+
+objOf('SUSTAINABLE', Q4K, [
+  ['对象', '可持续发展'],
+  ['依据', '当代人的需求'],
+  ['依据', '子孙后代'],
+  ['要点', '节能'],
+  ['要点', '可再生能源'],
+  ['注意', '能源安全观'],
+  ['注意', '生态文明'],
+]);
+
+objOf('S4_INTRO', Q4K, [
+  ['对象', '12.4'],
+  ['依据', '章首问题'],
+  ['要点', '能量守恒定律'],
+  ['要点', '能量耗散'],
+  ['要点', '可持续发展'],
+  ['注意', '不再回到具体电路'],
+]);
+
+// 守恒层 route 三态
+fnObj('energyConservationOf', '能量守恒定律', Q4K, [['对象', '能量守恒定律']]);
+fnObj('energyDirectionOf', '能量转移或转化的方向性', Q4K, [['对象', '方向性']]);
+fnObj('energyDissipationOf', '能量的耗散', Q4K, [['对象', '能量的耗散']]);
+fnObj('energyQualityOf', '能量的品质', Q4K, [['对象', '能量的品质']]);
+fnObj('fossilEnergyOf', '化石能源与不可再生能源', Q4K, [['依据', '化石能源']]);
+fnObj('renewableOf', '可再生能源', Q4K, [['对象', '可再生能源']]);
+fnObj('solarEnergyOf', '太阳能的转化链', Q4K, [['对象', '太阳能的转化链']]);
+fnObj('hydroPowerOf', '水力发电', Q4K, [['对象', '水力发电']]);
+fnObj('windPowerOf', '风能发电', Q4K, [['对象', '风能发电']]);
+fnObj('nuclearFissionOf', '核裂变发电', Q4K, [['对象', '核裂变发电']]);
+fnObj('nuclearFusionOf', '核聚变', Q4K, [['对象', '核聚变']]);
+fnObj('energyHistoryOf', '人类利用能源的三个时期', Q4K, [['对象', '三个时期']]);
+fnObj('energyPollutionOf', '化石能源带来的环境问题', Q4K, [['依据', '温室效应']]);
+fnObj('sustainableOf', '可持续发展', Q4K, [['对象', '可持续发展']]);
+fnObj('s4IntroOf', '能源与可持续发展', Q4K, [['对象', '12.4']]);
+
+fnEmpty('energyConservationOf', '光合作用', Q4K, '没有命中');
+fnEmpty('energyDirectionOf', '光合作用', Q4K, '没有命中');
+fnEmpty('energyDissipationOf', '光合作用', Q4K, '没有命中');
+fnEmpty('energyQualityOf', '光合作用', Q4K, '没有命中');
+fnEmpty('fossilEnergyOf', '光合作用', Q4K, '没有命中');
+fnEmpty('renewableOf', '光合作用', Q4K, '没有命中');
+fnEmpty('solarEnergyOf', '光合作用', Q4K, '没有命中');
+fnEmpty('hydroPowerOf', '光合作用', Q4K, '没有命中');
+fnEmpty('windPowerOf', '光合作用', Q4K, '没有命中');
+fnEmpty('nuclearFissionOf', '光合作用', Q4K, '没有命中');
+fnEmpty('nuclearFusionOf', '光合作用', Q4K, '没有命中');
+fnEmpty('energyHistoryOf', '光合作用', Q4K, '没有命中');
+fnEmpty('energyPollutionOf', '光合作用', Q4K, '没有命中');
+fnEmpty('sustainableOf', '光合作用', Q4K, '没有命中');
+fnEmpty('s4IntroOf', '光合作用', Q4K, '没有命中');
+for (const fn of ['energyConservationOf', 'energyDirectionOf', 'energyDissipationOf', 'energyQualityOf', 'fossilEnergyOf', 'renewableOf', 'solarEnergyOf', 'hydroPowerOf', 'windPowerOf', 'nuclearFissionOf', 'nuclearFusionOf', 'energyHistoryOf', 'energyPollutionOf', 'sustainableOf', 's4IntroOf']) fnNull(fn);
+
+// 12.4 六题
+checkEx(M.EXERCISES_124, 'EXERCISES_124', 6);
+has(M.EXERCISES_124[0].answer, '不可逆', '12.4-1 不可逆');
+has(M.EXERCISES_124[0].answer, '品质上降低', '12.4-1 品质降低');
+has(M.EXERCISES_124[1].answer, '电能转化为光能', '12.4-2 电灯');
+has(M.EXERCISES_124[1].keyPoint, '开放题', '12.4-2 标开放');
+has(M.EXERCISES_124[2].answer, '3.3 m', '12.4-3 最大上升高度');
+has(M.EXERCISES_124[2].answer, '5.1 m/s', '12.4-3 站台速度');
+has(M.EXERCISES_124[2].answer, '储能', '12.4-3 设计意图');
+has(M.EXERCISES_124[3].answer, '7.1×10⁵ W', '12.4-4 风功率');
+has(M.EXERCISES_124[3].answer, '1.4×10⁵ W', '12.4-4 电功率');
+has(M.EXERCISES_124[3].keyPoint, 'v³', '12.4-4 要点提 v³');
+has(M.EXERCISES_124[4].answer, '8.1×10⁶ J', '12.4-5 可利用太阳能');
+has(M.EXERCISES_124[4].keyPoint, '14 400 s', '12.4-5 要点换秒');
+has(M.EXERCISES_124[5].answer, '9×10⁹ W', '12.4-6 发电功率');
+has(M.EXERCISES_124[5].answer, 'ρQ', '12.4-6 质量流量');
+has(M.EXERCISES_124[5].keyPoint, '开放', '12.4-6 第 (2) 问开放');
+
+// 贯通对象
+has(M.CROSS_LAYER['依据'], '电功层', 'CROSS_LAYER 依据提电功层');
+has(M.CROSS_LAYER['依据'], '闭合层', 'CROSS_LAYER 依据提闭合层');
+has(M.CROSS_LAYER['依据'], '守恒层', 'CROSS_LAYER 依据提守恒层');
+has(M.CROSS_LAYER['要点'], '逐级放大', 'CROSS_LAYER 要点逐级放大');
+has(M.CROSS_LAYER['注意'], '判据的尺度', 'CROSS_LAYER 注意判据尺度');
+has(M.CHAPTER_SUMMARY['依据'], '电流做功', 'CHAPTER_SUMMARY 依据电流做功');
+has(M.CHAPTER_SUMMARY['依据'], '闭合电路', 'CHAPTER_SUMMARY 依据闭合电路');
+has(M.CHAPTER_SUMMARY['依据'], '能量守恒', 'CHAPTER_SUMMARY 依据能量守恒');
+has(M.CHAPTER_SUMMARY['要点'], '节约', 'CHAPTER_SUMMARY 要点节约');
+
+fnObj('crossLayerOf', '三层怎么串起来', Q4K, [['对象', '本章三层怎么串起来']]);
+fnObj('crossLayerOf', '本章主线', Q4K, [['对象', '本章主线']]);
+fnEmpty('crossLayerOf', '光合作用', Q4K, '三层');
+fnNull('crossLayerOf');

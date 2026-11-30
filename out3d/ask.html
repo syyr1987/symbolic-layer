@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>符号 → 3D · 几何现实层</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#131920; --panel2:#1a222c; --line:#26313d;
+    --fg:#c9d4e0; --dim:#6b7c8f; --accent:#58a6ff; --warn:#f0883e;
+    --ok:#3fb950; --bad:#f85149; --perp:#58a6ff; --para:#3fb950;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  header{
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel);
+  }
+  header h1{font-size:15px; font-weight:600; letter-spacing:.02em}
+  header .sub{font-size:12px; color:var(--dim)}
+  header .tabs{margin-left:auto; display:flex; gap:6px}
+  .tab{
+    padding:5px 13px; border:1px solid var(--line); background:transparent; color:var(--dim);
+    border-radius:6px; cursor:pointer; font:12px/1 var(--mono); transition:.15s;
+  }
+  .tab:hover{color:var(--fg); border-color:#3a4a5c}
+  .tab.on{background:var(--accent); color:#04121f; border-color:var(--accent); font-weight:600}
+
+  main{flex:1; display:flex; min-height:0}
+  #stage{flex:1; position:relative; min-width:0; cursor:grab}
+  #stage.drag{cursor:grabbing}
+  #cv{display:block; width:100%; height:100%}
+  #hint{
+    position:absolute; left:16px; bottom:14px; font:11px/1.5 var(--mono);
+    color:var(--dim); pointer-events:none; opacity:.8;
+  }
+
+  aside{
+    width:340px; flex:none; border-left:1px solid var(--line); background:var(--panel);
+    display:flex; flex-direction:column; min-height:0;
+  }
+  .sec{padding:12px 16px; border-bottom:1px solid var(--line)}
+  .sec h2{
+    font-size:11px; font-weight:600; letter-spacing:.1em; color:var(--dim);
+    text-transform:uppercase; margin-bottom:9px;
+  }
+  .verdict{display:flex; align-items:center; gap:10px}
+  .verdict .big{font:600 22px/1 var(--mono); color:var(--ok)}
+  .verdict .txt{font-size:12px; color:var(--dim); line-height:1.45}
+  .verdict.bad .big{color:var(--bad)}
+
+  /* 几何数据面板：数字要对齐，用等宽 + tabular-nums */
+  .geo{font:11px/1.65 var(--mono); color:var(--dim); font-variant-numeric:tabular-nums}
+  .geo table{width:100%; border-collapse:collapse}
+  .geo td{padding:1px 0; vertical-align:top}
+  .geo td:first-child{color:var(--fg); width:52px; white-space:nowrap}
+  .geo .k{color:var(--dim)}
+  .geo .v{color:var(--fg)}
+  .geo .ok{color:var(--ok)}
+  .geo .bad{color:var(--bad)}
+  .geo details{margin-top:7px}
+  .geo summary{cursor:pointer; color:var(--dim); font-size:10px; letter-spacing:.06em; text-transform:uppercase; outline:none}
+  .geo summary:hover{color:var(--fg)}
+
+  .row{display:flex; gap:6px; flex-wrap:wrap}
+  .chip{
+    padding:3px 9px; border-radius:5px; border:1px solid var(--line); background:transparent;
+    color:var(--dim); font:11px/1.6 var(--mono); cursor:pointer;
+  }
+  .chip:hover{color:var(--fg)}
+  .chip.on{background:var(--panel2); color:var(--fg); border-color:#3a4a5c}
+
+  input[type=search]{
+    width:100%; padding:6px 10px; border-radius:6px; border:1px solid var(--line);
+    background:var(--bg); color:var(--fg); font:12px var(--mono); outline:none;
+  }
+  input[type=search]:focus{border-color:var(--accent)}
+
+  /* 角度测量：一行一个角，数值用等宽体对齐，方便上下扫 */
+  .mitem{padding:7px 16px; border-bottom:1px solid #1b232c; cursor:pointer}
+  .mitem:hover{background:var(--panel2)}
+  .mitem.on{background:#16283c; box-shadow:inset 2px 0 0 var(--accent)}
+  .mitem .mlabel{font:11px/1.5 var(--mono); color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .mitem .mrow{display:flex; align-items:baseline; gap:8px; margin-top:2px}
+  .mitem .mdeg{font:600 15px/1.3 var(--mono); color:var(--fg); font-variant-numeric:tabular-nums}
+  .mitem.on .mdeg{color:var(--accent)}
+  .mitem .mratio{font:10px/1.4 var(--mono); color:var(--dim); margin-left:auto}
+  .mitem.obtuse .mdeg{color:#d29922}
+  #list{flex:1; overflow-y:auto; min-height:0}
+  #list::-webkit-scrollbar{width:8px}
+  #list::-webkit-scrollbar-thumb{background:#26313d; border-radius:4px}
+  .item{
+    display:flex; align-items:center; gap:9px; padding:7px 16px;
+    border-bottom:1px solid #1b232c; cursor:pointer; font:12px/1.5 var(--mono);
+  }
+  .item:hover{background:var(--panel2)}
+  .item.on{background:#16283c; box-shadow:inset 2px 0 0 var(--accent)}
+  .item .f{flex:1; color:var(--fg); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .item .m{color:var(--dim); font-size:11px; flex:none}
+  .item.on .m{color:var(--accent)}
+  .item .dot{width:5px;height:5px;border-radius:50%;flex:none}
+  .item[data-p=perp_ll] .dot{background:var(--perp)}
+  .item[data-p=para_ll] .dot{background:var(--para)}
+
+  #empty{padding:24px 16px; color:var(--dim); font-size:12px; text-align:center}
+
+  @media (max-width:820px){
+    main{flex-direction:column}
+    aside{width:auto; height:46%; border-left:none; border-top:1px solid var(--line)}
+    #stage{height:54%}
+  }
+  @media print{
+    body{background:#fff;color:#000}
+    aside{display:none}
+    #stage{height:100vh}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="ttl">符号 → 3D</h1>
+  <span class="sub" id="sub">义原推出的每条结论，都在空间里量一遍</span>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<main>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="hint">拖动旋转 · 滚轮缩放 · 双击复位</div>
+  </div>
+
+  <aside>
+    <div class="sec" id="sec-check">
+      <h2>核验</h2>
+      <div class="verdict" id="verdict">
+        <span class="big" id="vnum">—</span>
+        <span class="txt" id="vtxt">加载中</span>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>几何数据</h2>
+      <div class="geo" id="geo"></div>
+    </div>
+
+    <div class="sec">
+      <h2>角度测量</h2>
+      <div id="meas"></div>
+    </div>
+
+    <div class="sec" id="sec-claims">
+      <h2>结论 <span id="cnt" style="color:var(--dim);font-weight:400"></span></h2>
+      <div class="row" style="margin-bottom:9px">
+        <button class="chip on" data-f="all">全部</button>
+        <button class="chip" data-f="perp_ll">垂直</button>
+        <button class="chip" data-f="para_ll">平行</button>
+      </div>
+      <input type="search" id="q" placeholder="过滤，如 AB / BD / A1">
+    </div>
+
+    <div id="list"></div>
+  </aside>
+</main>
+
+<script>
+const SCENES = {"pyramid_pa":{"kind":"pyramid_pa","cn":"题面","verts":[{"name":"A","p":[0,0,0]},{"name":"B","p":[2,0,0]},{"name":"C","p":[2,1,0]},{"name":"D","p":[0,1,0]},{"name":"P","p":[0,1,3]}],"faces":[["B","A","D","C"],["P","A","B"],["D","A","P"],["P","B","C"],["P","C","D"]],"edges":[{"a":"A","b":"B"},{"a":"B","b":"C"},{"a":"C","b":"D"},{"a":"D","b":"A"},{"a":"P","b":"A"},{"a":"P","b":"B"},{"a":"P","b":"C"},{"a":"P","b":"D"}],"claims":[],"measures":[{"q":{"kind":"angle_lp","line":"PD","plane":"ABCD"},"label":"PD 与平面 ABCD","deg":90,"ratioName":"sin","ratioVal":1,"signed":false,"exact":{"dot":"-1","nu":"1","nv":"1"},"lines":[["P","D"]],"plane":["A","B","C","D"]},{"q":{"kind":"angle_lp","line":"PA","plane":"ABCD"},"label":"PA 与平面 ABCD","deg":71.5651,"ratioName":"sin","ratioVal":0.948683,"signed":false,"exact":{"dot":"-3","nu":"5","nv":"2"},"lines":[["P","A"]],"plane":["A","B","C","D"]},{"q":{"kind":"angle_lp","line":"PB","plane":"ABCD"},"label":"PB 与平面 ABCD","deg":53.3008,"ratioName":"sin","ratioVal":0.801784,"signed":false,"exact":{"dot":"-3","nu":"7","nv":"2"},"lines":[["P","B"]],"plane":["A","B","C","D"]},{"q":{"kind":"angle_lp","line":"PC","plane":"ABCD"},"label":"PC 与平面 ABCD","deg":56.3099,"ratioName":"sin","ratioVal":0.83205,"signed":false,"exact":{"dot":"-3","nu":"13","nv":"1"},"lines":[["P","C"]],"plane":["A","B","C","D"]},{"q":{"kind":"angle_di","P":"P","edge":["A","B"],"Q":"C"},"label":"二面角 P-AB-C","deg":71.5651,"ratioName":"cos","ratioVal":0.316228,"signed":true,"exact":{"dot":"1","nu":"10","nv":"1"},"lines":[["A","B"],["P","A"],["P","B"]],"plane":null},{"q":{"kind":"angle_di","P":"P","edge":["B","C"],"Q":"A"},"label":"二面角 P-BC-A","deg":56.3099,"ratioName":"cos","ratioVal":0.5547,"signed":true,"exact":{"dot":"2","nu":"13","nv":"1"},"lines":[["B","C"],["P","B"],["P","C"]],"plane":null},{"q":{"kind":"angle_di","P":"P","edge":["C","D"],"Q":"A"},"label":"二面角 P-CD-A","deg":90,"ratioName":"cos","ratioVal":0,"signed":true,"exact":{"dot":"0","nu":"9","nv":"1"},"lines":[["C","D"],["P","C"],["P","D"]],"plane":null},{"q":{"kind":"angle_di","P":"P","edge":["D","A"],"Q":"B"},"label":"二面角 P-DA-B","deg":90,"ratioName":"cos","ratioVal":0,"signed":true,"exact":{"dot":"0","nu":"9","nv":"4"},"lines":[["D","A"],["P","D"],["P","A"]],"plane":null}],"title":"四棱锥 底面 2×1、高 3","sub":"四棱锥 P-ABCD 中，PD⊥底面 ABCD，底面 ABCD 是矩形，AB=2，AD=1，PD…","defaultMeasure":2}};
+
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+
+/* 默认等轴测视角：yaw=-45°、pitch=35.264°（arctan(1/√2)）。
+   只有这个角度下三条坐标轴的缩短率相同，正方体的三条棱在画面上才等长。
+   换任何别的角度都会「歪」—— 那是正交投影的正确表现，不是 bug。 */
+// kind 取场景里第一个 —— 写死 'cube' 的话，题面只画长方体时 SCENES.cube 是空的，
+//   整页静默失效（不报错，只是什么都不显示），这种错最难查。
+let S = { kind: Object.keys(SCENES)[0] || 'cube', yaw: -0.7854, pitch: 0.6155, zoom: 1.55, sel: -1, msel: -1, filter: 'all', q: '' };
+let W = 0, H = 0, DPR = 1;
+let center = [0,0,0];
+
+function scene(){ return SCENES[S.kind]; }
+
+function resize(){
+  const r = cv.parentElement.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(1, Math.round(r.width));
+  H = Math.max(1, Math.round(r.height));
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const vs = scene().verts;
+  center = [0,1,2].map(i => vs.reduce((s,v)=>s+v.p[i],0)/vs.length);
+  /* 自适应缩放：正方体半径 0.87，正四棱锥 1.85 —— 同一套焦距下
+     棱锥会顶出画面。按包围半径归一化，切图形时大小才一致。 */
+  const radius = Math.max(...vs.map(v =>
+    Math.hypot(v.p[0]-center[0], v.p[1]-center[1], v.p[2]-center[2])));
+  /* 正交投影下没有 1/z 收窄，系数要比透视时小一档，
+     否则 zoom=1.55 直接把图形顶出画面。 */
+  S.fit = 0.385 / (radius || 1);
+  draw();
+}
+
+/* 旋转：先绕 Y（yaw），再绕 X（pitch）。顺序固定，不然手感会跳。 */
+function rot(p, yaw, pitch){
+  /* 轴映射：模型的 z 是高度（A1 在 z=1 是顶面），渲染的 y 才是屏幕纵向。
+     不换的话正方体是躺倒的 —— 顶面朝下，看着像倒扣的盒子，
+     而且左右拖动会变成绕水平轴转，手感全错。
+     交换后：左右拖 = 绕竖直轴（模型 z），上下拖 = 绕水平轴（模型 x）。 */
+  const x0 = p[0]-center[0], y0 = p[2]-center[2], z0 = p[1]-center[1];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 =  x0*cy + z0*sy;
+  const z1 = -x0*sy + z0*cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y0*cp - z1*sp;
+  const z2 = y0*sp + z1*cp;
+  return [x1, y2, z2];
+}
+
+function project(p){
+  const q = rot(p, S.yaw, S.pitch);
+  /* ── 正交投影，不是透视 ──
+     透视的缩放是 focal/z，每个点各算一套 —— 同样 1 单位长的棱，
+     离得近画得长、离得远画得短。这跟这一层的主张直接冲突：
+     我们说「棱是不是压在格线上，眼睛能看出来」，
+     可透视下棱长本身就随位置变，那还怎么对账？
+     正交投影下平行线保持平行、等长线段保持等长，才是可量的。 */
+  const s = Math.min(W, H) / 2 * S.zoom * (S.fit || 1);
+  return { x: W/2 + q[0]*s, y: H/2 - q[1]*s, z: q[2], s };
+}
+
+/* 顶点名 → 坐标 */
+function pt(name){
+  const v = scene().verts.find(v => v.name === name);
+  return v ? v.p : null;
+}
+
+/* 线段名 "AB" / "A1B1" → 两端顶点名 */
+const VRE = /[A-Z][0-9]*/g;
+function ends(line){
+  const m = String(line).match(VRE) || [];
+  return m.length >= 2 ? [m[0], m[1]] : null;
+}
+
+/* ── 视图空间的光源方向（左上前） ── */
+const LIGHT = (() => {
+  const v = [-0.42, -0.62, 0.66];
+  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+  return [v[0]/l, v[1]/l, v[2]/l];
+})();
+
+/* 只旋转方向向量，不平移。
+   rot() 会减去 center —— 法线不能减，减了方向就错了。 */
+function rotDir(v, yaw, pitch){
+  const x0 = v[0], y0 = v[2], z0 = v[1];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 =  x0*cy + z0*sy;
+  const z1 = -x0*sy + z0*cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y0*cp - z1*sp;
+  const z2 = y0*sp + z1*cp;
+  return [x1, y2, z2];
+}
+
+/* Newell 法线：顶点绕序朝外时，法线也朝外。 */
+function faceNormal(names){
+  const P = names.map(n => pt(n)).filter(Boolean);
+  if (P.length < 3) return null;
+  let nx = 0, ny = 0, nz = 0;
+  for (let i = 0; i < P.length; i++){
+    const a = P[i], b = P[(i + 1) % P.length];
+    nx += (a[1]-b[1])*(a[2]+b[2]);
+    ny += (a[2]-b[2])*(a[0]+b[0]);
+    nz += (a[0]-b[0])*(a[1]+b[1]);
+  }
+  const l = Math.hypot(nx, ny, nz);
+  return l > 1e-9 ? [nx/l, ny/l, nz/l] : null;
+}
+
+/* ── 地面网格 ──
+   铺在模型 z=0 平面（底面所在平面），每 0.5 一格，每 1 一条主线。
+   这不是装饰：边长真是 1，底棱就该正好压在整数格上。
+   格线和棱错位 = 比例错了，眼睛直接能看出来。
+   没有这一层，正方体就是「空中几个点」—— 你没法判断它多大、多正。 */
+function drawGrid(){
+  const z0 = 0;
+  const vs = scene().verts;
+  /* 范围只比图形本身大一圈 —— 铺太开会显得空，反而看不出比例。 */
+  const pad = 0.35;
+  const gx0 = Math.floor((Math.min(...vs.map(v => v.p[0])) - pad) * 2) / 2;
+  const gx1 = Math.ceil ((Math.max(...vs.map(v => v.p[0])) + pad) * 2) / 2;
+  const gy0 = Math.floor((Math.min(...vs.map(v => v.p[1])) - pad) * 2) / 2;
+  const gy1 = Math.ceil ((Math.max(...vs.map(v => v.p[1])) + pad) * 2) / 2;
+
+  /* 地面底色：没有它，网格是一堆浮线；有了它，才像「一块地」。 */
+  const c00 = project([gx0, gy0, z0]);
+  const c10 = project([gx1, gy0, z0]);
+  const c11 = project([gx1, gy1, z0]);
+  const c01 = project([gx0, gy1, z0]);
+  ctx.beginPath();
+  ctx.moveTo(c00.x, c00.y);
+  ctx.lineTo(c10.x, c10.y);
+  ctx.lineTo(c11.x, c11.y);
+  ctx.lineTo(c01.x, c01.y);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(86,108,132,0.10)';
+  ctx.fill();
+
+  const seg = (a, b, style, w) => {
+    const p = project(a), q = project(b);
+    ctx.strokeStyle = style; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+  };
+
+  for (let x = gx0; x <= gx1 + 1e-9; x += 0.5){
+    const major = Math.abs(x - Math.round(x)) < 1e-9;
+    seg([x, gy0, z0], [x, gy1, z0],
+      major ? 'rgba(138,166,196,0.62)' : 'rgba(120,144,170,0.20)',
+      major ? 1.3 : 0.8);
+  }
+  for (let y = gy0; y <= gy1 + 1e-9; y += 0.5){
+    const major = Math.abs(y - Math.round(y)) < 1e-9;
+    seg([gx0, y, z0], [gx1, y, z0],
+      major ? 'rgba(138,166,196,0.62)' : 'rgba(120,144,170,0.20)',
+      major ? 1.3 : 0.8);
+  }
+}
+
+/* ── 坐标轴 + 刻度数字 ──
+   模型坐标：x 向右、y 向里、z 向上（A 在原点）。
+   轴和网格走同一个 project，所以天然对齐 —— 这是「刻度可信」的前提。 */
+function drawAxes(){
+  const vs = scene().verts;
+  const maxC = Math.max(...vs.map(v => Math.max(v.p[0], v.p[1], v.p[2])));
+  const Lxy = maxC + 0.45;   // 水平轴：刚出图形
+  const Lz  = maxC + 0.30;   // 竖轴：别伸太长，不然一条线穿过整个体
+  const O = project([0, 0, 0]);
+  const axes = [
+    { v: [Lxy, 0, 0], c: '#f85149', n: 'x' },
+    { v: [0, Lxy, 0], c: '#3fb950', n: 'y' },
+    { v: [0, 0, Lz],  c: '#58a6ff', n: 'z' },
+  ];
+  for (const a of axes){
+    const q = project(a.v);
+    ctx.strokeStyle = a.c; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.34;
+    ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font = '700 11px ui-monospace'; ctx.fillStyle = a.c;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(a.n, q.x, q.y - 9);
+  }
+  ctx.font = '600 10px ui-monospace'; ctx.fillStyle = 'rgba(168,188,210,0.92)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  /* 刻度只标到图形本身的范围 —— 立方体边长 1，标个 2 是多余的信息。 */
+  const nmax = Math.min(3, Math.round(maxC));
+  for (let i = 1; i <= nmax; i++){
+    const px = project([i, 0, 0]);
+    ctx.fillText(String(i), px.x, px.y + 10);
+    const py = project([0, i, 0]);
+    ctx.fillText(String(i), py.x + 10, py.y);
+    const pz = project([0, 0, i]);
+    ctx.fillText(String(i), pz.x + 11, pz.y);
+  }
+}
+
+/* ── 直角标记 ──
+   两条线共用一个顶点时才画。异面垂直没有直角可画 —— 那种情况只能靠数值，
+   硬画一个方块在空间里是骗人的。 */
+function drawRightAngle(pa, pb, pc, col){
+  const s = 17;
+  const ua = { x: pa.x - pb.x, y: pa.y - pb.y };
+  const uc = { x: pc.x - pb.x, y: pc.y - pb.y };
+  const la = Math.hypot(ua.x, ua.y), lc = Math.hypot(uc.x, uc.y);
+  if (!la || !lc) return;
+  const A = { x: pb.x + ua.x / la * s, y: pb.y + ua.y / la * s };
+  const C = { x: pb.x + uc.x / lc * s, y: pb.y + uc.y / lc * s };
+  ctx.strokeStyle = col; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(A.x, A.y);
+  ctx.lineTo(A.x + (C.x - pb.x), A.y + (C.y - pb.y));
+  ctx.lineTo(C.x, C.y);
+  ctx.stroke();
+}
+
+/* 顶点名 → 坐标 → 三点距离 */
+function dist3(a, b){
+  const p = pt(a), q = pt(b);
+  if (!p || !q) return null;
+  return Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2]);
+}
+
+function draw(){
+  if (!W) return;
+  const sc = scene();
+  ctx.clearRect(0, 0, W, H);
+
+  /* 网格先画（它在地面，要被模型压住才对），
+     坐标轴最后画 —— 参照系不能被模型遮，否则刻度就读不到了。 */
+  drawGrid();
+
+  const proj = new Map();
+  for (const v of sc.verts) proj.set(v.name, project(v.p));
+
+  /* 深度归一化范围：正交投影后 z 就是纯视图深度（量级 ~±1），
+     以前写死的 4.30/1.75 是透视时代 dist=5.2 的产物，不能用了。 */
+  let zLo = Infinity, zHi = -Infinity;
+  for (const q of proj.values()) { if (q.z < zLo) zLo = q.z; if (q.z > zHi) zHi = q.z; }
+  const zRange = Math.max(1e-6, zHi - zLo);
+  const near01 = z => 1 - Math.max(0, Math.min(1, (z - zLo) / zRange));
+
+  /* ── 面的可见性 ──
+     按投影后的有向面积判。理由见下方注释：这套投影不是真相机模型，
+     按法线点乘相机方向必然判反，绕向才是眼睛能直接验证的东西。 */
+  const faceVis = sc.faces.map(f => {
+    const ps = f.map(n => proj.get(n));
+    if (ps.some(x => !x)) return false;
+    let area = 0;
+    for (let i = 0; i < ps.length; i++) {
+      const a = ps[i], b = ps[(i + 1) % ps.length];
+      area += a.x * b.y - b.x * a.y;
+    }
+    return area > 0;
+  });
+
+  const visEdge = new Set();
+  sc.faces.forEach((f, i) => {
+    if (!faceVis[i]) return;
+    for (let j = 0; j < f.length; j++) {
+      const a = f[j], b = f[(j + 1) % f.length];
+      visEdge.add([a, b].sort().join('|'));
+    }
+  });
+
+  /* ── 面：按法线打光 ──
+     以前所有面统一填半透明蓝，看着是一块平的色块。
+     按朗伯算亮度，才看得出哪面朝上、哪面朝里、哪面被挡住。 */
+  sc.faces.forEach((f, i) => {
+    const ps = f.map(n => proj.get(n)).filter(Boolean);
+    if (ps.length < 3) return;
+    ctx.beginPath();
+    ctx.moveTo(ps[0].x, ps[0].y);
+    for (let k = 1; k < ps.length; k++) ctx.lineTo(ps[k].x, ps[k].y);
+    ctx.closePath();
+
+    let alpha = 0.03;
+    if (faceVis[i]) {
+      const n = faceNormal(f);
+      const d = n ? (() => {
+        const nv = rotDir(n, S.yaw, S.pitch);
+        return Math.max(0, nv[0]*LIGHT[0] + nv[1]*LIGHT[1] + nv[2]*LIGHT[2]);
+      })() : 0.5;
+      alpha = 0.055 + d * 0.205;
+    }
+    ctx.fillStyle = `rgba(88,166,255,${alpha.toFixed(4)})`;
+    ctx.fill();
+  });
+
+  /* ── 高亮：选中的角优先，其次选中的结论 ──
+     角的线段可能不止两条（二面角要画棱和两侧），统一成 pairs 数组，
+     下面按数组画，不再假设「一定是两条」。 */
+  let hl = null;
+  if (S.msel >= 0 && sc.measures && sc.measures[S.msel]) {
+    const m = sc.measures[S.msel];
+    hl = { pairs: m.lines.map(([a, b]) => [a, b]), pred: 'measure', deg: m.deg };
+  } else if (S.sel >= 0) {
+    const c = sc.claims[S.sel];
+    if (c) hl = { pairs: [ends(c.a), ends(c.b)], pred: c.pred };
+  }
+
+  /* ── 棱：按深度排序，远的先画（暗），近的后画（亮） ── */
+  const segs = sc.edges.map(e => {
+    const p1 = proj.get(e.a), p2 = proj.get(e.b);
+    return { p1, p2, z: (p1.z + p2.z) / 2, a: e.a, b: e.b };
+  }).filter(s => s.p1 && s.p2);
+  segs.sort((x, y) => y.z - x.z);
+
+  for (const s of segs) {
+    const vis = visEdge.has([s.a, s.b].sort().join('|'));
+    if (vis) {
+      const depth = near01(s.z);
+      ctx.strokeStyle = `rgba(158,178,200,${0.30 + depth * 0.50})`;
+      ctx.lineWidth = 1.5;
+    } else {
+      ctx.strokeStyle = 'rgba(120,140,165,0.13)';
+      ctx.lineWidth = 1;
+    }
+    ctx.beginPath(); ctx.moveTo(s.p1.x, s.p1.y); ctx.lineTo(s.p2.x, s.p2.y); ctx.stroke();
+  }
+
+  /* ── 底面棱长：不用选中就标出来 ──
+     这是「刻度」最直接的兑现：底面四条边是不是都 1.000，读数字就知道，
+     不用信任何人说「这是正方体」。 */
+  (function bottomLabels(){
+    const zmin = Math.min(...sc.verts.map(v => v.p[2]));
+    const bottom = sc.edges.filter(e => {
+      const a = pt(e.a), b = pt(e.b);
+      return a && b && Math.abs(a[2] - zmin) < 1e-9 && Math.abs(b[2] - zmin) < 1e-9;
+    });
+    ctx.font = '600 10px ui-monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const e of bottom) {
+      const p1 = proj.get(e.a), p2 = proj.get(e.b);
+      if (!p1 || !p2) continue;
+      const d = dist3(e.a, e.b);
+      if (d === null) continue;
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(11,15,20,0.94)';
+      ctx.strokeText(d.toFixed(3), mx, my);
+      ctx.fillStyle = 'rgba(126,196,255,0.92)';
+      ctx.fillText(d.toFixed(3), mx, my);
+    }
+  })();
+
+  if (hl) {
+    const col = hl.pred === 'measure' ? '#d29922' : (hl.pred === 'perp_ll' ? '#58a6ff' : '#3fb950');
+    for (const pair of hl.pairs) {
+      if (!pair) continue;
+      const p1 = proj.get(pair[0]), p2 = proj.get(pair[1]);
+      if (!p1 || !p2) continue;
+      ctx.save();
+      ctx.strokeStyle = col; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    /* 线段长度标在中间 —— 让「长度」也是眼睛能读的，不是只有侧栏有。 */
+    ctx.font = '600 10px ui-monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const pair of hl.pairs) {
+      if (!pair) continue;
+      const p1 = proj.get(pair[0]), p2 = proj.get(pair[1]);
+      if (!p1 || !p2) continue;
+      const d = dist3(pair[0], pair[1]);
+      if (d === null) continue;
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(11,15,20,0.94)';
+      ctx.strokeText(d.toFixed(3), mx, my - 8);
+      ctx.fillStyle = col;
+      ctx.fillText(d.toFixed(3), mx, my - 8);
+    }
+
+    /* 垂直且共顶点 → 画直角符号 */
+    if (hl.pred === 'perp_ll' && hl.a && hl.b) {
+      const [a1, a2] = hl.a, [b1, b2] = hl.b;
+      let vtx = null, pa = null, pb = null;
+      if (a1 === b1) { vtx = a1; pa = a2; pb = b2; }
+      else if (a1 === b2) { vtx = a1; pa = a2; pb = b1; }
+      else if (a2 === b1) { vtx = a2; pa = a1; pb = b2; }
+      else if (a2 === b2) { vtx = a2; pa = a1; pb = b1; }
+      if (vtx) drawRightAngle(proj.get(pa), proj.get(vtx), proj.get(pb), '#58a6ff');
+    }
+  }
+
+  /* 坐标轴与刻度：放最上层。压在半透明面底下就等于没画。 */
+  drawAxes();
+
+  /* ── 顶点：名字 + 坐标 ──
+     坐标小字是「刻度」的另一半 —— 光有网格还不够，
+     得让人能读到「A 到底在哪」。 */
+  /* 等轴测视角下立方体的体对角线两端会投影到同一点（A 和 C1 就差一个体对角线）。
+     两个标签叠在一起谁也读不出来，合并成 "A/C1" 才是诚实的画法。 */
+  const vlab = sc.verts.map(v => ({ v, p: proj.get(v.name) })).filter(o => o.p);
+  const merged = [];
+  for (const o of vlab) {
+    const g = merged.find(g => Math.hypot(g.p.x - o.p.x, g.p.y - o.p.y) < 2.5);
+    if (g) g.names.push(o.v.name);
+    else merged.push({ p: o.p, names: [o.v.name], v: o.v });
+  }
+  for (const g of merged) {
+    const p = g.p, depth = near01(p.z);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(201,212,224,${0.45 + depth * 0.55})`;
+    ctx.fill();
+
+    const nm = g.names.join('/');
+    ctx.font = '700 12px ui-monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(11,15,20,0.92)';
+    ctx.strokeText(nm, p.x, p.y - 14);
+    ctx.fillStyle = `rgba(178,196,214,${0.42 + depth * 0.58})`;
+    ctx.fillText(nm, p.x, p.y - 14);
+
+    const co = '(' + g.v.p.map(x => +x.toFixed(2)).join(',') + ')';
+    ctx.font = '10px ui-monospace';
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(11,15,20,0.92)';
+    ctx.strokeText(co, p.x, p.y + 14);
+    ctx.fillStyle = `rgba(140,160,182,${0.52 + depth * 0.44})`;
+    ctx.fillText(co, p.x, p.y + 14);
+  }
+}
+
+/* ── 核验：每条结论的实测值是否符合预期 ──
+   perp_ll 期望 90°；para_ll 期望 0° 或 180°（反向平行也是平行，方向不是这个谓词管的事）。 */
+function paraErr(ang){ return Math.min(ang, Math.abs(180 - ang)); }
+
+function checkAll(){
+  const sc = scene();
+  let ok = 0, bad = [];
+  for (const c of sc.claims) {
+    const e = c.pred === 'perp_ll' ? Math.abs(c.measured - 90) : paraErr(c.measured);
+    if (e < 0.01) ok++; else bad.push({ c, e });
+  }
+  const v = $('#verdict'), n = $('#vnum'), t = $('#vtxt');
+  v.classList.toggle('bad', bad.length > 0);
+  n.textContent = `${ok}/${sc.claims.length}`;
+  t.innerHTML = bad.length
+    ? `条结论在 3D 里量过，<b style="color:var(--bad)">${bad.length} 条对不上</b>`
+    : `条结论在 3D 里量过，全部符合`;
+  if (bad.length) {
+    console.warn('对不上的结论：', bad.map(b => `${b.c.f} 实测 ${b.c.measured}° 偏差 ${b.e.toFixed(3)}`));
+  }
+  return { ok, bad };
+}
+
+/* ── 几何数据面板 ──
+   把「这个图形到底长什么样」写成数字：顶点数、棱数、面数、欧拉特征、棱长分组、顶点坐标。
+   3D 画面给直观，这张表给精确。两样都要 ——
+   只有画面，人不知道边长是不是 1；只有表，人不知道它长什么样。 */
+function renderGeo(){
+  const sc = scene();
+  const el = $('#geo');
+  const V = sc.verts.length, E = sc.edges.length, F = sc.faces.length;
+  const euler = V - E + F;
+
+  const lens = sc.edges.map(e => dist3(e.a, e.b)).filter(x => x !== null);
+  const groups = [];
+  for (const x of lens){
+    const g = groups.find(g => Math.abs(g.v - x) < 1e-6);
+    if (g) g.n++; else groups.push({ v: x, n: 1 });
+  }
+  groups.sort((a, b) => b.n - a.n || a.v - b.v);
+
+  let h = `<table>
+    <tr><td class="k">顶点</td><td class="v">${V}</td></tr>
+    <tr><td class="k">棱</td><td class="v">${E}</td></tr>
+    <tr><td class="k">面</td><td class="v">${F}</td></tr>
+    <tr><td class="k">欧拉</td><td class="v">${V} − ${E} + ${F} = <b class="${euler === 2 ? 'ok' : 'bad'}">${euler}</b></td></tr>
+  </table>
+  <details open>
+    <summary>棱长分组</summary>
+    <table>`;
+  for (const g of groups){
+    h += `<tr><td class="v">${g.v.toFixed(3)}</td><td class="k">× ${g.n}</td></tr>`;
+  }
+  h += `</table></details>
+  <details>
+    <summary>顶点坐标</summary>
+    <table>`;
+  for (const v of sc.verts){
+    h += `<tr><td class="v">${v.name}</td><td class="k">(${v.p.map(x => +x.toFixed(2)).join(', ')})</td></tr>`;
+  }
+  h += `</table></details>`;
+  el.innerHTML = h;
+}
+
+function renderList(){
+  const sc = scene();
+  const box = $('#list');
+  const q = S.q.trim().toUpperCase();
+  const rows = [];
+  sc.claims.forEach((c, i) => {
+    if (S.filter !== 'all' && c.pred !== S.filter) return;
+    if (q && !(c.a.toUpperCase().includes(q) || c.b.toUpperCase().includes(q))) return;
+    rows.push({ c, i });
+  });
+
+  $('#cnt').textContent = `（${rows.length}/${sc.claims.length}）`;
+
+  if (!rows.length) {
+    box.innerHTML = '<div id="empty">没有匹配的结论</div>';
+    return;
+  }
+
+  const frag = document.createDocumentFragment();
+  for (const { c, i } of rows) {
+    const d = document.createElement('div');
+    d.className = 'item' + (i === S.sel ? ' on' : '');
+    d.dataset.p = c.pred;
+    const sym = c.pred === 'perp_ll' ? '⊥' : '∥';
+    const mv = c.pred === 'para_ll' && Math.abs(c.measured - 180) < 0.01
+      ? '180° 反向' : c.measured.toFixed(1) + '°';
+    d.innerHTML = `<span class="dot"></span><span class="f">${c.a} ${sym} ${c.b}</span><span class="m">${mv}</span>`;
+    d.addEventListener('click', () => {
+      S.sel = (S.sel === i ? -1 : i);
+      if (S.sel >= 0) S.msel = -1;
+      renderList(); draw();
+    });
+    frag.appendChild(d);
+  }
+  box.innerHTML = '';
+  box.appendChild(frag);
+}
+
+/* ── 交互 ── */
+let drag = null;
+$('#stage').addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch };
+  $('#stage').classList.add('drag');
+  $('#stage').setPointerCapture(e.pointerId);
+});
+$('#stage').addEventListener('pointermove', e => {
+  if (!drag) return;
+  S.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+  /* 别让视角压到平视：地面网格会退化成一条线，
+     那就等于把「刻度」整个抽掉了 —— 这正是要防的。 */
+  S.pitch = Math.max(-1.22, Math.min(1.22, drag.pitch + (e.clientY - drag.y) * 0.008));
+  draw();
+});
+const endDrag = () => { drag = null; $('#stage').classList.remove('drag'); };
+$('#stage').addEventListener('pointerup', endDrag);
+$('#stage').addEventListener('pointercancel', endDrag);
+
+$('#stage').addEventListener('wheel', e => {
+  e.preventDefault();
+  S.zoom = Math.max(0.45, Math.min(3.2, S.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  draw();
+}, { passive: false });
+
+$('#stage').addEventListener('dblclick', () => {
+  S.yaw = -0.7854; S.pitch = 0.6155; S.zoom = 1.55;
+  draw();
+});
+
+document.querySelectorAll('.chip[data-f]').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.chip[data-f]').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    S.filter = b.dataset.f;
+    renderList();
+  });
+});
+
+/* ── 角度测量 ──
+ *
+ * 这一块是「现实层」的核心兑现：数字不是从闭包里抄来的，
+ * 是渲染这一刻从顶点坐标现算的。旁边跟着 dot / nu / nv 的精确形式，
+ * 拿笔算一遍能对上 —— 对不上，就是这一层错了，不是符号层错了。
+ */
+function renderMeas(){
+  const sc = scene();
+  const box = $('#meas');
+  const list = sc.measures || [];
+  if (!list.length){ box.innerHTML = '<div id="empty">这个图形没有预置测量</div>'; return; }
+
+  box.innerHTML = list.map((m, i) => {
+    const on = i === S.msel ? ' on' : '';
+    const neg = m.ratioVal < 0;
+    const obt = m.signed && neg ? ' obtuse' : '';
+    const sign = neg ? '−' : '';
+    // 精确形式：√1 就是 1，负号用数学减号 —— 这一行是给人拿笔核对的，
+    //   多一个多余的根号就得多解释一句「为什么写着 √1」。
+    // 平方因子提到根号外 —— √8 写 2√2、√12 写 2√3。
+    //   完全平方直接开成整数，人不用在脑子里再算一次；
+    //   开成 1 的整项不写：√1 出现在分母里，只会让人多问一句「为什么有个 1」。
+    const root = v => {
+      const n = Number(v);
+      if (!Number.isInteger(n) || n <= 0) return '√' + v;
+      if (n === 1) return null;
+      let out = 1, rest = n;
+      for (let i = 2; i * i <= rest; i++) {
+        while (rest % (i * i) === 0) { out *= i; rest /= i * i; }
+      }
+      return rest === 1 ? String(out) : (out === 1 ? '√' + rest : out + '√' + rest);
+    };
+    const num = String(m.exact ? m.exact.dot : '').replace(/^-/, '−');
+    let ex = '';
+    if (m.exact) {
+      const parts = [root(m.exact.nu), root(m.exact.nv)].filter(x => x != null);
+      if (!parts.length) ex = num;                       // 分母是 1，就是它自己
+      else if (parts.length === 1) ex = `${num} / ${parts[0]}`;
+      else ex = `${num} / (${parts.join('·')})`;
+    }
+    return `<div class="mitem${on}${obt}" data-mi="${i}">
+      <div class="mlabel">${m.label}</div>
+      <div class="mrow">
+        <span class="mdeg">${m.deg.toFixed(2)}°</span>
+        <span class="mratio">${m.ratioName} = ${sign}${Math.abs(m.ratioVal).toFixed(6)}</span>
+      </div>
+      <div class="mlabel" style="margin-top:1px">${ex}</div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('.mitem').forEach(el => {
+    el.addEventListener('click', () => {
+      const i = +el.dataset.mi;
+      S.msel = (S.msel === i ? -1 : i);
+      if (S.msel >= 0) S.sel = -1;
+      renderMeas(); renderList(); draw();
+    });
+  });
+}
+
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+
+/* ── 题面模式：只画一个图形、没有闭包结论时，把空的地方收起来 ──
+ *
+ * 题面算出来的角是现量的，背后没有一堆谓词等着核验。
+ *   留着「核验 0/0」「结论 0/0」两块，看的人第一反应是「是不是坏了」——
+ *   宁可少两块，也别让人替系统担心。
+ */
+(function fitMode(){
+  const sc = SCENES[S.kind];
+  if (!sc) return;
+  // 题面问的那个角先选中 —— 打开就在那儿，不用再找。
+  if (typeof sc.defaultMeasure === 'number') S.msel = sc.defaultMeasure;
+  if (sc.title) {
+    $('#ttl').textContent = sc.title;
+    $('#sub').textContent = sc.sub || '';
+  }
+  if (!(sc.claims && sc.claims.length)) {
+    $('#sec-check').style.display = 'none';
+    $('#sec-claims').style.display = 'none';
+    $('#list').style.display = 'none';
+  }
+  if (Object.keys(SCENES).length <= 1) $('#tabs').style.display = 'none';
+})();
+
+/* 图形切换 */
+const tabs = $('#tabs');
+for (const k of Object.keys(SCENES)) {
+  const b = document.createElement('button');
+  b.className = 'tab' + (k === S.kind ? ' on' : '');
+  b.textContent = SCENES[k].cn;
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    S.kind = k; S.sel = -1; S.msel = -1; S.q = ''; $('#q').value = '';
+    resize();
+    renderGeo();
+    checkAll();
+    renderMeas();
+    renderList();
+  });
+  tabs.appendChild(b);
+}
+
+window.addEventListener('resize', resize);
+
+/* URL hash 支持：#cube / #pyramid / #cube/12
+   为什么要有：想指着某一条结论跟人说「看这个」的时候，
+   总得能发一个链接过去。不然只能描述「第 12 条」，对方还得自己数。 */
+(function fromHash(){
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (!h) return;
+  const [k, i] = h.split('/');
+  if (SCENES[k]) {
+    S.kind = k;
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+    const t = [...document.querySelectorAll('.tab')].find(x => x.textContent === SCENES[k].cn);
+    if (t) t.classList.add('on');
+    if (i !== undefined && !isNaN(+i)) S.sel = Math.max(-1, Math.min(SCENES[k].claims.length - 1, +i));
+  }
+})();
+
+resize();
+renderGeo();
+checkAll();
+renderMeas();
+renderList();
+</script>
+</body>
+</html>

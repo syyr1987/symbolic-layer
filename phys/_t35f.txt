@@ -1,0 +1,80 @@
+
+// 5.1 复习与提高 A 组 7 题
+checkEx(M.EXERCISES_REVIEW_A, 'EXERCISES_REVIEW_A', 7);
+has(M.EXERCISES_REVIEW_A[0].answer, '南北方向', 'A-1 答案含南北方向');
+has(M.EXERCISES_REVIEW_A[0].answer, '电流的磁效应', 'A-1 答案含电流的磁效应');
+has(M.EXERCISES_REVIEW_A[1].answer, '逆时针', 'A-2 答案含逆时针');
+has(M.EXERCISES_REVIEW_A[1].answer, '纸面内', 'A-2 答案含纸面内');
+has(M.EXERCISES_REVIEW_A[2].answer, '水平向右', 'A-3 答案含水平向右');
+has(M.EXERCISES_REVIEW_A[2].keyPoint, '抵消', 'A-3 要点含抵消');
+has(M.EXERCISES_REVIEW_A[3].answer, '矢量', 'A-4 答案含矢量');
+has(M.EXERCISES_REVIEW_A[3].answer, '平行', 'A-4 答案含平行');
+has(M.EXERCISES_REVIEW_A[4].answer, '2.0 T', 'A-5 答案含 2.0 T');
+has(M.EXERCISES_REVIEW_A[4].answer, '不会发生变化', 'A-5 答案含不会发生变化');
+has(M.EXERCISES_REVIEW_A[5].answer, '0.5S', 'A-6 答案含 0.5S');
+has(M.EXERCISES_REVIEW_A[5].answer, '0', 'A-6 答案含 0');
+has(M.EXERCISES_REVIEW_A[6].answer, 'Bl²/4', 'A-7 答案含 Bl²/4');
+has(M.EXERCISES_REVIEW_A[6].keyPoint, '干扰', 'A-7 要点含干扰');
+
+// 5.2 复习与提高 B 组 5 题
+checkEx(M.EXERCISES_REVIEW_B, 'EXERCISES_REVIEW_B', 5);
+has(M.EXERCISES_REVIEW_B[0].answer, 'N 极', 'B-1 答案含 N 极');
+has(M.EXERCISES_REVIEW_B[0].answer, 'S 极', 'B-1 答案含 S 极');
+has(M.EXERCISES_REVIEW_B[0].answer, '软磁性材料', 'B-1 答案含软磁性材料');
+has(M.EXERCISES_REVIEW_B[1].answer, '先增大', 'B-2 答案含先增大');
+has(M.EXERCISES_REVIEW_B[1].answer, '最小', 'B-2 答案含最小');
+has(M.EXERCISES_REVIEW_B[1].keyPoint, '抵消', 'B-2 要点含抵消');
+has(M.EXERCISES_REVIEW_B[2].answer, '有感应电流', 'B-3 答案含有感应电流');
+has(M.EXERCISES_REVIEW_B[2].keyPoint, '瞬间', 'B-3 要点含瞬间');
+has(M.EXERCISES_REVIEW_B[3].answer, '为零', 'B-4 答案含为零');
+has(M.EXERCISES_REVIEW_B[3].keyPoint, '对称', 'B-4 要点含对称');
+has(M.EXERCISES_REVIEW_B[4].answer, 'B0l/(l ＋ vt)', 'B-5 答案含关系式');
+has(M.EXERCISES_REVIEW_B[4].keyPoint, 'Φ 不变', 'B-5 要点含 Φ 不变');
+
+// 5.3 术语表 45 条
+eq(M.TERM_LIST.length, 45, 'TERM_LIST 45 条');
+for (const t of M.TERM_LIST) {
+  eq(keysOf(t), TK, `术语 ${t['术语']} 字段集`);
+  for (const f of M.TF) nonEmpty(t[f], `术语 ${t['术语']}.${f}`);
+  eq(M.termOf(t['术语']), t, `termOf 查回 ${t['术语']}`);
+}
+const terms = M.TERM_LIST.map((t) => t['术语']);
+eq(new Set(terms).size, 45, '术语不重复');
+for (const k of ['磁极', '磁场', '磁感线', '安培定则', '磁感应强度', '磁通量', '地磁场', '电磁感应', '感应电流', '磁通量变化', '电磁场', '电磁波', '电磁波谱', '波长', '频率', '波速', '热辐射', '黑体', '能量子', '普朗克常量', '光子', '能级', '量子力学', '射电望远镜']) {
+  ok(terms.includes(k), `术语含「${k}」`);
+}
+eq(M.termOf('磁通量变化')['术语'], '磁通量变化', 'termOf 磁通量变化 不被磁通量吃掉');
+eq(M.termOf('磁通量')['术语'], '磁通量', 'termOf 磁通量 精确');
+eq(M.termOf('磁感应强度')['术语'], '磁感应强度', 'termOf 磁感应强度 精确');
+eq(M.termOf('电磁波谱')['术语'], '电磁波谱', 'termOf 电磁波谱 不被电磁波吃掉');
+eq(M.termOf('普朗克常量')['术语'], '普朗克常量', 'termOf 普朗克常量 精确');
+eq(M.termOf('量子力学')['术语'], '量子力学', 'termOf 量子力学 不被量子化吃掉');
+eq(M.termOf('黑体辐射')['术语'], '黑体辐射', 'termOf 黑体辐射 不被黑体吃掉');
+has(M.termOf('什么是磁通量')['术语'], '磁通量', 'termOf 查询包含术语');
+eq(M.termOf('') , null, 'termOf 空 null');
+eq(M.termOf('光合作用'), null, 'termOf 未命中 null');
+eq(M.termOf(null), null, 'termOf null');
+eq(M.termOf('   '), null, 'termOf 纯空白 null');
+
+// 5.4 数值表 30 条
+eq(M.NUM_LIST.length, 30, 'NUM_LIST 30 条');
+for (const n of M.NUM_LIST) {
+  eq(keysOf(n), NK, `数值 ${n['对象']} 字段集`);
+  for (const f of M.NMF) nonEmpty(n[f], `数值 ${n['对象']}.${f}`);
+  eq(M.numberOf(n['对象']), n, `numberOf 查回 ${n['对象']}`);
+}
+const nums = M.NUM_LIST.map((n) => n['对象']);
+eq(new Set(nums).size, 30, '数值对象名不重复');
+for (const n of M.NUM_LIST) ok(/^[^\d]/.test(n['对象']), `数值对象名不以数字开头 ${n['对象']}`);
+eq(M.numberOf('普朗克常量')['数值'], '6.626 070 15×10⁻³⁴ J·s', 'numberOf 普朗克常量');
+eq(M.numberOf('地磁场在地面附近的平均值')['数值'], '5×10⁻⁵ T', 'numberOf 地磁场');
+eq(M.numberOf('电磁波在真空中的速度')['数值'], '3×10⁸ m/s', 'numberOf 真空光速');
+eq(M.numberOf('FAST 射电望远镜的口径')['数值'], '500 m', 'numberOf FAST 口径');
+eq(M.numberOf('') , null, 'numberOf 空 null');
+eq(M.numberOf(null), null, 'numberOf null');
+eq(M.numberOf('   '), null, 'numberOf 纯空白 null');
+eq(M.numberOf('普朗克')['对象'], '普朗克常量', 'numberOf 二级：对象包含查询');
+eq(M.numberOf('3×10⁸ m/s')['对象'], '电磁波在真空中的速度', 'numberOf 三级：数值精确');
+eq(M.numberOf('电磁波在真空中的速度是多少')['对象'], '电磁波在真空中的速度', 'numberOf 四级：查询包含对象');
+eq(M.numberOf('10⁻³⁴')['对象'], '普朗克常量', 'numberOf 五级：数值包含查询');
+eq(M.numberOf('光合作用'), null, 'numberOf 全部不命中 null');

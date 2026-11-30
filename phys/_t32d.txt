@@ -1,0 +1,96 @@
+// ── 4. 第二层：电势层（10.2 + 10.3）──
+objOf('POTENTIAL_DIFFERENCE', Q4K, [
+  ['对象', '电势差'], ['依据', 'φA － φB'], ['要点', '与零电势点'], ['要点', '路径'], ['注意', 'UBA'],
+]);
+objOf('POTENTIAL_DIFFERENCE_SIGN', Q4K, [
+  ['对象', '正负'], ['依据', 'UAB'], ['要点', '高于'], ['要点', '互为相反数'], ['注意', 'UBA'],
+]);
+objOf('WORK_POTENTIAL_RELATION', Q4K, [
+  ['对象', '静电力做功'], ['依据', 'qUAB'], ['要点', '乘积'], ['注意', '正负号'],
+]);
+objOf('POTENTIAL_MORE_IMPORTANT', Q4K, [
+  ['对象', '更重要'], ['依据', '电势差'], ['要点', '基本量'], ['注意', '不是否定'],
+]);
+objOf('EQUIPOTENTIAL_SURFACE', Q4K, [
+  ['对象', '等势面'], ['依据', '电势相同'], ['要点', '不做功'], ['注意', '剖面线'],
+]);
+objOf('EQUIPOTENTIAL_PERP', Q4K, [
+  ['对象', '垂直'], ['依据', '矛盾'], ['要点', '处处垂直'], ['要点', '电势高'], ['注意', '反证法'],
+]);
+objOf('EQUIPOTENTIAL_EXAMPLES', Q4K, [
+  ['对象', '等势面'], ['依据', '图 10.2-3'], ['依据', '平行'], ['要点', '越密'], ['注意', '相邻'],
+]);
+objOf('U_E_RELATION', Q4K, [
+  ['对象', 'U ＝ Ed'], ['依据', 'qUAB'], ['依据', 'qEd'], ['要点', '沿电场方向'], ['注意', '匀强电场'],
+]);
+objOf('E_U_D', Q4K, [
+  ['对象', 'E ＝ U/d'], ['依据', '单位距离'], ['要点', '降低'], ['注意', '矢量'],
+]);
+objOf('UNIT_VM_NC', Q4K, [
+  ['对象', '1 V/m'], ['依据', 'V/m'], ['依据', 'N/C'], ['要点', '互换'], ['注意', '定义式'],
+]);
+objOf('EQUIPOTENTIAL_DENSITY', Q4K, [
+  ['对象', '等势线'], ['依据', '较密'], ['要点', '电场强度越大'], ['注意', '前提'],
+]);
+
+// 电势层 11 个对象正查
+fnObj('potentialDifferenceOf', '电势差', Q4K, [['要点', '与零电势点']]);
+fnObj('potentialDifferenceSignOf', '电势差的正负', Q4K, [['要点', '互为相反数']]);
+fnObj('workPotentialRelationOf', '静电力做功与电势差的关系', Q4K, [['要点', '乘积']]);
+fnObj('potentialMoreImportantOf', '电势差比电势更重要', Q4K, [['对象', '更重要']]);
+fnObj('equipotentialSurfaceOf', '等势面', Q4K, [['要点', '不做功']]);
+fnObj('equipotentialPerpOf', '等势面与电场线垂直', Q4K, [['要点', '处处垂直']]);
+fnObj('equipotentialExamplesOf', '几种电场的等势面', Q4K, [['依据', '图 10.2-3']]);
+fnObj('uERelationOf', 'U＝Ed', Q4K, [['要点', '沿电场方向']]);
+fnObj('eUDOf', 'E＝U/d', Q4K, [['对象', 'E ＝ U/d']]);
+fnObj('unitVmNcOf', '1 V/m ＝ 1 N/C', Q4K, [['要点', '互换']]);
+fnObj('equipotentialDensityOf', '等势线疏密', Q4K, [['要点', '电场强度越大']]);
+
+// 电势层 11 个对象反查 EMPTY
+fnEmpty('potentialDifferenceOf', '电容是什么', Q4K, '问的是');
+fnEmpty('potentialDifferenceSignOf', '电容', Q4K, '问的是');
+fnEmpty('workPotentialRelationOf', '电容', Q4K, '问的是');
+fnEmpty('potentialMoreImportantOf', '电容', Q4K, '问的是');
+fnEmpty('equipotentialSurfaceOf', '电容', Q4K, '问的是');
+fnEmpty('equipotentialPerpOf', '电容', Q4K, '问的是');
+fnEmpty('equipotentialExamplesOf', '电容', Q4K, '问的是');
+fnEmpty('uERelationOf', '电容', Q4K, '问的是');
+fnEmpty('eUDOf', '电容', Q4K, '问的是');
+fnEmpty('unitVmNcOf', '电容', Q4K, '问的是');
+fnEmpty('equipotentialDensityOf', '电容', Q4K, '问的是');
+
+for (const f of ['potentialDifferenceOf', 'potentialDifferenceSignOf', 'workPotentialRelationOf',
+  'potentialMoreImportantOf', 'equipotentialSurfaceOf', 'equipotentialPerpOf',
+  'equipotentialExamplesOf', 'uERelationOf', 'eUDOf', 'unitVmNcOf', 'equipotentialDensityOf']) fnNull(f);
+
+// ── 电势层习题（10.2）──
+checkEx(M.S2_EXERCISES, 'S2_EXERCISES', 6);
+has(M.S2_EXERCISES[0].answer, '－4×10⁻⁸ J', 'S2-1 答案 WAB');
+has(M.S2_EXERCISES[0].keyPoint, '负功', 'S2-1 要点');
+has(M.S2_EXERCISES[1].answer, '1.6×10⁻¹⁹ J', 'S2-2 答案 1 eV');
+has(M.S2_EXERCISES[2].answer, 'A 点电势高', 'S2-3 第 1 问');
+has(M.S2_EXERCISES[2].answer, '做正功', 'S2-3 第 2 问');
+has(M.S2_EXERCISES[2].answer, 'UBA 为负值', 'S2-3 第 3 问');
+has(M.S2_EXERCISES[3].answer, '不能相交', 'S2-4 答案');
+has(M.S2_EXERCISES[3].keyPoint, '单值', 'S2-4 要点');
+has(M.S2_EXERCISES[4].answer, '10 V 等势面指向 6 V 等势面', 'S2-5 第 1 问');
+has(M.S2_EXERCISES[4].answer, 'UAB ＝ 0', 'S2-5 第 2 问');
+has(M.S2_EXERCISES[4].answer, '4 J', 'S2-5 第 3 问');
+has(M.S2_EXERCISES[5].answer, '等势线', 'S2-6 答案');
+has(M.S2_EXERCISES[5].keyPoint, '等势线', 'S2-6 要点');
+eq(M.exerciseOf('10.2-1'), M.S2_EXERCISES[0], 'exerciseOf 10.2-1');
+eq(M.exerciseOf('10.2-6'), M.S2_EXERCISES[5], 'exerciseOf 10.2-6');
+
+// ── 电势层习题（10.3）──
+checkEx(M.S3_EXERCISES, 'S3_EXERCISES', 3);
+has(M.S3_EXERCISES[0].answer, '3×10⁶ V/m', 'S3-1 答案');
+has(M.S3_EXERCISES[0].keyPoint, '击穿', 'S3-1 要点');
+has(M.S3_EXERCISES[1].answer, '－1000 V', 'S3-2 答案 UCD');
+has(M.S3_EXERCISES[1].answer, '600 V', 'S3-2 答案 φC');
+has(M.S3_EXERCISES[1].answer, '1600 V', 'S3-2 答案 φD');
+has(M.S3_EXERCISES[1].keyPoint, '接地', 'S3-2 要点');
+has(M.S3_EXERCISES[2].answer, '等高线密集', 'S3-3 第 1 问');
+has(M.S3_EXERCISES[2].answer, 'E ＝ U/d', 'S3-3 第 2 问');
+has(M.S3_EXERCISES[2].keyPoint, '类比', 'S3-3 要点');
+eq(M.exerciseOf('10.3-1'), M.S3_EXERCISES[0], 'exerciseOf 10.3-1');
+eq(M.exerciseOf('10.3-3'), M.S3_EXERCISES[2], 'exerciseOf 10.3-3');

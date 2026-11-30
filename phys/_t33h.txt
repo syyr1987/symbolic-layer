@@ -1,0 +1,37 @@
+// ── 7. TRAPS 全量校验 ──
+eq(M.TRAPS_ELECTRIC.length, 15, 'TRAPS_ELECTRIC 15 条');
+eq(M.TRAPS_RESISTANCE.length, 17, 'TRAPS_RESISTANCE 17 条');
+eq(M.TRAPS_CIRCUIT.length, 18, 'TRAPS_CIRCUIT 18 条');
+eq(ALL_TRAPS.length, 50, 'TRAPS 合计 50 条');
+{
+  const seen = new Set();
+  for (let i = 0; i < ALL_TRAPS.length; i++) {
+    const t = ALL_TRAPS[i];
+    eq(keysOf(t), TPK, `TRAPS[${i}] 字段集`);
+    nonEmpty(t['q'], `TRAPS[${i}] 题干非空`);
+    nonEmpty(t['why'], `TRAPS[${i}] 解析非空`);
+    ok(t['a'] === '对' || t['a'] === '错', `TRAPS[${i}] a 只能是 对/错`);
+    eq(t['ok'], t['a'] === '对', `TRAPS[${i}] ok 与 a 一致`);
+    ok(!seen.has(t['q']), `TRAPS[${i}] 题干唯一`);
+    seen.add(t['q']);
+  }
+}
+for (const nm of ['TRAPS_ELECTRIC', 'TRAPS_RESISTANCE', 'TRAPS_CIRCUIT']) {
+  const list = M[nm];
+  ok(list.some((t) => t['a'] === '对'), `${nm} 含正向条目`);
+  ok(list.some((t) => t['a'] === '错'), `${nm} 含否定条目`);
+}
+eq(ALL_TRAPS.filter((t) => t['a'] === '对').length, 8, 'TRAPS 正向 8 条');
+eq(ALL_TRAPS.filter((t) => t['a'] === '错').length, 42, 'TRAPS 否定 42 条');
+eq(M.trapOf('对')['ok'], true, 'trapOf(对).ok === true');
+eq(M.trapOf('错')['ok'], false, 'trapOf(错).ok === false');
+
+// ── 8. 汇总 ──
+if (fails.length) {
+  console.log(`\n失败 ${fails.length} 项：`);
+  for (const f of fails) console.log('  ✗ ' + f);
+  console.log(`${pass} / ${pass + fails.length} 通过`);
+  process.exit(1);
+}
+console.log(`${pass} / ${pass + fails.length} 通过`);
+console.log('全部通过 ✔');

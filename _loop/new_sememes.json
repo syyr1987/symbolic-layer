@@ -1,0 +1,274 @@
+[
+ {
+  "zh": "三角形",
+  "premises": [],
+  "concludes": null,
+  "form": "直线上线段首尾顺次相接组成  =>  叫做三角形",
+  "src": "textbook_auto",
+  "_原文": "由不在同一条直线上的三条线段首尾顺次相接所组成的图形叫做三角形。",
+  "_已有": null,
+  "_对照": [],
+  "缺口": {
+   "状态": "covered",
+   "说明": "tri 是原子谓词，题面直接给，不需要定义法则"
+  }
+ },
+ {
+  "zh": "三角形两边和",
+  "premises": [
+   "tri(?p,?q,?r)"
+  ],
+  "concludes": "tri_ineq(?p,?q,?r)",
+  "form": "PQ + QR > PR",
+  "src": "textbook_auto",
+  "_原文": "三角形两边的和大于第三边。",
+  "_已有": "plane_tri_ineq|三角形两边之和大于第三边",
+  "_对照": [
+   {
+    "义原": "plane_triangle_ineq|三角形三边关系",
+    "相似度": 0.5
+   },
+   {
+    "义原": "eq_both_sides|两边归一",
+    "相似度": 0.33
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "plane_tri_ineq|三角形两边之和大于第三边（推导可推）"
+  }
+ },
+ {
+  "zh": "三角形内角和",
+  "premises": [
+   "tri(?p,?q,?r)"
+  ],
+  "concludes": "ang_tri_sum(?p,?q,?r)",
+  "form": "∠P + ∠Q + ∠R = 180",
+  "src": "textbook_auto",
+  "_原文": "三角形三个内角的和等于一百八十度。",
+  "_已有": "thm_tri_angle_sum|三角形内角和180",
+  "_对照": [
+   {
+    "义原": "angle_sum_formula|和角公式",
+    "相似度": 0.67
+   },
+   {
+    "义原": "trig_sum_sin|正弦和角公式",
+    "相似度": 0.67
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "thm_tri_angle_sum|三角形内角和180（推导可推）"
+  }
+ },
+ {
+  "zh": "直角三角形锐角",
+  "premises": [
+   "ang_right(?q,?p,?r)"
+  ],
+  "concludes": "ang_comp2(?p,?q,?r)",
+  "form": "∠P + ∠R = 90°",
+  "src": "textbook_auto",
+  "_原文": "直角三角形的两个锐角互余。",
+  "_已有": "thm_tri_right_comp|直角三角形两锐角互余",
+  "_对照": [
+   {
+    "义原": "thm_tri_right_comp|直角三角形两锐角互余",
+    "相似度": 0.44
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "thm_tri_right_comp|直角三角形两锐角互余（推导可推）"
+  }
+ },
+ {
+  "zh": "直角三角形",
+  "premises": [],
+  "concludes": null,
+  "form": "角直角  =>  叫做直角三角形",
+  "src": "textbook_auto",
+  "_原文": "有一个角是直角的三角形叫做直角三角形。",
+  "_已有": null,
+  "_对照": [
+   {
+    "义原": "double_angle_sin|正弦二倍角",
+    "相似度": 0.5
+   },
+   {
+    "义原": "double_angle_cos|余弦二倍角",
+    "相似度": 0.5
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "plane_right_tri_def|有一个角是直角的三角形是直角三角形（定义法则在库）"
+  }
+ },
+ {
+  "zh": "直角三角形直角边平方和",
+  "premises": [
+   "ang_right(?q,?p,?r)",
+   "sq(?p,?q,?v1)",
+   "sq(?p,?r,?v2)"
+  ],
+  "concludes": "sq(?q,?r,?v3)",
+  "form": "PQ² + PR² = QR²",
+  "src": "textbook_auto",
+  "_原文": "直角三角形两条直角边的平方和等于斜边的平方。",
+  "_已有": "thm_pythagoras|勾股定理",
+  "_对照": [
+   {
+    "义原": "plane_congruent_hl|斜边直角边判定全等",
+    "相似度": 0.27
+   },
+   {
+    "义原": "thm_tri_right_comp|直角三角形两锐角互余",
+    "相似度": 0.25
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "thm_pythagoras|勾股定理（calc 可算 + 推导可推）"
+  }
+ },
+ {
+  "zh": "如果三角形的三边",
+  "premises": [
+   "sq(?p,?q,?v1)",
+   "sq(?p,?r,?v2)",
+   "sq(?q,?r,?v3)"
+  ],
+  "concludes": "ang_right(?q,?p,?r)",
+  "form": "PQ² + PR² = QR²  =>  ∠QPR = 90°",
+  "src": "textbook_auto",
+  "_原文": "如果三角形的三边长满足两条直角边的平方和等于斜边的平方，那么这个三角形是直角三角形。",
+  "_已有": "thm_pythagoras_converse|勾股定理逆定理",
+  "_对照": [
+   {
+    "义原": "plane_congruent_hl|斜边直角边判定全等",
+    "相似度": 0.23
+   },
+   {
+    "义原": "thm_tri_right_comp|直角三角形两锐角互余",
+    "相似度": 0.2
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "thm_pythagoras_converse|勾股定理逆定理（calc 可算 + 推导可推）"
+  }
+ },
+ {
+  "zh": "全等三角形对应边",
+  "premises": [
+   "congruent_tri(?p,?q,?r, ?s,?t,?u)",
+   "sq(?s,?t, ?v)"
+  ],
+  "concludes": "sq(?p,?q, ?v)",
+  "form": "△PQR ≌ △STU  =>  PQ = ST",
+  "src": "textbook_auto",
+  "_原文": "全等三角形的对应边相等，对应角相等。",
+  "_已有": "plane_congruent_prop_side|全等三角形对应边相等",
+  "_对照": [
+   {
+    "义原": "plane_congruent_prop_side|全等三角形对应边相等",
+    "相似度": 0.4
+   },
+   {
+    "义原": "triangle_area_sas|三角形面积（两边夹角）",
+    "相似度": 0.33
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "plane_congruent_prop_side|全等三角形对应边相等（推导可推）"
+  }
+ },
+ {
+  "zh": "三角形",
+  "premises": [
+   "sq(?p,?q, ?v1)",
+   "sq(?s,?t, ?v1)",
+   "sq(?q,?r, ?v2)",
+   "sq(?t,?u, ?v2)",
+   "sq(?p,?r, ?v3)",
+   "sq(?s,?u, ?v3)"
+  ],
+  "concludes": "congruent_tri(?p,?q,?r, ?s,?t,?u)",
+  "form": "PQ=ST，QR=TU，PR=SU  =>  两三角形全等（SSS）",
+  "src": "textbook_auto",
+  "_原文": "三边分别相等的两个三角形全等。",
+  "_已有": null,
+  "_对照": [
+   {
+    "义原": "plane_congruent_sss|边边边判定全等",
+    "相似度": 0.2
+   },
+   {
+    "义原": "plane_congruent_sas|边角边判定全等",
+    "相似度": 0.18
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "plane_congruent_sss|边边边判定全等（结论写法不同，但推导可推）"
+  }
+ },
+ {
+  "zh": "三角形",
+  "premises": [
+   "sq(?p,?q, ?v1)",
+   "sq(?s,?t, ?v1)",
+   "sq(?q,?r, ?v2)",
+   "sq(?t,?u, ?v2)",
+   "ang_eq(?p,?q,?r, ?s,?t,?u)"
+  ],
+  "concludes": "congruent_tri(?p,?q,?r, ?s,?t,?u)",
+  "form": "PQ=ST，QR=TU，∠Q=∠T  =>  两三角形全等（SAS）",
+  "src": "textbook_auto",
+  "_原文": "两边和它们的夹角分别相等的两个三角形全等。",
+  "_已有": "plane_congruent_sas|边角边判定全等",
+  "_对照": [
+   {
+    "义原": "plane_congruent_sas|边角边判定全等",
+    "相似度": 0.23
+   },
+   {
+    "义原": "plane_congruent_asa|角边角判定全等",
+    "相似度": 0.23
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "plane_congruent_sas|边角边判定全等（推导可推）"
+  }
+ },
+ {
+  "zh": "等腰三角形",
+  "premises": [
+   "isosceles_tri(?p,?q,?r)"
+  ],
+  "concludes": "coincide_line(?p,?q,?r)",
+  "form": "顶角平分线、底边中线、底边高重合",
+  "src": "textbook_auto",
+  "_原文": "等腰三角形顶角的平分线、底边上的中线、底边上的高互相重合。",
+  "_已有": null,
+  "_对照": [
+   {
+    "义原": "thm_isosceles_three_in_one|等腰三角形三线合一",
+    "相似度": 0.25
+   },
+   {
+    "义原": "plane_iso_tri_three_in_one|等腰三角形三线合一",
+    "相似度": 0.25
+   }
+  ],
+  "缺口": {
+   "状态": "covered",
+   "说明": "plane_iso_tri_coincide|等腰三角形三线重合（结论写法不同，但推导可推）"
+  }
+ }
+]

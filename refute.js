@@ -24,6 +24,7 @@
  */
 
 import { parse, instantiate, varsOf, unify } from './prove.js';
+import { evalGuard } from './guard.js';
 
 /** 对易谓词 —— 假设 X ⊥ Y 的时候，Y ⊥ X 也一起假设。 */
 const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'perp_pp', 'para_pp', 'sq']);
@@ -42,6 +43,21 @@ const SYM = new Set(['perp_ll', 'para_ll', 'meet', 'perp_pp', 'para_pp', 'sq']);
  * 改成匹配时展开 —— 上游只存一条，谁要用几个入口，自己在匹配时转。
  */
 const CYCLIC = new Set(['para_quad', 'rect_quad', 'rhombus_quad', 'square_quad']);
+
+/** 参数必须互不相同的谓词。
+ *
+ *  和 CYCLIC 那条（四边形四个顶点互不相同）同一个理由，只是判据不是形状。
+ *  midpoint(?m,?p,?q) 是「M 是 PQ 的中点」，三个点重一个就不是中点；
+ *  collinear(?p,?q,?r) 是「三点共线」，三点重一个就是「一点」。
+ *
+ *  ang 的第四个参数是度数不是点，但 Set 判的是「所有参数两两不同」，
+ *  度数和点名字符串永远不同，所以混在一起判不会误伤。
+ *
+ *  为什么不做成通用规则「结论里任何变量重复就扔」：
+ *  congruent_tri(A,B,C, A,B,C) 是合法的（三角形和自己全等），
+ *  sq(A,A,v) 也是合法的（零距离）。通用规则会误杀。
+ */
+const DISTINCT = new Set(['midpoint', 'collinear', 'ang', 'perp_ll', 'para_ll']);
 
 /** 四元环状谓词的全部环旋转。非环状谓词原样返回。 */
 function rotations(f) {
@@ -234,6 +250,60 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
   };
   for (const f of facts) idxAdd(f);
 
+  /* 前提按选择性自动排序 —— 不靠写法则的人凭几何直觉排。
+   *
+   *   forwardOnce 每步 binds = next.slice(0, cap)，某步绑定数一超 cap，
+   *   后面的绑定就被砍掉。而绑定的顺序完全由 premises 数组顺序决定 ——
+   *   同一个合取式，写得顺序不同，能推出的结论可以不一样。合取可交换，
+   *   但「枚举代价」不可交换。
+   *
+   *   这不是理论风险，是踩过的：
+   *     criterion_lpp 原来是 perp_ll / perp_ll / meet / in / in。
+   *     正方体里 perp_ll 有一千多条，前两步自由交叉就是一亿多组，
+   *     一截只剩前十几个 ?l，体对角线 AC1 排在后面直接被挤掉。
+   *     八个「体对角线垂直中截面」的结论在闭包里凭空消失，
+   *     而 prove 反向搜一遍就能证出来 —— 看着像缺知识，实际是引擎截断。
+   *     同一个病 criterion_ppar 也有（两条 in 交叉，三万六超 cap）。
+   *
+   *   贪心：每步选代价最小的前提。
+   *     代价 = 谓词索引条数 × 环旋转数 × 2^未绑变量数
+   *   完全实例化的前提记 0.5 —— 它不枚举，只是查一下在不在。
+   *
+   *   排序只影响枚举顺序，不改变语义：合取式换序结论一样。
+   *   所以这一步是安全的优化，不是「猜哪条法则有用」。
+   */
+  const orderPremises = (premises) => {
+    const n = premises.length;
+    if (n <= 1) return premises;
+    const used = new Array(n).fill(false);
+    const bound = new Set();
+    const out = [];
+    for (let step = 0; step < n; step++) {
+      let best = -1;
+      let bestCost = Infinity;
+      for (let i = 0; i < n; i++) {
+        if (used[i]) continue;
+        const p = parse(premises[i]);
+        if (!p) { best = i; bestCost = -1; break; }
+        const free = varsOf(premises[i]).filter(v => !bound.has(v)).length;
+        let cost;
+        if (free === 0) cost = 0.5;
+        else {
+          const cnt = (byPred.get(p.pred) || []).length;
+          const rot = CYCLIC.has(p.pred) ? 4 : 1;
+          cost = cnt * rot * Math.pow(2, free);
+        }
+        if (cost < bestCost) { bestCost = cost; best = i; }
+      }
+      if (best < 0) break;
+      used[best] = true;
+      out.push(premises[best]);
+      for (const v of varsOf(premises[best])) bound.add(v);
+    }
+    for (let i = 0; i < n; i++) if (!used[i]) out.push(premises[i]);
+    return out;
+  };
+
   const added = [];
   for (const law of laws) {
     // 只用「前提少」的法则做正向推。
@@ -242,7 +312,7 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
     //   不是把整条定理树都正着跑一遍。
     if (law.premises.length > 7) continue;
     let binds = [{}];
-    for (const prem of law.premises) {
+    for (const prem of orderPremises(law.premises)) {
       const next = [];
       for (const b of binds) {
         const inst = instantiate([prem], b)[0];
@@ -266,6 +336,24 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
     if (!binds.length) continue;
     for (const b of binds) {
       const full = { ...b };
+      // 守卫：前提绑上了还不够，还得满足条件。
+      //   比如 coord_perp 要推 perp_ll(?ab,?cd)，两条斜率绑上了，
+      //   还得 k1·k2 = -1 —— 光有斜率推不出垂直，斜率这个表示本身不含这件事。
+      //
+      //   为什么不塞进 build 抛异常：那样判断混进了构造函数（build 是「算变量」，
+      //   判断不属于它），而且枚举组合是几十乘几十，满足条件的可能只有一对，
+      //   上千次里九百多次抛异常。异常变成常规控制流之后，真异常就没人看得见了。
+      //
+      //   字段叫 when 不叫 guard：guard 已经被 solve.js 占了 252 条，
+      //   那是「解方程变形规则能不能用」的枚举标签（u_has_var / c_pos），
+      //   读的是 bind 里的 AST 树。这里是「推理结论成不成立」的数值条件，
+      //   读的是 full 里的数字。两个消费者、两种数据，挤一个字段会互相拆台：
+      //   guardOk 会把表达式当成不认识的标签，evalGuard 会把 u_has_var 当成语法错误。
+      //
+      //   守卫不通过就 continue，不记 origin、不进 added —— 它什么都没推出来。
+      //   不 catch：语法错误应该在装载时被 checkGuard 拦住，跑到这里还抛，
+      //   说明有人绕过了装载检查，那就该炸。
+      if (law.when && !evalGuard(law.when, full)) continue;
       if (law.build) {
         let ok = true;
         for (const [v, expr] of Object.entries(law.build)) {
@@ -300,6 +388,18 @@ export function forwardOnce(facts, laws, cap = 400, origin = null, proofMap = nu
       //   再被下游当成前提，一路污染。
       //   实测：菱形底棱锥加这条判定法则后，垃圾 quad 比真 quad 多一个量级。
       if (cp && /_quad$/.test(cp.pred) && new Set(cp.args).size !== cp.args.length) continue;
+
+      // 参数必须互不相同的谓词 —— 和上一条完全同源，只是「互不相同」这件事
+      //   不是按形状（quad）而是按语义定的，所以单独一张表。
+      //   前向链枚举 coord(?p,..)、coord(?q,..)、coord(?m,..) 三个前提时，
+      //   题面只给一条 coord(A,0,0) 的情况下三个变量都能绑到它，
+      //   于是推出 midpoint(A, A, A)。那不是「A 是 A 和 A 的中点」这种废话 ——
+      //   是「这三个点根本没被区分开」，一条毫无信息量的事实进了闭包，
+      //   再被下游当成前提，和 quad 那条一样的污染路径。
+      //   实测：coord_midpoint 加进来的第一轮就吐了 midpoint(A,A,A) /
+      //   midpoint(B,B,B) / midpoint(M,M,M) 三条垃圾；coord_collinear 同理会吐
+      //   collinear(A,A,A)。
+      if (cp && DISTINCT.has(cp.pred) && new Set(cp.args).size !== cp.args.length) continue;
 
       for (const c of withSym(concl)) {
         // 判存在性走规范化，不走字符串 —— 和前提那一侧同一条原则。

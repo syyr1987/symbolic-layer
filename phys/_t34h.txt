@@ -1,0 +1,68 @@
+
+// ── 板块 7：TRAPS 全量校验 ──
+
+const GROUPS = [
+  ['TRAPS_ELECTRIC', M.TRAPS_ELECTRIC, 15],
+  ['TRAPS_CIRCUIT', M.TRAPS_CIRCUIT, 22],
+  ['TRAPS_ENERGY', M.TRAPS_ENERGY, 16],
+];
+
+for (const [name, list, n] of GROUPS) {
+  eq(list.length, n, `${name} ${n} 条`);
+  for (let i = 0; i < list.length; i++) {
+    const t = list[i];
+    eq(keysOf(t), TPK, `${name}[${i}] 字段集`);
+    nonEmpty(t.q, `${name}[${i}] 题干非空`);
+    ok(t.a === '对' || t.a === '错', `${name}[${i}] 答案只对或错`);
+    eq(t.ok, t.a === '对', `${name}[${i}] ok 与 a 一致`);
+    nonEmpty(t.why, `${name}[${i}] 理由非空`);
+    ok(!/[。？]$/.test(t.q), `${name}[${i}] 判断题题干不带句末标点`);
+    ok(t.why !== t.q, `${name}[${i}] 理由与题干不同`);
+  }
+}
+
+eq(ALL_TRAPS.length, 53, '三组合计 53 条');
+eq(new Set(ALL_TRAPS.map((t) => t.q)).size, 53, '判断题题干全局唯一');
+eq(new Set(ALL_TRAPS.map((t) => t.why)).size, 53, '判断题理由全局唯一');
+
+const yes = ALL_TRAPS.filter((t) => t.a === '对').length;
+const no = ALL_TRAPS.filter((t) => t.a === '错').length;
+eq(yes, 27, '「对」27 条');
+eq(no, 26, '「错」26 条');
+ok(yes >= 8, '「对」不少于 8 条');
+ok(no >= 8, '「错」不少于 8 条');
+ok(Math.abs(yes - no) <= 5, '对错数量均衡（差不超过 5）');
+
+// 三层各覆盖
+ok(M.TRAPS_ELECTRIC.some((t) => t.a === '对'), '电功层有「对」');
+ok(M.TRAPS_ELECTRIC.some((t) => t.a === '错'), '电功层有「错」');
+ok(M.TRAPS_CIRCUIT.some((t) => t.a === '对'), '闭合层有「对」');
+ok(M.TRAPS_CIRCUIT.some((t) => t.a === '错'), '闭合层有「错」');
+ok(M.TRAPS_ENERGY.some((t) => t.a === '对'), '守恒层有「对」');
+ok(M.TRAPS_ENERGY.some((t) => t.a === '错'), '守恒层有「错」');
+
+// 关键判断题抽查
+const find = (kw) => ALL_TRAPS.find((t) => t.q.indexOf(kw) >= 0);
+eq(find('W ＝ UIt 只适用于纯电阻电路')['a'], '错', 'W ＝ UIt 适用范围判断题');
+eq(find('焦耳定律 Q ＝ I²Rt 适用于任何电路')['a'], '错', '焦耳定律适用范围判断题');
+eq(find('电动势就是电源两端的电压')['a'], '错', '电动势与路端电压判断题');
+eq(find('闭合电路 U-I 图像的斜率绝对值等于外电阻')['a'], '错', 'U-I 图像斜率判断题');
+eq(find('电阻表的刻度盘上电阻值的刻度是均匀的')['a'], '错', '电阻表刻度判断题');
+eq(find('既然能量守恒，就不需要节约能源')['a'], '错', '能量守恒与节能判断题');
+eq(find('二氧化碳是有毒气体，是酸雨的主要成因')['a'], '错', '二氧化碳与酸雨判断题');
+eq(find('核裂变是质量较小的原子核聚合成较重原子核的过程')['a'], '错', '裂变与聚变判断题');
+eq(find('两条输电线在计算总电阻时只需算一条')['a'], '错', '输电线总电阻判断题');
+eq(find('电流做功的实质是导体中的恒定电场对自由电荷的静电力在做功')['a'], '对', '电流做功实质判断题');
+eq(find('断路时路端电压等于电源电动势')['a'], '对', '断路判断题');
+eq(find('n 个相同电池并联时，电池组的电动势等于一个支路的电动势')['a'], '对', '电池并联电动势判断题');
+eq(find('水能和风能归根结底来源于太阳能')['a'], '对', '可再生能源来源判断题');
+eq(find('新能源汽车只包括纯电动汽车')['a'], '错', '新能源汽车范围判断题');
+
+// ── 板块 8：汇总 ──
+
+console.log(`${pass} / ${pass + fails.length} 通过`);
+if (fails.length) {
+  fails.forEach((x) => console.log('✗ ' + x));
+  process.exit(1);
+}
+console.log('全部通过 ✔');

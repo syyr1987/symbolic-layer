@@ -390,6 +390,28 @@ const DUAL_OF = {
 const lastChar = w => String(w).slice(-1);
 const shareChar = (a, b) => [...new Set(String(a))].some(ch => String(b).includes(ch));
 
+/** 两个词的字面接近度：共字占比高的、长度接近的，排在前面。
+ *
+ *  只看「有没有共字」不够 —— 「分母」和「分数」「分数幂方程」都共一个「分」，
+ *  但不排的话谁先进池子谁第一，问「分母是什么」会先召回「分数幂方程」。
+ *  长度差也是判据：「分数」跟「分母」一样长，「分数幂方程」多四个字，
+ *  前者明显更像。两条都朝同一个方向，直接相加。
+ */
+function literalScore(a, b) {
+  const A = [...String(a)], B = [...String(b)];
+  const setB = new Set(B);
+  let common = 0, samePos = 0;
+  for (let i = 0; i < A.length; i++) {
+    if (setB.has(A[i])) common++;
+    if (B[i] === A[i]) samePos++;
+  }
+  if (!common) return -Infinity;
+  const ratio = common / Math.max(A.length, B.length);
+  // 同位置的字算得更重：「分母」和「分数」都在开头共一个「分」，
+  //   而「微分」的「分」在结尾 —— 前者才像同一个词族，后者只是碰巧含这个字。
+  return ratio * 10 + samePos * 2 - Math.abs(A.length - B.length);
+}
+
 /** 欧氏距离。稀疏坐标下比余弦靠谱 —— 余弦对一堆共享的 0 也会给高分。 */
 export function euclid(a, b) {
   let s = 0;
@@ -440,8 +462,19 @@ export function recall(word, S, opts = {}) {
     out.push({ key: k, zh: zhOf(k), why, score });
   };
 
-  // ① 字面
-  for (const k of same) if (shareChar(word, zhOf(k))) push(k, '字面', 3);
+  // ① 字面 —— 同类里共字的，按接近度排序后再进候选。
+  //   候选把查询词整个包住时（「去分母」⊃「分母」），它是查询词的复合词，
+  //   不是查询词本身。问「分母是什么」答「去分母」，字面上最像，语义上答偏了 ——
+  //   直接排除，不降权：留着它当候选，读者还是会被带跑。
+  const lit = same
+    .filter(k => shareChar(word, zhOf(k)))
+    .filter(k => {
+      const z = zhOf(k);
+      return !(z.length > word.length && z.includes(word));
+    })
+    .map(k => ({ k, s: literalScore(word, zhOf(k)) }))
+    .sort((a, b) => b.s - a.s);
+  for (const { k } of lit) push(k, '字面', 3);
 
   // ② 对偶
   const dual = DUAL_OF[lastChar(word)];

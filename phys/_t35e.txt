@@ -1,0 +1,44 @@
+
+// 4.1 波层 13.4 的 9 个对象
+objOf('MAXWELL_THEORY', Q4K, ['麦克斯韦', '变化的磁场']);
+objOf('ELECTROMAGNETIC_FIELD', Q4K, ['不可分割', '电磁场']);
+objOf('ELECTROMAGNETIC_WAVE', Q4K, ['交替产生', '由近及远']);
+objOf('LIGHT_EM_THEORY', Q4K, ['等于光速', '光的电磁理论']);
+objOf('HERTZ_EXPERIMENT', Q4K, ['赫兹', '1886']);
+objOf('EM_SPECTRUM', Q4K, ['无线电波', 'γ 射线']);
+objOf('WAVE_SPEED', Q4K, ['波长', '频率']);
+objOf('EM_ENERGY', Q4K, ['微波炉', '具有能量']);
+objOf('EM_COMMUNICATION', Q4K, ['电信网', '移动电话']);
+
+// 4.2 波层 13.5 的 8 个对象
+objOf('THERMAL_RADIATION', Q4K, ['一切物体', '温度']);
+objOf('BLACK_BODY', Q4K, ['完全吸收', '不发生反射']);
+objOf('ENERGY_QUANTUM', Q4K, ['1900 年底', '整数倍']);
+objOf('PLANCK_CONSTANT', Q4K, ['6.626 070 15×10⁻³⁴', '普朗克常量']);
+objOf('PHOTON', Q4K, ['爱因斯坦', '光子']);
+objOf('ENERGY_LEVEL', Q4K, ['量子化', '能级']);
+objOf('QUANTUM_MECHANICS', Q4K, ['20 世纪 20 年代', '量子力学']);
+objOf('LISTEN_UNIVERSE', Q4K, ['科学漫步', '2.725 K']);
+
+// 4.3 章级 2 个对象
+objOf('CROSS_LAYER', Q4K, ['Φ ＝ BS', '磁通量']);
+objOf('CHAPTER_SUMMARY', Q4K, ['13.1', '13.5']);
+
+// 4.4 13.4 习题 4 题
+checkEx(M.EXERCISES_134, 'EXERCISES_134', 4);
+has(M.EXERCISES_134[0].answer, '0.12 m', '13.4-1 答案含 0.12 m');
+has(M.EXERCISES_134[1].answer, '不需要介质', '13.4-2 答案含不需要介质');
+has(M.EXERCISES_134[1].answer, '3×10⁸ m/s', '13.4-2 答案含 3×10⁸');
+has(M.EXERCISES_134[2].answer, '340', '13.4-3 答案含 340');
+has(M.EXERCISES_134[2].answer, '1.1×10⁻³', '13.4-3 答案含 1.1×10⁻³');
+has(M.EXERCISES_134[3].answer, '300 nm', '13.4-4 答案含 300 nm');
+has(M.EXERCISES_134[3].answer, '紫外线', '13.4-4 答案含紫外线');
+
+// 4.5 13.5 习题 3 题
+checkEx(M.EXERCISES_135, 'EXERCISES_135', 3);
+has(M.EXERCISES_135[0].answer, '1.1×10¹⁵', '13.5-1 答案含 1.1×10¹⁵');
+has(M.EXERCISES_135[0].answer, '2.7×10⁻⁷', '13.5-1 答案含 2.7×10⁻⁷');
+has(M.EXERCISES_135[1].answer, '3.1×10⁻¹⁹', '13.5-2 答案含 3.1×10⁻¹⁹');
+has(M.EXERCISES_135[1].answer, '5.7×10¹⁶', '13.5-2 答案含 5.7×10¹⁶');
+has(M.EXERCISES_135[2].answer, '蓝星', '13.5-3 答案含蓝星');
+has(M.EXERCISES_135[2].keyPoint, '短波', '13.5-3 要点含短波');

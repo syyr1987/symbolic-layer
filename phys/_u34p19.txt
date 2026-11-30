@@ -1,0 +1,191 @@
+
+// ── 贯通对象 ──
+
+export const CROSS_LAYER = Q4(
+  '本章三层怎么串起来',
+  '电功层先建立一段电路上的能量收支，闭合层把电源内部纳入电路、由 E、r、R 共同决定电流，守恒层把尺度放大到自然界整体的能量总量、方向与品质',
+  '三层是一条从「一段电路」到「整个回路」再到「自然界」的逐级放大的链',
+  '每层换的不是知识点而是判据的尺度：能量收支 → 回路约束 → 自然界的守恒与方向'
+);
+
+export const CHAPTER_SUMMARY = Q4(
+  '本章主线',
+  '从「电流做功」到「闭合电路」再到「能量守恒与可持续发展」',
+  '先解决一段电路上电能变成了什么，再解决整个回路的电流由谁决定，最后解决能量在自然界中怎样守恒、为什么仍要节约',
+  '核心是能量转化与守恒这一条主线在三个尺度上的展开'
+);
+
+// ── 对象索引 ──
+
+const OBJ_OF = {
+  ENERGY_CONVERSION, CURRENT_WORK_NATURE, ELECTRIC_WORK, ELECTRIC_POWER, JOULE_LAW,
+  HEAT_POWER, MOTOR_ENERGY, MOTOR_EXAMPLE, CHARGING_BATTERY, PURE_VS_NONPURE, S1_INTRO,
+  CLOSED_CIRCUIT, NON_ELECTROSTATIC, EMF, EMF_MEANING, CLOSED_OHM_LAW, EMF_DECOMPOSE,
+  TERMINAL_VOLTAGE, UI_GRAPH_CLOSED, OPEN_CIRCUIT, SHORT_CIRCUIT, OHMMETER,
+  MEASURE_EMF, MEASURE_DATA, MEASURE_OLD_BATTERY, FRUIT_BATTERY, MEASURE_NO_AMMETER,
+  S2_INTRO, S3_INTRO, MEASURE_PRINCIPLE, MEASURE_AVERAGE, MEASURE_AXIS, MEASURE_SHORT_CURRENT,
+  ENERGY_CONSERVATION, ENERGY_DIRECTION, ENERGY_DISSIPATION, ENERGY_QUALITY,
+  FOSSIL_ENERGY, RENEWABLE, SOLAR_ENERGY, HYDRO_POWER, WIND_POWER,
+  NUCLEAR_FISSION, NUCLEAR_FUSION, ENERGY_HISTORY, ENERGY_POLLUTION, SUSTAINABLE, S4_INTRO,
+};
+
+// ── route 工厂 ──
+
+const route = (key) => (q) => {
+  const s = NN(q);
+  if (!s) return null;
+  const r = pickRoute(s, ROUTES);
+  const obj = OBJ_OF[key];
+  if (r && r.key === key) return obj;
+  const hint = r ? `问的是「${r.name}」，${HINT[key]}` : `没有命中「${obj['对象']}」的任何专用词，${HINT[key]}`;
+  return EMPTY(K(obj), hint);
+};
+
+export const energyConversionOf = route('ENERGY_CONVERSION');
+export const currentWorkNatureOf = route('CURRENT_WORK_NATURE');
+export const electricWorkOf = route('ELECTRIC_WORK');
+export const electricPowerOf = route('ELECTRIC_POWER');
+export const jouleLawOf = route('JOULE_LAW');
+export const heatPowerOf = route('HEAT_POWER');
+export const motorEnergyOf = route('MOTOR_ENERGY');
+export const motorExampleOf = route('MOTOR_EXAMPLE');
+export const chargingBatteryOf = route('CHARGING_BATTERY');
+export const pureVsNonpureOf = route('PURE_VS_NONPURE');
+export const s1IntroOf = route('S1_INTRO');
+export const closedCircuitOf = route('CLOSED_CIRCUIT');
+export const nonElectrostaticOf = route('NON_ELECTROSTATIC');
+export const emfOf = route('EMF');
+export const emfMeaningOf = route('EMF_MEANING');
+export const closedOhmLawOf = route('CLOSED_OHM_LAW');
+export const emfDecomposeOf = route('EMF_DECOMPOSE');
+export const terminalVoltageOf = route('TERMINAL_VOLTAGE');
+export const uiGraphClosedOf = route('UI_GRAPH_CLOSED');
+export const openCircuitOf = route('OPEN_CIRCUIT');
+export const shortCircuitOf = route('SHORT_CIRCUIT');
+export const ohmmeterOf = route('OHMMETER');
+export const measureEmfOf = route('MEASURE_EMF');
+export const measureDataOf = route('MEASURE_DATA');
+export const measureOldBatteryOf = route('MEASURE_OLD_BATTERY');
+export const fruitBatteryOf = route('FRUIT_BATTERY');
+export const measureNoAmmeterOf = route('MEASURE_NO_AMMETER');
+export const s2IntroOf = route('S2_INTRO');
+export const s3IntroOf = route('S3_INTRO');
+export const measurePrincipleOf = route('MEASURE_PRINCIPLE');
+export const measureAverageOf = route('MEASURE_AVERAGE');
+export const measureAxisOf = route('MEASURE_AXIS');
+export const measureShortCurrentOf = route('MEASURE_SHORT_CURRENT');
+export const energyConservationOf = route('ENERGY_CONSERVATION');
+export const energyDirectionOf = route('ENERGY_DIRECTION');
+export const energyDissipationOf = route('ENERGY_DISSIPATION');
+export const energyQualityOf = route('ENERGY_QUALITY');
+export const fossilEnergyOf = route('FOSSIL_ENERGY');
+export const renewableOf = route('RENEWABLE');
+export const solarEnergyOf = route('SOLAR_ENERGY');
+export const hydroPowerOf = route('HYDRO_POWER');
+export const windPowerOf = route('WIND_POWER');
+export const nuclearFissionOf = route('NUCLEAR_FISSION');
+export const nuclearFusionOf = route('NUCLEAR_FUSION');
+export const energyHistoryOf = route('ENERGY_HISTORY');
+export const energyPollutionOf = route('ENERGY_POLLUTION');
+export const sustainableOf = route('SUSTAINABLE');
+export const s4IntroOf = route('S4_INTRO');
+
+// ── 层查询 ──
+
+const LAYER_KW = LAYERS.map((l) => l['判据'].split('|').sort((a, b) => b.length - a.length));
+
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (let i = 0; i < LAYERS.length; i++) if (s.includes(N(LAYERS[i]['层']))) return LAYERS[i];
+  for (let i = 0; i < LAYERS.length; i++) {
+    for (const k of LAYER_KW[i]) if (s.includes(k)) return LAYERS[i];
+  }
+  return EMPTY(LFF, '没有命中任何一层的判据词，本章三层是电功层、闭合层、守恒层');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const k of ['三层怎么串', '三层关系', '三层是一条', '串起来', '本章主线', '主线', '贯通']) {
+    if (s.includes(k)) return k === '本章主线' || k === '主线' ? CHAPTER_SUMMARY : CROSS_LAYER;
+  }
+  return EMPTY(Q4F, '问的是本章三层的贯通关系或主线，请用「三层怎么串」「本章主线」之类的问法');
+}
+
+// ── 习题查询 ──
+
+const EX_GROUPS = [
+  { sec: '12.1', list: EXERCISES_121, kw: ['电路中的能量转化'] },
+  { sec: '12.2', list: EXERCISES_122, kw: ['闭合电路的欧姆定律'] },
+  { sec: '12.3', list: EXERCISES_123, kw: ['电池电动势和内阻的测量'] },
+  { sec: '12.4', list: EXERCISES_124, kw: ['能源与可持续发展'] },
+  { sec: 'A', list: EXERCISES_REVIEW_A, kw: ['复习与提高A组'] },
+  { sec: 'B', list: EXERCISES_REVIEW_B, kw: ['复习与提高B组'] },
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q).replace(/[－—–]/g, '-');
+  if (!s) return null;
+  for (const g of EX_GROUPS) {
+    for (let i = 0; i < g.list.length; i++) if (N(g.list[i].question) === s) return g.list[i];
+  }
+  const m = s.match(/^(\d+\.\d+|A|B)(?:组)?-?(\d+)$/i);
+  if (m) {
+    const sec = m[1].toUpperCase();
+    const no = Number(m[2]);
+    for (const g of EX_GROUPS) {
+      if (g.sec === sec && no >= 1 && no <= g.list.length) return g.list[no - 1];
+    }
+    return EMPTY(K(EXERCISES_121[0]), `第 ${m[1]} 节没有第 ${m[2]} 题，或该节题号超出范围`);
+  }
+  for (const g of EX_GROUPS) {
+    for (const e of g.list) if (s.includes(N(e.question))) return e;
+  }
+  return EMPTY(K(EXERCISES_121[0]), '没有找到对应的习题，题号请写成「12.1-1」或「A组1」「B-1」这样的形式');
+}
+
+// ── 术语查询 ──
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  const sorted = [...TERM_LIST].sort((a, b) => N(b['术语']).length - N(a['术语']).length);
+  for (const t of sorted) if (s.includes(N(t['术语']))) return t;
+  for (const t of sorted) if (N(t['术语']).includes(s)) return t;
+  return null;
+}
+
+// ── 数值查询 ──
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+// ── 判断题查询 ──
+
+const TRAPS = [...TRAPS_ELECTRIC, ...TRAPS_CIRCUIT, ...TRAPS_ENERGY];
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (s === '对' || s === '错') for (const t of TRAPS) if (t['a'] === s) return t;
+  for (const t of TRAPS) if (N(t['q']) === s) return t;
+  for (const t of TRAPS) if (s.includes(N(t['q']))) return t;
+  for (const t of TRAPS) if (N(t['q']).includes(s)) return t;
+  return null;
+}

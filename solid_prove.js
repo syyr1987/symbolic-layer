@@ -17,10 +17,11 @@
 import { readFileSync, existsSync } from 'fs';
 import { prove, renderProof, lawsFrom } from './prove.js';
 import { refute } from './refute.js';
-import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, sameDir, perp, toFloat, isF, isPF, strN } from './solid_exact.js';
+import { vsub, vdot, vcross, vlenSq, isZeroVec, isZeroN, sameDir, perp, toFloat, isF, isPF, strN, addN, mulN, toNum } from './solid_exact.js';
 import * as PF from './poly_field.js';
-import { reg, addSym, get as getSym } from './sym_registry.js';
+import { reg, addSym, subSym, get as getSym } from './sym_registry.js';
 import { parseR, rStr, rMul, rat, parseRat, sqrtRat } from './school_trig.js';
+import { registerFns } from './build_check.js';
 
 /* ── 派生结论库 ──
  *
@@ -50,6 +51,24 @@ function loadDerived(kind) {
 }
 
 const POINT_RE = /[A-Z][0-9]*/g;
+
+/** 一条线拆成两个端点。项和字符串都认。
+ *
+ *  项：line(A,B) / line(A1, B) → ['A','B'] / ['A1','B']
+ *  串：'AB' / 'AA1' → ['A','B'] / ['A','A1']（必须用 POINT_RE，不能按字符拆）
+ *
+ *  为什么两种都认：项化是分步推的 —— 事实层先项化，法则和测试跟着改。
+ *  这中间两种写法会同时存在一段时间。与其让每一步都炸，不如让拆线这一步
+ *  同时认两种，把切换成本压在「什么时候不再产出字符串」上。
+ *  最终只剩项的时候，这个函数的下半段可以删。
+ */
+function lineEnds(x) {
+  const t = String(x == null ? '' : x).trim();
+  const m = /^line\(\s*([^,\s]+)\s*,\s*([^)\s]+)\s*\)$/.exec(t);
+  if (m) return [m[1], m[2]];
+  const ps = t.match(POINT_RE) || [];
+  return ps.length === 2 ? ps : null;
+}
 
 /** 从面名拆出顶点：BB1D1D → [B, B1, D1, D] */
 function facePoints(face) {
@@ -165,7 +184,7 @@ const otherEnds = (ab, ac) => {
  * 开不出来就保留 sqrt(...) 原样 —— 那仍然是忠实的写法，
  *   只是计算层拿它没法继续而已，那是计算层的事。
  */
-function lenStrOf(d) {
+export function lenStrOf(d) {
   if (isPF(d)) {
     const s = reg(d);                       // "a^2" / "sqrt(3)" / "1+sqrt(3)"
     const m = /^([A-Za-z][A-Za-z0-9_]*)\^2$/.exec(s);
@@ -186,9 +205,19 @@ export const BUILD_FNS = {
   //   塞进 in()、perp_ll()、para_ll()，再往下污染成百上千条错结论。
   //   返回 null 也不够 —— prove.js 拦 null，但 refute.js 只在抛异常时才跳过，
   //   会把 null 当成算出来的值继续用。抛异常是两条路都能拦住的唯一写法。
+  /* line_of 现在返回项 line(A,B)，不再拼字符串 'AB'。
+   *
+   *   老写法的问题不是「算错了」，是「把结构编码进字符串」：
+   *   线没有身份，于是判共享点要拆字符串、取另一端点要拆字符串、
+   *   判线在不在面内要拆字符串、立体点序还要 normLine 归一化。
+   *   这些全是解码动作，不是知识。
+   *
+   *   项化之后 normLine 整个不需要 —— line(A1,B) 和 line(B,A1) 是同一条，
+   *   合一里认得出（SYMMETRIC 登记了 line）。
+   */
   line_of: (a, b) => {
     if (a === b) throw new Error(`line_of 需要两个不同的点，给的是同一个点 ${a}`);
-    return normLine(a, b);
+    return `line(${a},${b})`;
   },
   // 同理：两条线是同一条，或没有公共端点，就算不出第三个点。
   other_ends: (ab, ac) => {
@@ -213,16 +242,16 @@ export const BUILD_FNS = {
     //   ['A','A','1']，于是 other_end(AA1, A) 返回 'A' —— 一个点，不是一条线的端点，
     //   角就退化成 ang_right(B, A, A) 这种不存在的角，或者干脆算不出来被丢掉。
     //   实测：不修这个，72 对「垂直且相交」的线只推出 4 条角。
-    const ps = String(line || '').match(POINT_RE) || [];
-    if (ps.length !== 2) throw new Error(`other_end 需要一条两点线，给的是 ${line}`);
+    const ps = lineEnds(line);
+    if (!ps) throw new Error(`other_end 需要一条两点线，给的是 ${line}`);
     const q = String(p || '');
     if (!ps.includes(q)) throw new Error(`${q} 不是 ${line} 的端点`);
     return ps.find(x => x !== q);
   },
   shared_point: (l1, l2) => {
-    const a = String(l1 || '').match(POINT_RE) || [];
-    const b = String(l2 || '').match(POINT_RE) || [];
-    if (a.length !== 2 || b.length !== 2) throw new Error(`shared_point 需要两条两点线（${l1} / ${l2}）`);
+    const a = lineEnds(l1);
+    const b = lineEnds(l2);
+    if (!a || !b) throw new Error(`shared_point 需要两条两点线（${l1} / ${l2}）`);
     const common = a.filter(x => b.includes(x));
     if (common.length !== 1) throw new Error(`${l1} 和 ${l2} 没有唯一公共点`);
     return common[0];
@@ -266,7 +295,49 @@ export const BUILD_FNS = {
     const v = getSym(String(a));
     return reg(PF.mul(v, v));
   },
+
+  // 相减 —— 同角正余弦平方和为一那条法则用它算 cos² = 1 − sin²。
+  //   为什么不是让 build 写 "1 - ?s1"：forwardOnce 解析 build 的正则
+  //   /^([a-z_][a-z0-9_]*)\(([^()]*)\)$/ 只认「函数名(参数)」，
+  //   表达式解析失败是静默跳过，不报错 —— 和 line_of 那批是同一类坑。
+  //   数值走 Number，符号走多项式（1 − a^2 这种）。
+  ratio_sub: (a, b) => {
+    const x = Number(a), y = Number(b);
+    if (Number.isFinite(x) && Number.isFinite(y)) return String(x - y);
+    return subSym(a, b);
+  },
+
+  // 开方 —— sq 反推长度用（法则 sq_len：sq(?p,?q,?v1) → len(?p,?q,?v2)）。
+  //
+  //   名字和 sememe_infer.js 的 sqrt_of 一样，但**实现故意不同**：
+  //   那边是纯浮点（Math.sqrt），因为三角域要的是能喂进 calc 的数；
+  //   这边精确优先，因为几何域的 sq 是精确的（1、1/4、sqrt(2)），
+  //   开方再用浮点会造出 0.9999999 和 1 两条并存，判等失败、闭包污染。
+  //
+  //   先走根式域：sqrtRat 对完全平方给整数/分数（sqrt(1/4) → 1/2），
+  //   对 sqrt(2) 这种开不回去的返回 null，那时才退到浮点。
+  //   len 最终要当数字喂给下游 calc，浮点是它的终点形态 —— 只是几何域
+  //   这一侧尽量晚一点才落到浮点上。
+  sqrt_of: (a) => {
+    const s = String(a);
+    const A = parseR(s);
+    if (A) {
+      const S = sqrtRat(A);
+      if (S) return rStr(S);
+    }
+    const x = Number(s);
+    if (Number.isFinite(x) && x >= 0) return String(Math.sqrt(x));
+    throw new Error(`sqrt_of 开不了 ${a}（既不是根式也不是非负实数）`);
+  },
 };
+
+// 把自己这套构造函数注册出去 —— 三角域（sememe_infer.withBuildFns）加载法则时
+//   会顺带带上几何法则（about 指 base 层的都无条件通过前缀过滤），
+//   那些法则的 build 用的是 line_of / other_end，不在三角那套表里。
+//   注册制而不是互相 import，是因为 solid_prove ↔ school_trig 已经有依赖，
+//   再让 school_trig import 回来就成环，加载顺序一变就 TDZ。
+//   见 build_check.js 的 registerFns。
+registerFns(BUILD_FNS);
 
 /** 矩形面能直接给出什么 —— 只给「这个四边形是矩形」这一条概念事实。
  *
@@ -351,9 +422,142 @@ export const SHAPES = {
   //   能在这里加一条数据就跑通，才说明「图形外部化」真的外部化了。
   pyramid: {
     cn: '正四棱锥',
-    points: { A: [0,0,0], B: [2,0,0], C: [2,2,0], D: [0,2,0], P: [1,1,2] },
+    /* O 是底面中心 —— 特殊点，不是第六个普通顶点。
+     *
+     *   放在 points 里只是为了让它有坐标可量（oracle 要算 AC ⊥ PO）。
+     *   它不参与 edges，也不参与任何 section 的顶点表，
+     *   所以 structureFacts 不会因为它多出 len / point_in / meet 事实。
+     *   它的身份由 solidFacts 追加的 polygon_center(O, DABC) 给。
+     *
+     *   坐标 [1,1,0] 和 apex 的 [1,1,2] 在同一条竖线上 —— 这就是
+     *   「正四棱锥的顶点在底面中心正上方」。
+     */
+    points: { A: [0,0,0], B: [2,0,0], C: [2,2,0], D: [0,2,0], P: [1,1,2], O: [1,1,0] },
     edges: [['A','B'], ['B','C'], ['C','D'], ['D','A'],
             ['P','A'], ['P','B'], ['P','C'], ['P','D']],
+    /* 特殊点的身份事实 —— 由 solidFacts 追加，不走 structureFacts。
+     *   structureFacts 只认「顶点 + 棱 + 面」，特殊点不在它的词汇里。
+     */
+    /* 哪些点是「有坐标但不是顶点」——
+     *   要写进 points 才能让 COORDS 拿得到坐标（oracle 要用），
+     *   但绝不能进 structureFacts：那里会把 points 当顶点集，
+     *   自动枚举共面组合，O 和底面四点都在 z=0 平面上，
+     *   一进去就凭空多出一个五点共面 DAOBC，然后 in(line(A,B), DAOBC) 满天飞。
+     */
+    specialPoints: ['O'],
+    special: () => {
+      const [p, q, r, s] = ['D', 'A', 'B', 'C'];   // 底面顺序：D→A→B→C
+      const apex = 'P';
+      return [
+        `polygon_center(O, ${p}, ${q}, ${r}, ${s})`,
+        `perp_lp(line(${apex},O), ${p}${q}${r}${s})`,
+        /* 面名要跟 structureFacts 自动发现的一致 —— 它把顶点按字母序排。
+         *
+         *   ACP 是 A,C,P 的字母序，碰巧对；但 D,B,P 排出来是 B,D,P，
+         *   写成 DBP 就差一个字符。in 是精确匹配，差一个字符推不出来，
+         *   而且不报错 —— 这是这一类错误第四次咬人了。
+         *   所以别手写，直接排序。
+         */
+        `in(line(${apex},O), ${[q, s, apex].sort().join('')})`,
+        `in(line(${apex},O), ${[p, r, apex].sort().join('')})`,
+      ];
+    },
+  },
+
+  // 四棱锥 P-ABCD —— 底面矩形，PA⊥底面（顶点在 A 正上方）。
+  //   这是高考大题最主流的摆法：「四棱锥 P-ABCD 中，PA⊥底面 ABCD」。
+  //   和上面的 pyramid 是两种不同的体，别混：pyramid 是正四棱锥，
+  //   顶点在底面中心上方；这里的顶点在 A 正上方，PA⊥底面。
+  //   默认 AB=2、AD=1、PA=2 —— 底面特意取不等边。
+  //   如果哪里误把底面当正方形，边长比会当场露馅（正方形底面的体量不出这种差别）。
+  pyramid_pa: {
+    cn: '四棱锥（PA⊥底面）',
+    points: { A: [0,0,0], B: [2,0,0], C: [2,1,0], D: [0,1,0], P: [0,0,2] },
+    edges: [['A','B'], ['B','C'], ['C','D'], ['D','A'],
+            ['P','A'], ['P','B'], ['P','C'], ['P','D']],
+  },
+
+  // 正三棱柱 —— 底面正三角形，侧棱垂直底面。底边 2、高 2。
+  //   C 点写精确串 "√3"，不是浮点 1.7320508：这一层的谓词判定全靠精确零
+  //   （垂直 = 点积恰为 0），浮点永远差一点。画图那边要浮点，由 export3d 转。
+  prism3: {
+    cn: '正三棱柱',
+    points: { A: [0,0,0], B: [2,0,0], C: [1, '√3', 0],
+              A1: [0,0,2], B1: [2,0,2], C1: [1, '√3', 2] },
+    edges: [['A','B'], ['B','C'], ['C','A'],
+            ['A1','B1'], ['B1','C1'], ['C1','A1'],
+            ['A','A1'], ['B','B1'], ['C','C1']],
+  },
+
+  /* ══════════ 曲面体 ══════════
+   *
+   * 上面四个都是多面体：顶点有限、棱是直线、面是平面，`points + edges` 就够描述。
+   * 曲面体不行 —— 球没有顶点，圆锥的侧面不是平面，母线是曲线。
+   * 硬塞进 points/edges 只有两条路：要么塞几百个网格点（闭包节点预算当场见底），
+   * 要么不塞（那这一层就画不出来）。
+   *
+   * 所以加第三个字段 surface：它只描述「这个曲面是什么」，
+   * 不参与谓词推理，只喂给画图那条路。离散化在 export3d 里做，
+   * 段数和弦高误差也由那边管 —— SHAPES 只管几何事实，不管怎么画。
+   *
+   * points 里留的仍是**有名有姓的点**：球心、顶点、上下底圆心。
+   * 这些是能参与谓词的点（「PO⊥底面」「OO1 是轴」），跟网格点不是一回事。
+   */
+
+  // 球 —— 只有球心。球面上任意一点都等价，没有「顶点」这个概念。
+  //   半径取 1，球心在原点：赤道恰好压在 z=0 平面上，跟网格对得上，
+  //   是「这个球到底多大」最容易用眼睛对账的摆法。
+  sphere: {
+    cn: '球',
+    points: { O: [0,0,0] },
+    edges: [],
+    surface: { type: 'sphere', c: 'O', r: 1 },
+  },
+
+  // 圆锥 —— 顶点 P，底面圆心 O，轴 PO⊥底面。
+  //   取 r=1、h=2：母线 l=√5 是无理数。
+  //   故意不取 l=2 这种整数 —— 整数母线会让「l²=r²+h²」在浮点下也刚好成立，
+  //   那样这条关系对不对就验不出来了。
+  cone: {
+    cn: '圆锥',
+    points: { O: [0,0,0], P: [0,0,2] },
+    edges: [],
+    surface: { type: 'cone', apex: 'P', base: 'O', r: 1 },
+  },
+
+  // 圆柱 —— 下底圆心 O，上底圆心 O1，轴 OO1。母线平行于轴。
+  cylinder: {
+    cn: '圆柱',
+    points: { O: [0,0,0], O1: [0,0,2] },
+    edges: [],
+    surface: { type: 'cylinder', a: 'O', b: 'O1', r: 1 },
+  },
+
+  // 圆台 —— 下底半径 1、上底半径 0.5、高 2。
+  //   上下底不等半径，才能看出母线是斜的（等半径就退化成圆柱了）。
+  frustum: {
+    cn: '圆台',
+    points: { O: [0,0,0], O1: [0,0,2] },
+    edges: [],
+    surface: { type: 'frustum', a: 'O', b: 'O1', r1: 1, r2: 0.5 },
+  },
+
+  // 旋转体 —— 母线折线绕轴旋转一周。
+  //   这是最通用的那个：圆柱是矩形绕边、圆锥是直角三角形绕直角边、
+  //   圆台是直角梯形绕直角腰、球是半圆绕直径。
+  //   上面四个都是它的特例，单独立出来是因为它们有专门的谓词（轴、母线、底面圆）。
+  //   这里给一个台阶母线 —— 不是任何常见体，正因为不是，
+  //   它才能验出「旋转体这条通用路是不是真的通用」。
+  rev_solid: {
+    cn: '旋转体',
+    points: { O: [0,0,0], O1: [0,0,2] },
+    edges: [],
+    surface: {
+      type: 'revolution',
+      axis: ['O', 'O1'],
+      // [半径, 高度] 折线，从轴出发再回到轴 —— 闭合才是个体，不闭合是个面。
+      profile: [[0, 0], [1, 0], [1, 1], [0.5, 2], [0, 2]],
+    },
   },
 };
 
@@ -370,6 +574,114 @@ export const COORDS = new Proxy({}, {
   ownKeys: () => Object.keys(SHAPES),
   getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
 });
+
+/**
+ * 构造点 —— 题面里「E 是 BB1 的中点」这种，得先把 E 造出来。
+ *
+ * 为什么不动 SHAPES：SHAPES 是「标准体」的定义，正方体就是正方体。
+ *   构造点是每道题各自不同的，往 SHAPES 里塞等于让一道题污染标准库，
+ *   第二道题又得清一次。这里返回一份拷贝，原定义不动。
+ *
+ * 为什么构造点不自动连棱：E 一旦和全部 8 个顶点连上，平面枚举从 C(8,3)
+ *   涨到 C(9,3)，再叠上「任意三点定平面」的扫描，节点预算直接见底。
+ *   题目说连哪条，就只连哪条 —— 连线是题面信息，不是几何必然。
+ */
+export function shapeWithPoints(kind, extra = {}) {
+  const SH = SHAPES[kind];
+  if (!SH) return null;
+  const points = { ...SH.points };
+  for (const [name, spec] of Object.entries(extra)) {
+    if (Array.isArray(spec)) { points[name] = spec; continue; }
+    // spec 写成 "BB1" 这种就是「BB1 的中点」，省得调用方自己算。
+    const p = midpointOf(points, spec);
+    if (p) points[name] = p;
+  }
+  return { ...SH, points };
+}
+
+/**
+ * 中点坐标：seg = "BB1" → (B + B1) / 2。
+ *   端点必须都在 points 里，否则返回 null —— 认不出端点还硬算，出来的是 NaN 坐标，
+ *   后面所有谓词都会「算得出结果但结果是错的」，比直接报错难查得多。
+ */
+export function midpointOf(points, seg) {
+  const [a, b] = String(seg).match(POINT_RE) || [];
+  const pa = points[a], pb = points[b];
+  if (!pa || !pb) return null;
+  // 中点必须走精确运算，不能写 (v + pb[i]) / 2 ——
+  //   三棱柱的 C 分量是字符串 "√3"，"+ 0" 先做的是字符串拼接得到 "√30"，
+  //   再除 2 就是 NaN。正方体坐标全是整数，所以这个问题一直到三棱柱才露出来。
+  //   同一套坐标两条路，构造点是第三条出口，它也得遵守「精确串不碰原生算术」。
+  const half = toNum('1/2');
+  return pa.map((v, i) => mulN(addN(v, pb[i]), half));
+}
+
+/**
+ * 两直线所成角 —— 异面和相交都算。
+ *
+ * 课本定义：把两条线平移到相交，取锐角（或直角）。所以对 cos 取绝对值：
+ *   向量 AB 和 BA 是同一根线，方向反了 cos 差个负号，所成角不变。
+ *   不取绝对值的话，「AE 与 CD1 所成角」会算出 108°，而答案要的是 72°。
+ *
+ * 返回 deg 和 cos，调用方自己决定要哪个 ——
+ *   选择题常要 cos 值，解答题常要角。
+ */
+export function angleLL(points, l1, l2) {
+  const dir = l => {
+    const [a, b] = String(l).match(POINT_RE) || [];
+    const pa = points[a], pb = points[b];
+    if (!pa || !pb) return null;
+    // 构造点是精确值（中点走 addN/mulN，返回 field 对象），这里是浮点版算法 ——
+    //   直接 pb[i] - v 会拿数字减对象得到 NaN。先统一转浮点再算。
+    //   要精确判定的调用方走 world_geom.measure，那条路不接受浮点。
+    const d = pa.map((v, i) => toFloat(pb[i]) - toFloat(v));
+    const n = Math.hypot(...d);
+    return n < 1e-12 ? null : d.map(v => v / n);
+  };
+  const d1 = dir(l1), d2 = dir(l2);
+  if (!d1 || !d2) return null;
+  const c = d1.reduce((s, v, i) => s + v * d2[i], 0);
+  const cos = Math.min(1, Math.abs(c));
+  return { cos, deg: Math.acos(cos) * 180 / Math.PI };
+}
+
+/**
+ * 从一句题面直接求角 —— 认图形、造构造点、算目标，一条龙。
+ *
+ * 为什么要串起来：上面几个函数单独都能用，但「高中题不会做」的实情是
+ *   没人会去手动调 parseShape → parseMidpoints → shapeWithPoints → angleLL 四步。
+ *   题面进来、答案出去，这才叫会做题。
+ *
+ * 只处理「求两直线所成角」这一类。线面角、二面角要的是法向量和投影，
+ *   不是同一个算法，硬塞进来会让返回值含糊 —— 宁可现在返回 ok:false 说清不会，
+ *   也不要给个看着像答案的东西。
+ */
+export function solveAngle(text) {
+  const sp = parseShape(text);
+  if (!sp) return { ok: false, reason: '认不出是哪种图形' };
+
+  const goal = parseGoal(text);
+  const gm = goal && /^angle_ll\(([^,]+), ([^)]+)\)$/.exec(goal);
+  if (!gm) return { ok: false, reason: '认不出求角目标', goal };
+
+  const [, l1, l2] = gm;
+  const mids = parseMidpoints(text);
+
+  const extra = {};
+  for (const [name, seg] of mids) extra[name] = seg;
+  // 题面写「四棱锥 P-ABCD」，SHAPES 里存的键是 pyramid —— 不映射就找不到坐标表。
+  const kind = sp.kind === 'pyramid4' ? 'pyramid' : sp.kind;
+  const shp = shapeWithPoints(kind, extra);
+  if (!shp) return { ok: false, reason: `没有 ${kind} 的坐标定义` };
+
+  const a = angleLL(shp.points, l1, l2);
+  if (!a) return { ok: false, reason: `端点缺失，算不出 ${l1} 与 ${l2} 的夹角` };
+
+  return {
+    ok: true, shape: kind, lines: [l1, l2], mids,
+    deg: a.deg, cos: a.cos, points: shp.points,
+  };
+}
 
 /** 三个顶点确定的平面，扫一遍所有顶点看谁落在上面。
  *
@@ -531,6 +843,28 @@ function quadParas(pts, C) {
   // 现在环序由 refute.js 的 rotations 在匹配时展开，谁要几个入口自己转。
   const out = [`${pred}(${r.join(', ')})`];
 
+  /* 邻边垂直 —— 这是几何量，不是判定，事实层给（2026-11-20 复查后保留）。
+   *
+   *   一度想把它删掉，理由是 corner 事实 + 三条义原法则（rule_corner_perp1/2/3）
+   *   已经能推出同样的 24 对邻棱垂直，这里再写一遍是重复。实测删掉之后：
+   *     cube    1544 → 1544（corner 完全覆盖）
+   *     cuboid  1445 → 1445（同上）
+   *     pyramid  210 →  191（少 19 条，perp_ll 从 4 掉到 1）
+   *     prism3   469 →  382（少 87 条，perp_ll 从 21 掉到 3）
+   *
+   *   pyramid 掉得最说明问题：正四棱锥底面是正方形，底面顶点 A 确实有 3 条棱
+   *   （AB、AD、AP），但 AB·AP ≠ 0，所以它不是 corner —— 底面的直角靠 corner
+   *   一条都推不出来。而 _t_3d 145 项全过，说明测试没覆盖到这块，
+   *   少了 19 条也没人喊。
+   *
+   *   所以这条留着。理由不是「corner 推不出」（cube 上推得出），是职责分工：
+   *   这个四边形的邻边垂不垂直，是坐标量出来的结果；「所以它是矩形」才是判定。
+   *   事实层只给量出来的东西，量完给出来，判定归义原 —— 和 para_quad 的处理
+   *   是同一条原则。
+   *
+   *   和 corner 的重复是交叉验证，不是冗余。和 solid_box_volume 那条注释说的
+   *   是同一件事：两条独立路径得同一个数，才说明两边都没错。
+   */
   if (perp(e[0], e[1])) {
     out.push(`perp_ll(${normLine(r[0], r[1])}, ${normLine(r[1], r[2])})`);
   }
@@ -548,8 +882,17 @@ function quadParas(pts, C) {
   //
   // 上面已经验过 sameDir(e[0], e[2]) 和 sameDir(e[1], e[3])，这两对必然平行，
   //   不需要再判一次。
-  out.push(`para_ll(${normLine(r[0], r[1])}, ${normLine(r[2], r[3])})`);
-  out.push(`para_ll(${normLine(r[1], r[2])}, ${normLine(r[3], r[0])})`);
+  /* 对边平行也不在这里给（2026-11-20 删）。
+   *
+   *   上面已经推了 para_quad（四点共面 + 两组对边平行），这是四边形成为
+   *   平行四边形的定义，是量出来的；「所以 AB∥CD、BC∥DA」是用法，归义原。
+   *   义原库里有 rule_para_quad_ab_cd / rule_para_quad_bc_da 两条，
+   *   一条法则顶一条事实。
+   *
+   *   注意：邻边垂直（下面那段 perp_ll）不能一起删 —— rect_quad 需要
+   *   ang_right，ang_right 需要 perp_ll，而 perp_ll 就来自这里。
+   *   删了会循环依赖，谁也推不出来。那是量出来的几何量，留着是对的。
+   */
   return out;
 }
 
@@ -598,6 +941,23 @@ function structureFacts(C, opts = {}) {
     for (let i = 0; i < ps.length; i++) {
       for (let j = i + 1; j < ps.length; j++) {
         const l = normLine(ps[i], ps[j]);
+        /* 「线在面内」还是这里给（2026-11-20 试删后保留）。
+         *
+         *   试过删掉、交给义原库的 rule_two_points_in_plane 推：条数一条不少
+         *   （cube 的 in 仍是 96 条，20 个面齐全），但 cube 掉了 8 条 perp_lp
+         *   （体对角线垂直中截面那一族），_t_surface 从 182 掉到 180、
+         *   _t_corner_perp 8/8 变 7/8。
+         *
+         *   原因是时序：in 原来是第 0 轮就有的 base 事实，criterion_lpp 第一轮
+         *   就能用；改成推出来之后 in 要到第 2、3 轮才齐，而 criterion_lpp 要
+         *   两条 in 同轮同面才触发，链条就这么断在那儿，闭包 4 轮跑完也没接上。
+         *   这不是「推不出来」，是推的先后顺序卡住了 —— 修引擎的时序比留一条
+         *   事实贵得多，先留事实。
+         *
+         *   事实层给「线在哪面内」仍然是量出来的（端点都在面里），
+         *   和 point_in 是同一次测量的两种粒度，不算替推理做决定。
+         *   义原库里 rule_two_points_in_plane 留着，它对别的图形照样生效。
+         */
         facts.push(`in(${l}, ${s.name})`);
         allLines.add(l);
       }
@@ -694,6 +1054,36 @@ function structureFacts(C, opts = {}) {
     }
   }
 
+  // 顶点引出的三条棱 —— corner(A, B, D, A1) 意思是「A 引出 AB、AD、AA1，
+  //   三条棱两两垂直」。
+  //
+  // 为什么这条必须由事实层给，不能让引擎从 perp_ll 组合出来：
+  //   「顶点 A 引出 AB、AD、AA1」是长方体的定义，和上面 para_ll 那段是同一类 ——
+  //   定义本身给事实，要算的（斜边、对角线、面积）才留给推理。
+  //   硬让引擎组合，前提是三条 perp_ll，每条 24 条候选，24³ 种组合
+  //   第一轮就被 BUILD_CAP=48 截断 —— 静默漏解，而且漏得不规则：
+  //   截断按事实顺序切，改一下 edges 的排列，推出来的结论就跟着变。
+  //
+  // 判据用坐标，和 perp_ll 共用同一个 perp()：不另算一套，
+  //   也就不可能出现「事实说 AB⊥AD、corner 说不垂直」这种自相矛盾。
+  //
+  // 只收「恰好 3 条邻棱且两两垂直」的顶点，所以这条事实天然只落在长方体/正方体上：
+  //   正四棱锥的顶点 P 有 4 条侧棱，直接跳过；
+  //   正四棱锥的底面顶点 A 有 3 条（AB、AD、AP），但 AB·AP ≠ 0，也跳过。
+  //   三棱柱要看底面 —— 直角顶点会满足，那是真的三条棱两两垂直，不算误判。
+  for (const p of POINT_ORDER) {
+    const nb = [];
+    for (const [u, v] of edges) {
+      if (u === p) nb.push(v);
+      else if (v === p) nb.push(u);
+    }
+    if (nb.length !== 3) continue;
+    const dir = (q) => vsub(C[q], C[p]);
+    const u1 = dir(nb[0]), u2 = dir(nb[1]), u3 = dir(nb[2]);
+    if (!perp(u1, u2) || !perp(u1, u3) || !perp(u2, u3)) continue;
+    facts.push(`corner(${p}, ${nb[0]}, ${nb[1]}, ${nb[2]})`);
+  }
+
   // 三角形 —— 三个顶点不共线。
   //   正方体/长方体只有 8 个顶点，任取 3 个都不共线：任意两点的中点坐标都是
   //   (0.5,0,0) 这种半格点，永远落不到第三个顶点上。所以 C(8,3) = 56 条全部成立。
@@ -712,13 +1102,98 @@ function structureFacts(C, opts = {}) {
     }
   }
 
-  return [...new Set(facts)];
+  return toLineTerms([...new Set(facts)], new Set(Object.keys(C)));
+}
+
+/* ── 线不再是字符串名字 ──
+ *
+ *  以前「过 A、B 的直线」记成字符串 'AB'。于是所有用到线的地方都要拆字符串：
+ *    判两条线共享一点 → shared_point 拆
+ *    取另一端点       → other_end 拆
+ *    判线在不在面内   → 拆
+ *    立体点序规范化   → normLine（BA1 要写成 A1B）
+ *
+ *  这不是因为它要算数值，是因为它绕开了谓词合一 ——
+ *  结构编码进字符串，再用字符串操作解码。那一步是代码，不是知识。
+ *
+ *  现在记成项 line(A, B)。线有身份了，合一自己会认：
+ *    line(A,B) ≡ line(B,A)（SYMMETRIC 里登记了）
+ *    「两条线共享一点」就是 line(?p,?q) 和 line(?p,?r) 在 ?p 上合一
+ *    「取另一端点」就是 ?q 绑定了自然出来
+ *  上面四个补丁一起消失。
+ *
+ *  只转「参数是线」的那几个位置，面名、点名一律不动：
+ *    perp_ll(a,b)          a b 是线
+ *    para_ll(a,b)          a b 是线
+ *    in(l, f)              l 是线，f 是面
+ *    not_in(l, f)          l 是线，f 是面
+ *    meet(l1,l2)           两条线
+ *    meet_planes(f1,f2,l)  第三参是交线
+ *    perp_lp(l, f)         第一参是线，第二参是面
+ *  不动的：
+ *    len(p,q,d)            两个点 + 一个数
+ *    corner(p,q,r,s)       四个点
+ *    tri(p,q,r)            三个点
+ *    point_in(p,f)         点 + 面
+ *    para_quad(p,q,r,s)    四个点
+ *
+ *  怎么判「这个参数是不是线名」：拿点集去拆，拆成两个点才是线。
+ *    面名拆不成 —— 'DABC' 是 D + 'ABC'，'ABC' 不是点名。
+ *    斜截面 'A1ABB1' 是 A1 + 'ABB1'，也不是。所以不会误伤。
+ */
+const LINE_POS = {
+  perp_ll: [0, 1],
+  para_ll: [0, 1],
+  in: [0],
+  not_in: [0],
+  meet: [0, 1],
+  meet_planes: [2],
+  perp_lp: [0],
+};
+
+function toLineTerms(facts, points) {
+  const P = [...points].sort((a, b) => b.length - a.length);
+  const split = (x) => {
+    const t = String(x);
+    for (const p of P) {
+      if (!t.startsWith(p)) continue;
+      const rest = t.slice(p.length);
+      if (rest && points.has(rest)) return [p, rest];
+    }
+    return null;
+  };
+  return facts.map((f) => {
+    const m = /^([a-z_]+)\((.*)\)$/.exec(f);
+    if (!m) return f;
+    const pred = m[1];
+    const pos = LINE_POS[pred];
+    if (!pos) return f;
+    const args = m[2].split(', ');
+    for (const i of pos) {
+      const e = split(args[i]);
+      if (e) args[i] = `line(${e[0]},${e[1]})`;
+    }
+    return `${pred}(${args.join(', ')})`;
+  });
 }
 
 export function solidFacts(kind) {
   const SH = SHAPES[kind];
   if (!SH) throw new Error(`没有 ${kind} 的图形定义，SHAPES 里只有 ${Object.keys(SHAPES).join('、')}`);
-  return structureFacts(SH.points, { edges: SH.edges, withLen: true });
+  /* 特殊点不进 structureFacts —— 它有坐标，但不是顶点。
+   *   直接删掉键：structureFacts 拿的是点表，删了就当它不存在，
+   *   COORDS 那边不受影响，因为 COORDS 读的是 SHAPES[kind].points 原件。
+   */
+  const pts = { ...SH.points };
+  for (const k of SH.specialPoints || []) delete pts[k];
+  const facts = structureFacts(pts, { edges: SH.edges, withLen: true });
+  /* 特殊点的身份事实 —— 有些图形的关键点不是顶点，是算出来的中心。
+   *   正四棱锥的 O 就是：它不参与棱、不参与面，但「AC ⊥ 平面 PBD」
+   *   这一整族命题都要靠它。以前把它当「坐标表里缺的点」，方向错了 ——
+   *   特殊点的身份（是哪个图形的什么中心）才是根本，坐标是投影。
+   */
+  if (SH.special) facts.push(...SH.special(SH.points));
+  return facts;
 }
 
 export const CUBE = solidFacts('cube');
@@ -831,6 +1306,20 @@ function pyramidCoords(sp) {
     C[base[0]] = [0, 0, 0]; C[base[1]] = [2, 0, 0];
     C[base[2]] = [2, 2, 0]; C[base[3]] = [0, 2, 0];
     C[apex] = [1, 1, 2];
+    /* 底面中心 O —— 特殊点，坐标是投影，身份由 polygon_center 给。
+     *
+     *   以前这里没有 O，于是「AC ⊥ 平面 PBD」这类命题一条也推不出来：
+     *   要证它得先有 AC ⊥ PO，而 PO 这条线不存在。
+     *   当时的判断是「O 不是点名，坐标表里缺一个点」，那个判断是错的 ——
+     *   O 不是一个缺失的普通点，它是由 A、B、C、D 确定的特殊点。
+     *   普通点是给定的，特殊点是算出来的：「它是什么」比「它在哪」更根本。
+     *   所以 O 要作为 polygon_center(O, DABC) 的身份进事实层，
+     *   坐标只是它在具体世界层的投影。
+     *
+     *   坐标取 [1,1,0] 是底面正方形的中心，跟 apex 的 [1,1,2] 同一条竖线上 ——
+     *   这就是「正四棱锥的顶点在底面中心正上方」这个定义。
+     */
+    C['O'] = [1, 1, 0];
   } else {
     C[base[0]] = [0, 0, 0]; C[base[1]] = [3, 0, 0]; C[base[2]] = [0, 4, 0];
     C[apex] = [1, 1, 2];
@@ -861,13 +1350,41 @@ function pyramidEdges(sp) {
  */
 /** 棱锥的结构事实。export 出来是给测试和 debug 用的 —— 出题时得能看见到底有哪些事实。 */
 export function pyramidFacts(sp) {
-  return structureFacts(pyramidCoords(sp), {
+  const C = pyramidCoords(sp);
+  const facts = structureFacts(C, {
     edges: pyramidEdges(sp),
     withLen: false,
     // 底面、侧面、对角截面沿用 pyramidFaces 起的名字 ——
     //   「平面 PBC」是题目里的写法，自动枚举会拼成 BCP，闭包里对不上。
     knownFaces: pyramidFaces(sp),
   });
+
+  /* 底面中心 O —— 特殊点作为身份进事实层，不是作为一条 in 事实。
+   *
+   *   给的是「O 是 DABC 的中心」这一句话，不是「O 在底面内」。
+   *   前者是身份，后者是身份的一个推论 —— 推论交给法则，不要替它做决定。
+   *
+   *   polygon_center(?o, ?p, ?q, ?r, ?s) 的定义是两条对角线有同一个中点：
+   *     midpoint(?o, ?p, ?r)  和  midpoint(?o, ?q, ?s)
+   *   底面顺序 D,A,B,C → 两条对角线是 DB 和 AC，正好对上。
+   *   反读能直接读出这两条 midpoint，所以不必再单独给。
+   *
+   *   PO 这条线：P 是顶点，O 是底面中心，两者连线就是「正四棱锥的高」。
+   *   in(line(P,O), PAC) / in(line(P,O), PBD) 要单独给 ——
+   *   O 不在任何 section 的顶点表里，自动生成的 allLines 里没有 PO。
+   */
+  const { apex, base } = sp;
+  if (base.length === 4) {
+    const [p, q, r, s] = base;
+    facts.push(`polygon_center(O, ${p}, ${q}, ${r}, ${s})`);
+    // 正四棱锥的定义：顶点在底面中心正上方，所以 PO ⊥ 底面。
+    //   这是定义给的事实，不是推出来的 —— 和 corner 那条一个道理。
+    facts.push(`perp_lp(line(${apex},O), ${base.join('')})`);
+    // PO 落在两个对角截面里 —— O 在 AC 上、也在 BD 上。
+    facts.push(`in(line(${apex},O), ${apex}${p}${r})`);
+    facts.push(`in(line(${apex},O), ${apex}${q}${s})`);
+  }
+  return facts;
 }
 
 /**
@@ -883,15 +1400,23 @@ export function pyramidFacts(sp) {
  */
 export function parseMidpoints(text) {
   const raw = String(text);
-  const cut = raw.search(/求证|证明|试证/);
-  const t = (cut > 0 ? raw.slice(0, cut) : '').replace(/\s+/g, '');
+  // 「求」也要切 —— 求角的题没有「求证」二字，只有「求 AE 与 CD1 所成角」。
+  //   只按「求证」切的话，这类题 cut = -1，整句被丢掉，中点一个都解析不到。
+  //   cut >= 0 而不是 > 0：题面直接从「求证」开头时 cut = 0，
+  //   用 > 0 会掉进 else 把全文留下，前面那半句已知条件反而没被排除。
+  const cut = raw.search(/求证|证明|试证|求/);
+  const t = (cut >= 0 ? raw.slice(0, cut) : raw).replace(/\s+/g, '');
   const out = [];
   let m;
-  const re2 = /([A-Z])、([A-Z])分别是([A-Z]{2})、([A-Z]{2})的中点/g;
+  // 「为」和「是」都要认 —— 课本写「E 为棱 BB1 的中点」比「E 是 BB1 的中点」更常见。
+  // 线段名不能用 [A-Z]{2}：BB1、AA1、C1D1 都是三个字符，
+  //   用 [A-Z]{2} 只能匹配 AB、CD 这种纯字母的，带编号的棱一条都认不出来。
+  //   非贪婪 + 必须收到「的中点」，才能正确停在 BB1 而不是把后面的字也吞进去。
+  const re2 = /([A-Z])、([A-Z])分别是(?:棱|边)?([A-Z][A-Z0-9]*?)、(?:棱|边)?([A-Z][A-Z0-9]*?)的中点/g;
   while ((m = re2.exec(t))) {
     out.push([m[1], m[3]], [m[2], m[4]]);
   }
-  const re1 = /([A-Z])是([A-Z]{2})的中点/g;
+  const re1 = /([A-Z])(?:是|为)(?:棱|边)?([A-Z][A-Z0-9]*?)的中点/g;
   while ((m = re1.exec(t))) out.push([m[1], m[2]]);
   const seen = new Set();
   return out.filter(([p, seg]) => {
@@ -998,6 +1523,16 @@ export function parseGoal(text) {
   const P = '([A-Z][A-Z0-9]*)';
 
   const tries = [
+    // 求角必须排在最前 —— 「求 AE 与 CD1 所成角」里的「与」会被后面
+    //   「X 平行于 Y」「X ⊥ Y」那几组规则先吃掉，目标就认歪了。
+    //   而且求角的题根本没有「求证」二字，上面按「求证」切片的逻辑
+    //   会把整句题面留下来，更容易撞错。
+    // 不带「求」字 —— 原文是「求异面直线AE与CD1所成角」，
+    //   「求」和字母之间隔着「异面直线」四个字，用 求${P} 直接匹配不上。
+    //   「所成角」「的夹角」这两个尾巴足够特化，不会误抓。
+    [new RegExp(`${P}与${P}所成角`), m => `angle_ll(${m[1]}, ${m[2]})`],
+    [new RegExp(`${P}和${P}所成角`), m => `angle_ll(${m[1]}, ${m[2]})`],
+    [new RegExp(`${P}与${P}的夹角`), m => `angle_ll(${m[1]}, ${m[2]})`],
     [new RegExp(`平面${P}⊥平面${P}`), m => `perp_pp(${m[1]}, ${m[2]})`],
     [new RegExp(`平面${P}∥平面${P}`), m => `para_pp(${m[1]}, ${m[2]})`],
     [new RegExp(`${P}⊥平面${P}`), m => `perp_lp(${m[1]}, ${m[2]})`],
@@ -1079,6 +1614,18 @@ export function proveSolid(text, sememes, opts = {}) {
   const sp = parseShape(text);
   const shape = sp ? sp.kind : null;
   const goal = parseGoal(text);
+
+  // 求角类目标走数值路线，不进义原闭包。
+  //   推理层能推出「这两条线垂直」，但推不出「夹角是 71.565°」——
+  //   角度是坐标算出来的量，不是逻辑推出来的命题。
+  //   硬塞进 prove() 的结果是：要么证不出（因为它不是真假命题），
+  //   要么证出个「垂直/不垂直」当作答案，那是答非所问。
+  if (goal && /^angle_ll\(/.test(goal)) {
+    const r = solveAngle(text);
+    return r.ok
+      ? { ...r, goal, kind: 'angle', text: `cos∠ = ${r.cos.toFixed(6)}，所成角 ≈ ${r.deg.toFixed(2)}°` }
+      : { ...r, goal, kind: 'angle_fail' };
+  }
 
   if (!goal) {
     return { ok: false, kind: 'no_goal',

@@ -1,0 +1,180 @@
+
+// ── 5. 场层（9.4）常量 + 对象函数 + 习题 ──
+objOf('ELECTROSTATIC_EQUILIBRIUM', Q4K, [
+  ['对象', '静电平衡'],
+  ['依据', '不带电的金属导体'],
+  ['依据', '静电感应'],
+  ['依据', '感应出负电荷和正电荷'],
+  ['要点', '方向相反的电场 E′'],
+  ['要点', '内部的电场减弱'],
+  ['要点', 'E ＝ 0'],
+  ['要点', '自由电子不再发生定向移动'],
+  ['要点', '静电平衡状态'],
+  ['注意', '内部的电场强度处处为 0'],
+  ['注意', '不是外场消失了'],
+]);
+objOf('CHARGE_DISTRIBUTION', Q4K, [
+  ['对象', '静电平衡时电荷的分布'],
+  ['依据', '导体内部没有净电荷'],
+  ['要点', '只分布在导体的外表面'],
+  ['要点', '越尖锐的位置'],
+  ['要点', '电荷的密度'],
+  ['要点', '周围的电场强度越大'],
+  ['注意', '不等于「内部没有电荷」'],
+  ['注意', '尖端电荷密度大是尖端放电的前提'],
+]);
+objOf('POINT_DISCHARGE', Q4K, [
+  ['对象', '尖端放电'],
+  ['依据', '空气的电离'],
+  ['依据', '空气中残留的带电粒子'],
+  ['依据', '与空气分子碰撞'],
+  ['要点', '带负电的自由电子'],
+  ['要点', '失去电子而带正电的离子'],
+  ['要点', '奔向尖端'],
+  ['要点', '与尖端上的电荷中和'],
+  ['要点', '从尖端失去电荷'],
+  ['注意', '尽量光滑'],
+  ['注意', '电晕'],
+  ['注意', '微弱的放电现象'],
+]);
+objOf('LIGHTNING_ROD', Q4K, [
+  ['对象', '避雷针'],
+  ['依据', '尖锐的金属棒'],
+  ['依据', '粗导线'],
+  ['依据', '埋在地下的金属板'],
+  ['要点', '与云层相反的电荷'],
+  ['要点', '尖端放电'],
+  ['要点', '不断向大气释放'],
+  ['要点', '中和空气中的电荷'],
+  ['注意', '尖端放电持续中和'],
+]);
+objOf('ELECTROSTATIC_SHIELDING', Q4K, [
+  ['对象', '静电屏蔽'],
+  ['依据', '空腔导体'],
+  ['依据', '电荷只分布在导体的外表面'],
+  ['要点', '内表面没有电荷'],
+  ['要点', '导体壳壁 W'],
+  ['要点', '不会进入空腔之内'],
+  ['要点', '处处为 0'],
+  ['要点', '金属壳的这种作用'],
+  ['注意', '不一定要用密封的金属容器'],
+  ['注意', '金属网也能起到屏蔽作用'],
+  ['注意', '两条导线'],
+]);
+objOf('ELECTROSTATIC_APPLICATIONS', Q4K, [
+  ['对象', '静电的利用：除尘、喷漆、复印'],
+  ['依据', '向着电极运动'],
+  ['依据', '吸附在电极上'],
+  ['要点', '板状收集器 A'],
+  ['要点', '线状电离器 B'],
+  ['要点', '距 B 越近电场强度越大'],
+  ['要点', '漏斗'],
+  ['要点', '雾化器'],
+  ['要点', '正极的工件'],
+  ['要点', '有机光导体鼓'],
+  ['要点', 'OPC'],
+  ['要点', '充电、曝光、显影、转印、放电'],
+  ['注意', '极性相反的电极'],
+]);
+objOf('STATIC_HAZARD', Q4K, [
+  ['对象', '静电的危害与防止'],
+  ['依据', '带来很多方便'],
+  ['依据', '甚至造成危害'],
+  ['要点', '麻醉剂爆炸'],
+  ['要点', '瓦斯爆炸'],
+  ['要点', '纸张吸附在一起'],
+  ['要点', '印染质量下降'],
+  ['要点', '达不到预定纯度'],
+  ['注意', '放电火花'],
+  ['注意', '静电释放器'],
+  ['注意', '保持环境湿度'],
+]);
+
+fnObj('electrostaticEquilibriumOf', '静电平衡', Q4K, [['对象', '静电平衡']]);
+fnObj('electrostaticEquilibriumOf', '自由电子不再', Q4K, [['对象', '静电平衡']]);
+fnObj('chargeDistributionOf', '电荷的分布', Q4K, [['对象', '静电平衡时电荷的分布']]);
+fnObj('chargeDistributionOf', '外表面', Q4K, [['对象', '静电平衡时电荷的分布']]);
+fnObj('pointDischargeOf', '尖端放电', Q4K, [['对象', '尖端放电']]);
+fnObj('pointDischargeOf', '空气的电离', Q4K, [['对象', '尖端放电']]);
+fnObj('lightningRodOf', '避雷针', Q4K, [['对象', '避雷针']]);
+fnObj('lightningRodOf', '雷击', Q4K, [['对象', '避雷针']]);
+fnObj('electrostaticShieldingOf', '静电屏蔽', Q4K, [['对象', '静电屏蔽']]);
+fnObj('electrostaticShieldingOf', '金属网', Q4K, [['对象', '静电屏蔽']]);
+fnObj('electrostaticApplicationsOf', '静电除尘', Q4K, [['对象', '静电的利用：除尘、喷漆、复印']]);
+fnObj('electrostaticApplicationsOf', '静电复印', Q4K, [['对象', '静电的利用：除尘、喷漆、复印']]);
+fnObj('staticHazardOf', '静电的危害', Q4K, [['对象', '静电的危害与防止']]);
+fnObj('staticHazardOf', '防止静电', Q4K, [['对象', '静电的危害与防止']]);
+
+fnEmpty('electrostaticEquilibriumOf', '电荷的分布', Q4K, '问的是「静电平衡时电荷的分布」');
+fnEmpty('electrostaticEquilibriumOf', '光合作用', Q4K, '请改问');
+fnEmpty('chargeDistributionOf', '光合作用', Q4K, '请改问');
+fnEmpty('pointDischargeOf', '光合作用', Q4K, '请改问');
+fnEmpty('lightningRodOf', '光合作用', Q4K, '请改问');
+fnEmpty('electrostaticShieldingOf', '光合作用', Q4K, '请改问');
+fnEmpty('electrostaticApplicationsOf', '光合作用', Q4K, '请改问');
+fnEmpty('staticHazardOf', '光合作用', Q4K, '请改问');
+
+for (const f of ['electrostaticEquilibriumOf', 'chargeDistributionOf', 'pointDischargeOf', 'lightningRodOf', 'electrostaticShieldingOf', 'electrostaticApplicationsOf', 'staticHazardOf']) fnNull(f);
+
+checkEx(M.S4_EXERCISES, 'S4_EXERCISES', 5);
+has(M.S4_EXERCISES[0].question, '印刷厂', 'S4_EXERCISES[0] 题干');
+has(M.S4_EXERCISES[0].answer, '湿度', 'S4_EXERCISES[0] 答案');
+has(M.S4_EXERCISES[0].keyPoint, '导走', 'S4_EXERCISES[0] 要点');
+has(M.S4_EXERCISES[1].question, '蚊香', 'S4_EXERCISES[1] 题干');
+has(M.S4_EXERCISES[1].answer, '锯条附近电场强度最大', 'S4_EXERCISES[1] 答案');
+has(M.S4_EXERCISES[1].keyPoint, '尖端电荷密度大', 'S4_EXERCISES[1] 要点');
+has(M.S4_EXERCISES[2].question, '超高压输电线', 'S4_EXERCISES[2] 题干');
+has(M.S4_EXERCISES[2].answer, '静电屏蔽', 'S4_EXERCISES[2] 答案');
+has(M.S4_EXERCISES[3].question, '点火器', 'S4_EXERCISES[3] 题干');
+has(M.S4_EXERCISES[3].answer, '钉尖形', 'S4_EXERCISES[3] 答案');
+has(M.S4_EXERCISES[3].keyPoint, '做尖', 'S4_EXERCISES[3] 要点');
+has(M.S4_EXERCISES[4].question, '话筒线', 'S4_EXERCISES[4] 题干');
+has(M.S4_EXERCISES[4].answer, '金属编织网', 'S4_EXERCISES[4] 答案');
+
+// ── 5b. 复习与提高 ──
+checkEx(M.REVIEW_A, 'REVIEW_A', 6);
+has(M.REVIEW_A[0].question, '两片金属箔会张开', 'REVIEW_A[0] 题干');
+has(M.REVIEW_A[0].answer, '同种电荷相互排斥', 'REVIEW_A[0] 答案');
+has(M.REVIEW_A[0].keyPoint, '力矩', 'REVIEW_A[0] 要点');
+has(M.REVIEW_A[1].question, '相互接触的金属导体', 'REVIEW_A[1] 题干');
+has(M.REVIEW_A[1].answer, '先分开', 'REVIEW_A[1] 答案');
+has(M.REVIEW_A[1].keyPoint, '先后顺序', 'REVIEW_A[1] 要点');
+has(M.REVIEW_A[2].question, '偏角分别为', 'REVIEW_A[2] 题干');
+has(M.REVIEW_A[2].answer, 'α = β', 'REVIEW_A[2] 答案');
+has(M.REVIEW_A[2].keyPoint, '作用力与反作用力', 'REVIEW_A[2] 要点');
+has(M.REVIEW_A[3].question, '第三个带电小球', 'REVIEW_A[3] 题干');
+has(M.REVIEW_A[3].answer, '0.1 m', 'REVIEW_A[3] 答案');
+has(M.REVIEW_A[3].answer, '负电', 'REVIEW_A[3] 答案');
+has(M.REVIEW_A[3].keyPoint, '两同夹异', 'REVIEW_A[3] 要点');
+has(M.REVIEW_A[4].question, '竖直平行板', 'REVIEW_A[4] 题干');
+has(M.REVIEW_A[4].answer, '3.0×10⁻⁹ C', 'REVIEW_A[4] 答案');
+has(M.REVIEW_A[4].keyPoint, 'tanθ', 'REVIEW_A[4] 要点');
+has(M.REVIEW_A[5].question, '导体棒原来不带电', 'REVIEW_A[5] 题干');
+has(M.REVIEW_A[5].answer, 'kq/(R + l/2)²', 'REVIEW_A[5] 答案');
+has(M.REVIEW_A[5].keyPoint, '等大反向', 'REVIEW_A[5] 要点');
+
+checkEx(M.REVIEW_B, 'REVIEW_B', 6);
+has(M.REVIEW_B[0].question, '永动机', 'REVIEW_B[0] 题干');
+has(M.REVIEW_B[0].answer, '不是永动机', 'REVIEW_B[0] 答案');
+has(M.REVIEW_B[0].keyPoint, '机械功', 'REVIEW_B[0] 要点');
+has(M.REVIEW_B[1].question, '分配给', 'REVIEW_B[1] 题干');
+has(M.REVIEW_B[1].answer, 'Q/2', 'REVIEW_B[1] 答案');
+has(M.REVIEW_B[1].answer, 'kQ²/(4r²)', 'REVIEW_B[1] 答案');
+has(M.REVIEW_B[1].keyPoint, '积最大', 'REVIEW_B[1] 要点');
+has(M.REVIEW_B[2].question, '正方形的四个顶点', 'REVIEW_B[2] 题干');
+has(M.REVIEW_B[2].answer, '2√2', 'REVIEW_B[2] 答案');
+has(M.REVIEW_B[2].answer, '负', 'REVIEW_B[2] 答案');
+has(M.REVIEW_B[2].keyPoint, '等大反向', 'REVIEW_B[2] 要点');
+has(M.REVIEW_B[3].question, '带电薄板', 'REVIEW_B[3] 题干');
+has(M.REVIEW_B[3].answer, 'kq/(9d²)', 'REVIEW_B[3] 答案');
+has(M.REVIEW_B[3].answer, '10kq/(9d²)', 'REVIEW_B[3] 答案');
+has(M.REVIEW_B[3].keyPoint, '等大反向', 'REVIEW_B[3] 要点');
+has(M.REVIEW_B[4].question, '中垂线上', 'REVIEW_B[4] 题干');
+has(M.REVIEW_B[4].answer, 'F1', 'REVIEW_B[4] 答案');
+has(M.REVIEW_B[4].answer, 'F2', 'REVIEW_B[4] 答案');
+has(M.REVIEW_B[4].keyPoint, '分量', 'REVIEW_B[4] 要点');
+has(M.REVIEW_B[5].question, '图 9-9 乙', 'REVIEW_B[5] 题干');
+has(M.REVIEW_B[5].answer, '40 N/C', 'REVIEW_B[5] 答案');
+has(M.REVIEW_B[5].answer, '2.5 N/C', 'REVIEW_B[5] 答案');
+has(M.REVIEW_B[5].answer, '0.2 m', 'REVIEW_B[5] 答案');
+has(M.REVIEW_B[5].keyPoint, '斜率', 'REVIEW_B[5] 要点');

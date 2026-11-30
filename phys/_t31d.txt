@@ -1,0 +1,184 @@
+
+// ── 4. 场层（9.3）常量 + 对象函数 + 习题 ──
+objOf('ELECTRIC_FIELD', Q4K, [
+  ['对象', '电场'],
+  ['依据', '法拉第'],
+  ['依据', '19 世纪 30 年代'],
+  ['要点', '看不见、摸不着的'],
+  ['要点', '性质来认识它'],
+  ['要点', '电荷 A 的电场对电荷 B 的作用'],
+  ['注意', '客观存在'],
+  ['注意', '具有能量'],
+  ['注意', '物质存在的一种形式'],
+  ['注意', '力线'],
+]);
+objOf('TEST_CHARGE', Q4K, [
+  ['对象', '试探电荷与场源电荷'],
+  ['依据', '将电荷放入电场中'],
+  ['依据', '从电荷所受的静电力入手'],
+  ['要点', '电荷量和体积都很小'],
+  ['要点', '不影响原来要研究的电场'],
+  ['要点', '便于用它来研究电场各点的性质'],
+  ['要点', '场源电荷'],
+  ['要点', '源电荷'],
+  ['注意', '两个不同要求'],
+]);
+objOf('FIELD_STRENGTH', Q4K, [
+  ['对象', '电场强度'],
+  ['依据', 'F1/q1 ＝ F2/q2 ＝ kQ/r²'],
+  ['要点', '跟该点的试探电荷的电荷量无关'],
+  ['要点', '与产生电场的场源电荷的电荷量 Q'],
+  ['要点', 'E ＝ F/q'],
+  ['注意', '矢量'],
+  ['注意', '正电荷在该点所受的静电力的方向相同'],
+  ['注意', 'N/C'],
+  ['注意', '1 N/C ＝ 1 N/1 C'],
+]);
+objOf('POINT_CHARGE_FIELD', Q4K, [
+  ['对象', '点电荷的电场'],
+  ['依据', '最简单的场源电荷'],
+  ['依据', 'E ＝ kQ/r²'],
+  ['要点', '球面上各点的电场强度大小相等'],
+  ['要点', '沿半径向外'],
+  ['要点', '沿半径向内'],
+  ['注意', '定义式'],
+  ['注意', '只对点电荷的场成立'],
+]);
+objOf('FIELD_SUPERPOSITION', Q4K, [
+  ['对象', '电场强度的叠加'],
+  ['依据', '等于各点电荷单独对这个点电荷的静电力的矢量和'],
+  ['要点', '矢量和'],
+  ['要点', '分成若干小块'],
+  ['要点', '足够小就可以看成点电荷'],
+  ['注意', '均匀带电球体'],
+  ['注意', '球心'],
+  ['注意', 'r > R'],
+]);
+objOf('FIELD_LINE', Q4K, [
+  ['对象', '电场线'],
+  ['依据', '法拉第采用了一个简洁的方法来描述电场'],
+  ['要点', '有方向的曲线'],
+  ['要点', '切线方向表示该点的电场强度方向'],
+  ['要点', '电场线较密'],
+  ['要点', '电场线较疏'],
+  ['注意', '不是实际存在的线'],
+  ['注意', '假想的线'],
+  ['注意', '蓖麻油'],
+]);
+objOf('FIELD_LINE_FEATURES', Q4K, [
+  ['对象', '电场线的特点'],
+  ['依据', '等量异种点电荷的电场线图'],
+  ['依据', '等量同种点电荷的电场线图'],
+  ['要点', '从正电荷或无限远出发'],
+  ['要点', '终止于无限远或负电荷'],
+  ['要点', '不相交'],
+  ['要点', '不可能有两个方向'],
+  ['注意', '单值性'],
+  ['注意', '一般不与电场线重合'],
+]);
+objOf('UNIFORM_FIELD', Q4K, [
+  ['对象', '匀强电场'],
+  ['依据', '大小相等、方向相同'],
+  ['要点', '应该是平行的'],
+  ['要点', '疏密程度应该是相同的'],
+  ['要点', '间隔相等的平行线'],
+  ['注意', '平行金属板'],
+  ['注意', '除边缘外'],
+  ['注意', '边缘处电场线会弯曲发散'],
+]);
+objOf('RATIO_DEFINITION', Q4K, [
+  ['对象', '用比值定义物理量'],
+  ['依据', '用物理量之比表示研究对象的某种性质'],
+  ['要点', '密度 ρ'],
+  ['要点', '速度 v'],
+  ['要点', '电场强度 E'],
+  ['注意', '比较'],
+  ['注意', '由研究对象本身决定'],
+]);
+
+fnObj('electricFieldOf', '电场', Q4K, [['对象', '电场']]);
+fnObj('electricFieldOf', '法拉第', Q4K, [['对象', '电场']]);
+fnObj('testChargeOf', '试探电荷', Q4K, [['对象', '试探电荷与场源电荷']]);
+fnObj('testChargeOf', '场源电荷', Q4K, [['对象', '试探电荷与场源电荷']]);
+fnObj('fieldStrengthOf', '电场强度', Q4K, [['对象', '电场强度']]);
+fnObj('fieldStrengthOf', 'N/C', Q4K, [['对象', '电场强度']]);
+fnObj('pointChargeFieldOf', '点电荷的电场', Q4K, [['对象', '点电荷的电场']]);
+fnObj('pointChargeFieldOf', 'kQ/r', Q4K, [['对象', '点电荷的电场']]);
+fnObj('fieldSuperpositionOf', '电场的叠加', Q4K, [['对象', '电场强度的叠加']]);
+fnObj('fieldSuperpositionOf', '球形带电体', Q4K, [['对象', '电场强度的叠加']]);
+fnObj('fieldLineOf', '电场线', Q4K, [['对象', '电场线']]);
+fnObj('fieldLineOf', '切线方向', Q4K, [['对象', '电场线']]);
+fnObj('fieldLineFeaturesOf', '电场线的特点', Q4K, [['对象', '电场线的特点']]);
+fnObj('fieldLineFeaturesOf', '不相交', Q4K, [['对象', '电场线的特点']]);
+fnObj('uniformFieldOf', '匀强电场', Q4K, [['对象', '匀强电场']]);
+fnObj('uniformFieldOf', '平行金属板', Q4K, [['对象', '匀强电场']]);
+fnObj('ratioDefinitionOf', '比值', Q4K, [['对象', '用比值定义物理量']]);
+fnObj('ratioDefinitionOf', '比值定义', Q4K, [['对象', '用比值定义物理量']]);
+
+fnEmpty('electricFieldOf', '电场强度', Q4K, '问的是「电场强度」');
+fnEmpty('electricFieldOf', '光合作用', Q4K, '请改问');
+fnEmpty('testChargeOf', '光合作用', Q4K, '请改问');
+fnEmpty('fieldStrengthOf', '光合作用', Q4K, '请改问');
+fnEmpty('pointChargeFieldOf', '光合作用', Q4K, '请改问');
+fnEmpty('fieldSuperpositionOf', '光合作用', Q4K, '请改问');
+fnEmpty('fieldLineOf', '电场线的特点', Q4K, '问的是「电场线的特点」');
+fnEmpty('fieldLineOf', '光合作用', Q4K, '请改问');
+fnEmpty('fieldLineFeaturesOf', '光合作用', Q4K, '请改问');
+fnEmpty('uniformFieldOf', '光合作用', Q4K, '请改问');
+fnEmpty('ratioDefinitionOf', '光合作用', Q4K, '请改问');
+
+for (const f of ['electricFieldOf', 'testChargeOf', 'fieldStrengthOf', 'pointChargeFieldOf', 'fieldSuperpositionOf', 'fieldLineOf', 'fieldLineFeaturesOf', 'uniformFieldOf', 'ratioDefinitionOf']) fnNull(f);
+
+checkEx(M.S3_EXERCISES, 'S3_EXERCISES', 7);
+has(M.S3_EXERCISES[0].question, '不放试探电荷', 'S3_EXERCISES[0] 题干');
+has(M.S3_EXERCISES[0].answer, '只有 B 正确', 'S3_EXERCISES[0] 答案');
+has(M.S3_EXERCISES[0].keyPoint, '比值定义', 'S3_EXERCISES[0] 要点');
+has(M.S3_EXERCISES[1].question, 'nF', 'S3_EXERCISES[1] 题干');
+has(M.S3_EXERCISES[1].answer, '1/n', 'S3_EXERCISES[1] 答案');
+has(M.S3_EXERCISES[1].answer, 'EA/EC = n', 'S3_EXERCISES[1] 答案');
+has(M.S3_EXERCISES[2].question, '重力场', 'S3_EXERCISES[2] 题干');
+has(M.S3_EXERCISES[2].answer, 'g = G/m', 'S3_EXERCISES[2] 答案');
+has(M.S3_EXERCISES[3].question, '电场线一定是带电粒子在电场中运动的轨迹', 'S3_EXERCISES[3] 题干');
+has(M.S3_EXERCISES[3].answer, '不对', 'S3_EXERCISES[3] 答案');
+has(M.S3_EXERCISES[4].question, '图 9.3-11', 'S3_EXERCISES[4] 题干');
+has(M.S3_EXERCISES[4].answer, 'B 点处电场线最密', 'S3_EXERCISES[4] 答案');
+has(M.S3_EXERCISES[4].keyPoint, '切线方向', 'S3_EXERCISES[4] 要点');
+has(M.S3_EXERCISES[5].question, '绝缘轻绳', 'S3_EXERCISES[5] 题干');
+has(M.S3_EXERCISES[5].answer, 'tan30°', 'S3_EXERCISES[5] 答案');
+has(M.S3_EXERCISES[5].keyPoint, '三力平衡', 'S3_EXERCISES[5] 要点');
+has(M.S3_EXERCISES[6].question, '4.0×10⁻⁸ C', 'S3_EXERCISES[6] 题干');
+has(M.S3_EXERCISES[6].answer, '12 cm', 'S3_EXERCISES[6] 答案');
+has(M.S3_EXERCISES[6].keyPoint, '同向相加、反向相减', 'S3_EXERCISES[6] 要点');
+
+// ── 4b. 贯通层 ──
+objOf('CROSS_LAYER', Q4K, [
+  ['对象', '三层怎么串'],
+  ['依据', '电荷层'],
+  ['依据', '作用层'],
+  ['依据', '场层'],
+  ['要点', '电荷从哪来到哪去'],
+  ['要点', 'F ＝ kq1q2/r²'],
+  ['要点', 'E ＝ F/q'],
+  ['要点', 'E ＝ kQ/r²'],
+  ['注意', '电荷 → 力 → 场'],
+  ['注意', '力的传递者'],
+]);
+objOf('CHAPTER_SUMMARY', Q4K, [
+  ['对象', '本章主线'],
+  ['依据', '摩擦起电和静电感应'],
+  ['要点', '电荷 → 力 → 场'],
+  ['要点', '元电荷 e 的整数倍'],
+  ['要点', '电荷守恒'],
+  ['要点', '与距离的二次方成反比'],
+  ['要点', '矢量叠加'],
+  ['要点', '内部场强为 0'],
+  ['注意', '静止电荷产生的静电场'],
+]);
+fnObj('crossLayerObjectOf', '三层', Q4K, [['对象', '三层怎么串']]);
+fnObj('crossLayerObjectOf', '推理链', Q4K, [['对象', '三层怎么串']]);
+fnObj('chapterSummaryOf', '主线', Q4K, [['对象', '本章主线']]);
+fnObj('chapterSummaryOf', '总结', Q4K, [['对象', '本章主线']]);
+fnEmpty('crossLayerObjectOf', '光合作用', Q4K, '请改问');
+fnEmpty('chapterSummaryOf', '光合作用', Q4K, '请改问');
+fnNull('crossLayerObjectOf');
+fnNull('chapterSummaryOf');

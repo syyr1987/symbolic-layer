@@ -1,0 +1,25 @@
+import fs from 'node:fs';
+import { rToNum } from './school_trig.js';
+import { calcLaw, setProcLaws } from './sememe_calc.js';
+import './lib/all_ops.mjs';
+import { setSememes } from './solve.js';
+const E = JSON.parse(fs.readFileSync('./core/sememes.json','utf8')).entries;
+setSememes(E); setProcLaws(E);
+const L = (k) => E[k];
+const S = (k, b) => calcLaw(L(k), b).steps;
+const rnd = (n, seed) => { let s = seed, a = []; for (let i=0;i<n;i++){ s = (s*1103515245+12345) % 2147483648; a.push(s % 1000); } return a; };
+const rev = (n) => Array.from({length:n},(_,i)=>n-i);
+
+console.log('选择排序 n=20/40 随机:', S('proc_selection_sort|选择排序',{A:rnd(20,7)}), S('proc_selection_sort|选择排序',{A:rnd(40,7)}));
+console.log('插入排序 n=20/40 逆序:', S('proc_insertion_sort|插入排序',{A:rev(20)}), S('proc_insertion_sort|插入排序',{A:rev(40)}));
+console.log('插入排序 n=20/40 已序:', S('proc_insertion_sort|插入排序',{A:Array.from({length:20},(_,i)=>i)}), S('proc_insertion_sort|插入排序',{A:Array.from({length:40},(_,i)=>i)}));
+console.log('顺序查找 n=100/200 查末尾:', S('proc_linear_search|顺序查找',{A:rnd(100,3),x:rnd(100,3)[99]}), S('proc_linear_search|顺序查找',{A:rnd(200,3),x:rnd(200,3)[199]}));
+const primes = [9973, 99991, 999983];
+console.log('素数判定 9973/99991/999983:', S('proc_is_prime|素数判定',{n:9973}), S('proc_is_prime|素数判定',{n:99991}), S('proc_is_prime|素数判定',{n:999983}));
+console.log('埃氏筛 N=200/400/800:', S('proc_sieve|埃氏筛',{N:200}), S('proc_sieve|埃氏筛',{N:400}), S('proc_sieve|埃氏筛',{N:800}));
+console.log('快速幂 b=1000/2000/4000:', S('proc_pow_mod|快速幂取模',{a:2,b:1000,m:1000000007}), S('proc_pow_mod|快速幂取模',{a:2,b:2000,m:1000000007}), S('proc_pow_mod|快速幂取模',{a:2,b:4000,m:1000000007}));
+console.log('最大子段和 n=100/200:', S('proc_max_subarray|最大子段和',{A:rnd(100,11)}), S('proc_max_subarray|最大子段和',{A:rnd(200,11)}));
+console.log('进制转换 10000/100000 b=2:', S('proc_to_base|进制转换',{N:10000,b:2}), S('proc_to_base|进制转换',{N:100000,b:2}));
+const h = (n) => { const fr=[],to=[]; const r = calcLaw(L('proc_hanoi|汉诺塔'), {n,a:"'A'",b:"'B'",c:"'C'",fr,to}); return r.steps + '/' + fr.length; };
+console.log('汉诺塔 n=8/9/10:', h(8), h(9), h(10));
+console.log('阶乘 n=20/40:', S('proc_factorial|阶乘',{n:20}), S('proc_factorial|阶乘',{n:40}));

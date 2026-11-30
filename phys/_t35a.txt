@@ -1,0 +1,136 @@
+import * as M from './phys_g1_u13.mjs';
+
+let pass = 0;
+const fails = [];
+const ok = (c, label) => { if (c) pass++; else fails.push(label); };
+const eq = (a, b, label) => ok(a === b, `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+const has = (x, sub, label) => ok(String(x == null ? '' : x).includes(sub), `${label}（缺「${sub}」）`);
+const arr = (x, label) => ok(Array.isArray(x) && x.length > 0, `${label}（非空数组）`);
+const nonEmpty = (x, label) => ok(typeof x === 'string' && x.length > 0, `${label}（空字符串）`);
+const keysOf = (x) => (x ? Object.keys(x).join(',') : 'null');
+
+const LFK = '层,核心问题,判据,边界';
+const LFE = '层,核心问题,判据,边界,说明';
+const EXK = 'no,question,answer,keyPoint';
+const TK = '术语,定义,要点,注意';
+const NK = '对象,数值,含义,注意';
+const TPK = 'q,a,why,ok';
+const Q4K = '对象,依据,要点,注意';
+const Q4E = '对象,依据,要点,注意,说明';
+
+const ALL_TRAPS = [...M.TRAPS_MAGNET, ...M.TRAPS_INDUCTION, ...M.TRAPS_WAVE];
+
+const lf = (q, layer, kq, kj, kb) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFK, `layerOf(${q}) 字段集`);
+  eq(r['层'], layer, `layerOf(${q}) 层`);
+  eq(r['核心问题'], kq, `layerOf(${q}) 核心问题`);
+  eq(r['判据'], kj, `layerOf(${q}) 判据`);
+  eq(r['边界'], kb, `layerOf(${q}) 边界`);
+  return r;
+};
+const lfe = (q, hintSub) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFE, `layerOf(${q}) EMPTY 字段集`);
+  for (const f of M.LFF) eq(r[f], null, `layerOf(${q}) ${f} 为 null`);
+  has(r['说明'], hintSub, `layerOf(${q}) 说明`);
+  return r;
+};
+const objOf = (name, fields, kws) => {
+  const o = M[name];
+  const fl = Array.isArray(fields) ? fields : fields.split(',');
+  eq(keysOf(o), fields, `${name} 字段集`);
+  for (const f of fl) nonEmpty(o[f], `${name}.${f}`);
+  for (const k of kws) has(o['依据'], k, `${name}.依据 含「${k}」`);
+  return o;
+};
+const fnObj = (fn, q, fields, kws) => {
+  const o = M[fn](q);
+  const fl = Array.isArray(fields) ? fields : fields.split(',');
+  eq(keysOf(o), fields, `${fn}(${q}) 字段集`);
+  for (const f of fl) nonEmpty(o[f], `${fn}(${q}).${f}`);
+  for (const k of kws) has(o['依据'], k, `${fn}(${q}).依据 含「${k}」`);
+  return o;
+};
+const fnEmpty = (fn, q, fields, hintSub) => {
+  const o = M[fn](q);
+  const fl = Array.isArray(fields) ? fields : fields.split(',');
+  eq(keysOf(o), fields, `${fn}(${q}) EMPTY 字段集`);
+  for (const f of fl) if (f !== '说明') eq(o[f], null, `${fn}(${q}) ${f} 为 null`);
+  has(o['说明'], hintSub, `${fn}(${q}) 说明`);
+  return o;
+};
+const fnNull = (fn) => {
+  for (const q of ['', '   ', null, undefined]) eq(M[fn](q), null, `${fn}(${JSON.stringify(q)}) 为 null`);
+};
+const checkEx = (list, name, n) => {
+  eq(list.length, n, `${name} ${n} 题`);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    eq(keysOf(e), EXK, `${name}[${i}] 字段集`);
+    eq(e.no, i + 1, `${name}[${i}] 题号连续`);
+    nonEmpty(e.question, `${name}[${i}] 题干非空`);
+    nonEmpty(e.answer, `${name}[${i}] 答案非空`);
+    nonEmpty(e.keyPoint, `${name}[${i}] 要点非空`);
+    ok(/[。？]$/.test(e.question), `${name}[${i}] 题干带句末标点`);
+  }
+};
+
+const FN_LIST = [
+  ['ampereRuleOf', M.ampereRuleOf], ['bTableOf', M.bTableOf], ['blackBodyOf', M.blackBodyOf],
+  ['chapterSummaryOf', M.chapterSummaryOf], ['coilExperimentOf', M.coilExperimentOf], ['crossLayerOf', M.crossLayerOf],
+  ['currentElementOf', M.currentElementOf], ['electricMagnetismLinkOf', M.electricMagnetismLinkOf],
+  ['electromagneticFieldOf', M.electromagneticFieldOf], ['electromagneticInductionOf', M.electromagneticInductionOf],
+  ['electromagneticWaveOf', M.electromagneticWaveOf], ['emCommunicationOf', M.emCommunicationOf],
+  ['emEnergyOf', M.emEnergyOf], ['emSpectrumOf', M.emSpectrumOf], ['energyLevelOf', M.energyLevelOf],
+  ['energyQuantumOf', M.energyQuantumOf], ['exerciseOf', M.exerciseOf], ['faradayDiscoveryOf', M.faradayDiscoveryOf],
+  ['faradayDynamoOf', M.faradayDynamoOf], ['faradayStseOf', M.faradayStseOf], ['fluxChangeWaysOf', M.fluxChangeWaysOf],
+  ['geomagnetismOf', M.geomagnetismOf], ['hertzExperimentOf', M.hertzExperimentOf],
+  ['inductionApplicationOf', M.inductionApplicationOf], ['inductionConditionOf', M.inductionConditionOf],
+  ['layerOf', M.layerOf], ['lightEmTheoryOf', M.lightEmTheoryOf], ['listenUniverseOf', M.listenUniverseOf],
+  ['magnetApplicationOf', M.magnetApplicationOf], ['magnetPoleOf', M.magnetPoleOf], ['magneticFieldOf', M.magneticFieldOf],
+  ['magneticFluxDensityOf', M.magneticFluxDensityOf], ['magneticFluxOf', M.magneticFluxOf],
+  ['magneticInductionLineOf', M.magneticInductionLineOf], ['maxwellTheoryOf', M.maxwellTheoryOf],
+  ['molecularCurrentOf', M.molecularCurrentOf], ['numberOf', M.numberOf], ['oerstedExperimentOf', M.oerstedExperimentOf],
+  ['photonOf', M.photonOf], ['planckConstantOf', M.planckConstantOf], ['quantumMechanicsOf', M.quantumMechanicsOf],
+  ['termOf', M.termOf], ['thermalRadiationOf', M.thermalRadiationOf], ['trapOf', M.trapOf],
+  ['uniformMagneticFieldOf', M.uniformMagneticFieldOf], ['waveSpeedOf', M.waveSpeedOf],
+];
+
+const OBJ_LIST = [
+  ['AMPERE_RULE', M.AMPERE_RULE], ['BLACK_BODY', M.BLACK_BODY], ['B_TABLE', M.B_TABLE],
+  ['CHAPTER_SUMMARY', M.CHAPTER_SUMMARY], ['COIL_EXPERIMENT', M.COIL_EXPERIMENT], ['CONCEPT_MAP', M.CONCEPT_MAP],
+  ['CROSS_LAYER', M.CROSS_LAYER], ['CURRENT_ELEMENT', M.CURRENT_ELEMENT],
+  ['ELECTRIC_MAGNETISM_LINK', M.ELECTRIC_MAGNETISM_LINK], ['ELECTROMAGNETIC_FIELD', M.ELECTROMAGNETIC_FIELD],
+  ['ELECTROMAGNETIC_INDUCTION', M.ELECTROMAGNETIC_INDUCTION], ['ELECTROMAGNETIC_WAVE', M.ELECTROMAGNETIC_WAVE],
+  ['EM_COMMUNICATION', M.EM_COMMUNICATION], ['EM_ENERGY', M.EM_ENERGY], ['EM_SPECTRUM', M.EM_SPECTRUM],
+  ['ENERGY_LEVEL', M.ENERGY_LEVEL], ['ENERGY_QUANTUM', M.ENERGY_QUANTUM], ['EXERCISES_131', M.EXERCISES_131],
+  ['EXERCISES_132', M.EXERCISES_132], ['EXERCISES_133', M.EXERCISES_133], ['EXERCISES_134', M.EXERCISES_134],
+  ['EXERCISES_135', M.EXERCISES_135], ['EXERCISES_REVIEW_A', M.EXERCISES_REVIEW_A],
+  ['EXERCISES_REVIEW_B', M.EXERCISES_REVIEW_B], ['FARADAY_DISCOVERY', M.FARADAY_DISCOVERY],
+  ['FARADAY_DYNAMO', M.FARADAY_DYNAMO], ['FARADAY_STSE', M.FARADAY_STSE], ['FLUX_CHANGE_WAYS', M.FLUX_CHANGE_WAYS],
+  ['GEOMAGNETISM', M.GEOMAGNETISM], ['HERTZ_EXPERIMENT', M.HERTZ_EXPERIMENT], ['HINT', M.HINT],
+  ['INDUCTION_APPLICATION', M.INDUCTION_APPLICATION], ['INDUCTION_CONDITION', M.INDUCTION_CONDITION],
+  ['INTRO_131', M.INTRO_131], ['INTRO_132', M.INTRO_132], ['INTRO_133', M.INTRO_133],
+  ['INTRO_134', M.INTRO_134], ['INTRO_135', M.INTRO_135], ['LAYERS', M.LAYERS], ['LFF', M.LFF],
+  ['LIGHT_EM_THEORY', M.LIGHT_EM_THEORY], ['LISTEN_UNIVERSE', M.LISTEN_UNIVERSE], ['MAGNETIC_FIELD', M.MAGNETIC_FIELD],
+  ['MAGNETIC_FLUX', M.MAGNETIC_FLUX], ['MAGNETIC_FLUX_DENSITY', M.MAGNETIC_FLUX_DENSITY],
+  ['MAGNETIC_INDUCTION_LINE', M.MAGNETIC_INDUCTION_LINE], ['MAGNET_APPLICATION', M.MAGNET_APPLICATION],
+  ['MAGNET_POLE', M.MAGNET_POLE], ['MAXWELL_THEORY', M.MAXWELL_THEORY], ['MOLECULAR_CURRENT', M.MOLECULAR_CURRENT],
+  ['NMF', M.NMF], ['NUM_LIST', M.NUM_LIST], ['OBJ_OF', M.OBJ_OF], ['OERSTED_EXPERIMENT', M.OERSTED_EXPERIMENT],
+  ['PHOTON', M.PHOTON], ['PLANCK_CONSTANT', M.PLANCK_CONSTANT], ['Q4F', M.Q4F],
+  ['QUANTUM_MECHANICS', M.QUANTUM_MECHANICS], ['ROUTES', M.ROUTES], ['TERM_LIST', M.TERM_LIST], ['TF', M.TF],
+  ['THERMAL_RADIATION', M.THERMAL_RADIATION], ['TRAPS_INDUCTION', M.TRAPS_INDUCTION],
+  ['TRAPS_MAGNET', M.TRAPS_MAGNET], ['TRAPS_WAVE', M.TRAPS_WAVE],
+  ['UNIFORM_MAGNETIC_FIELD', M.UNIFORM_MAGNETIC_FIELD], ['UNIT_OPENING', M.UNIT_OPENING],
+  ['UNIT_SKELETON', M.UNIT_SKELETON], ['WAVE_SPEED', M.WAVE_SPEED],
+];
+
+// 0. 导出清单
+eq(Object.keys(M).length, 115, '导出总数');
+eq(FN_LIST.length, 46, '函数个数');
+eq(OBJ_LIST.length, 69, '常量个数');
+for (const [n, v] of FN_LIST) eq(typeof v, 'function', `导出函数 ${n}`);
+for (const [n, v] of OBJ_LIST) ok(v !== undefined && v !== null, `导出常量 ${n}`);
+for (const [n, v] of FN_LIST) ok(M[n] === v, `按名取函数 ${n} 一致`);
+for (const [n, v] of OBJ_LIST) ok(M[n] === v, `按名取常量 ${n} 一致`);

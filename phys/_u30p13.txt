@@ -1,0 +1,86 @@
+
+// ══ 查询函数：layerOf / crossLayerOf / exerciseOf ═════════
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/机械能守恒|守恒定律|验证机械能|打点计时器|光电门|气垫导轨|纸带|遮光条|数字毫秒计|伽利略|追寻守恒量|实验验证|机械能/.test(s)) return LAYERS[2];
+  if (/重力势能|弹性势能|动能|参考平面|势能|mgh|½mv²|位能|路径无关|重力做|重力做功|微元|曲面|能量/.test(s)) return LAYERS[1];
+  if (/功率|功|焦耳|瓦特|正功|负功|总功|换挡|牵引力|额定|做功/.test(s)) return LAYERS[0];
+  return EMPTY(K(LAYERS[0]), '未匹配到任何一层，本层划分只覆盖功与功率（8.1）、重力势能与动能（8.2 + 8.3）、机械能守恒与实验验证（8.4 + 8.5）三个范围。');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|贯通|三层怎么串|功层.*能量层|能量层.*守恒层|推理链|三层关系|三层之间/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '未匹配到「三层的贯通」，请给出三层、贯通或推理链等关键词。');
+}
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const g = [
+    ['8.1', S1_EXERCISES],
+    ['8.2', S2_EXERCISES],
+    ['8.3', S3_EXERCISES],
+    ['8.4', S4_EXERCISES],
+    ['8.5', S5_EXERCISES],
+    ['复习A', REVIEW_A],
+    ['复习B', REVIEW_B],
+  ];
+  for (const [tag, list] of g) {
+    const pat = tag.replace('.', '\\.') + '-(\\d+)';
+    const m = s.match(new RegExp(pat));
+    if (m) {
+      const no = Number(m[1]);
+      let hit = null;
+      for (const e of list) if (e.no === no) hit = e;
+      if (hit) return hit;
+      return EMPTY(K(list[0]), '题号超出该组范围，本组共有 ' + list.length + ' 题。');
+    }
+  }
+  const kw = [
+    [/马拉雪橇|雪橇|θ=150|150°|图8\.1-5|三种情形下力F/, S1_EXERCISES[0]],
+    [/起重机.*提高|匀速.*提高.*5m|钢绳的拉力/, S1_EXERCISES[1]],
+    [/滑雪|斜坡.*阻力|倾角为30°.*阻力/, S1_EXERCISES[2]],
+    [/不断增大|相矛盾|P=Fv.*推导|推导的结果与已知条件/, S1_EXERCISES[3]],
+    [/电动机|2\.7×10⁴|匀速提升.*货物/, S1_EXERCISES[4]],
+    [/抽水机|水塔|30kg.*10m/, S1_EXERCISES[5]],
+    [/额定功率下工作|公路足够长|汽车最后的速度/, S1_EXERCISES[6]],
+    [/高度相同.*倾角不同|图8\.2-7|沿不同斜面/, S2_EXERCISES[0]],
+    [/足球.*踢出|最高点2|图8\.2-8/, S2_EXERCISES[1]],
+    [/以下说法是否正确|重力势能的增加量不是1J|沿曲线运动到B/, S2_EXERCISES[2]],
+    [/0\.5kg.*小球|h₁为1\.2m|参考平面.*填.*数据|图8\.2-9/, S2_EXERCISES[3]],
+    [/动能各是原来的几倍|质量减半|速度增大到原来的4倍/, S3_EXERCISES[0]],
+    [/10km\/h.*20km\/h|50km\/h.*60km\/h|哪种情况做功多/, S3_EXERCISES[1]],
+    [/子弹|射穿|木板.*5cm|8g.*300m\/s/, S3_EXERCISES[2]],
+    [/气囊|紧急出口|民航客机|3\.2m.*6\.5m/, S3_EXERCISES[3]],
+    [/踢球时对足球做的功|400g.*足球|最高点的速度为20m\/s/, S3_EXERCISES[4]],
+    [/机械能守恒的是|降落伞.*匀速下落|标枪/, S4_EXERCISES[0]],
+    [/重力对物体做的功与物体动能的变化量|能否由此推出/, S4_EXERCISES[1]],
+    [/仰角.*30°|塔顶斜向上抛出|落地时的速度是多大/, S4_EXERCISES[2]],
+    [/定滑轮.*两端|3m的物体|B下降h|图8\.4-8/, S4_EXERCISES[3]],
+    [/压缩.*弹簧|图8\.4-9|A、B间距离为0\.1m/, S4_EXERCISES[4]],
+    [/喷泉|水柱|喷管|40层楼/, S4_EXERCISES[5]],
+    [/还必须使用哪些器材|重力势能的减少量略大于|v_B=|限位孔/, S5_EXERCISES[0]],
+    [/气垫导轨调至水平|托盘和砝码|遮光条的宽度d|图8\.5-6/, S5_EXERCISES[1]],
+    [/橡胶球|回跳|比释放点高2m/, REVIEW_A[0]],
+    [/起重机.*1\.0×10³kg|2s末.*4\.0m\/s|平均功率.*瞬时功率/, REVIEW_A[1]],
+    [/木箱|推着.*斜面|动摩擦因数.*μ|合力做的功/, REVIEW_A[2]],
+    [/功率恒为P|最大速度为v|速度为v\/4/, REVIEW_A[3]],
+    [/竖直向上抛出|重力势能等于动能|v₀|最大高度是多少/, REVIEW_A[4]],
+    [/半圆形导轨|导轨半径为R|压缩至A点|图8-1/, REVIEW_A[5]],
+    [/缓慢|拉到Q|水平恒力|摆.*θ|轻绳.*悬挂.*小球/, REVIEW_B[0]],
+    [/v-t图像|由同一位置|图8-3|质量之比为2∶1/, REVIEW_B[1]],
+    [/风力发电机|风轮叶片|风速|空气密度/, REVIEW_B[2]],
+    [/高为h的斜面顶端|水平面上滑行.*停止|图8-5|μ相同/, REVIEW_B[3]],
+    [/劲度系数为k|原长为l|图8-6|把弹簧压缩x/, REVIEW_B[4]],
+    [/动滑轮|轻质定滑轮|图8-7|A下降h/, REVIEW_B[5]],
+    [/海湾|潮汐|涨潮|退潮|图8-8/, REVIEW_B[6]],
+  ];
+  for (const [re, e] of kw) if (re.test(s)) return e;
+  return EMPTY(K(S1_EXERCISES[0]), '未匹配到任何一道题，请给出题号如 8.1-1、复习A-3，或题干中的关键词。');
+}

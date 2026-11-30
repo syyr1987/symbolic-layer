@@ -722,6 +722,12 @@ export function renderLineage(G, r) {
 export function renderBranch(G, r) {
   if (!r || r.kind !== 'branch') return '';
   const X = G.zh(r.X);
+  // 问句问的是分科，可这个词不在分科表里。
+  //   不能说「它不属于某科」—— 那是 cross 的含义（数学概念，各科共用）。
+  //   这里的实情是：它压根不是数学概念，分科这件事对它不成立。
+  if (r.unknown) {
+    return `${X}不在数学分科表里 —— 分科这件事对它不成立，它可能不是数学概念。`;
+  }
   if (r.cross) {
     return `${X}不属于任何单一分科 —— ${r.why || '它是各分支共用的基础对象。'}`;
   }
@@ -743,6 +749,185 @@ export function renderBranch(G, r) {
     }
   }
   return out.join('\n   ');
+}
+
+/**
+ * 跨领域：物理和数学在哪一处接上。
+ *
+ * 不写「A 属于 B」—— 简谐运动不属于数学，它是物理对象。
+ *   写的是「物理要算什么、数学给什么、为什么能接上」三件事。
+ *   只说前两件是并置，说了第三件才是桥。
+ */
+const CROSS_REL = {
+  solved_by: '数学来解',
+  form_is: '形式就是',
+  uses: '直接调用',
+  constant_from: '常数来自',
+};
+
+export function renderCross(G, r) {
+  if (!r || r.kind !== 'cross') return '';
+  const X = G.zh(r.X);
+  const out = [];
+  const seen = new Set();
+  for (const l of r.links) {
+    const O = G.zh(l.other);
+    if (seen.has(O)) continue;
+    seen.add(O);
+    const tag = CROSS_REL[l.rel] || l.rel;
+    out.push(`· ${O}（${tag}）：${l.why}`);
+    if (l.source) out.push(`    出处：${l.source}`);
+  }
+  const head = r.side === 'phys'
+    ? `${X}和数学的接点有 ${out.filter(x => x.startsWith('· ')).length} 处：`
+    : `${X}在物理里的接点有 ${out.filter(x => x.startsWith('· ')).length} 处：`;
+  return head + '\n   ' + out.join('\n   ');
+}
+
+/**
+ * 数学形式：这条关系落在哪一类数学结构上。
+ *
+ * 和 renderCross 的分工 ——
+ *   cross 讲的是「两门课为什么能接上」，一段话，给人理解用。
+ *   mathform 讲的是「这个式子的形状是什么」，一个名字，能拿去查、能拿去聚类。
+ *   同一个简谐运动，两条法则给出两个结构名：位移随时间→余弦，加速度随位移→微分方程。
+ *   不是两个接点，是同一件事的两种写法 —— 一条说结果长什么样，一条说它怎么来的。
+ */
+export function renderMathForm(G, r) {
+  if (!r || r.kind !== 'mathform') return '';
+  const X = G.zh(r.X);
+
+  // 三、数学结构 → 谁在用它。
+  if (r.dir === 'math') {
+    const out = r.rows.map(w => {
+      const phys = (w.phys || []).map(k => G.zh(k)).filter(Boolean).join('、');
+      return `· ${G.zh(w.law)}：${w.form}${phys ? `（属于${phys}）` : ''}`;
+    });
+    return `${X}在物理里的关系式有 ${out.length} 条：\n   ` + out.join('\n   ');
+  }
+
+  // 一、单条法则 —— 直接报结构。
+  if (r.dir === 'law') {
+    const w = r.rows[0];
+    return `${G.zh(w.law)}的关系式是 ${w.form}，数学上属于${w.mathZh}。`;
+  }
+
+  // 二、物理概念 —— 名下几条法则，各落一个结构。
+  //   同一个结构出现两次就合并：简谐运动的周期和单摆周期都是开方，
+  //   报两遍「开方」是噪声，它们本来就是同一类关系换了个参数。
+  const byMath = new Map();
+  for (const w of r.rows) {
+    if (!byMath.has(w.math)) byMath.set(w.math, { zh: w.mathZh, items: [] });
+    byMath.get(w.math).items.push(w);
+  }
+  const out = [];
+  for (const [k, v] of byMath) {
+    const items = v.items.map(w => `${G.zh(w.law)}（${w.form}）`).join('、');
+    out.push(`· ${v.zh}：${items}`);
+  }
+  const n = byMath.size;
+  return `${X}的关系式有 ${r.rows.length} 条，落在 ${n} 类数学结构上：\n   ` + out.join('\n   ');
+}
+
+/**
+ * 力学总账：38 条法则，数学结构几类。
+ *
+ * 这个数字本身就是结论 ——
+ *   看着是 38 条互不相干的定律，数学上只有 11 类，
+ *   而正比 + 二次 + 一次三类就占了六成。
+ *   「物理定律很多」是错觉：换的是量的名字，不是关系的形状。
+ */
+export function renderCensus(G, r) {
+  if (!r || r.kind !== 'census') return '';
+  const top3 = r.rows.slice(0, 3).reduce((s, x) => s + x.n, 0);
+  const pct = Math.round(top3 / r.total * 100);
+  const out = r.rows.map(x => `· ${x.zh}：${x.n} 条`);
+  return `力学 ${r.total} 条法则，数学结构只有 ${r.kinds} 类（前三类占 ${pct}%）：\n   `
+    + out.join('\n   ')
+    + `\n\n看着是几十条互不相干的定律，数学上换的只是量的名字，不是关系的形状。`;
+}
+
+/**
+ * 区别：两个义原在哪一分岔。
+ *
+ * 不写「A 不是 B」—— 那只是否定，没说出分岔在哪。
+ * 写的是「同一件事在哪个位置分成两条路」：质量和重量都描述物体，
+ * 但一个随位置不变、一个随 g 变，单位也不同（千克 vs 牛顿）。
+ * 这一个分岔点决定了后面所有题的对错。
+ */
+export function renderContrast(G, r) {
+  if (!r || r.kind !== 'contrast') return '';
+  const A = G.zh(r.A), B = G.zh(r.B);
+  const seen = new Set();
+  const out = [];
+  for (const p of r.parts) {
+    const t = p.text;
+    if (seen.has(t)) continue;
+    seen.add(t);
+    out.push(t);
+  }
+  return `${A}和${B}的区别：\n   ` + out.join('\n   ');
+}
+
+/**
+ * 太阳系：一颗行星绕太阳。
+ *
+ * 报三样东西，缺一样都不算说清：
+ *   ① 数 —— 算出来的周期、速度
+ *   ② 链 —— 走了哪几条法则，每步得多少（让人能顺着复算）
+ *   ③ 对 —— 观测值是多少，差多少
+ *
+ * 为什么必须报「对」这一栏：太阳系没人拿尺子量过，唯一的验收标准就是跟观测比。
+ *   只报算出来的数，读者无从判断它是不是编的。
+ * 为什么必须报「链」：只说「周期 365 天」，看不出是算的还是抄的。
+ *   链摆出来，四步全是库里的法则，才算数。
+ */
+export function renderSolar(G, r) {
+  if (!r || !r.ok) return '';
+  const R = r.result || {};
+  const law = (r.steps || []).filter(s => s.lawId);
+  const chain = law.map(s => `${s.lawZh}（${s.form}）`).join(' → ');
+
+  const kmh = v => (v / 1000).toFixed(2);
+  const body = [
+    `引力 ${fmtSci(R.F)} N`,
+    `公转速度 ${kmh(R.v)} km/s`,
+    `周期 ${R.T_d.toFixed(1)} 天`,
+  ].join(' → ');
+
+  let out = `${r.planetZh}绕${r.sunZh}：${body}。\n   走的法则：${chain} —— 四条，一条新的都没加。`;
+
+  if (r.check && r.check.measured != null) {
+    const e = r.check.err_pct;
+    const sign = e >= 0 ? '+' : '';
+    out += `\n   观测 ${r.check.measured} 天，差 ${sign}${e.toFixed(3)}%。`;
+    if (Math.abs(e) > 0.05) {
+      // 误差不来自偏心率 —— 开普勒第三定律对椭圆也成立，只要 r 取半长轴。
+      //   真正决定误差的是：a 取的是不是半长轴、周期里用 M 还是 M+m。
+      //   这条以前写成「偏心率越大差得越多」，被数据推翻过：水星偏心率最大、误差最小。
+      out += `\n   偏差不来自偏心率（开普勒第三定律对椭圆也成立，只要 r 取半长轴）——`
+        + `\n   来自两件事：a 取的是不是半长轴，周期里用的是 M 还是 M+m。`;
+    }
+  }
+
+  // 行星质量约掉这件事，是这条链里唯一一条「不看数字也能学到」的结论。
+  out += `\n   注意：行星质量在力的层面被约掉了（GMm/r² = mv²/r ⇒ v = √(GM/r)）——`
+    + `\n   公转快慢只跟太阳质量和轨道半径有关，跟行星自己多重无关。`
+    + `一颗螺丝钉和一个木星在同一条轨道上跑得一样快。`
+    + `\n   但周期里它回来一点点：用的是 M+m，木星那一档差 0.048%。`;
+
+  return out;
+}
+
+/** 科学计数法，只给三位有效数字 —— 天文数字写成整数没人读得出来。 */
+function fmtSci(x) {
+  if (x == null || !Number.isFinite(x)) return '—';
+  const a = Math.abs(x);
+  if (a >= 1e4 || a < 1e-2) {
+    const e = Math.floor(Math.log10(a));
+    return `${(x / Math.pow(10, e)).toFixed(3)}×10^${e}`;
+  }
+  return String(Number(x.toPrecision(4)));
 }
 
 /** 反事实的变量没落在图上 —— 缺的是变量，不是推理。 */
@@ -881,7 +1066,7 @@ function renderNoExact(st) {
  *   压成一句话，「可能性」就退化成「一条提示」，读者拿到的还是点不是面。
  *   摆成单子，读者能自己看：大类是什么、同类有谁、哪条有据、哪条没据。
  */
-function renderPossibility(st) {
+export function renderPossibility(st) {
   const { term, cls, axisZh, value, near = [], roughZh } = st;
   const out = [`${term}：判不了它是什么 —— 库里没有这个词的义原。`];
 
@@ -1017,6 +1202,11 @@ export function render(st) {
     case 'whyIsA':   return renderWhyIsA(st);
     case 'lineage':  return renderLineage(st.G, st.r);
     case 'branch':   return renderBranch(st.G, st.r);
+    case 'cross':    return renderCross(st.G, st.r);
+    case 'mathform': return renderMathForm(st.G, st.r);
+    case 'census':   return renderCensus(st.G, st.r);
+    case 'contrast': return renderContrast(st.G, st.r);
+    case 'solar':    return renderSolar(st.G, st.r);
     case 'noExact':  return renderNoExact(st);
     case 'possibility': return renderPossibility(st);
     case 'askFail':  return renderAskFail(st);

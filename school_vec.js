@@ -17,6 +17,27 @@
  */
 
 import { fmtNum, ratOf } from './solve.js';
+import { makeLawSet } from './sememe_law.js';
+import { calcLaw } from './sememe_calc.js';
+
+// 向量这块原来一条义原都没接 —— 五个基本运算全写在这个文件里。
+//   现在数量积、模、夹角、平行、垂直五条都是义原，这里只做分派和组装。
+//   留下的 vAdd / vSub / vScale 不是法则，是线性组合这个运算的定义：
+//   「加」没有公式可写，它就是逐分量加。算子表不是计算层。
+const LAW = makeLawSet(['vec_']);
+export const setSememes = LAW.setSememes;
+export const getSememes = LAW.getSememes;
+export const lawOf = LAW.lawOf;
+
+/** 查义原并算。查不到就抛 —— 不许兜底。
+ *
+ *  兜底最贵的代价是让「义原没接上」和「接上了但算错」变成同一件事。
+ */
+function calc(id, bind) {
+  const L = LAW.lawOf(id);
+  if (!L) throw new Error(`义原库里缺 ${id}`);
+  return calcLaw(L, bind);
+}
 
 /* ══════════ 一、向量解析 ══════════ */
 
@@ -51,13 +72,17 @@ function evalScalar(src) {
 
 /* ══════════ 二、四个真操作 ══════════ */
 
+// 加、减、数乘：线性组合的定义，不是公式。留着。
 const vAdd = (u, v) => [u[0] + v[0], u[1] + v[1]];
 const vSub = (u, v) => [u[0] - v[0], u[1] - v[1]];
 const vScale = (k, u) => [k * u[0], k * u[1]];
-const vDot = (u, v) => u[0] * v[0] + u[1] * v[1];
-/** 二维叉积就是行列式。为零 ⇔ 共线 ⇔ 平行。 */
-const vCross = (u, v) => u[0] * v[1] - u[1] * v[0];
-const vNorm = u => Math.sqrt(vDot(u, u));
+
+// 下面四个原来都是硬编码算式，现在走义原。
+//   注意 vCross 和 vec_parallel 用的是同一个量（二维叉积）——
+//   这不是重复，是同一个量在两种语境下的名字：算它叫叉积，判它叫平行条件。
+const vDot = (u, v) => calc('vec_dot', { a1: u[0], a2: u[1], b1: v[0], b2: v[1] });
+const vCross = (u, v) => calc('vec_parallel', { a1: u[0], a2: u[1], b1: v[0], b2: v[1] });
+const vNorm = u => calc('vec_norm', { a1: u[0], a2: u[1] });
 
 const vStr = u => `(${fmtNum(u[0])}, ${fmtNum(u[1])})`;
 
@@ -103,13 +128,25 @@ export function askVector(raw) {
       const u = vScale(1 / n, a);
       return { ok: true, text: vStr(u), kind: '单位向量', value: u };
     }
-    if (/模|长度|大小/.test(askPart)) {
+    // 「求|a|」是最常见的问模写法，但它不含「模」「长度」「大小」任何一个词。
+    //   只认中文词的话，问「|a|」会掉到默认分支，答出一个坐标 —— 答非所问还不报错。
+    if (/模|长度|大小|\|[a-zA-Z]{1,2}\|/.test(askPart)) {
       return { ok: true, text: fmtNum(vNorm(a)), kind: '模', value: vNorm(a) };
     }
     if (/方向|角/.test(askPart)) {
       const t = Math.atan2(a[1], a[0]) * 180 / Math.PI;
       return { ok: true, text: `${fmtNum(t)}°`, kind: '方向角', value: t };
     }
+    // 单向量的线性组合：「求 2a」「求 -a」「求 3a」。
+    //   原来这里直接返回坐标，于是「求 2a」答成 (1, 2) —— 用户问的是 2a，
+    //   答的是 a，看着像算对了，其实问题根本没被处理。
+    const exprOne = askPart
+      .replace(/向量/g, '')
+      .replace(/[，,。？?\s]/g, '')
+      .replace(/^((已知|求|计算|则|得|可得)\s*)+/g, '')
+      .replace(/的模|模长|模/g, '');
+    const one = evalVecExpr(exprOne, defs);
+    if (one) return { ok: true, text: vStr(one), kind: '向量运算', value: one };
     return { ok: true, text: vStr(a), kind: '坐标', value: a };
   }
 
@@ -118,21 +155,29 @@ export function askVector(raw) {
   const a = get(n1), b = get(n2);
 
   if (/平行|共线/.test(askPart)) {
+    // 平行条件本身就在义原里：叉积为零。
+    //   这里只判「是不是零」，不判「怎么算这个叉积」。
     const c = vCross(a, b);
     const par = Math.abs(c) < 1e-9;
     return { ok: true, text: par ? '平行' : '不平行', kind: '平行判定',
              parallel: par, cross: c };
   }
   if (/垂直/.test(askPart)) {
-    const d = vDot(a, b);
+    const d = calc('vec_perpendicular', { a1: a[0], a2: a[1], b1: b[0], b2: b[1] });
     const perp = Math.abs(d) < 1e-9;
     return { ok: true, text: perp ? '垂直' : '不垂直', kind: '垂直判定',
              perpendicular: perp, dot: d };
   }
   if (/夹角|角度/.test(askPart)) {
-    const na = vNorm(a), nb = vNorm(b);
-    if (na < 1e-12 || nb < 1e-12) return { ok: false, reason: '零向量没有夹角' };
-    const cos = vDot(a, b) / (na * nb);
+    // 零向量的判断在义原的 assume 里，这里接住它抛的错转成人话 ——
+    //   两处都判一遍是重复，而且两处判据会各自演化。
+    let cos;
+    try {
+      cos = calc('vec_angle_cos', { a1: a[0], a2: a[1], b1: b[0], b2: b[1] });
+    } catch (e) {
+      if (/前提不成立/.test(e.message)) return { ok: false, reason: '零向量没有夹角' };
+      throw e;
+    }
     return { ok: true, text: angleStr(cos), kind: '夹角', cos, value: cos };
   }
   // 「|a+b|」「a-b」「2a+b」这类：式子本身就是要算的东西
@@ -143,7 +188,7 @@ export function askVector(raw) {
   const expr = askPart
     .replace(/向量/g, '')
     .replace(/[，,。？?\s]/g, '')
-    .replace(/^求|^已知|^计算/g, '')
+    .replace(/^((已知|求|计算|则|得|可得)\s*)+/g, '')
     .replace(/的模|模长|模/g, '');
   const comp = evalVecExpr(expr, defs);
   if (comp) {

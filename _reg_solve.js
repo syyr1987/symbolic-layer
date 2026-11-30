@@ -366,8 +366,11 @@ console.log('\n规则挂在义原上');
 //   说明算它的另有其人（硬编码），义原只是摆设。
 {
   const idx = _debug.eqIndexOf();
-  // 17 条变形法则 + 4 条无系数和差化积 + 4 条带系数和差化积 + 1 条正切方程
-  check('义原里有 26 条求根法则', idx.length === 26, `实际 ${idx.length} 条`);
+  // 变形/归一 7 + 求根公式 6 + 超越方程 6 + 和差化积 8 = 27
+  //   原来写 26，是注释自己算漏了一条（漏的是 eq_discriminant，判别式与实根个数）。
+  //   实测：改之前的两份备份库里就已经是 27 条，不是后来加的，也不是
+  //   for_calc 改多值改出来的 —— 那一次只动了 thm_isosceles_three_in_one。
+  check('义原里有 27 条求根法则', idx.length === 27, `实际 ${idx.length} 条`);
 
   // 索引的键是「eq_xxx|中文名」，取竖线前面那截比对
   const keys = idx.map(([k]) => String(k).split('|')[0]);
@@ -375,7 +378,7 @@ console.log('\n规则挂在义原上');
                 'eq_power_even', 'eq_exponential', 'eq_ln', 'eq_log10',
                 'eq_sine', 'eq_cosine', 'eq_div_coef', 'eq_quadratic',
                 'eq_sqrt', 'eq_power_frac', 'eq_clear_denom', 'eq_both_sides',
-                'eq_linear', 'eq_tangent',
+                'eq_linear', 'eq_tangent', 'eq_discriminant',
                 // 这八条键名不带 eq_ 前缀（它们先是恒等式，其次才被求根用），
                 //   靠 for_calc 的 eq_ 前缀进索引 —— 键名和 for_calc 不是一回事。
                 'trig_sum_to_product_sin_m', 'trig_sum_to_product_sin_p',
@@ -383,7 +386,7 @@ console.log('\n规则挂在义原上');
                 'trig_sum_to_product_sin_m_a', 'trig_sum_to_product_sin_p_a',
                 'trig_sum_to_product_cos_m_a', 'trig_sum_to_product_cos_p_a'];
   const miss = want.filter(k => !keys.includes(k));
-  check('22 条法则一条不缺', miss.length === 0, miss.join(','));
+  check('27 条法则一条不缺', miss.length === 0, miss.join(','));
 
   // 每条都得有 note —— 说明它为什么对，不是只有一条式子
   const noNote = idx.filter(([k, v]) => !v.note || v.note.length < 10).map(([k]) => k);

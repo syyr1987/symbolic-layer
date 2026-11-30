@@ -1,0 +1,47 @@
+// ── 16. TRAPS 三组全量 ──
+{
+  const groups = [
+    ['TRAPS_ENERGY', M.TRAPS_ENERGY, 13, 5, 8],
+    ['TRAPS_POTENTIAL', M.TRAPS_POTENTIAL, 12, 6, 6],
+    ['TRAPS_APPLY', M.TRAPS_APPLY, 11, 4, 7],
+  ];
+  for (const [name, list, n, yes, no] of groups) {
+    eq(list.length, n, `${name} ${n} 条`);
+    eq(list.filter((t) => t.a === '对').length, yes, `${name} 对 ${yes} 条`);
+    eq(list.filter((t) => t.a === '错').length, no, `${name} 错 ${no} 条`);
+    for (let i = 0; i < list.length; i++) {
+      const t = list[i];
+      eq(keysOf(t), TPK, `${name}[${i}] 字段集`);
+      nonEmpty(t.q, `${name}[${i}] 题干非空`);
+      nonEmpty(t.why, `${name}[${i}] 解析非空`);
+      ok(t.a === '对' || t.a === '错', `${name}[${i}] 答案是对或错`);
+      eq(t.ok, t.a === '对', `${name}[${i}] ok 与 a 一致`);
+    }
+  }
+  eq(ALL_TRAPS.length, 36, 'TRAPS 合并 36 条');
+  eq(ALL_TRAPS.length, M.TRAPS_ENERGY.length + M.TRAPS_POTENTIAL.length + M.TRAPS_APPLY.length, 'TRAPS 合并条数自洽');
+  eq(ALL_TRAPS.filter((t) => t.a === '对').length, 15, 'TRAPS 对 15 条');
+  eq(ALL_TRAPS.filter((t) => t.a === '错').length, 21, 'TRAPS 错 21 条');
+  const qs = ALL_TRAPS.map((t) => t.q);
+  eq(new Set(qs).size, 36, 'TRAPS 题干唯一');
+}
+
+// ── 17. 五个 INTRO 的节号与节名 ──
+eq(M.S1_INTRO['节号'], '10.1', 'S1_INTRO 节号');
+eq(M.S1_INTRO['节名'], '电势能和电势', 'S1_INTRO 节名');
+eq(M.S2_INTRO['节号'], '10.2', 'S2_INTRO 节号');
+eq(M.S2_INTRO['节名'], '电势差', 'S2_INTRO 节名');
+eq(M.S3_INTRO['节号'], '10.3', 'S3_INTRO 节号');
+eq(M.S3_INTRO['节名'], '电势差与电场强度的关系', 'S3_INTRO 节名');
+eq(M.S4_INTRO['节号'], '10.4', 'S4_INTRO 节号');
+eq(M.S4_INTRO['节名'], '电容器的电容', 'S4_INTRO 节名');
+eq(M.S5_INTRO['节号'], '10.5', 'S5_INTRO 节号');
+eq(M.S5_INTRO['节名'], '带电粒子在电场中的运动', 'S5_INTRO 节名');
+
+// ── 18. 汇总 ──
+console.log(`${pass} / ${pass + fails.length} 通过`);
+if (fails.length) {
+  for (const f of fails) console.log('✗ ' + f);
+  process.exit(1);
+}
+console.log('全部通过 ✔');

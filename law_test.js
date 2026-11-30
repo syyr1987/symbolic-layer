@@ -27,6 +27,8 @@ import fs from 'fs';
 import { forwardOnce } from './refute.js';
 import { lawsFrom, parse, unify, instantiate, varsOf } from './prove.js';
 import { solidFacts, BUILD_FNS } from './solid_prove.js';
+import { attachBuildFns, mergeFns } from './build_check.js';
+import { INFER_FNS } from './sememe_infer.js';
 
 const SEM_PATH = new URL('./core/sememes.json', import.meta.url);
 
@@ -107,7 +109,10 @@ function runOne(law) {
   const c = makeCase(law);
   if (c.error) return { status: 'fail', note: c.error };
 
-  const usable = law.build ? { ...law, _buildFns: BUILD_FNS } : law;
+  // 挂构造函数时顺带校验 build 里的函数名 —— 名字写错当场抛，
+  //   不再「法则静默跳过、只报个莫名其妙的 fail」。规则见 build_check.js。
+  //   表要合并：这里同样会拿到三角法则，只给 BUILD_FNS 会误判成函数不存在。
+  const usable = law.build ? attachBuildFns([law], mergeFns(BUILD_FNS, INFER_FNS), 'law_test')[0] : law;
   const origin = new Map();
   const proofMap = new Map();
 

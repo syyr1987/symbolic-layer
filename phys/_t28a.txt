@@ -1,0 +1,296 @@
+import * as M from './phys_g1_u6.mjs';
+
+let pass = 0;
+const fails = [];
+const ok = (c, label) => { if (c) pass++; else fails.push(label); };
+const eq = (a, b, label) => ok(a === b, `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+const has = (x, sub, label) => ok(String(x == null ? '' : x).includes(sub), `${label}（缺「${sub}」）`);
+const arr = (x, label) => ok(Array.isArray(x) && x.length > 0, `${label}（非空数组）`);
+const nonEmpty = (x, label) => ok(typeof x === 'string' && x.length > 0, `${label}（空字符串）`);
+const keysOf = (x) => (x ? Object.keys(x).join(',') : 'null');
+
+const LFK = '层,核心问题,判据,边界';
+const LFE = '层,核心问题,判据,边界,说明';
+const EXK = 'no,question,answer,keyPoint';
+const TK = '术语,定义,要点,注意';
+const NK = '对象,数值,含义,注意';
+const TPK = 'q,a,why,ok';
+const Q4K = '对象,依据,要点,注意';
+
+const lf = (q, layer, kws) => {
+  const r = M.layerOf(q);
+  ok(r != null, `layerOf(${q}) 非空`);
+  eq(r && r['层'], layer, `layerOf(${q}) 层名`);
+  eq(keysOf(r), LFK, `layerOf(${q}) 字段集`);
+  for (const k of kws) has(r && r['判据'], k, `layerOf(${q}) 判据含 ${k}`);
+};
+const lfe = (q, hintSub) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFE, `layerOf(${q}) EMPTY 字段集`);
+  has(r && r['说明'], hintSub, `layerOf(${q}) 说明含 ${hintSub}`);
+};
+const objOf = (name, fields, kws) => {
+  const o = M[name];
+  ok(o != null, `${name} 存在`);
+  eq(keysOf(o), fields, `${name} 字段集`);
+  const filled = (x) =>
+    typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number';
+  for (const f of fields.split(',')) ok(filled(o && o[f]), `${name}.${f} 非空`);
+  for (const [f, k] of kws) has(o && o[f], k, `${name}.${f} 含 ${k}`);
+};
+const fnObj = (fn, q, fields, kws) => {
+  const r = M[fn](q);
+  ok(r != null, `${fn}(${q}) 非空`);
+  eq(keysOf(r), fields, `${fn}(${q}) 字段集`);
+  for (const [f, k] of kws) has(r && r[f], k, `${fn}(${q}).${f} 含 ${k}`);
+};
+const fnEmpty = (fn, q, fields, hintSub) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields + ',说明', `${fn}(${q}) EMPTY 字段集`);
+  has(r && r['说明'], hintSub, `${fn}(${q}) 说明含 ${hintSub}`);
+};
+const fnNull = (fn) => {
+  eq(M[fn](''), null, `${fn} 空串 null`);
+  eq(M[fn](null), null, `${fn} null`);
+  eq(M[fn](undefined), null, `${fn} undefined`);
+  eq(M[fn]('   '), null, `${fn} 纯空白`);
+};
+const checkEx = (list, name, n) => {
+  eq(list.length, n, `${name} ${n} 题`);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    eq(keysOf(e), EXK, `${name}[${i}] 字段集`);
+    eq(e.no, i + 1, `${name}[${i}] 题号连续`);
+    nonEmpty(e.question, `${name}[${i}] 题干非空`);
+    nonEmpty(e.answer, `${name}[${i}] 答案非空`);
+    nonEmpty(e.keyPoint, `${name}[${i}] 要点非空`);
+    ok(/[。？]$/.test(e.question), `${name}[${i}] 题干带句末标点`);
+  }
+};
+
+// ── 板块 0：导出清单与函数类型 ──────────────────────────────
+
+const EXPECT_OBJ = [
+  'Q4F', 'LFF', 'TF', 'NMF',
+  'LAYERS',
+  'UNIT_OPENING', 'UNIT_SKELETON', 'CONCEPT_MAP',
+  'S1_INTRO', 'S2_INTRO', 'S3_INTRO', 'S4_INTRO',
+  'CIRCULAR_MOTION', 'UNIFORM_CIRCULAR', 'LINEAR_VELOCITY', 'ANGULAR_VELOCITY', 'PERIOD_ROTATION', 'V_OMEGA_R', 'EXAMPLE_61',
+  'CENTRIPETAL_FORCE', 'CENTRIPETAL_SOURCE', 'FEEL_CENTRIPETAL', 'EXPERIMENT_CENTRIPETAL', 'FN_FORMULA',
+  'VARIABLE_CIRCULAR', 'GENERAL_CURVE', 'CENTRIPETAL_ACCELERATION', 'AN_DERIVE', 'EXAMPLE_63',
+  'TRAIN_TURN', 'ARCH_BRIDGE', 'WEIGHTLESS_SPACECRAFT', 'CENTRIFUGAL_MOTION', 'CENTRIFUGAL_APPLICATION', 'CENTRIFUGAL_HARM',
+  'CROSS_LAYER', 'CHAPTER_SUMMARY',
+  'S1_EXERCISES', 'S2_EXERCISES', 'S3_EXERCISES', 'S4_EXERCISES', 'REVIEW_A', 'REVIEW_B',
+  'TERM_LIST', 'NUM_LIST',
+  'TRAPS_PROP', 'TRAPS_INTER', 'TRAPS_COMP', 'TRAPS',
+];
+
+const EXPECT_FN = [
+  'circularMotionOf', 'uniformCircularOf', 'linearVelocityOf', 'angularVelocityOf', 'periodRotationOf', 'vOmegaROf', 'example61Of',
+  'centripetalForceOf', 'centripetalSourceOf', 'feelCentripetalOf', 'experimentCentripetalOf', 'fnFormulaOf',
+  'variableCircularOf', 'generalCurveOf', 'centripetalAccelerationOf', 'anDeriveOf', 'example63Of',
+  'trainTurnOf', 'archBridgeOf', 'weightlessSpacecraftOf', 'centrifugalMotionOf', 'centrifugalApplicationOf', 'centrifugalHarmOf',
+  'crossLayerOf', 'layerOf', 'exerciseOf', 'termOf', 'numberOf', 'trapOf',
+];
+
+eq(EXPECT_OBJ.length, 49, 'EXPECT_OBJ 49 个');
+eq(EXPECT_FN.length, 29, 'EXPECT_FN 29 个');
+eq(Object.keys(M).length, 78, '导出总数 78');
+for (const k of EXPECT_OBJ) ok(M[k] !== undefined, `导出对象 ${k} 存在`);
+for (const k of EXPECT_FN) eq(typeof M[k], 'function', `导出函数 ${k} 类型`);
+
+eq(M.Q4F.join(','), '对象,依据,要点,注意', 'Q4F 内容');
+eq(M.LFF.join(','), '层,核心问题,判据,边界', 'LFF 内容');
+eq(M.TF.join(','), '术语,定义,要点,注意', 'TF 内容');
+eq(M.NMF.join(','), '对象,数值,含义,注意', 'NMF 内容');
+
+const COVER_FN = [
+  M.circularMotionOf, M.uniformCircularOf, M.linearVelocityOf, M.angularVelocityOf, M.periodRotationOf, M.vOmegaROf, M.example61Of,
+  M.centripetalForceOf, M.centripetalSourceOf, M.feelCentripetalOf, M.experimentCentripetalOf, M.fnFormulaOf,
+  M.variableCircularOf, M.generalCurveOf, M.centripetalAccelerationOf, M.anDeriveOf, M.example63Of,
+  M.trainTurnOf, M.archBridgeOf, M.weightlessSpacecraftOf, M.centrifugalMotionOf, M.centrifugalApplicationOf, M.centrifugalHarmOf,
+  M.crossLayerOf, M.layerOf, M.exerciseOf, M.termOf, M.numberOf, M.trapOf,
+];
+eq(COVER_FN.length, 29, '函数覆盖率锚点 29 个');
+for (const f of COVER_FN) eq(typeof f, 'function', '函数覆盖率锚点类型');
+
+const COVER_OBJ = [
+  M.Q4F, M.LFF, M.TF, M.NMF,
+  M.LAYERS,
+  M.UNIT_OPENING, M.UNIT_SKELETON, M.CONCEPT_MAP,
+  M.S1_INTRO, M.S2_INTRO, M.S3_INTRO, M.S4_INTRO,
+  M.CIRCULAR_MOTION, M.UNIFORM_CIRCULAR, M.LINEAR_VELOCITY, M.ANGULAR_VELOCITY, M.PERIOD_ROTATION, M.V_OMEGA_R, M.EXAMPLE_61,
+  M.CENTRIPETAL_FORCE, M.CENTRIPETAL_SOURCE, M.FEEL_CENTRIPETAL, M.EXPERIMENT_CENTRIPETAL, M.FN_FORMULA,
+  M.VARIABLE_CIRCULAR, M.GENERAL_CURVE, M.CENTRIPETAL_ACCELERATION, M.AN_DERIVE, M.EXAMPLE_63,
+  M.TRAIN_TURN, M.ARCH_BRIDGE, M.WEIGHTLESS_SPACECRAFT, M.CENTRIFUGAL_MOTION, M.CENTRIFUGAL_APPLICATION, M.CENTRIFUGAL_HARM,
+  M.CROSS_LAYER, M.CHAPTER_SUMMARY,
+  M.S1_EXERCISES, M.S2_EXERCISES, M.S3_EXERCISES, M.S4_EXERCISES, M.REVIEW_A, M.REVIEW_B,
+  M.TERM_LIST, M.NUM_LIST,
+  M.TRAPS_PROP, M.TRAPS_INTER, M.TRAPS_COMP, M.TRAPS,
+];
+eq(COVER_OBJ.length, 49, '对象覆盖率锚点 49 个');
+for (const o of COVER_OBJ) ok(o != null && typeof o === 'object', '对象覆盖率锚点存在');
+
+// ── 板块 1：章扉页与骨架 ────────────────────────────────────
+
+eq(M.LAYERS.length, 3, 'LAYERS 三层');
+for (const l of M.LAYERS) eq(keysOf(l), LFK, 'LAYERS 元素字段集');
+eq(M.LAYERS[0]['层'], '描述层', 'LAYERS[0] 层名');
+eq(M.LAYERS[1]['层'], '力学层', 'LAYERS[1] 层名');
+eq(M.LAYERS[2]['层'], '应用层', 'LAYERS[2] 层名');
+has(M.LAYERS[0]['核心问题'], '有多快', 'LAYERS[0] 核心问题');
+has(M.LAYERS[1]['核心问题'], '需要多大的力', 'LAYERS[1] 核心问题');
+has(M.LAYERS[2]['核心问题'], '力不够', 'LAYERS[2] 核心问题');
+for (const k of ['圆周运动', '线速度', '角速度', '周期', '转速', '弧长', '弧度', 'v=ωr']) has(M.LAYERS[0]['判据'], k, `LAYERS[0] 判据含 ${k}`);
+for (const k of ['向心力', '向心加速度', '指向圆心', '效果力', 'mω²r', 'mv²/r', '变速圆周', '一般曲线']) has(M.LAYERS[1]['判据'], k, `LAYERS[1] 判据含 ${k}`);
+for (const k of ['火车', '轮缘', '外轨', '拱形桥', '凹形路面', '失重', '离心运动', '脱水', '离心机', '砂轮', '飞轮']) has(M.LAYERS[2]['判据'], k, `LAYERS[2] 判据含 ${k}`);
+has(M.LAYERS[0]['边界'], '不涉及力', 'LAYERS[0] 边界');
+has(M.LAYERS[1]['边界'], '不涉及火车', 'LAYERS[1] 边界');
+has(M.LAYERS[2]['边界'], '不再重新推导', 'LAYERS[2] 边界');
+
+eq(keysOf(M.UNIT_OPENING), '章号,章名,书页,节数,引文,引文作者,开篇情境,核心问题,学习路径', 'UNIT_OPENING 字段集');
+eq(M.UNIT_OPENING['章号'], '第六章', 'UNIT_OPENING 章号');
+eq(M.UNIT_OPENING['章名'], '圆周运动', 'UNIT_OPENING 章名');
+eq(M.UNIT_OPENING['书页'], '23-42', 'UNIT_OPENING 书页');
+eq(M.UNIT_OPENING['节数'], 4, 'UNIT_OPENING 节数');
+has(M.UNIT_OPENING['引文'], '物理学并不是自然界本身', 'UNIT_OPENING 引文');
+eq(M.UNIT_OPENING['引文作者'], '普利高津', 'UNIT_OPENING 引文作者');
+has(M.UNIT_OPENING['开篇情境'], '自行车后轮架起', 'UNIT_OPENING 开篇情境');
+has(M.UNIT_OPENING['核心问题'], '还没有大家都认可的描述方法', 'UNIT_OPENING 核心问题');
+has(M.UNIT_OPENING['学习路径'], '6.4', 'UNIT_OPENING 学习路径');
+
+eq(keysOf(M.UNIT_SKELETON), '三层划分,合并依据,单一判据,节次归属,边界', 'UNIT_SKELETON 字段集');
+has(M.UNIT_SKELETON['三层划分'], '描述层（6.1）', 'UNIT_SKELETON 三层划分');
+has(M.UNIT_SKELETON['合并依据'], '6.2 与 6.3 合并', 'UNIT_SKELETON 合并依据');
+has(M.UNIT_SKELETON['合并依据'], '加速度方向与它所受合力的方向相同', 'UNIT_SKELETON 合并依据原文');
+has(M.UNIT_SKELETON['合并依据'], '6.1 独立', 'UNIT_SKELETON 合并依据 6.1 独立');
+has(M.UNIT_SKELETON['合并依据'], '6.4 独立', 'UNIT_SKELETON 合并依据 6.4 独立');
+has(M.UNIT_SKELETON['单一判据'], '三问', 'UNIT_SKELETON 单一判据');
+has(M.UNIT_SKELETON['单一判据'], 'v = ωr', 'UNIT_SKELETON 单一判据公式');
+has(M.UNIT_SKELETON['节次归属'], '6.3 → 力学层', 'UNIT_SKELETON 节次归属');
+has(M.UNIT_SKELETON['边界'], '按效果命名的力', 'UNIT_SKELETON 边界');
+
+eq(keysOf(M.CONCEPT_MAP), '中心概念,上游,下游,关键量', 'CONCEPT_MAP 字段集');
+has(M.CONCEPT_MAP['中心概念'], '圆周运动', 'CONCEPT_MAP 中心概念');
+has(M.CONCEPT_MAP['上游'], '牛顿第二定律', 'CONCEPT_MAP 上游');
+has(M.CONCEPT_MAP['下游'], '第七章万有引力与宇宙航行', 'CONCEPT_MAP 下游');
+has(M.CONCEPT_MAP['关键量'], '向心加速度 an', 'CONCEPT_MAP 关键量');
+
+eq(keysOf(M.S1_INTRO), '节号,节名,书页,核心问题,问题情境,线速度,角速度,周期,关系式,例题,注意', 'S1_INTRO 字段集');
+eq(M.S1_INTRO['节号'], '6.1', 'S1_INTRO 节号');
+eq(M.S1_INTRO['节名'], '圆周运动', 'S1_INTRO 节名');
+eq(M.S1_INTRO['书页'], '23-26', 'S1_INTRO 书页');
+has(M.S1_INTRO['核心问题'], '快慢', 'S1_INTRO 核心问题');
+has(M.S1_INTRO['问题情境'], '自行车后轮架起', 'S1_INTRO 问题情境');
+has(M.S1_INTRO['线速度'], '切线方向', 'S1_INTRO 线速度');
+has(M.S1_INTRO['角速度'], 'rad/s', 'S1_INTRO 角速度');
+has(M.S1_INTRO['周期'], 'r/min', 'S1_INTRO 周期');
+has(M.S1_INTRO['关系式'], 'v = ωr', 'S1_INTRO 关系式');
+has(M.S1_INTRO['例题'], '12.6 s', 'S1_INTRO 例题');
+has(M.S1_INTRO['注意'], '瞬时速度', 'S1_INTRO 注意');
+
+eq(keysOf(M.S2_INTRO), '节号,节名,书页,核心问题,问题情境,思考与讨论,向心力定义,向心力来源,做一做,实验,公式,注意', 'S2_INTRO 字段集');
+eq(M.S2_INTRO['节号'], '6.2', 'S2_INTRO 节号');
+eq(M.S2_INTRO['节名'], '向心力', 'S2_INTRO 节名');
+eq(M.S2_INTRO['书页'], '27-30', 'S2_INTRO 书页');
+has(M.S2_INTRO['问题情境'], '空中飞椅', 'S2_INTRO 问题情境');
+has(M.S2_INTRO['思考与讨论'], '剪断', 'S2_INTRO 思考与讨论');
+has(M.S2_INTRO['向心力定义'], '总指向圆心', 'S2_INTRO 向心力定义');
+has(M.S2_INTRO['向心力来源'], '效果命名', 'S2_INTRO 向心力来源');
+has(M.S2_INTRO['做一做'], '沙袋', 'S2_INTRO 做一做');
+has(M.S2_INTRO['实验'], '变速塔轮', 'S2_INTRO 实验');
+has(M.S2_INTRO['公式'], 'mω²r', 'S2_INTRO 公式');
+has(M.S2_INTRO['注意'], '受力分析', 'S2_INTRO 注意');
+
+eq(keysOf(M.S3_INTRO), '节号,节名,书页,核心问题,问题情境,加速度方向,加速度大小,思考与讨论,例题,拓展学习,注意', 'S3_INTRO 字段集');
+eq(M.S3_INTRO['节号'], '6.3', 'S3_INTRO 节号');
+eq(M.S3_INTRO['节名'], '向心加速度', 'S3_INTRO 节名');
+eq(M.S3_INTRO['书页'], '31-34', 'S3_INTRO 书页');
+has(M.S3_INTRO['问题情境'], '天宫二号', 'S3_INTRO 问题情境');
+has(M.S3_INTRO['加速度方向'], '总指向圆心', 'S3_INTRO 加速度方向');
+has(M.S3_INTRO['加速度大小'], 'an = v²/r', 'S3_INTRO 加速度大小');
+has(M.S3_INTRO['思考与讨论'], '是否矛盾', 'S3_INTRO 思考与讨论');
+has(M.S3_INTRO['例题'], 'g tanθ', 'S3_INTRO 例题');
+has(M.S3_INTRO['拓展学习'], '速度变化量', 'S3_INTRO 拓展学习');
+has(M.S3_INTRO['注意'], '两条独立路径', 'S3_INTRO 注意');
+
+eq(keysOf(M.S4_INTRO), '节号,节名,书页,核心问题,问题情境,火车转弯,拱形桥,失重,离心运动,注意', 'S4_INTRO 字段集');
+eq(M.S4_INTRO['节号'], '6.4', 'S4_INTRO 节号');
+eq(M.S4_INTRO['节名'], '生活中的圆周运动', 'S4_INTRO 节名');
+eq(M.S4_INTRO['书页'], '35-39', 'S4_INTRO 书页');
+has(M.S4_INTRO['问题情境'], '外轨比内轨高', 'S4_INTRO 问题情境');
+has(M.S4_INTRO['火车转弯'], '轮缘', 'S4_INTRO 火车转弯');
+has(M.S4_INTRO['拱形桥'], '凹形路面', 'S4_INTRO 拱形桥');
+has(M.S4_INTRO['失重'], '完全失重', 'S4_INTRO 失重');
+has(M.S4_INTRO['离心运动'], '逐渐远离圆心', 'S4_INTRO 离心运动');
+has(M.S4_INTRO['注意'], '向心力是否足够', 'S4_INTRO 注意');
+
+// ── 板块 2：描述层 ──────────────────────────────────────────
+
+objOf('CIRCULAR_MOTION', Q4K, [
+  ['对象', '圆周运动'],
+  ['依据', '自行车后轮架起'],
+  ['要点', '轨迹是圆或圆的一部分'],
+  ['注意', '匀速圆周运动和变速圆周运动两类'],
+]);
+objOf('UNIFORM_CIRCULAR', Q4K, [
+  ['对象', '匀速圆周运动'],
+  ['依据', '线速度的大小处处相等'],
+  ['要点', '速率不变'],
+  ['依据', '变速运动'],
+]);
+objOf('LINEAR_VELOCITY', Q4K, [
+  ['对象', '线速度'],
+  ['依据', 'Δs/Δt'],
+  ['要点', '切线方向'],
+  ['要点', '瞬时速度'],
+]);
+objOf('ANGULAR_VELOCITY', Q4K, [
+  ['对象', '角速度'],
+  ['依据', 'Δθ'],
+  ['要点', 'rad/s'],
+  ['注意', 'rad/s 与 s⁻¹ 是同一个单位'],
+]);
+objOf('PERIOD_ROTATION', Q4K, [
+  ['对象', '周期与转速'],
+  ['依据', '运动一周所用的时间'],
+  ['要点', '2π/T'],
+  ['注意', '不是国际单位制单位'],
+]);
+objOf('V_OMEGA_R', Q4K, [
+  ['对象', '线速度与角速度的关系'],
+  ['依据', 'v = ωr'],
+  ['要点', '同轴'],
+  ['注意', '大小关系'],
+]);
+objOf('EXAMPLE_61', Q4K, [
+  ['对象', '旋转木马'],
+  ['依据', '4.0 m'],
+  ['要点', '0.5 rad/s'],
+  ['注意', '不需要质量'],
+]);
+
+checkEx(M.S1_EXERCISES, 'S1_EXERCISES', 4);
+has(M.S1_EXERCISES[0].question, '6.4×10³ km', 'S1 第 1 题题干');
+has(M.S1_EXERCISES[0].answer, '7.3×10⁻⁵', 'S1 第 1 题答案含 7.3×10⁻⁵');
+has(M.S1_EXERCISES[1].question, '分针与时针', 'S1 第 2 题题干');
+has(M.S1_EXERCISES[1].answer, '12:1', 'S1 第 2 题答案含 12:1');
+has(M.S1_EXERCISES[2].question, '大轮半径的中点', 'S1 第 3 题题干');
+has(M.S1_EXERCISES[3].question, '磁道', 'S1 第 4 题题干');
+has(M.S1_EXERCISES[3].question, '9 216', 'S1 第 4 题题干含 9 216');
+has(M.S1_EXERCISES[3].answer, '1.02×10⁻⁶', 'S1 第 4 题答案含 1.02×10⁻⁶');
+
+// ── 板块 3：力学层（6.2 向心力）─────────────────────────────
+
+objOf('CENTRIPETAL_FORCE', Q4K, [
+  ['对象', '向心力'],
+  ['依据', '合力总指向圆心'],
+  ['要点', '只改变速度的方向'],
+  ['注意', '效果力'],
+]);
+objOf('CENTRIPETAL_SOURCE', Q4K, [
+  ['对象', '向心力的来源'],
+  ['依据', '太阳对地球的引力提供向心力'],
+  ['要点', '也可以由几个力的合力提供'],
+  ['注意', '不能套模板'],
+]);

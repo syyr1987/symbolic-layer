@@ -1,0 +1,345 @@
+
+// ------------------------------------------------------------
+// 查询函数：层
+// ------------------------------------------------------------
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/牛顿第一|惯性定律|惯性参考系|惯性系|理想实验|理想斜面|亚里士多德|笛卡儿|伽利略|维持运动|运动状态改变|力与运动的关系/.test(s)) return LAYERS[0];
+  if (/牛顿第二|第二定律|F=ma|加速度与|控制变量|单位制|基本单位|导出单位|国际单位制|k=1|a-F|a-1\/m|图像|化曲为直/.test(s)) return LAYERS[1];
+  if (/两类|从受力|从运动|冰壶|滑雪|超重|失重|电梯|视重|测重力|航天器|火箭/.test(s)) return LAYERS[2];
+  return EMPTY(K(LAYERS[0]), '可问定性层、定量层、应用层，也可以输入牛顿第一定律、牛顿第二定律、单位制、超重、失重等关键词。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：定性层（5）
+// ------------------------------------------------------------
+export function forceAndMotionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/亚里士多德|力是维持|维持运动|力与运动的关系|伽利略与/.test(s)) return FORCE_AND_MOTION;
+  return EMPTY(K(FORCE_AND_MOTION), '可问亚里士多德、力是维持运动的原因、力与运动的关系。');
+}
+
+export function idealExperimentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/理想实验|理想斜面|斜面实验|倾角减小|永远运动下去/.test(s)) return IDEAL_EXPERIMENT;
+  return EMPTY(K(IDEAL_EXPERIMENT), '可问理想实验、伽利略的斜面实验、倾角减小。');
+}
+
+export function newtonFirstOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/牛顿第一|惯性定律|第一定律/.test(s)) return NEWTON_FIRST;
+  return EMPTY(K(NEWTON_FIRST), '可问牛顿第一定律、惯性定律。');
+}
+
+export function inertiaOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/惯性(?!参考系|系)/.test(s)) return INERTIA;
+  return EMPTY(K(INERTIA), '可问惯性、惯性大小由什么决定。');
+}
+
+export function inertialFrameOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/惯性参考系|惯性系|参考系/.test(s)) return INERTIAL_FRAME;
+  return EMPTY(K(INERTIAL_FRAME), '可问惯性参考系、参考系。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：定量层（15）
+// ------------------------------------------------------------
+export function expDesignOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/实验思路|控制变量|怎么研究|探究加速度与力/.test(s)) return EXP_DESIGN;
+  return EMPTY(K(EXP_DESIGN), '可问实验思路、控制变量、怎么探究加速度与力的关系。');
+}
+
+export function expMeasureOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/测量哪些|怎么测|物理量的测量|天平|纸带|槽码|补偿阻力|阻力补偿/.test(s)) return EXP_MEASURE;
+  return EMPTY(K(EXP_MEASURE), '可问三个物理量怎么测、天平、纸带、槽码、补偿阻力。');
+}
+
+export function expCase1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/参考案例1|案例1|位移和时间|位移时间/.test(s)) return EXP_CASE1;
+  return EMPTY(K(EXP_CASE1), '可问参考案例 1、用位移和时间求加速度。');
+}
+
+export function expCase2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/参考案例2|案例2|力传感器|速度传感器/.test(s)) return EXP_CASE2;
+  return EMPTY(K(EXP_CASE2), '可问参考案例 2、力传感器、速度传感器。');
+}
+
+export function expProcedureOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/进行实验|实验步骤|接通电源|释放小车/.test(s)) return EXP_PROCEDURE;
+  return EMPTY(K(EXP_PROCEDURE), '可问进行实验、实验步骤、接通电源与释放小车的顺序。');
+}
+
+export function expAnalysisOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/数据分析|a-F图像|a-1\/m|化曲为直|双曲线|过原点/.test(s)) return EXP_ANALYSIS;
+  return EMPTY(K(EXP_ANALYSIS), '可问数据分析、a-F 图像、a-1/m 图像、化曲为直。');
+}
+
+export function newtonSecondOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/牛顿第二|第二定律|F=ma/.test(s)) return NEWTON_SECOND;
+  return EMPTY(K(NEWTON_SECOND), '可问牛顿第二定律、F=ma。');
+}
+
+export function forceUnitOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/力的单位|1N|牛顿的定义|kg·m\/s²/.test(s)) return FORCE_UNIT;
+  return EMPTY(K(FORCE_UNIT), '可问力的单位、1 N 的定义、kg·m/s²。');
+}
+
+export function carExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/汽车|刹车|1100|27\.8/.test(s)) return CAR_EXAMPLE;
+  return EMPTY(K(CAR_EXAMPLE), '可问例题 1 汽车、刹车、1100 kg、27.8 m/s。');
+}
+
+export function trainExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/列车|偏角|悬线|gtanθ|小球偏/.test(s)) return TRAIN_EXAMPLE;
+  return EMPTY(K(TRAIN_EXAMPLE), '可问例题 2 列车、悬线偏角、g tan θ。');
+}
+
+export function dynamicMassOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/动力学方法测质量|测质量|天宫|空间站质量/.test(s)) return DYNAMIC_MASS;
+  return EMPTY(K(DYNAMIC_MASS), '可问用动力学方法测质量、天宫一号、空间站质量。');
+}
+
+export function unitSystemOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/单位制|基本单位|导出单位/.test(s)) return UNIT_SYSTEM;
+  return EMPTY(K(UNIT_SYSTEM), '可问单位制、基本单位、导出单位。');
+}
+
+export function siBaseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/国际单位制|7个基本单位|七个基本单位|安培|开尔文|摩尔|坎德拉/.test(s)) return SI_BASE;
+  return EMPTY(K(SI_BASE), '可问国际单位制、7 个基本单位、安培、开尔文、摩尔、坎德拉。');
+}
+
+export function unitCheckOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/检查|量纲|结果是否合理|单位是否一致/.test(s)) return UNIT_CHECK;
+  return EMPTY(K(UNIT_CHECK), '可问用单位制检查结果、量纲、单位是否一致。');
+}
+
+export function baseUnitDefOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/秒的定义|米的定义|千克的定义|基本单位的定义|铯|普朗克|光速/.test(s)) return BASE_UNIT_DEF;
+  return EMPTY(K(BASE_UNIT_DEF), '可问秒的定义、米的定义、千克的定义、铯原子、普朗克常量、光速。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：应用层（11）
+// ------------------------------------------------------------
+export function applyTwoWaysOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/两类|基本问题/.test(s)) return APPLY_TWO_WAYS;
+  return EMPTY(K(APPLY_TWO_WAYS), '可问两类基本问题、牛顿运动定律的两类问题。');
+}
+
+export function applyForceToMotionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/从受力|已知力求|受力确定运动/.test(s)) return APPLY_FORCE_TO_MOTION;
+  return EMPTY(K(APPLY_FORCE_TO_MOTION), '可问从受力确定运动情况、已知力求运动。');
+}
+
+export function applyMotionToForceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/从运动|已知运动|运动确定受力/.test(s)) return APPLY_MOTION_TO_FORCE;
+  return EMPTY(K(APPLY_MOTION_TO_FORCE), '可问从运动确定受力情况、已知运动求力。');
+}
+
+export function curlingExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/冰壶/.test(s)) return CURLING_EXAMPLE;
+  return EMPTY(K(CURLING_EXAMPLE), '可问冰壶例题。');
+}
+
+export function skierExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/滑雪/.test(s)) return SKIER_EXAMPLE;
+  return EMPTY(K(SKIER_EXAMPLE), '可问滑雪者例题。');
+}
+
+export function weightMeasureOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/测量重力|测重力|重力的测量|重力怎么测|测力计|G=mg/.test(s)) return WEIGHT_MEASURE;
+  return EMPTY(K(WEIGHT_MEASURE), '可问重力的测量、测力计、G=mg。');
+}
+
+export function overweightOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/超重(?!和失重)/.test(s)) return OVERWEIGHT;
+  return EMPTY(K(OVERWEIGHT), '可问超重、超重的条件。');
+}
+
+export function weightlessOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/(?<!完全)失重(?!状态)/.test(s)) return WEIGHTLESS;
+  return EMPTY(K(WEIGHTLESS), '可问失重、失重的条件。');
+}
+
+export function completeWeightlessOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/完全失重/.test(s)) return COMPLETE_WEIGHTLESS;
+  return EMPTY(K(COMPLETE_WEIGHTLESS), '可问完全失重、完全失重状态。');
+}
+
+export function elevatorExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电梯|603|0\.25m\/s²/.test(s)) return ELEVATOR_EXAMPLE;
+  return EMPTY(K(ELEVATOR_EXAMPLE), '可问电梯例题、603 N、0.25 m/s²。');
+}
+
+export function weightlessApplyOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/航天器|火箭|液滴|气泡|太空|在轨/.test(s)) return WEIGHTLESS_APPLY;
+  return EMPTY(K(WEIGHTLESS_APPLY), '可问航天器、火箭发射、液滴呈球形、气泡不上浮。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：全章贯通
+// ------------------------------------------------------------
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|贯通|全章|整个章/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '可问三层贯通、全章、整个章。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：习题 / 术语 / 数值 / 陷阱
+// ------------------------------------------------------------
+const EX_GROUPS = [
+  [S1_EXERCISES, '4.1'],
+  [S2_EXERCISES, '4.2'],
+  [S3_EXERCISES, '4.3'],
+  [S4_EXERCISES, '4.4'],
+  [S5_EXERCISES, '4.5'],
+  [S6_EXERCISES, '4.6'],
+  [REVIEW_A, '复习A'],
+  [REVIEW_B, '复习B'],
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const m = s.match(/^(4\.[1-6]|复习A|复习B)-?(\d+)$/);
+  if (m) {
+    const tag = m[1];
+    const no = Number(m[2]);
+    for (const g of EX_GROUPS) {
+      if (g[1] !== tag) continue;
+      const hit = g[0].find((e) => e.no === no);
+      if (hit) return hit;
+    }
+  }
+  for (const g of EX_GROUPS) for (const e of g[0]) if (N(e.question).includes(s)) return e;
+  return EMPTY(['no', 'question', 'answer', 'keyPoint'], '可问题号如 4.1-1、4.5-2、复习A-1、复习B-7。');
+}
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  for (const t of TERM_LIST) if (N(t['术语']).includes(s)) return t;
+  for (const t of TERM_LIST) if (s.includes(N(t['术语']))) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n.对象) === s) return n;
+  for (const n of NUM_LIST) if (N(n.对象).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n.数值) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n.对象))) return n;
+  for (const n of NUM_LIST) if (N(n.数值).includes(s)) return n;
+  return null;
+}
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t.q) === s) return t;
+  for (const t of TRAPS) if (N(t.q).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t.q))) return t;
+  return null;
+}

@@ -1,0 +1,106 @@
+
+// 1. 四字段常量
+eq(keysOf(M.Q4F), '0,1,2,3', 'Q4F 是四元数组');
+eq(M.Q4F.join(','), '对象,依据,要点,注意', 'Q4F 内容');
+eq(M.LFF.join(','), '层,核心问题,判据,边界', 'LFF 内容');
+eq(M.TF.join(','), '术语,定义,要点,注意', 'TF 内容');
+eq(M.NMF.join(','), '对象,数值,含义,注意', 'NMF 内容');
+
+// 2. 章扉页
+eq(keysOf(M.UNIT_OPENING), '章号,章名,书页,节数,章首图,引文,引文出处,章引言,核心问题,学习路径', 'UNIT_OPENING 字段集');
+eq(M.UNIT_OPENING['章号'], '第十三章', '章号');
+eq(M.UNIT_OPENING['章名'], '电磁感应与电磁波初步', '章名');
+eq(M.UNIT_OPENING['书页'], '103-138', '书页');
+eq(M.UNIT_OPENING['节数'], 5, '节数');
+has(M.UNIT_OPENING['章首图'], 'FAST', '章首图含 FAST');
+has(M.UNIT_OPENING['章首图'], '500 m', '章首图含 500 m');
+has(M.UNIT_OPENING['引文'], '法拉第', '引文含法拉第');
+has(M.UNIT_OPENING['引文'], '麦克斯韦', '引文含麦克斯韦');
+eq(M.UNIT_OPENING['引文出处'], '爱因斯坦', '引文出处');
+has(M.UNIT_OPENING['章引言'], '射电望远镜', '章引言含射电望远镜');
+has(M.UNIT_OPENING['章引言'], '电气化、信息化时代', '章引言含电气化信息化时代');
+has(M.UNIT_OPENING['核心问题'], '磁通量', '核心问题含磁通量');
+has(M.UNIT_OPENING['核心问题'], '这份能量怎么取', '核心问题含这份能量怎么取');
+has(M.UNIT_OPENING['学习路径'], '奥斯特', '学习路径含奥斯特');
+has(M.UNIT_OPENING['学习路径'], '法拉第', '学习路径含法拉第');
+
+// 3. 三层
+eq(M.LAYERS.length, 3, 'LAYERS 三层');
+eq(M.LAYERS[0]['层'], '磁场层', '第一层名');
+eq(M.LAYERS[1]['层'], '感应层', '第二层名');
+eq(M.LAYERS[2]['层'], '波层', '第三层名');
+for (const l of M.LAYERS) {
+  eq(keysOf(l), LFK, `LAYERS.${l['层']} 字段集`);
+  for (const f of M.LFF) nonEmpty(l[f], `LAYERS.${l['层']}.${f}`);
+  ok(l['判据'].split('|').length >= 10, `LAYERS.${l['层']} 判据词数 ≥ 10`);
+}
+has(M.LAYERS[0]['判据'], '磁通量', '磁场层判据含磁通量');
+has(M.LAYERS[1]['判据'], '磁通量变化', '感应层判据含磁通量变化');
+has(M.LAYERS[2]['判据'], '能量子', '波层判据含能量子');
+has(M.LAYERS[0]['边界'], '不追问', '磁场层边界');
+has(M.LAYERS[1]['边界'], '两种实现途径', '感应层边界');
+has(M.LAYERS[2]['边界'], '不再回到', '波层边界');
+
+// 4. layerOf 逐分支
+lf('磁场层', '磁场层', M.LAYERS[0]['核心问题'], M.LAYERS[0]['判据'], M.LAYERS[0]['边界']);
+lf('感应层', '感应层', M.LAYERS[1]['核心问题'], M.LAYERS[1]['判据'], M.LAYERS[1]['边界']);
+lf('波层', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+lf('磁感线', '磁场层', M.LAYERS[0]['核心问题'], M.LAYERS[0]['判据'], M.LAYERS[0]['边界']);
+lf('安培定则', '磁场层', M.LAYERS[0]['核心问题'], M.LAYERS[0]['判据'], M.LAYERS[0]['边界']);
+lf('磁感应强度', '磁场层', M.LAYERS[0]['核心问题'], M.LAYERS[0]['判据'], M.LAYERS[0]['边界']);
+lf('磁通量', '磁场层', M.LAYERS[0]['核心问题'], M.LAYERS[0]['判据'], M.LAYERS[0]['边界']);
+lf('地磁场', '磁场层', M.LAYERS[0]['核心问题'], M.LAYERS[0]['判据'], M.LAYERS[0]['边界']);
+lf('电磁感应', '感应层', M.LAYERS[1]['核心问题'], M.LAYERS[1]['判据'], M.LAYERS[1]['边界']);
+lf('感应电流', '感应层', M.LAYERS[1]['核心问题'], M.LAYERS[1]['判据'], M.LAYERS[1]['边界']);
+lf('磁通量变化', '感应层', M.LAYERS[1]['核心问题'], M.LAYERS[1]['判据'], M.LAYERS[1]['边界']);
+lf('切割磁感线', '感应层', M.LAYERS[1]['核心问题'], M.LAYERS[1]['判据'], M.LAYERS[1]['边界']);
+lf('麦克斯韦', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+lf('电磁波', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+lf('电磁波谱', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+lf('黑体辐射', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+lf('能量子', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+lf('能级', '波层', M.LAYERS[2]['核心问题'], M.LAYERS[2]['判据'], M.LAYERS[2]['边界']);
+// 跨层包含：长判据词必须赢
+eq(M.layerOf('磁通量变化')['层'], '感应层', '磁通量变化 落感应层（不是磁场层）');
+eq(M.layerOf('磁通量')['层'], '磁场层', '磁通量 落磁场层');
+eq(M.layerOf('磁通量的变化')['层'], '感应层', '磁通量的变化 落感应层');
+eq(M.layerOf('磁通量发生变化')['层'], '感应层', '磁通量发生变化 落感应层');
+eq(M.layerOf('地磁场')['层'], '磁场层', '地磁场 落磁场层（不是波层的电磁场）');
+eq(M.layerOf('电磁场')['层'], '波层', '电磁场 落波层');
+eq(M.layerOf('电磁感应')['层'], '感应层', '电磁感应 落感应层');
+eq(M.layerOf('电磁波')['层'], '波层', '电磁波 落波层');
+// 未命中
+lfe('光合作用', '磁场层');
+lfe('细胞呼吸', '感应层');
+fnNull('layerOf');
+
+// 5. 骨架
+eq(keysOf(M.UNIT_SKELETON), '三层划分,合并依据,单一判据,节次归属,边界', 'UNIT_SKELETON 字段集');
+for (const f of ['三层划分', '合并依据', '单一判据', '节次归属', '边界']) nonEmpty(M.UNIT_SKELETON[f], `UNIT_SKELETON.${f}`);
+has(M.UNIT_SKELETON['三层划分'], '13.1', '三层划分含 13.1');
+has(M.UNIT_SKELETON['合并依据'], '同一个问题', '合并依据说明理由');
+has(M.UNIT_SKELETON['单一判据'], '三问', '单一判据含三问');
+has(M.UNIT_SKELETON['边界'], '安培力', '边界排除安培力');
+has(M.UNIT_SKELETON['边界'], '楞次定律', '边界排除楞次定律');
+has(M.UNIT_SKELETON['边界'], 'E ＝ nΔΦ/Δt', '边界排除定量定律');
+
+// 6. 概念图
+eq(keysOf(M.CONCEPT_MAP), '中心概念,上游,下游,关键量', 'CONCEPT_MAP 字段集');
+for (const f of ['中心概念', '上游', '下游', '关键量']) nonEmpty(M.CONCEPT_MAP[f], `CONCEPT_MAP.${f}`);
+has(M.CONCEPT_MAP['中心概念'], '电磁场', '中心概念含电磁场');
+
+// 7. 五节导语
+for (const [k, no, name] of [['INTRO_131', '13.1', '磁场 磁感线'], ['INTRO_132', '13.2', '磁感应强度 磁通量'], ['INTRO_133', '13.3', '电磁感应现象及应用'], ['INTRO_134', '13.4', '电磁波的发现及应用'], ['INTRO_135', '13.5', '能量量子化']]) {
+  eq(M[k]['节号'], no, `${k}.节号`);
+  eq(M[k]['节名'], name, `${k}.节名`);
+  nonEmpty(M[k]['书页'], `${k}.书页`);
+  nonEmpty(M[k]['问题栏目'], `${k}.问题栏目`);
+  nonEmpty(M[k]['本节主线'], `${k}.本节主线`);
+}
+eq(keysOf(M.INTRO_131), '节号,节名,书页,引文,引文出处,问题栏目,本节主线', 'INTRO_131 含引文');
+eq(keysOf(M.INTRO_132), '节号,节名,书页,问题栏目,本节主线', 'INTRO_132 无引文');
+has(M.INTRO_131['引文'], '法拉第', '13.1 引文含法拉第');
+has(M.INTRO_132['问题栏目'], '定量地描述', '13.2 问题栏目含定量描述');
+has(M.INTRO_133['问题栏目'], '唯一的方法', '13.3 问题栏目含唯一的方法');
+has(M.INTRO_134['问题栏目'], '顺风耳', '13.4 问题栏目含顺风耳');
+has(M.INTRO_135['问题栏目'], '铁块', '13.5 问题栏目含铁块');

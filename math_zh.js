@@ -31,11 +31,9 @@
  */
 
 import { createSemanticLayer } from './loader.js';
-import { parse, simp, show, diff, d, prove, evalAt, setSememes as setCalculusSememes, setMemoryHooks, setDefinitionHooks, ADD, NEG, MUL, POW, FN, N } from './calculus.js';
+import { parse, simp, show, diff, d, evalAt, setSememes as setCalculusSememes, ADD, NEG, MUL, POW, FN, N } from './calculus.js';
 import { integ, integrateChecked, setSememes as setIntegrateSememes } from './integrate.js';
 import { limitChecked } from './limit.js';
-import * as MEM from './memory.js';
-import * as DEF from './definition.js';
 import { trySchool, setSolveSememes, setSchoolSememes } from './school.js';
 import { solveEquation, labelOf, ratOf, numOf, withK, rootsIn } from './solve.js';
 
@@ -53,16 +51,10 @@ setSolveSememes(sl.sememes);
 //   会全部报「义原库里缺这条法则」—— 那个报错是真的，但原因在上层漏了注入。
 setSchoolSememes(sl.sememes);
 
-// 演算记忆接进求导引擎。不接也能跑 —— 只是每次都当第一次算。
-//   接了之后：算过的会记下来，下次重算比对，对不上就报冲突，不静默采信任何一边。
-const MEM_PATH = new URL('./core/calc_memory.json', import.meta.url).pathname;
-const memData = sl.calcMemory || MEM.loadMemory(MEM_PATH) || { records: {}, stats: {} };
-MEM.setMemory(memData, MEM_PATH);
-setMemoryHooks(MEM);
-
-// 从定义推也接上。不接的话证明链只到「依据某法则」，落不到 f'(x)=lim[...]/h。
-DEF.setDefinitionSememes(sl.sememes);
-setDefinitionHooks(DEF);
+// 演算记忆和「从定义推」的钩子都摘掉了。
+//   它们只服务于 calculus.js 那个被删掉的 prove() —— 求导是代入规则，
+//   算出来的结果不需要一条证明链来背书，也不需要记进「经验池」。
+//   证明归 prove.js，计算归 d()，两边别互相借字段。
 
 /* ══════════ 任务词 → 义原 → 引擎 ══════════ */
 
@@ -89,7 +81,11 @@ const TASKS = [
   //   它是集合题，不是函数值题，所以要单独一个义原。
   { sem: 'domain|定义域', words: ['定义域'] },
   // 单调区间：判据是导数的符号，不是函数值本身。
-  { sem: 'monotonicity|单调性', words: ['单调区间', '单调性', '单调递增', '单调递减', '增区间', '减区间'] },
+  // 「区间」也收进来：词表里「单调递减」和「单调区间」是两个词，而卷面最常见的是
+  //   两者的组合「单调递减区间」—— 命中「单调递减」剥掉后，尾巴上剩一个「区间」，
+  //   「区」一路进 toExpr 就报「看不懂的字符」。补「区间」这个尾词，组合写法才剥得干净。
+  { sem: 'monotonicity|单调性', words: ['单调区间', '单调性', '单调递增', '单调递减',
+      '递增区间', '递减区间', '增区间', '减区间', '区间'] },
 ];
 
 /**
@@ -332,10 +328,16 @@ function parsePoint(s) {
   //   只认「x=1」的话，这类题会报「切线要指定在哪一点」，而题面明明给了点。
   const c = /在\s*点\s*[（(]\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*[）)]/.exec(s);
   if (c) return { v: 'x', at: Number(c[1]), y: Number(c[2]), matched: c[0] };
+  // 数字后面不能再接字母或运算符 —— 接了就不是一个「点值」，是式子的一部分。
+  //   不加这条，「若直线 y=2x+5 是曲线 y=e^x+x+a 的切线」里的 y=2 会被当成
+  //   「在 y=2 处」，整段从题面抠走，剩下的 y 还被当成自变量名。
+  //   实测：expr 从 y=2x+5 变成 x+5，系数 2 静默消失，然后报「看不懂的字符：若」——
+  //   报的错跟真正的原因差十万八千里。
+  const NOT_COEF = '(?![0-9.a-zA-Z^*/])';
   const pats = [
-    /(?:在|当)\s*([a-zA-Z])\s*[=＝]\s*(-?\d+(?:\.\d+)?)/,
-    /([a-zA-Z])\s*[=＝]\s*(-?\d+(?:\.\d+)?)\s*(?:处|时|点)?/,
-    /([a-zA-Z])\s*(?:等于|是)\s*(-?\d+(?:\.\d+)?)/,
+    new RegExp(`(?:在|当)\\s*([a-zA-Z])\\s*[=＝]\\s*(-?\\d+(?:\\.\\d+)?)${NOT_COEF}`),
+    new RegExp(`([a-zA-Z])\\s*[=＝]\\s*(-?\\d+(?:\\.\\d+)?)${NOT_COEF}\\s*(?:处|时|点)?`),
+    new RegExp(`([a-zA-Z])\\s*(?:等于|是)\\s*(-?\\d+(?:\\.\\d+)?)${NOT_COEF}`),
     /([a-zA-Z])\s*\(\s*(-?\d+(?:\.\d+)?)\s*\)/,   // f(2) → 在 x=2 处求值
   ];
   for (let i = 0; i < pats.length; i++) {
@@ -1334,15 +1336,14 @@ export function ask(q) {
 
   try {
     if (task.engine === 'd') {
-      // prove 比 d 多一步：把每条法则的依据顺着 from 链展开到根（导数定义 / 定理）。
-      //   正则方案只能给结果，给不出这个 —— 它没有「依据」这个字段可展开。
-      const r = prove(expr, v);
-      // prove 的 why 是法则对象（带 form 和 from），比别处的名字串信息多；
-      //   但对外统一成名字数组 —— 调用方不该为了拿依据去判断
-      //   why 里装的是字符串还是对象。完整链留在 proof 里，要深挖的去那儿。
+      // 求导就是求导。之前这里调 prove()，把每一步的依据顺 from 链展开到根，
+      //   再挂上 proof / roots / mem / definition —— 那是在给「算」披「证」的外衣。
+      //   求导算出结果不需要证明链：它是按规则代入，不是从公理推结论。
+      //   证明是 prove.js 的事，计算层别越界。
+      const r = d(expr, v);
       const whyNames = (r.why || []).map(x =>
         (x && typeof x === 'object') ? (x.zh || String(x.ruleKey || '').split('|')[1]) : x);
-      return { ...base, ok: true, text: r.text, why: whyNames, proof: r.proof, roots: r.roots, mem: r.mem, definition: r.definition };
+      return { ...base, ok: true, text: r.text, why: whyNames };
     }
 
     if (task.engine === 'integrate') {

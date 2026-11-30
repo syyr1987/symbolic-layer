@@ -1,0 +1,97 @@
+{
+ "kind": "cube",
+ "total": 1718,
+ "rows": [
+  {
+   "p": "tri",
+   "q": "ang",
+   "n": 56,
+   "m": 174,
+   "verdict": "chance",
+   "detail": {
+    "qKnown": 0,
+    "qFromP": 0,
+    "pKnown": 0,
+    "pFromQ": 0
+   }
+  },
+  {
+   "p": "tri",
+   "q": "ang_tri_sum",
+   "n": 56,
+   "m": 56,
+   "verdict": "chance",
+   "detail": {
+    "qKnown": 0,
+    "qFromP": 0,
+    "pKnown": 0,
+    "pFromQ": 0
+   }
+  },
+  {
+   "p": "ang_tri_sum",
+   "q": "tri",
+   "n": 56,
+   "m": 56,
+   "verdict": "chance",
+   "detail": {
+    "qKnown": 0,
+    "qFromP": 0,
+    "pKnown": 0,
+    "pFromQ": 0
+   }
+  },
+  {
+   "p": "ang_tri_sum",
+   "q": "ang",
+   "n": 56,
+   "m": 174,
+   "verdict": "chance",
+   "detail": {
+    "qKnown": 0,
+    "qFromP": 0,
+    "pKnown": 0,
+    "pFromQ": 0
+   }
+  },
+  {
+   "p": "ang_right",
+   "q": "ang",
+   "n": 48,
+   "m": 174,
+   "verdict": "chance",
+   "detail": {
+    "qKnown": 0,
+    "qFromP": 0,
+    "pKnown": 0,
+    "pFromQ": 0
+   }
+  },
+  {
+   "p": "rhombus_quad",
+   "q": "para_quad",
+   "n": 6,
+   "m": 12,
+   "verdict": "reversed",
+   "detail": {
+    "qKnown": 0,
+    "qFromP": 0,
+    "pKnown": 6,
+    "pFromQ": 6
+   }
+  },
+  {
+   "p": "square_quad",
+   "q": "rect_quad",
+   "n": 6,
+   "m": 12,
+   "verdict": "reversed",
+   "detail": {
+    "qKnown": 6,
+    "qFromP": 0,
+    "pKnown": 6,
+    "pFromQ": 6
+   }
+  }
+ ]
+}

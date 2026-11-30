@@ -1,0 +1,300 @@
+
+// ── 2. 电荷层（9.1）常量 + 对象函数 + 习题 ──
+objOf('CHARGE_CONCEPT', Q4K, [
+  ['对象', '电荷与两种电荷'],
+  ['依据', '泰勒斯'],
+  ['依据', '顿牟掇芥'],
+  ['依据', '吉尔伯特'],
+  ['依据', 'electricity'],
+  ['要点', '富兰克林'],
+  ['要点', '正电荷'],
+  ['要点', '负电荷'],
+  ['要点', '自然界的电荷只有两种'],
+  ['注意', '实验事实'],
+]);
+objOf('CHARGE_QUANTITY', Q4K, [
+  ['对象', '电荷量'],
+  ['依据', '电荷的多少'],
+  ['依据', '用 Q 表示'],
+  ['要点', '库仑'],
+  ['要点', '符号是 C'],
+  ['要点', '正值'],
+  ['要点', '负值'],
+  ['注意', '1881 年第 1 届国际电学大会'],
+  ['注意', '1 A 恒定电流在 1 s'],
+  ['注意', '代数量'],
+]);
+objOf('FRICTION_ELECTRIFICATION', Q4K, [
+  ['对象', '摩擦起电'],
+  ['依据', '质子'],
+  ['依据', '中子'],
+  ['依据', '电中性'],
+  ['要点', '原子核的结构一般是很稳定的'],
+  ['要点', '束缚较弱'],
+  ['要点', '得到电子而带负电'],
+  ['要点', '失去电子的物体则带正电'],
+  ['注意', '转移的是电子，不是质子'],
+]);
+objOf('CONDUCTOR_INSULATOR', Q4K, [
+  ['对象', '导体与绝缘体的微观模型'],
+  ['依据', '微观结构不同'],
+  ['要点', '自由电子'],
+  ['要点', '带正电的离子'],
+  ['要点', '平衡位置附近振动而不移动'],
+  ['要点', '只有自由电子穿梭其中'],
+  ['要点', '几乎不存在能自由移动的电荷'],
+  ['注意', '简化描述'],
+  ['注意', '也是一个物理模型'],
+]);
+objOf('ELECTROSTATIC_INDUCTION', Q4K, [
+  ['对象', '静电感应'],
+  ['依据', '绝缘柱支持的导体 A 和 B'],
+  ['依据', '带电体 C 移近导体 A'],
+  ['依据', '金属箔张开'],
+  ['要点', '趋向或远离带电体'],
+  ['要点', '靠近带电体的一端带异种电荷'],
+  ['要点', '远离带电体的一端带同种电荷'],
+  ['注意', '等量异种'],
+  ['注意', '不是带电体把电荷传给了导体'],
+]);
+objOf('INDUCTION_ELECTRIFICATION', Q4K, [
+  ['对象', '感应起电'],
+  ['依据', '利用静电感应使金属导体带电'],
+  ['要点', '金属箔仍张开'],
+  ['要点', '分别带上了异种电荷'],
+  ['要点', '重新中和'],
+  ['要点', '都不带电'],
+  ['注意', '先后顺序决定结果'],
+  ['注意', '不需要带电体与导体接触'],
+]);
+objOf('ELECTROSCOPE', Q4K, [
+  ['对象', '验电器与静电计'],
+  ['依据', '18 世纪'],
+  ['依据', '两片金属箔'],
+  ['依据', '绝缘的瓶塞'],
+  ['要点', '带同种电荷相互排斥而张开'],
+  ['要点', '换成指针'],
+  ['要点', '静电计'],
+  ['注意', '不能测出电荷量的具体数值'],
+  ['注意', '比较电荷量的相对多少'],
+]);
+objOf('CHARGE_CONSERVATION', Q4K, [
+  ['对象', '电荷守恒定律'],
+  ['依据', '从导体的一部分转移到另一部分'],
+  ['依据', '都没有创造电荷'],
+  ['要点', '既不会创生，也不会消灭'],
+  ['要点', '电荷的总量保持不变'],
+  ['注意', '高能光子'],
+  ['注意', '正电子'],
+  ['注意', '代数和保持不变'],
+  ['注意', '与外界没有电荷交换的系统'],
+]);
+objOf('ELEMENTARY_CHARGE', Q4K, [
+  ['对象', '元电荷与比荷'],
+  ['依据', '最小电荷量'],
+  ['依据', '质子、正电子所带的电荷量与它相同'],
+  ['要点', '用 e 表示'],
+  ['要点', '整数倍'],
+  ['要点', '不能连续变化'],
+  ['要点', '密立根'],
+  ['要点', '1.602 176 634×10⁻¹⁹ C'],
+  ['要点', '1.60×10⁻¹⁹ C'],
+  ['注意', '不是「一种叫元电荷的粒子」'],
+  ['注意', '9.11×10⁻³¹ kg'],
+  ['注意', '1.76×10¹¹ C/kg'],
+]);
+
+fnObj('chargeConceptOf', '电荷', Q4K, [['对象', '电荷与两种电荷'], ['要点', '自然界的电荷只有两种']]);
+fnObj('chargeConceptOf', '富兰克林', Q4K, [['对象', '电荷与两种电荷']]);
+fnObj('chargeQuantityOf', '电荷量', Q4K, [['对象', '电荷量'], ['要点', '库仑']]);
+fnObj('chargeQuantityOf', '电荷的多少', Q4K, [['对象', '电荷量']]);
+fnObj('frictionElectrificationOf', '摩擦起电', Q4K, [['对象', '摩擦起电']]);
+fnObj('frictionElectrificationOf', '得到电子', Q4K, [['对象', '摩擦起电']]);
+fnObj('conductorInsulatorOf', '导体', Q4K, [['对象', '导体与绝缘体的微观模型']]);
+fnObj('conductorInsulatorOf', '绝缘体', Q4K, [['对象', '导体与绝缘体的微观模型']]);
+fnObj('electrostaticInductionOf', '静电感应', Q4K, [['对象', '静电感应']]);
+fnObj('inductionElectrificationOf', '感应起电', Q4K, [['对象', '感应起电']]);
+fnObj('electrometerOf', '验电器', Q4K, [['对象', '验电器与静电计']]);
+fnObj('electrometerOf', '静电计', Q4K, [['对象', '验电器与静电计']]);
+fnObj('chargeConservationOf', '电荷守恒定律', Q4K, [['对象', '电荷守恒定律']]);
+fnObj('chargeConservationOf', '代数和', Q4K, [['对象', '电荷守恒定律']]);
+fnObj('elementaryChargeOf', '元电荷', Q4K, [['对象', '元电荷与比荷']]);
+fnObj('elementaryChargeOf', '比荷', Q4K, [['对象', '元电荷与比荷']]);
+
+fnEmpty('chargeConceptOf', '电荷量', Q4K, '问的是「电荷量」');
+fnEmpty('chargeConceptOf', '光合作用', Q4K, '没有命中「电荷与两种电荷」的任何专用词');
+fnEmpty('chargeQuantityOf', '光合作用', Q4K, '请改问');
+fnEmpty('frictionElectrificationOf', '光合作用', Q4K, '请改问');
+fnEmpty('conductorInsulatorOf', '光合作用', Q4K, '请改问');
+fnEmpty('electrostaticInductionOf', '光合作用', Q4K, '请改问');
+fnEmpty('inductionElectrificationOf', '光合作用', Q4K, '请改问');
+fnEmpty('electrometerOf', '光合作用', Q4K, '请改问');
+fnEmpty('chargeConservationOf', '光合作用', Q4K, '请改问');
+fnEmpty('elementaryChargeOf', '光合作用', Q4K, '请改问');
+
+for (const f of ['chargeConceptOf', 'chargeQuantityOf', 'frictionElectrificationOf', 'conductorInsulatorOf', 'electrostaticInductionOf', 'inductionElectrificationOf', 'electrometerOf', 'chargeConservationOf', 'elementaryChargeOf']) fnNull(f);
+
+checkEx(M.S1_EXERCISES, 'S1_EXERCISES', 4);
+has(M.S1_EXERCISES[0].question, '金属门把手', 'S1_EXERCISES[0] 题干');
+has(M.S1_EXERCISES[0].answer, '静电感应', 'S1_EXERCISES[0] 答案');
+has(M.S1_EXERCISES[0].keyPoint, '摩擦起电', 'S1_EXERCISES[0] 要点');
+has(M.S1_EXERCISES[1].question, '-1.0×10⁻⁸ C', 'S1_EXERCISES[1] 题干');
+has(M.S1_EXERCISES[1].answer, '电子是由 B 转移到 A', 'S1_EXERCISES[1] 答案');
+has(M.S1_EXERCISES[1].answer, '6.25×10¹⁰', 'S1_EXERCISES[1] 答案电子数');
+has(M.S1_EXERCISES[1].keyPoint, '电子数', 'S1_EXERCISES[1] 要点');
+has(M.S1_EXERCISES[2].question, '虚线 1', 'S1_EXERCISES[2] 题干');
+has(M.S1_EXERCISES[2].question, '虚线 2', 'S1_EXERCISES[2] 题干');
+has(M.S1_EXERCISES[2].answer, 'QA', 'S1_EXERCISES[2] 答案');
+has(M.S1_EXERCISES[2].keyPoint, '代数和为 0', 'S1_EXERCISES[2] 要点');
+has(M.S1_EXERCISES[3].question, '元电荷', 'S1_EXERCISES[3] 题干');
+has(M.S1_EXERCISES[3].answer, '都不正确', 'S1_EXERCISES[3] 答案');
+has(M.S1_EXERCISES[3].answer, '1.60×10⁻¹⁹ C', 'S1_EXERCISES[3] 答案');
+has(M.S1_EXERCISES[3].keyPoint, '量子化', 'S1_EXERCISES[3] 要点');
+
+// ── 3. 作用层（9.2）常量 + 对象函数 + 习题 ──
+objOf('COULOMB_QUALITATIVE', Q4K, [
+  ['对象', '电荷之间作用力的定性规律'],
+  ['依据', '铁架台'],
+  ['依据', 'P1、P2、P3'],
+  ['依据', '丝线'],
+  ['要点', '随着电荷量的增大而增大'],
+  ['要点', '随着距离的增大而减小'],
+  ['注意', '定性结论'],
+  ['注意', '不能从定性规律直接外推出平方反比'],
+]);
+objOf('POINT_CHARGE', Q4K, [
+  ['对象', '点电荷'],
+  ['依据', '大小、形状以及电荷分布'],
+  ['要点', '比它们自身的大小大得多'],
+  ['要点', '可以忽略'],
+  ['要点', '带电的点'],
+  ['注意', '类似于力学中的质点'],
+  ['注意', '理想化模型'],
+  ['注意', '不是「电荷量很小的电荷」'],
+]);
+objOf('COULOMB_LAW', Q4K, [
+  ['对象', '库仑定律'],
+  ['依据', '扭秤实验'],
+  ['依据', '卡文迪什'],
+  ['依据', '普里斯特利'],
+  ['要点', '真空中两个静止点电荷'],
+  ['要点', '与它们的电荷量的乘积成正比'],
+  ['要点', '与它们的距离的二次方成反比'],
+  ['要点', '作用力的方向在它们的连线上'],
+  ['要点', '静电力或库仑力'],
+  ['注意', '适用条件是真空中的静止点电荷'],
+]);
+objOf('COULOMB_FORMULA', Q4K, [
+  ['对象', '库仑定律的公式与静电力常量'],
+  ['依据', 'F ＝ k q1q2/r²'],
+  ['依据', '比例系数'],
+  ['要点', '9.0×10⁹ N·m²/C²'],
+  ['要点', '斥力'],
+  ['要点', '引力'],
+  ['注意', '绝对值'],
+  ['注意', '方向另外判断'],
+]);
+objOf('COULOMB_TORSION', Q4K, [
+  ['对象', '库仑扭秤实验'],
+  ['依据', '细银丝'],
+  ['依据', '绝缘棒'],
+  ['依据', '悬丝处于自然状态'],
+  ['要点', '接触 A'],
+  ['要点', '带同种电荷'],
+  ['要点', '扭转悬丝使 A 回到初始位置'],
+  ['要点', '悬丝扭转的角度'],
+  ['要点', 'F 与 r 的二次方成反比'],
+  ['注意', '木髓小球'],
+  ['注意', '作为假设提出的'],
+]);
+objOf('CHARGE_HALVING', Q4K, [
+  ['对象', '电荷量的平分方法'],
+  ['依据', '还不知道怎样测量物体所带的电荷量'],
+  ['要点', '一个带电、一个不带电'],
+  ['要点', '互相接触'],
+  ['要点', '作用力相等'],
+  ['要点', 'q/2、q/4、q/8'],
+  ['注意', '两个金属球完全相同'],
+  ['注意', '带异种电荷接触时要先求代数和再平分'],
+]);
+objOf('COULOMB_MAGNITUDE', Q4K, [
+  ['对象', '库仑的数量级'],
+  ['依据', '两个电荷量为 1 C 的点电荷在真空中相距 1 m'],
+  ['依据', '9.0×10⁹ N'],
+  ['要点', '一百万吨'],
+  ['要点', '几乎不可能'],
+  ['要点', '不到百万分之一库仑'],
+  ['要点', '几百库仑'],
+  ['注意', '1 C 是极大的电荷量'],
+]);
+objOf('COULOMB_SUPERPOSITION', Q4K, [
+  ['对象', '静电力的叠加'],
+  ['依据', '不因第三个点电荷的存在而改变'],
+  ['要点', '矢量和'],
+  ['要点', '许多点电荷组成'],
+  ['要点', '电荷分布'],
+  ['注意', '不是代数和'],
+  ['注意', '平行四边形定则'],
+]);
+objOf('COULOMB_EXAMPLES', Q4K, [
+  ['对象', '库仑定律的两个例题'],
+  ['依据', '5.3×10⁻¹¹ m'],
+  ['依据', '50 cm'],
+  ['依据', '2.0×10⁻⁶ C'],
+  ['要点', '8.2×10⁻⁸ N'],
+  ['要点', '3.6×10⁻⁴⁷ N'],
+  ['要点', '2.3×10³⁹'],
+  ['要点', '0.144 N'],
+  ['要点', '0.25 N'],
+  ['要点', '2F1cos30°'],
+  ['注意', '只适用于微观带电粒子'],
+]);
+
+fnObj('coulombQualitativeOf', '定性', Q4K, [['对象', '电荷之间作用力的定性规律']]);
+fnObj('coulombQualitativeOf', '同种电荷', Q4K, [['对象', '电荷之间作用力的定性规律']]);
+fnObj('pointChargeOf', '点电荷', Q4K, [['对象', '点电荷']]);
+fnObj('pointChargeOf', '理想化模型', Q4K, [['对象', '点电荷']]);
+fnObj('coulombLawOf', '库仑定律', Q4K, [['对象', '库仑定律']]);
+fnObj('coulombLawOf', '平方反比', Q4K, [['对象', '库仑定律']]);
+fnObj('coulombFormulaOf', '公式', Q4K, [['对象', '库仑定律的公式与静电力常量']]);
+fnObj('coulombFormulaOf', '静电力常量', Q4K, [['对象', '库仑定律的公式与静电力常量']]);
+fnObj('coulombTorsionOf', '扭秤', Q4K, [['对象', '库仑扭秤实验']]);
+fnObj('coulombTorsionOf', '悬丝', Q4K, [['对象', '库仑扭秤实验']]);
+fnObj('chargeHalvingOf', '平分', Q4K, [['对象', '电荷量的平分方法']]);
+fnObj('chargeHalvingOf', 'q/2', Q4K, [['对象', '电荷量的平分方法']]);
+fnObj('coulombMagnitudeOf', '数量级', Q4K, [['对象', '库仑的数量级']]);
+fnObj('coulombMagnitudeOf', '一百万吨', Q4K, [['对象', '库仑的数量级']]);
+fnObj('coulombSuperpositionOf', '叠加', Q4K, [['对象', '静电力的叠加']]);
+fnObj('coulombSuperpositionOf', '矢量和', Q4K, [['对象', '静电力的叠加']]);
+fnObj('coulombExamplesOf', '例题', Q4K, [['对象', '库仑定律的两个例题']]);
+fnObj('coulombExamplesOf', '氢原子', Q4K, [['对象', '库仑定律的两个例题']]);
+
+fnEmpty('pointChargeOf', '点电荷的电场', Q4K, '问的是「点电荷的电场」');
+fnEmpty('coulombQualitativeOf', '光合作用', Q4K, '请改问');
+fnEmpty('pointChargeOf', '光合作用', Q4K, '请改问');
+fnEmpty('coulombLawOf', '光合作用', Q4K, '请改问');
+fnEmpty('coulombFormulaOf', '光合作用', Q4K, '请改问');
+fnEmpty('coulombTorsionOf', '光合作用', Q4K, '请改问');
+fnEmpty('chargeHalvingOf', '光合作用', Q4K, '请改问');
+fnEmpty('coulombMagnitudeOf', '光合作用', Q4K, '请改问');
+fnEmpty('coulombSuperpositionOf', '光合作用', Q4K, '请改问');
+fnEmpty('coulombExamplesOf', '光合作用', Q4K, '请改问');
+
+for (const f of ['coulombQualitativeOf', 'pointChargeOf', 'coulombLawOf', 'coulombFormulaOf', 'coulombTorsionOf', 'chargeHalvingOf', 'coulombMagnitudeOf', 'coulombSuperpositionOf', 'coulombExamplesOf']) fnNull(f);
+
+checkEx(M.S2_EXERCISES, 'S2_EXERCISES', 5);
+has(M.S2_EXERCISES[0].question, '3q/8', 'S2_EXERCISES[0] 题干');
+has(M.S2_EXERCISES[0].answer, 'q/2', 'S2_EXERCISES[0] 答案');
+has(M.S2_EXERCISES[0].keyPoint, '平分', 'S2_EXERCISES[0] 要点');
+has(M.S2_EXERCISES[1].question, '球心相距 3r', 'S2_EXERCISES[1] 题干');
+has(M.S2_EXERCISES[1].answer, '电荷中心距离大于 3r', 'S2_EXERCISES[1] 答案');
+has(M.S2_EXERCISES[1].keyPoint, '只适用于点电荷', 'S2_EXERCISES[1] 要点');
+has(M.S2_EXERCISES[2].question, '不带电的同样的金属小球 C', 'S2_EXERCISES[2] 题干');
+has(M.S2_EXERCISES[2].answer, 'F/8', 'S2_EXERCISES[2] 答案');
+has(M.S2_EXERCISES[2].keyPoint, '带符号算', 'S2_EXERCISES[2] 要点');
+has(M.S2_EXERCISES[3].question, '正方形的每个顶点', 'S2_EXERCISES[3] 题干');
+has(M.S2_EXERCISES[3].answer, '√2', 'S2_EXERCISES[3] 答案');
+has(M.S2_EXERCISES[3].keyPoint, '对角线', 'S2_EXERCISES[3] 要点');
+has(M.S2_EXERCISES[4].question, '13 cm', 'S2_EXERCISES[4] 题干');
+has(M.S2_EXERCISES[4].answer, '12 cm', 'S2_EXERCISES[4] 答案');
+has(M.S2_EXERCISES[4].keyPoint, 'mg tanθ', 'S2_EXERCISES[4] 要点');

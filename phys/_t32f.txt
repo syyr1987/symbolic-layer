@@ -1,0 +1,65 @@
+// ── 6. 复习题 ──
+checkEx(M.REVIEW_A, 'REVIEW_A', 5);
+has(M.REVIEW_A[0].answer, '15 eV', 'REVIEW_A-1 答案 功');
+has(M.REVIEW_A[0].answer, '2.4×10⁻¹⁸ J', 'REVIEW_A-1 答案 焦耳');
+has(M.REVIEW_A[0].answer, 'EA > EB', 'REVIEW_A-1 答案 场强比较');
+has(M.REVIEW_A[1].answer, '不存在', 'REVIEW_A-2 答案');
+has(M.REVIEW_A[1].keyPoint, '疏密', 'REVIEW_A-2 要点');
+has(M.REVIEW_A[2].answer, 'φA < φB', 'REVIEW_A-3 答案 电势高低');
+has(M.REVIEW_A[2].answer, 'EpA > EpB', 'REVIEW_A-3 答案 电势能');
+has(M.REVIEW_A[2].answer, 'EA > EB', 'REVIEW_A-3 答案 场强');
+has(M.REVIEW_A[3].answer, '12 V', 'REVIEW_A-4 答案 UAC');
+has(M.REVIEW_A[3].answer, '1.92×10⁻⁵ J', 'REVIEW_A-4 答案 电势能减少');
+has(M.REVIEW_A[4].answer, '1.5×10⁻¹⁰ F', 'REVIEW_A-5 答案 电容');
+has(M.REVIEW_A[4].answer, '400 V', 'REVIEW_A-5 答案 电压');
+has(M.REVIEW_A[4].answer, '4×10⁵ V/m', 'REVIEW_A-5 答案 场强');
+
+checkEx(M.REVIEW_B, 'REVIEW_B', 4);
+has(M.REVIEW_B[0].answer, '一直增大', 'REVIEW_B-1 答案 场强');
+has(M.REVIEW_B[0].answer, '零电势线', 'REVIEW_B-1 答案 电势');
+has(M.REVIEW_B[1].answer, '√(2eUh/(md))', 'REVIEW_B-2 答案 v0');
+has(M.REVIEW_B[1].keyPoint, '比例', 'REVIEW_B-2 要点');
+has(M.REVIEW_B[2].answer, '＝ 4 V', 'REVIEW_B-3 答案 UAB');
+has(M.REVIEW_B[2].answer, '＝ －2 V', 'REVIEW_B-3 答案 UBC');
+has(M.REVIEW_B[3].answer, '反向', 'REVIEW_B-4 答案 电流方向');
+has(M.REVIEW_B[3].answer, '指数', 'REVIEW_B-4 答案 衰减');
+
+eq(M.exerciseOf('A-5'), M.REVIEW_A[4], 'exerciseOf A-5');
+eq(M.exerciseOf('B-4'), M.REVIEW_B[3], 'exerciseOf B-4');
+eq(M.exerciseOf('A组5'), M.REVIEW_A[4], 'exerciseOf A组5');
+eq(M.exerciseOf('B组4'), M.REVIEW_B[3], 'exerciseOf B组4');
+
+// ── 7. TERM_LIST 全量 ──
+eq(M.TERM_LIST.length, 41, 'TERM_LIST 41 条');
+for (let i = 0; i < M.TERM_LIST.length; i++) {
+  const t = M.TERM_LIST[i];
+  eq(keysOf(t), TK, `TERM[${i}] 字段集`);
+  nonEmpty(t['术语'], `TERM[${i}] 术语非空`);
+  nonEmpty(t['定义'], `TERM[${i}] 定义非空`);
+  nonEmpty(t['要点'], `TERM[${i}] 要点非空`);
+  nonEmpty(t['注意'], `TERM[${i}] 注意非空`);
+  eq(M.termOf(t['术语']), t, `termOf 精确 ${t['术语']}`);
+  eq(M.termOf(t['术语'] + '是什么'), t, `termOf 子串 ${t['术语']}`);
+}
+const termNames = M.TERM_LIST.map((t) => t['术语']);
+eq(new Set(termNames).size, 41, 'TERM 术语唯一');
+has(termNames.join('|'), '电势能|电势|电势差', 'TERM 前三项顺序');
+ok(termNames.includes('等势面') && termNames.includes('等势线'), 'TERM 含等势面与等势线');
+ok(termNames.includes('超级电容器'), 'TERM 含超级电容器');
+ok(termNames.includes('范德格拉夫起电机'), 'TERM 含范德格拉夫起电机');
+ok(termNames.includes('电子伏特'), 'TERM 含电子伏特');
+
+// ── 8. NUM_LIST 全量 ──
+eq(M.NUM_LIST.length, 58, 'NUM_LIST 58 条');
+for (let i = 0; i < M.NUM_LIST.length; i++) {
+  const n = M.NUM_LIST[i];
+  eq(keysOf(n), NK, `NUM[${i}] 字段集`);
+  nonEmpty(n['对象'], `NUM[${i}] 对象非空`);
+  nonEmpty(n['数值'], `NUM[${i}] 数值非空`);
+  nonEmpty(n['含义'], `NUM[${i}] 含义非空`);
+  nonEmpty(n['注意'], `NUM[${i}] 注意非空`);
+  ok(!/^[0-9]/.test(n['对象']), `NUM[${i}] 对象名不以数字开头`);
+  eq(M.numberOf(n['对象']), n, `numberOf 精确 ${n['对象']}`);
+}
+const numNames = M.NUM_LIST.map((n) => n['对象']);
+eq(new Set(numNames).size, 58, 'NUM 对象名唯一');

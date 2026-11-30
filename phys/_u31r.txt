@@ -1,0 +1,149 @@
+// ── 统一路由表：每个词只归属一个对象，命中顺序由词长决定，不需要任何排除分支 ──
+export const ROUTES = [
+  // 电荷层（9.1）
+  { key: 'CHARGE_CONCEPT', name: '电荷与两种电荷', terms: ['两种电荷', '正电荷', '负电荷', '富兰克林', '吉尔伯特', '泰勒斯', '王充', '电荷'] },
+  { key: 'CHARGE_QUANTITY', name: '电荷量', terms: ['电荷的多少', '电荷量', '库仑是'] },
+  { key: 'FRICTION_ELECTRIFICATION', name: '摩擦起电', terms: ['摩擦起电', '摩擦带电', '得到电子', '失去电子', '束缚较弱'], res: [/摩擦.*带电/] },
+  { key: 'CONDUCTOR_INSULATOR', name: '导体与绝缘体的微观模型', terms: ['金属的微观结构', '导体', '绝缘体', '自由电子', '正离子'] },
+  { key: 'ELECTROSTATIC_INDUCTION', name: '静电感应', terms: ['靠近带电体的一端', '远离带电体的一端', '静电感应', '感应出'] },
+  { key: 'INDUCTION_ELECTRIFICATION', name: '感应起电', terms: ['感应起电', '先分开', '先移走'] },
+  { key: 'ELECTROSCOPE', name: '验电器与静电计', terms: ['验电器', '静电计', '金属箔', '指针'] },
+  { key: 'CHARGE_CONSERVATION', name: '电荷守恒定律', terms: ['电荷守恒', '守恒定律', '代数和', '创生', '湮没'] },
+  { key: 'ELEMENTARY_CHARGE', name: '元电荷与比荷', terms: ['元电荷', '比荷', '密立根', '整数倍', '10⁻¹⁹'] },
+  // 作用层（9.2）
+  { key: 'COULOMB_QUALITATIVE', name: '电荷之间作用力的定性规律', terms: ['随电荷量的增大', '随距离的增大', '同种电荷', '异种电荷', '相互排斥', '相互吸引', '铁架台', '定性'] },
+  { key: 'POINT_CHARGE', name: '点电荷', terms: ['理想化模型', '点电荷'] },
+  { key: 'COULOMB_LAW', name: '库仑定律', terms: ['真空中两个静止点电荷', '库仑定律', '平方反比'] },
+  { key: 'COULOMB_FORMULA', name: '库仑定律的公式与静电力常量', terms: ['库仑定律的公式', '静电力常量', '9.0×10⁹', '比例系数', '公式'], res: [/9\.0/, /k\s*=/] },
+  { key: 'COULOMB_TORSION', name: '库仑扭秤实验', terms: ['扭转的角度', '扭秤', '悬丝', '银丝', '木髓'] },
+  { key: 'CHARGE_HALVING', name: '电荷量的平分方法', terms: ['接触后电荷量', '电荷量平分', '电荷量分配', '电荷平分', '接触后', 'q/2', 'Q/2', '平分'], res: [/接触后.*一半/, /q\/2/, /Q\/2/] },
+  { key: 'COULOMB_MAGNITUDE', name: '库仑的数量级', terms: ['百万分之一', '一百万吨', '几百库仑', '数量级'] },
+  { key: 'COULOMB_SUPERPOSITION', name: '静电力的叠加', terms: ['静电力的叠加', '第三个点电荷', '矢量和', '叠加'] },
+  { key: 'COULOMB_EXAMPLES', name: '库仑定律的两个例题', terms: ['等边三角形', '氢原子', '例题'] },
+  // 场层（9.3）
+  { key: 'ELECTRIC_FIELD', name: '电场', terms: ['物质存在', '法拉第', '力线', '电场'] },
+  { key: 'TEST_CHARGE', name: '试探电荷与场源电荷', terms: ['试探电荷', '场源电荷', '检验电荷', '源电荷'] },
+  { key: 'FIELD_STRENGTH', name: '电场强度', terms: ['电场强度', '牛每库', 'N/C', '场强'] },
+  { key: 'POINT_CHARGE_FIELD', name: '点电荷的电场', terms: ['点电荷的电场', '沿半径向外', '沿半径向内'], res: [/kQ\/r/, /kQ\/R/] },
+  { key: 'FIELD_SUPERPOSITION', name: '电场强度的叠加', terms: ['电场强度的叠加', '间隔相等的平行线', '均匀带电球', '球形带电体', '场的叠加', '球壳'] },
+  { key: 'FIELD_LINE', name: '电场线', terms: ['电场线', '切线方向', '疏密', '蓖麻油'] },
+  { key: 'FIELD_LINE_FEATURES', name: '电场线的特点', terms: ['电场线的特点', '从正电荷出发', '不相交', '终止于'] },
+  { key: 'UNIFORM_FIELD', name: '匀强电场', terms: ['匀强电场', '平行金属板'] },
+  { key: 'RATIO_DEFINITION', name: '用比值定义物理量', terms: ['定义新物理量', '比值'], res: [/密度.*体积/, /速度.*位移/] },
+  // 场层（9.4）
+  { key: 'ELECTROSTATIC_EQUILIBRIUM', name: '静电平衡', terms: ['自由电子不再', '静电平衡'] },
+  { key: 'CHARGE_DISTRIBUTION', name: '静电平衡时电荷的分布', terms: ['电荷的分布', '电荷密度', '外表面', '尖锐'] },
+  { key: 'POINT_DISCHARGE', name: '尖端放电', terms: ['尖端放电', '空气的电离', '电晕', '电离'] },
+  { key: 'LIGHTNING_ROD', name: '避雷针', terms: ['避雷针', '雷雨云', '雷击'] },
+  { key: 'ELECTROSTATIC_SHIELDING', name: '静电屏蔽', terms: ['静电屏蔽', '金属网', '空腔', '屏蔽'] },
+  { key: 'ELECTROSTATIC_APPLICATIONS', name: '静电的利用：除尘、喷漆、复印', terms: ['静电除尘', '静电喷漆', '静电复印', '静电的利用', '静电吸附'] },
+  { key: 'STATIC_HAZARD', name: '静电的危害与防止', terms: ['静电的危害', '静电释放器', '防止静电', '危害'] },
+  // 贯通
+  { key: 'CROSS_LAYER', name: '三层怎么串', terms: ['怎么串', '推理链', '三层', '跨层'] },
+  { key: 'CHAPTER_SUMMARY', name: '本章主线', terms: ['这一章讲什么', '本章主线', '主线', '总结'] },
+];
+
+const HINT = {
+  CHARGE_CONCEPT: '请改问电荷量、起电方式、电荷守恒或元电荷',
+  CHARGE_QUANTITY: '请改问电荷的发现、起电方式或电荷守恒',
+  FRICTION_ELECTRIFICATION: '请改问电荷守恒或感应起电',
+  CONDUCTOR_INSULATOR: '请改问静电感应或感应起电',
+  ELECTROSTATIC_INDUCTION: '请改问感应起电或电荷守恒',
+  INDUCTION_ELECTRIFICATION: '请改问静电感应或验电器',
+  ELECTROSCOPE: '请改问静电感应或电荷量',
+  CHARGE_CONSERVATION: '请改问元电荷或起电方式',
+  ELEMENTARY_CHARGE: '请改问电荷量或比荷的定义',
+  COULOMB_QUALITATIVE: '请改问库仑定律或点电荷',
+  POINT_CHARGE: '请改问库仑定律或电场强度',
+  COULOMB_LAW: '请改问公式与常量或点电荷模型',
+  COULOMB_FORMULA: '请改问库仑定律本身或点电荷',
+  COULOMB_TORSION: '请改问库仑定律或静电力常量',
+  CHARGE_HALVING: '请改问库仑定律或静电力的叠加',
+  COULOMB_MAGNITUDE: '请改问库仑定律或静电力常量',
+  COULOMB_SUPERPOSITION: '请改问库仑定律或电场强度的叠加',
+  COULOMB_EXAMPLES: '请改问库仑定律或公式',
+  ELECTRIC_FIELD: '请改问电场强度、电场线或匀强电场',
+  TEST_CHARGE: '请改问电场强度或点电荷的电场',
+  FIELD_STRENGTH: '请改问点电荷的电场或电场线',
+  POINT_CHARGE_FIELD: '请改问电场强度或电场的叠加',
+  FIELD_SUPERPOSITION: '请改问电场强度或点电荷的电场',
+  FIELD_LINE: '请改问电场线的特点或电场强度',
+  FIELD_LINE_FEATURES: '请改问电场线本身或匀强电场',
+  UNIFORM_FIELD: '请改问电场线或电场强度',
+  RATIO_DEFINITION: '请改问电场强度的定义',
+  ELECTROSTATIC_EQUILIBRIUM: '请改问尖端放电或静电屏蔽',
+  CHARGE_DISTRIBUTION: '请改问静电平衡或尖端放电',
+  POINT_DISCHARGE: '请改问静电平衡或静电屏蔽',
+  LIGHTNING_ROD: '请改问尖端放电或静电屏蔽',
+  ELECTROSTATIC_SHIELDING: '请改问静电平衡或尖端放电',
+  ELECTROSTATIC_APPLICATIONS: '请改问静电屏蔽或静电的危害',
+  STATIC_HAZARD: '请改问静电的利用或静电屏蔽',
+  CROSS_LAYER: '请改问本章主线',
+  CHAPTER_SUMMARY: '请改问三层怎么串',
+};
+
+const OBJ_OF = {
+  CHARGE_CONCEPT: CHARGE_CONCEPT, CHARGE_QUANTITY: CHARGE_QUANTITY, FRICTION_ELECTRIFICATION: FRICTION_ELECTRIFICATION,
+  CONDUCTOR_INSULATOR: CONDUCTOR_INSULATOR, ELECTROSTATIC_INDUCTION: ELECTROSTATIC_INDUCTION,
+  INDUCTION_ELECTRIFICATION: INDUCTION_ELECTRIFICATION, ELECTROSCOPE: ELECTROSCOPE,
+  CHARGE_CONSERVATION: CHARGE_CONSERVATION, ELEMENTARY_CHARGE: ELEMENTARY_CHARGE,
+  COULOMB_QUALITATIVE: COULOMB_QUALITATIVE, POINT_CHARGE: POINT_CHARGE, COULOMB_LAW: COULOMB_LAW,
+  COULOMB_FORMULA: COULOMB_FORMULA, COULOMB_TORSION: COULOMB_TORSION, CHARGE_HALVING: CHARGE_HALVING,
+  COULOMB_MAGNITUDE: COULOMB_MAGNITUDE, COULOMB_SUPERPOSITION: COULOMB_SUPERPOSITION,
+  COULOMB_EXAMPLES: COULOMB_EXAMPLES, ELECTRIC_FIELD: ELECTRIC_FIELD, TEST_CHARGE: TEST_CHARGE,
+  FIELD_STRENGTH: FIELD_STRENGTH, POINT_CHARGE_FIELD: POINT_CHARGE_FIELD,
+  FIELD_SUPERPOSITION: FIELD_SUPERPOSITION, FIELD_LINE: FIELD_LINE,
+  FIELD_LINE_FEATURES: FIELD_LINE_FEATURES, UNIFORM_FIELD: UNIFORM_FIELD,
+  RATIO_DEFINITION: RATIO_DEFINITION, ELECTROSTATIC_EQUILIBRIUM: ELECTROSTATIC_EQUILIBRIUM,
+  CHARGE_DISTRIBUTION: CHARGE_DISTRIBUTION, POINT_DISCHARGE: POINT_DISCHARGE,
+  LIGHTNING_ROD: LIGHTNING_ROD, ELECTROSTATIC_SHIELDING: ELECTROSTATIC_SHIELDING,
+  ELECTROSTATIC_APPLICATIONS: ELECTROSTATIC_APPLICATIONS, STATIC_HAZARD: STATIC_HAZARD,
+  CROSS_LAYER: CROSS_LAYER, CHAPTER_SUMMARY: CHAPTER_SUMMARY,
+};
+
+const route = (key) => (q) => {
+  const s = NN(q);
+  if (!s) return null;
+  const r = pickRoute(s, ROUTES);
+  const obj = OBJ_OF[key];
+  if (r && r.key === key) return obj;
+  const hint = r ? `问的是「${r.name}」，${HINT[key]}` : `没有命中「${obj['对象']}」的任何专用词，${HINT[key]}`;
+  return EMPTY(K(obj), hint);
+};
+
+export const chargeConceptOf = route('CHARGE_CONCEPT');
+export const chargeQuantityOf = route('CHARGE_QUANTITY');
+export const frictionElectrificationOf = route('FRICTION_ELECTRIFICATION');
+export const conductorInsulatorOf = route('CONDUCTOR_INSULATOR');
+export const electrostaticInductionOf = route('ELECTROSTATIC_INDUCTION');
+export const inductionElectrificationOf = route('INDUCTION_ELECTRIFICATION');
+export const electrometerOf = route('ELECTROSCOPE');
+export const chargeConservationOf = route('CHARGE_CONSERVATION');
+export const elementaryChargeOf = route('ELEMENTARY_CHARGE');
+export const coulombQualitativeOf = route('COULOMB_QUALITATIVE');
+export const pointChargeOf = route('POINT_CHARGE');
+export const coulombLawOf = route('COULOMB_LAW');
+export const coulombFormulaOf = route('COULOMB_FORMULA');
+export const coulombTorsionOf = route('COULOMB_TORSION');
+export const chargeHalvingOf = route('CHARGE_HALVING');
+export const coulombMagnitudeOf = route('COULOMB_MAGNITUDE');
+export const coulombSuperpositionOf = route('COULOMB_SUPERPOSITION');
+export const coulombExamplesOf = route('COULOMB_EXAMPLES');
+export const electricFieldOf = route('ELECTRIC_FIELD');
+export const testChargeOf = route('TEST_CHARGE');
+export const fieldStrengthOf = route('FIELD_STRENGTH');
+export const pointChargeFieldOf = route('POINT_CHARGE_FIELD');
+export const fieldSuperpositionOf = route('FIELD_SUPERPOSITION');
+export const fieldLineOf = route('FIELD_LINE');
+export const fieldLineFeaturesOf = route('FIELD_LINE_FEATURES');
+export const uniformFieldOf = route('UNIFORM_FIELD');
+export const ratioDefinitionOf = route('RATIO_DEFINITION');
+export const electrostaticEquilibriumOf = route('ELECTROSTATIC_EQUILIBRIUM');
+export const chargeDistributionOf = route('CHARGE_DISTRIBUTION');
+export const pointDischargeOf = route('POINT_DISCHARGE');
+export const lightningRodOf = route('LIGHTNING_ROD');
+export const electrostaticShieldingOf = route('ELECTROSTATIC_SHIELDING');
+export const electrostaticApplicationsOf = route('ELECTROSTATIC_APPLICATIONS');
+export const staticHazardOf = route('STATIC_HAZARD');
+export const crossLayerObjectOf = route('CROSS_LAYER');
+export const chapterSummaryOf = route('CHAPTER_SUMMARY');

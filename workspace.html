@@ -1,0 +1,4115 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>义原工作台 · 斜面上的木块</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --line: #e3e6ec;
+    --line-strong: #cdd2dc;
+    --ink: #1c2129;
+    --ink-mid: #4a5260;
+    --ink-faint: #8a929f;
+    --accent: #2f6df6;
+    --accent-soft: #eef3ff;
+    --law: #7a4bd6;
+    --law-soft: #f4efff;
+    --warn: #b45309;
+    --warn-soft: #fff7ed;
+    --ok: #0f766e;
+    --ok-soft: #effcf8;
+    --chat-w: 360px;
+    --r1: 2.45fr;
+    --r2: 2.75fr;
+    --r3: 2.35fr;
+    --font: 'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono: 'Noto Sans Mono CJK SC',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--ink); font-family: var(--font);
+    font-size: 14px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── 顶栏 ── */
+  header {
+    padding: 11px 20px; background: var(--panel); border-bottom: 1px solid var(--line);
+    display: flex; align-items: baseline; gap: 14px; flex: 0 0 auto;
+  }
+  header h1 { margin: 0; font-size: 16px; font-weight: 650; letter-spacing: .2px; }
+  header .sub { font-size: 12.5px; color: var(--ink-faint); }
+  header .spacer { flex: 1 1 auto; }
+
+  /* ── 场景选择 ──
+     九个运动类型排一行，选中的高亮。
+     为什么用 chips 不用下拉：这些场景是「同一套义原能跑哪几种运动」的展示，
+     得让人一眼看见有九种，下拉菜单会把这件事藏起来。 */
+  .scenes {
+    flex: 0 0 auto; display: flex; gap: 6px; padding: 8px 20px 9px;
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+  }
+  .scenes::-webkit-scrollbar { height: 4px; }
+  .scenes::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
+  .chip {
+    flex: 0 0 auto; padding: 4px 11px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-2, #f7f9fc);
+    color: var(--ink-soft, #55607a); font-size: 12.5px; line-height: 1.5;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+    transition: background .14s, border-color .14s, color .14s;
+  }
+  .chip:hover { border-color: #b9c4d6; color: var(--ink); }
+  .chip[aria-pressed="true"] {
+    background: #2f6df6; border-color: #2f6df6; color: #fff; font-weight: 600;
+  }
+  .chip:focus-visible { outline: 2px solid #2f6df6; outline-offset: 2px; }
+
+  /* ── 主区 ── */
+  .workspace {
+    flex: 1 1 0; min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(340px, 1fr) 7px minmax(280px, var(--chat-w));
+    grid-template-rows: minmax(0, 1fr);
+    padding: 12px;
+  }
+  .output {
+    display: grid;
+    grid-template-rows: minmax(80px, var(--r1)) 7px minmax(150px, var(--r2)) 7px minmax(110px, var(--r3));
+    min-height: 0; min-width: 0;
+  }
+
+  .pane {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 9px;
+    display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden;
+  }
+  .unitpick {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: #8b96a8;
+  }
+  .unitpick select {
+    font: inherit; font-size: 11px;
+    color: #3a4557; background: #fff;
+    border: 1px solid #dde3ec; border-radius: 6px;
+    padding: 2px 4px; cursor: pointer;
+  }
+  .pane-head {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+    padding: 7px 13px; border-bottom: 1px solid var(--line);
+    font-size: 11.5px; color: var(--ink-mid); font-weight: 600; letter-spacing: .3px;
+  }
+  .pane-head .tag {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 19px; height: 17px; padding: 0 4px; border-radius: 4px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 10.5px; font-weight: 700;
+  }
+  .pane-head .hint { margin-left: auto; font-weight: 400; color: var(--ink-faint); font-size: 11px; }
+  .pane-body { flex: 1 1 0; min-height: 0; overflow: auto; padding: 11px 14px; }
+
+  /* ── 语言回答 ── */
+  #say { font-size: 14.5px; line-height: 1.72; }
+  #say p { margin: 0 0 8px; }
+  #say p:last-child { margin-bottom: 0; }
+  #say .lead { font-weight: 600; }
+  #say .num { font-family: var(--mono); font-weight: 600; color: var(--accent); font-size: 13.5px; }
+  #say .verdict {
+    margin-top: 9px; padding: 7px 12px; border-left: 3px solid var(--accent);
+    background: var(--accent-soft); border-radius: 0 6px 6px 0; font-weight: 500;
+  }
+  #say .caution {
+    margin-top: 9px; padding: 7px 12px; border-left: 3px solid var(--warn);
+    background: var(--warn-soft); border-radius: 0 6px 6px 0; font-size: 13.5px; color: #7c3d05;
+  }
+  #say .tail { margin-top: 8px; font-size: 12px; color: var(--ink-faint); }
+
+  /* ── 3D 视图 ── */
+  .pane-3d .pane-body { padding: 0; position: relative; overflow: hidden; }
+  #cv { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #cv.dragging { cursor: grabbing; }
+  .viewtools {
+    position: absolute; left: 10px; bottom: 9px; display: flex; gap: 6px;
+  }
+  .viewtools button {
+    font-family: inherit; font-size: 11.5px; padding: 4px 10px;
+    border: 1px solid var(--line-strong); border-radius: 6px;
+    background: rgba(255,255,255,.92); color: var(--ink-mid); cursor: pointer;
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .viewtools button:hover { background: #fff; color: var(--ink); }
+  .viewtools button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .readout {
+    position: absolute; right: 11px; bottom: 9px; font-family: var(--mono);
+    font-size: 11.5px; color: var(--ink-faint); text-align: right; line-height: 1.6;
+    pointer-events: none;
+  }
+  .readout b { color: var(--ink-mid); font-weight: 600; }
+
+  /* ── 义原运算 ── */
+  #trace { padding: 9px 12px; }
+  .tsum {
+    font-size: 12.5px; color: var(--ink-mid); padding: 6px 10px; margin-bottom: 8px;
+    background: var(--law-soft); border-radius: 6px; border-left: 3px solid var(--law);
+  }
+  .tsum b { color: var(--law); }
+  .lawstrip { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+  .lawstrip .pill {
+    font-size: 11.5px; padding: 2px 9px 2px 6px; border-radius: 20px;
+    background: #fff; border: 1px solid #ddd3f5; color: var(--law);
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .lawstrip .pill i {
+    font-style: normal; font-family: var(--mono); font-size: 10px;
+    background: var(--law-soft); border-radius: 50%; width: 14px; height: 14px;
+    display: inline-flex; align-items: center; justify-content: center; color: var(--law);
+  }
+  .step {
+    display: grid; grid-template-columns: 22px 1fr; gap: 9px;
+    padding: 8px 0; border-bottom: 1px dashed var(--line);
+  }
+  .step:last-child { border-bottom: 0; }
+  .step .no {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint);
+    text-align: right; padding-top: 2px;
+  }
+  .step .law {
+    font-size: 13.5px; font-weight: 650; color: var(--law);
+    display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
+  }
+  .step .law .form {
+    font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--ink-mid);
+  }
+  .step.judge .law { color: var(--warn); }
+  .step .up {
+    font-size: 11.5px; color: var(--ink-faint); margin-top: 1px;
+  }
+  .step .up .arrow { color: var(--line-strong); margin: 0 3px; }
+  .step .calc {
+    font-family: var(--mono); font-size: 12.5px; margin-top: 4px;
+    color: var(--ink-mid); background: #fafbfc; padding: 4px 8px; border-radius: 5px;
+    display: inline-block; max-width: 100%; overflow-wrap: anywhere;
+  }
+  .step .calc .val { color: var(--accent); font-weight: 700; }
+  .step .why { font-size: 12.5px; color: var(--ink-mid); margin-top: 4px; }
+  .step .note { font-size: 12px; color: var(--ink-faint); margin-top: 3px; }
+  .step .dom {
+    font-size: 11px; color: var(--ink-faint); margin-top: 4px;
+    border-left: 2px solid var(--line-strong); padding-left: 7px;
+  }
+  .step .dom .bad { color: var(--warn); }
+
+  /* ── 对话 ── */
+  .chat { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+  .messages { flex: 1 1 0; min-height: 0; overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 100%; font-size: 13.5px; line-height: 1.62; }
+  .msg .who { font-size: 11px; color: var(--ink-faint); margin-bottom: 3px; }
+  .msg.user { align-self: flex-end; }
+  .msg.user .bubble {
+    background: var(--accent); color: #fff; padding: 8px 12px;
+    border-radius: 10px 10px 2px 10px;
+  }
+  .msg.bot .bubble {
+    background: #f2f4f8; color: var(--ink); padding: 8px 12px;
+    border-radius: 10px 10px 10px 2px;
+  }
+  .msg.user .who { text-align: right; }
+  .msg .thumb {
+    display: block; max-width: 100%; max-height: 190px;
+    border-radius: 7px; border: 1px solid var(--line);
+  }
+  .msg .files { font-size: 12px; color: var(--ink-faint); margin-top: 4px; }
+  .msg .files span {
+    display: inline-block; background: #fff; border: 1px solid var(--line);
+    border-radius: 4px; padding: 1px 6px; margin: 2px 3px 0 0; font-size: 11.5px;
+  }
+
+  .composer { flex: 0 0 auto; border-top: 1px solid var(--line); padding: 10px; background: var(--panel); }
+  #input {
+    width: 100%; min-height: 62px; max-height: 140px; resize: vertical;
+    font-family: inherit; font-size: 13.5px; line-height: 1.6;
+    padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 7px;
+    color: var(--ink); background: #fff; outline: none;
+  }
+  #input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(47,109,246,.1); }
+  .tools { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .attach {
+    font-size: 12.5px; color: var(--ink-mid); cursor: pointer;
+    border: 1px solid var(--line-strong); border-radius: 6px; padding: 4px 10px;
+    transition: background 140ms ease;
+  }
+  .attach:hover { background: #f7f8fa; }
+  #send {
+    margin-left: auto; font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 5px 16px; border: 0; border-radius: 6px;
+    background: var(--accent); color: #fff; cursor: pointer;
+    transition: background 140ms ease;
+  }
+  #send:hover { background: #245bd8; }
+  #send:disabled { background: var(--line-strong); cursor: default; }
+
+  /* ── 分隔条 ── */
+  .splitter { position: relative; background: transparent; }
+  .splitter::after {
+    content: ''; position: absolute; border-radius: 3px;
+    background: var(--line-strong); opacity: .5;
+    transition: background 160ms ease, opacity 160ms ease;
+  }
+  .splitter.v { cursor: col-resize; }
+  .splitter.v::after { left: 3px; top: 50%; width: 1px; height: 34px; margin-top: -17px; }
+  .splitter.h { cursor: row-resize; }
+  .splitter.h::after { top: 3px; left: 50%; height: 1px; width: 34px; margin-left: -17px; }
+  .splitter:hover::after, .splitter.dragging::after { background: var(--accent); opacity: 1; }
+  .splitter:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+  /* ── 空状态 ── */
+  .empty { color: var(--ink-faint); font-size: 13px; padding: 10px 0; }
+
+  @media (max-width: 940px) {
+    body { height: auto; overflow: auto; }
+    .workspace {
+      flex: 0 0 auto; grid-template-columns: 1fr;
+      grid-template-rows: auto auto; gap: 12px; padding: 10px;
+    }
+    .output { grid-template-rows: auto auto auto; gap: 10px; }
+    .splitter { display: none; }
+    .pane-3d .pane-body { min-height: 340px; }
+    /* 窄屏没有 fr 高度可分配，各 pane-body 得自己给高度，
+       否则只剩一行高 —— 话区只露出半行字，轨迹区只露一条边。 */
+    .pane-say .pane-body { min-height: 210px; }
+    .pane-trace .pane-body { min-height: 420px; }
+    .chat { min-height: 420px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+  @media print {
+    body { height: auto; overflow: visible; background: #fff; }
+    .workspace { display: block; padding: 0; }
+    .chat, .splitter, .viewtools { display: none; }
+    .pane { border: 1px solid #ccc; break-inside: avoid; margin-bottom: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>义原工作台</h1>
+  <span class="sub" id="sub">斜面上的木块 · 同一个场景，三个出口：话、3D 图、义原运算</span>
+</header>
+
+<nav class="scenes" id="scenes" role="group" aria-label="选择运动类型"></nav>
+
+<main class="workspace">
+  <section class="output">
+    <div class="pane pane-say">
+      <div class="pane-head"><span class="tag">答</span>语言回答</div>
+      <div class="pane-body" id="say"></div>
+    </div>
+
+    <div class="splitter h" role="separator" aria-orientation="horizontal" tabindex="0"
+         aria-label="调整回答与 3D 视图的高度" data-split="h1"></div>
+
+    <div class="pane pane-3d">
+      <div class="pane-head">
+        <span class="tag">景</span>3D 视图 · 受力与运动
+        <span class="hint">拖动旋转 · 滚轮缩放</span>
+        <label class="unitpick" title="图上 1 格代表多少米">
+          尺子
+          <select id="selUnit">
+            <option value="auto">自动</option>
+            <option value="0.01">1 格 = 0.01 m</option>
+            <option value="0.02">1 格 = 0.02 m</option>
+            <option value="0.05">1 格 = 0.05 m</option>
+            <option value="0.1">1 格 = 0.1 m</option>
+            <option value="0.2">1 格 = 0.2 m</option>
+            <option value="0.5">1 格 = 0.5 m</option>
+            <option value="1">1 格 = 1 m</option>
+            <option value="2">1 格 = 2 m</option>
+            <option value="5">1 格 = 5 m</option>
+            <option value="10">1 格 = 10 m</option>
+            <option value="20">1 格 = 20 m</option>
+          </select>
+        </label>
+      </div>
+      <div class="pane-body">
+        <canvas id="cv"></canvas>
+        <div class="readout" id="readout"></div>
+        <div class="viewtools">
+          <button id="btnPlay" type="button">▶ 播放</button>
+          <button id="btnReset" type="button">⟲ 复位</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="splitter h" role="separator" aria-orientation="horizontal" tabindex="0"
+         aria-label="调整 3D 视图与义原运算的高度" data-split="h2"></div>
+
+    <div class="pane pane-trace">
+      <div class="pane-head"><span class="tag">理</span>义原运算 · 用了哪些定理</div>
+      <div class="pane-body" id="trace"></div>
+    </div>
+  </section>
+
+  <div class="splitter v" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="调整输出区与对话区的宽度" data-split="v"></div>
+
+  <aside class="chat pane">
+    <div class="pane-head"><span class="tag">问</span>对话</div>
+    <div class="messages" id="msgs"></div>
+    <div class="composer">
+      <textarea id="input" placeholder="问一句，比如：质量为2kg的物块放在倾角30度的斜面上，μ=0.2，求加速度"></textarea>
+      <div class="tools">
+        <label class="attach">图片 / 文件<input type="file" id="file" multiple hidden></label>
+        <button id="send" type="button">发送</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   一、义原法则数据
+   ───────────────────────────────────────────────────────────
+   这六条是从 core/sememes.json 直接导出来的，一个字没改。
+   页面里不写任何物理公式 —— 公式只存在于法则的 calc 字段。
+   想改公式，去改义原库，不是改这个文件。
+   ═══════════════════════════════════════════════════════════ */
+const LAWS = {
+  "phys_newton2": {
+    "zh": "牛顿第二定律",
+    "up": [
+      "newton_law|牛顿运动定律",
+      "applicability_domain|适用域"
+    ],
+    "form": "F = m*a",
+    "symbols": {
+      "F": "F",
+      "m": "m",
+      "a": "a"
+    },
+    "calc": {
+      "F": "m*a",
+      "a": "F/m",
+      "m": "F/a"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "v 接近光速",
+        "非惯性参考系（要先加惯性力）",
+        "需要量子描述"
+      ]
+    },
+    "note": "合外力等于质量乘加速度。三个量知道两个就能求第三个 —— 这也是它最常被用的方式。注意它管的是「合外力」：受好几个力要先合成，不能拿其中一个力去算。"
+  },
+  "phys_newton3": {
+    "zh": "作用力与反作用力",
+    "up": [
+      "newton_law|牛顿运动定律"
+    ],
+    "form": "F_ab = -F_ba",
+    "symbols": {
+      "F_ab": "F_ab",
+      "F_ba": "F_ba"
+    },
+    "calc": {
+      "F_ba": "-F_ab"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "高速运动（要考虑场的动量）",
+        "作用力是惯性力"
+      ]
+    },
+    "note": "A 推 B 多大力，B 就推 A 多大力，方向相反。两条力分别作用在两个物体上，所以永远不能相互抵消 —— 抵消的前提是作用在同一个物体上。这是最常见的错。"
+  },
+  "phys_gravity": {
+    "zh": "重力",
+    "up": [
+      "gravity|重力",
+      "applicability_domain|适用域"
+    ],
+    "form": "G = m*g",
+    "symbols": {
+      "G": "G",
+      "m": "m",
+      "g": "g"
+    },
+    "calc": {
+      "G": "m*g",
+      "m": "G/g",
+      "g": "G/m"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "g 不是地表值（高空、其他天体）",
+        "需要区分万有引力与视重（超重失重）"
+      ]
+    },
+    "note": "重力大小等于质量乘重力加速度，方向竖直向下。方向不随斜面倾斜 —— 斜面题里 G 永远画竖直，别画成垂直斜面。"
+  },
+  "phys_incline_component": {
+    "zh": "重力沿斜面的分量",
+    "up": [
+      "gravity|重力",
+      "incline|斜面",
+      "applicability_domain|适用域"
+    ],
+    "form": "Gx = m*g*sin(θ)",
+    "symbols": {
+      "Gx": "Gx",
+      "m": "m",
+      "g": "g",
+      "theta": "theta"
+    },
+    "calc": {
+      "Gx": "m*g*sin(theta*pi/180)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "斜面本身在加速（非惯性系）",
+        "θ 不是斜面与水平面的夹角"
+      ]
+    },
+    "note": "把重力沿斜面和垂直斜面分解，沿斜面那一份是 mg·sinθ，它让物体往下滑。θ 越大这一份越大，所以陡坡更难站住。"
+  },
+  "phys_incline_normal": {
+    "zh": "斜面上的支持力",
+    "up": [
+      "normal_force|支持力",
+      "gravity|重力",
+      "incline|斜面",
+      "applicability_domain|适用域"
+    ],
+    "form": "N = m*g*cos(θ)",
+    "symbols": {
+      "N": "N",
+      "m": "m",
+      "g": "g",
+      "theta": "theta"
+    },
+    "calc": {
+      "N": "m*g*cos(theta*pi/180)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "斜面在竖直方向有加速度（电梯里的斜面）",
+        "物体还受其他垂直斜面方向的力（如外力压着）"
+      ]
+    },
+    "note": "物体静止在斜面上时，垂直斜面方向受力平衡，支持力等于重力垂直斜面的分量 mg·cosθ。θ 越大支持力越小 —— 陡坡上压得轻。"
+  },
+  "phys_friction": {
+    "zh": "滑动摩擦力",
+    "up": [
+      "friction|摩擦力",
+      "normal_force|支持力",
+      "applicability_domain|适用域"
+    ],
+    "form": "f = μ*N",
+    "symbols": {
+      "f": "f",
+      "mu": "mu",
+      "N": "N"
+    },
+    "calc": {
+      "f": "mu*N",
+      "N": "f/mu",
+      "mu": "f/N"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "静摩擦（没滑动时 f 由平衡条件定，不满足 f=μN）",
+        "接触面在变化（如正在磨损、润滑状态改变）"
+      ]
+    },
+    "note": "滑动时摩擦力等于摩擦系数乘支持力，方向沿接触面、与相对运动方向相反。注意是 μN 不是 μmg —— 只有在水平面上 N=mg 时才等于 μmg，斜面题里 N=mg·cosθ。"
+  },
+  "phys_static_limit": {
+    "zh": "最大静摩擦",
+    "up": [
+      "friction|摩擦力",
+      "normal_force|支持力",
+      "applicability_domain|适用域"
+    ],
+    "form": "f_max = μ*N",
+    "symbols": {
+      "fmax": "fmax",
+      "mu": "mu",
+      "N": "N"
+    },
+    "calc": {
+      "fmax": "mu*N"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "接触面处于滚动而非滑动",
+        "需要区分静摩擦系数与滑动摩擦系数（严格说 μ静 > μ动，中学题常近似取等）"
+      ]
+    },
+    "note": "物体要开始滑动，沿接触面的外力必须先超过这个上限。不超过就静止，静摩擦力自己调整到和外力一样大 —— 静摩擦是被动的，不是恒等于 μN。这条和「滑动摩擦力」长得一样，但用错会得出「静止物体摩擦力等于 μN」的错答案。"
+  },
+  "phys_kin_v_t": {
+    "zh": "速度与时间的关系",
+    "up": [
+      "uniformly_accelerated_motion|匀变速直线运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "v = v0 + a*t",
+    "symbols": {
+      "v": "v",
+      "v0": "v0",
+      "a": "a",
+      "t": "t"
+    },
+    "calc": {
+      "v": "v0+a*t",
+      "a": "(v-v0)/t",
+      "t": "(v-v0)/a",
+      "v0": "v-a*t"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "v 接近光速（要用相对论速度叠加）",
+        "加速度不恒定（那要积分）"
+      ]
+    },
+    "note": "末速度等于初速度加加速度乘时间。a 带符号：减速时 a 是负的，不要再另外减一次 —— 那是同一个负号用两遍。"
+  },
+  "phys_kin_x_t": {
+    "zh": "位移与时间的关系",
+    "up": [
+      "uniformly_accelerated_motion|匀变速直线运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "x = v0*t + a*t²/2",
+    "symbols": {
+      "x": "x",
+      "v0": "v0",
+      "a": "a",
+      "t": "t"
+    },
+    "calc": {
+      "x": "v0*t+a*t*t/2",
+      "v0": "(x-a*t*t/2)/t",
+      "a": "2*(x-v0*t)/(t*t)",
+      "t": "(-v0+sqrt(v0*v0+2*a*x))/a"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "加速度不恒定",
+        "v 接近光速"
+      ]
+    },
+    "note": "位移等于初速度乘时间加半个加速度乘时间平方。注意是位移不是路程：先减速到零再反向的运动，这条算出来的是净位移，不是走过的总距离。"
+  },
+  "phys_kin_v_x": {
+    "zh": "速度与位移的关系",
+    "up": [
+      "uniformly_accelerated_motion|匀变速直线运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "v² = v0² + 2*a*x",
+    "symbols": {
+      "v": "v",
+      "v0": "v0",
+      "a": "a",
+      "x": "x"
+    },
+    "calc": {
+      "v": "sqrt(v0*v0+2*a*x)",
+      "v0": "sqrt(v*v-2*a*x)",
+      "a": "(v*v-v0*v0)/(2*x)",
+      "x": "(v*v-v0*v0)/(2*a)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "加速度不恒定",
+        "v 接近光速"
+      ]
+    },
+    "note": "不含时间的第三条。凡题目不给时间、也不问时间，优先用它 —— 少一步代入就少一次算错的机会。"
+  },
+  "phys_kin_avg_v": {
+    "zh": "平均速度",
+    "up": [
+      "uniformly_accelerated_motion|匀变速直线运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "v_avg = (v0 + v)/2",
+    "symbols": {
+      "v_avg": "v_avg",
+      "v0": "v0",
+      "v": "v"
+    },
+    "calc": {
+      "v_avg": "(v0+v)/2",
+      "v": "2*v_avg-v0",
+      "v0": "2*v_avg-v"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "加速度不恒定（那时要用总位移除总时间）"
+      ]
+    },
+    "note": "只对匀变速成立 —— 因为匀变速时速度随时间线性变化，平均正好落在两头的中点。这条最容易被误用到非匀变速上。"
+  },
+  "phys_proj_x": {
+    "zh": "平抛的水平方向",
+    "up": [
+      "projectile_motion|平抛运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "x = v0*t",
+    "symbols": {
+      "x": "x",
+      "v0": "v0",
+      "t": "t"
+    },
+    "calc": {
+      "x": "v0*t",
+      "v0": "x/t",
+      "t": "x/v0"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "初速度不水平（那是斜抛）",
+        "空气阻力不可忽略"
+      ]
+    },
+    "note": "水平方向不受力，所以是匀速直线运动。它和竖直那条共用同一个 t —— 求落地时间要靠竖直，求水平位移再拿这个 t 回来。"
+  },
+  "phys_proj_y": {
+    "zh": "平抛的竖直方向",
+    "up": [
+      "projectile_motion|平抛运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "y = g*t²/2",
+    "symbols": {
+      "y": "y",
+      "g": "g",
+      "t": "t"
+    },
+    "calc": {
+      "y": "g*t*t/2",
+      "g": "2*y/(t*t)",
+      "t": "sqrt(2*y/g)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "初速度有竖直分量",
+        "空气阻力不可忽略"
+      ]
+    },
+    "note": "竖直方向初速度为零，只有重力，就是自由落体。落地时间只由高度决定，和水平初速度无关 —— 这一点常被直觉搞错：扔得越快落地并不越晚。"
+  },
+  "phys_proj_v": {
+    "zh": "平抛的合速度",
+    "up": [
+      "projectile_motion|平抛运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "v = √(v0² + (g*t)²)",
+    "symbols": {
+      "v": "v",
+      "v0": "v0",
+      "g": "g",
+      "t": "t"
+    },
+    "calc": {
+      "v": "sqrt(v0*v0+(g*t)*(g*t))"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "初速度不水平",
+        "空气阻力不可忽略"
+      ]
+    },
+    "note": "水平分量 v0、竖直分量 gt，勾股合成。速度方向与水平的夹角正切是 gt/v0，随时间变大 —— 所以轨迹越走越陡。"
+  },
+  "phys_circ_v_omega": {
+    "zh": "线速度与角速度",
+    "up": [
+      "uniform_circular_motion|匀速圆周运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "v = ω*r",
+    "symbols": {
+      "v": "v",
+      "omega": "omega",
+      "r": "r"
+    },
+    "calc": {
+      "v": "omega*r",
+      "omega": "v/r",
+      "r": "v/omega"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "考察点不在同一转动平面",
+        "v 接近光速"
+      ]
+    },
+    "note": "同一个转盘上各点角速度相同、线速度与半径成正比 —— 越靠外走得越快。传动皮带两轮边缘线速度相同、角速度不同，就是这条在起作用。"
+  },
+  "phys_circ_period": {
+    "zh": "圆周运动的周期",
+    "up": [
+      "uniform_circular_motion|匀速圆周运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "T = 2π/ω",
+    "symbols": {
+      "T": "T",
+      "omega": "omega"
+    },
+    "calc": {
+      "T": "2*pi/omega",
+      "omega": "2*pi/T"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "角速度不恒定"
+      ]
+    },
+    "note": "转一圈用的时间。频率 f=1/T，转速 n 常按「每秒转几圈」给 —— 别和角速度混，差一个 2π。"
+  },
+  "phys_circ_acc": {
+    "zh": "向心加速度",
+    "up": [
+      "uniform_circular_motion|匀速圆周运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "a_n = v²/r",
+    "symbols": {
+      "a_n": "a_n",
+      "v": "v",
+      "r": "r"
+    },
+    "calc": {
+      "a_n": "v*v/r",
+      "v": "sqrt(a_n*r)",
+      "r": "v*v/a_n"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "v 接近光速",
+        "参考系非惯性（要先加惯性离心力）"
+      ]
+    },
+    "note": "速率不变也有加速度，因为方向在变。它指向圆心，只改方向不改大小 —— 这也是「匀速圆周运动不是匀速运动」的原因。"
+  },
+  "phys_circ_force": {
+    "zh": "向心力",
+    "up": [
+      "centripetal_force|向心力",
+      "applicability_domain|适用域"
+    ],
+    "form": "F = m*v²/r",
+    "symbols": {
+      "F": "F",
+      "m": "m",
+      "v": "v",
+      "r": "r"
+    },
+    "calc": {
+      "F": "m*v*v/r",
+      "m": "F*r/(v*v)",
+      "v": "sqrt(F*r/m)",
+      "r": "m*v*v/F"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "非匀速圆周运动（还要考虑切向力）",
+        "v 接近光速"
+      ]
+    },
+    "note": "这是「需要的向心力」，不是「新加的一个力」。做题时让它等于实际受力的径向合力，方程就出来了 —— 额外再画一个向心力是最常见的多算。"
+  },
+  "phys_shm_acc": {
+    "zh": "简谐运动的加速度",
+    "up": [
+      "simple_harmonic_motion|简谐运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "a = -ω²*x",
+    "symbols": {
+      "a": "a",
+      "omega": "omega",
+      "x": "x"
+    },
+    "calc": {
+      "a": "-omega*omega*x",
+      "omega": "sqrt(-a/x)",
+      "x": "-a/(omega*omega)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "有阻尼（振幅会衰减）",
+        "回复力与位移不成正比"
+      ]
+    },
+    "note": "负号是简谐的本质：位移为正（偏右）时加速度为负（指回平衡位置），永远往回拉。加速度最大的地方是振幅处，而那里速度为零 —— 两个极值错开四分之一周期。"
+  },
+  "phys_shm_period": {
+    "zh": "简谐运动的周期",
+    "up": [
+      "simple_harmonic_motion|简谐运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "T = 2π√(m/k)",
+    "symbols": {
+      "T": "T",
+      "m": "m",
+      "k": "k"
+    },
+    "calc": {
+      "T": "2*pi*sqrt(m/k)",
+      "m": "k*T*T/(4*pi*pi)",
+      "k": "4*pi*pi*m/(T*T)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "弹簧质量不可忽略",
+        "超出弹性限度"
+      ]
+    },
+    "note": "质量越大越慢，弹簧越硬越快。周期和振幅无关 —— 这是简谐运动最反直觉的性质（等时性），也是摆钟能计时的前提。"
+  },
+  "phys_pendulum_period": {
+    "zh": "单摆的周期",
+    "up": [
+      "pendulum|单摆",
+      "applicability_domain|适用域"
+    ],
+    "form": "T = 2π√(L/g)",
+    "symbols": {
+      "T": "T",
+      "L": "L",
+      "g": "g"
+    },
+    "calc": {
+      "T": "2*pi*sqrt(L/g)",
+      "L": "g*T*T/(4*pi*pi)",
+      "g": "4*pi*pi*L/(T*T)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "摆角大于约 5°（小角近似失效，实际周期会变长）",
+        "摆长不比摆球半径大很多"
+      ]
+    },
+    "note": "只和摆长、重力加速度有关，和摆球质量、小角度下的振幅都无关 —— 这是测 g 的原理，也是「换个重一点的球摆得更快」这个直觉错在哪。"
+  },
+  "phys_momentum": {
+    "zh": "动量",
+    "up": [
+      "physics_momentum|动量",
+      "applicability_domain|适用域"
+    ],
+    "form": "p = m*v",
+    "symbols": {
+      "p": "p",
+      "m": "m",
+      "v": "v"
+    },
+    "calc": {
+      "p": "m*v",
+      "m": "p/v",
+      "v": "p/m"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "v 接近光速（要用相对论动量）"
+      ]
+    },
+    "note": "动量的定义式，最朴素的一条。它和动能的区别：动量是矢量、按 v 算；动能是标量、按 v² 算。速度反向，动量反向，动能不变。"
+  },
+  "phys_impulse": {
+    "zh": "冲量",
+    "up": [
+      "impulse|冲量",
+      "applicability_domain|适用域"
+    ],
+    "form": "I = F*t",
+    "symbols": {
+      "I": "I",
+      "F": "F",
+      "t": "t"
+    },
+    "calc": {
+      "I": "F*t",
+      "F": "I/t",
+      "t": "I/F"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "F 在过程中变化（那要用力的时间积分）"
+      ]
+    },
+    "note": "冲量是力乘时间。它把「力多大」和「作用多久」合成一个量 —— 这就是为什么安全气囊能减小伤害：冲量（动量变化）不变，拉长时间就减小了力。"
+  },
+  "phys_impulse_momentum": {
+    "zh": "动量定理",
+    "up": [
+      "impulse|冲量",
+      "physics_momentum|动量",
+      "applicability_domain|适用域"
+    ],
+    "form": "F*t = m*v - m*v0",
+    "symbols": {
+      "F": "F",
+      "t": "t",
+      "m": "m",
+      "v": "v",
+      "v0": "v0"
+    },
+    "calc": {
+      "F": "(m*v-m*v0)/t",
+      "v": "(F*t+m*v0)/m",
+      "v0": "(m*v-F*t)/m",
+      "t": "(m*v-m*v0)/F"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "F 在过程中变化",
+        "v 接近光速"
+      ]
+    },
+    "note": "合外力的冲量等于动量的变化。它是牛顿第二定律的另一种写法（把 F=ma 两边乘 t、把 a 写成 Δv/t），但更有用：涉及「撞击」「打击」「绳突然绷紧」这类时间极短、力很大的过程，用它不必知道力的细节。"
+  },
+  "phys_momentum_conservation": {
+    "zh": "动量守恒定律",
+    "up": [
+      "conservation_law|守恒定律",
+      "physics_momentum|动量",
+      "applicability_domain|适用域"
+    ],
+    "form": "m1*v1 + m2*v2 = m1*u1 + m2*u2",
+    "symbols": {
+      "m1": "m1",
+      "v1": "v1",
+      "m2": "m2",
+      "v2": "v2",
+      "u1": "u1",
+      "u2": "u2",
+      "u_common": "u_common"
+    },
+    "calc": {
+      "u1": "(m1*v1+m2*v2-m2*u2)/m1",
+      "u2": "(m1*v1+m2*v2-m1*u1)/m2",
+      "v1": "(m1*u1+m2*u2-m2*v2)/m1",
+      "v2": "(m1*u1+m2*u2-m1*v1)/m2",
+      "u_common": "(m1*v1+m2*v2)/(m1+m2)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "系统所受合外力冲量不可忽略（如强摩擦、爆炸中的外力）",
+        "v 接近光速",
+        "涉及场的动量"
+      ]
+    },
+    "note": "系统不受外力（或外力冲量可忽略）时，总动量不变。v 是碰前速度、u 是碰后速度，都带符号 —— 一维问题里方向靠正负号表达，忘了符号是这类题最常见的错。碰撞、爆炸、反冲都是它，不用另外记公式。"
+  },
+  "phys_work": {
+    "zh": "功",
+    "up": [
+      "physics_work|功",
+      "applicability_domain|适用域"
+    ],
+    "form": "W = F*s*cos(θ)",
+    "symbols": {
+      "W": "W",
+      "F": "F",
+      "s": "s",
+      "theta": "theta"
+    },
+    "calc": {
+      "W": "F*s*cos(theta*pi/180)",
+      "F": "W/(s*cos(theta*pi/180))",
+      "s": "W/(F*cos(theta*pi/180))"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "F 在过程中变化",
+        "位移不是直线"
+      ]
+    },
+    "note": "力和位移的夹角余弦。θ=0 全做功，θ=90° 不做功，θ>90° 做负功（摩擦力常是这种）。角度用度制，和斜面那几条一致。"
+  },
+  "phys_power": {
+    "zh": "功率",
+    "up": [
+      "PhysicsPower|功率",
+      "applicability_domain|适用域"
+    ],
+    "form": "P = W/t",
+    "symbols": {
+      "P": "P",
+      "W": "W",
+      "t": "t"
+    },
+    "calc": {
+      "P": "W/t",
+      "W": "P*t",
+      "t": "W/P"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "功率在过程中变化（那要用瞬时功率）"
+      ]
+    },
+    "note": "平均功率等于功除时间。汽车爬坡要降档，就是因为功率一定时速度越低牵引力越大。"
+  },
+  "phys_power_force_v": {
+    "zh": "功率与力、速度",
+    "up": [
+      "PhysicsPower|功率",
+      "applicability_domain|适用域"
+    ],
+    "form": "P = F*v",
+    "symbols": {
+      "P": "P",
+      "F": "F",
+      "v": "v"
+    },
+    "calc": {
+      "P": "F*v",
+      "F": "P/v",
+      "v": "P/F"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "v 接近光速",
+        "F 与 v 不共线（那要乘 cos）"
+      ]
+    },
+    "note": "瞬时功率等于力乘速度。这条解释了「额定功率一定时，牵引力与速度成反比」—— 起步要大力就只能慢。"
+  },
+  "phys_kinetic_energy": {
+    "zh": "动能",
+    "up": [
+      "kinetic_energy|动能",
+      "applicability_domain|适用域"
+    ],
+    "form": "Ek = m*v²/2",
+    "symbols": {
+      "Ek": "Ek",
+      "m": "m",
+      "v": "v"
+    },
+    "calc": {
+      "Ek": "m*v*v/2",
+      "m": "2*Ek/(v*v)",
+      "v": "sqrt(2*Ek/m)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "v 接近光速"
+      ]
+    },
+    "note": "速度平方，所以速度翻倍动能变四倍 —— 刹车距离也因此变四倍。"
+  },
+  "phys_grav_potential": {
+    "zh": "重力势能",
+    "up": [
+      "gravitational_potential_energy|重力势能",
+      "applicability_domain|适用域"
+    ],
+    "form": "Ep = m*g*h",
+    "symbols": {
+      "Ep": "Ep",
+      "m": "m",
+      "g": "g",
+      "h": "h"
+    },
+    "calc": {
+      "Ep": "m*g*h",
+      "m": "Ep/(g*h)",
+      "h": "Ep/(m*g)",
+      "g": "Ep/(m*h)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "h 相对地球半径不可忽略（那时 g 不是常数）"
+      ]
+    },
+    "note": "h 是相对零势能面的高度，可以为负。零势能面随便选，但同一题里只能选一个 —— 换一个面，每个 Ep 都变，差值不变。"
+  },
+  "phys_work_energy": {
+    "zh": "动能定理",
+    "up": [
+      "kinetic_energy|动能",
+      "physics_work|功",
+      "applicability_domain|适用域"
+    ],
+    "form": "W = m*v2²/2 - m*v1²/2",
+    "symbols": {
+      "W": "W",
+      "m": "m",
+      "v1": "v1",
+      "v2": "v2"
+    },
+    "calc": {
+      "W": "m*v2*v2/2-m*v1*v1/2",
+      "v2": "sqrt((2*W+m*v1*v1)/m)",
+      "v1": "sqrt((m*v2*v2-2*W)/m)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "涉及的时间极短、力变化剧烈（那用动量定理更合适）",
+        "v 接近光速"
+      ]
+    },
+    "note": "合外力做的总功等于动能的变化。它不区分力的种类，也不管路径 —— 只看初末速度。所以变力、曲线路径的题，只要初末速度能求，就用它。"
+  },
+  "phys_mech_energy": {
+    "zh": "机械能守恒定律",
+    "up": [
+      "mechanical_energy|机械能",
+      "conservation_law|守恒定律",
+      "applicability_domain|适用域"
+    ],
+    "form": "m*g*h1 + m*v1²/2 = m*g*h2 + m*v2²/2",
+    "symbols": {
+      "m": "m",
+      "g": "g",
+      "h1": "h1",
+      "h2": "h2",
+      "v1": "v1",
+      "v2": "v2"
+    },
+    "calc": {
+      "v2": "sqrt(2*(g*h1+v1*v1/2-g*h2))",
+      "v1": "sqrt(2*(g*h2+v2*v2/2-g*h1))",
+      "h2": "h1+(v1*v1-v2*v2)/(2*g)",
+      "h1": "h2+(v2*v2-v1*v1)/(2*g)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "有摩擦或其他非保守力做功（那要用动能定理）",
+        "v 接近光速"
+      ]
+    },
+    "note": "只有重力（或弹力）做功时，动能加势能的总和不变。质量 m 在等式两边都能约掉 —— 所以这类题根本不需要质量，给了也是干扰项。有摩擦就不能用它：那时机械能减少，减少的部分等于摩擦力做的功。"
+  },
+  "phys_hooke": {
+    "zh": "胡克定律",
+    "up": [
+      "elastic_force|弹力",
+      "spring_constant|劲度系数",
+      "applicability_domain|适用域"
+    ],
+    "form": "F = k*x",
+    "symbols": {
+      "F": "F",
+      "k": "k",
+      "x": "x"
+    },
+    "calc": {
+      "F": "k*x",
+      "k": "F/x",
+      "x": "F/k"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "超出弹性限度（形变后不能恢复）",
+        "弹簧自身质量不可忽略"
+      ]
+    },
+    "note": "弹力和形变量成正比，x 是形变量不是弹簧长度。方向永远指向恢复原状的方向 —— 压缩时向外推、拉伸时向内拉，所以写矢量时前面带负号。"
+  },
+  "phys_elastic_potential": {
+    "zh": "弹性势能",
+    "up": [
+      "elastic_potential_energy|弹性势能",
+      "applicability_domain|适用域"
+    ],
+    "form": "Ep = k*x²/2",
+    "symbols": {
+      "Ep": "Ep",
+      "k": "k",
+      "x": "x"
+    },
+    "calc": {
+      "Ep": "k*x*x/2",
+      "k": "2*Ep/(x*x)",
+      "x": "sqrt(2*Ep/k)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "超出弹性限度"
+      ]
+    },
+    "note": "和动能形式一样都是「系数乘平方除二」，因为弹簧的力随位移线性增长，做功正好是三角形面积。x 是形变量，压缩和拉伸同样多时弹性势能相同。"
+  },
+  "phys_gravitation": {
+    "zh": "万有引力定律",
+    "up": [
+      "universal_gravitation|万有引力",
+      "applicability_domain|适用域"
+    ],
+    "form": "F = G*m1*m2/r²",
+    "symbols": {
+      "F": "F",
+      "G": "G",
+      "m1": "m1",
+      "m2": "m2",
+      "r": "r"
+    },
+    "calc": {
+      "F": "G*m1*m2/(r*r)",
+      "r": "sqrt(G*m1*m2/F)",
+      "m1": "F*r*r/(G*m2)",
+      "m2": "F*r*r/(G*m1)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "r 接近史瓦西半径（要用广义相对论）",
+        "强场、高速"
+      ]
+    },
+    "note": "这里的 G 是引力常量 6.67e-11，不是重力。r 是两质心距离，不是表面距离 —— 卫星题里 r = 地球半径 + 高度，漏掉半径是常见错。"
+  },
+  "phys_g_surface": {
+    "zh": "地表重力加速度",
+    "up": [
+      "universal_gravitation|万有引力",
+      "applicability_domain|适用域"
+    ],
+    "form": "g = G*M/r²",
+    "symbols": {
+      "g": "g",
+      "G": "G",
+      "M": "M",
+      "r": "r"
+    },
+    "calc": {
+      "g": "G*M/(r*r)",
+      "M": "g*r*r/G",
+      "r": "sqrt(G*M/g)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "自转影响不可忽略（赤道与两极 g 不同）",
+        "离地表很远"
+      ]
+    },
+    "note": "地表重力加速度是万有引力在 r≈天体半径时的样子，质量和半径都换成天体的。这条也是「为什么月球上 g 只有 1.6」的答案。"
+  },
+  "phys_kin_theta_t": {
+    "zh": "角位移与时间的关系",
+    "up": [
+      "uniform_circular_motion|匀速圆周运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "θ = ω₀*t + α*t²/2",
+    "symbols": {
+      "theta": "theta",
+      "omega0": "omega0",
+      "alpha": "alpha",
+      "t": "t"
+    },
+    "calc": {
+      "theta": "omega0*t + alpha*t*t/2"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "角加速度不恒定",
+        "刚体在转轴上不固定（那是定点转动）"
+      ]
+    },
+    "note": "平动的 x = v0*t + a*t²/2 转到角度上就是它。匀速转动时 α=0，式子退化成 θ = ω*t —— 一个物体在圆上转了多久、转到哪个位置，全靠这一条。"
+  },
+  "phys_shm_x_t": {
+    "zh": "简谐运动的位移",
+    "up": [
+      "simple_harmonic_motion|简谐运动",
+      "applicability_domain|适用域"
+    ],
+    "form": "x = A*cos(ω*t)",
+    "symbols": {
+      "x": "x",
+      "A": "A",
+      "omega": "omega",
+      "t": "t"
+    },
+    "calc": {
+      "x": "A*cos(omega*t)"
+    },
+    "domain": {
+      "world": "science:physics:classical",
+      "invalid_when": [
+        "有阻尼（振幅会随时间衰减）",
+        "回复力与位移不成正比",
+        "初相不为零（那要写成 A*cos(ω*t+φ)）"
+      ]
+    },
+    "note": "它是 a = -ω²*x 的解 —— 加速度和位移成正比、方向相反，解出来就是正弦。t=0 时物体在正最大位移处（振幅处），不是平衡位置。振幅 A 只决定摆多远，不影响 ω，所以周期与振幅无关。"
+  }
+};
+/* ═══════════════════════════════════════════════════════════
+   二、求值器
+   ───────────────────────────────────────────────────────────
+   和 sememe_calc.js 的 evalExpr 同一套语义：calc 是字符串表达式，
+   按符号绑定的值求出来。这里只做求值，不判断该用哪条法则。
+   ═══════════════════════════════════════════════════════════ */
+function evalExpr(expr, env) {
+  const src = String(expr).replace(/\^/g, '**');
+  const names = Object.keys(env);
+  const vals = names.map(n => env[n]);
+  const fn = new Function(
+    ...names, 'sin', 'cos', 'tan', 'sqrt', 'abs', 'pi', 'e',
+    'return (' + src + ');'
+  );
+  return fn(...vals, Math.sin, Math.cos, Math.tan, Math.sqrt, Math.abs, Math.PI, Math.E);
+}
+
+/**
+ * 按法则的 symbols 把 bind 绑成环境变量。symbols 的 value 是 bind 里的路径。
+ *
+ * symbols 里既有输入也有输出。F=ma 声明了 F、m、a 三个，
+ * 但调用方只给了 m、a —— F 是要算出来的那个，bind 里当然没有。
+ * 所以绑不上就跳过，不报错；一个都没绑上才算真出错（多半是 bind 的键名写错了）。
+ */
+function bindSymbols(symbols, bind) {
+  const env = {};
+  const entries = Object.entries(symbols || {});
+  const bKeys = Object.keys(bind || {});
+  if (entries.length === 1 && bKeys.length === 1) {
+    env[entries[0][0]] = bind[bKeys[0]];
+    return env;
+  }
+  const missing = [];
+  for (const [name, path] of entries) {
+    let v = bind, hit = true;
+    for (const seg of String(path).split('.')) {
+      if (v == null || !(seg in v)) { hit = false; break; }
+      v = v[seg];
+    }
+    if (hit) env[name] = v; else missing.push(name);
+  }
+  if (Object.keys(env).length === 0) {
+    throw new Error('一个符号都没绑上：' + missing.join('、') +
+      '（给的键是 ' + bKeys.join('、') + '）');
+  }
+  return env;
+}
+
+/** 法则有多个出口时，挑符号都给齐的那个。 */
+function pickExpr(law, bind) {
+  const c = law.calc;
+  if (!c) return null;
+  if (typeof c === 'string') return { expr: c, out: null };
+  if (c.expr) return { expr: c.expr, out: null };
+  const have = new Set(Object.keys(bind || {}));
+  const CONST = new Set(['pi', 'e']);
+  const isFn = (e, id) => new RegExp('\\b' + id + '\\s*\\(').test(e);
+  for (const [out, v] of Object.entries(c)) {
+    const expr = typeof v === 'string' ? v : v.expr;
+    const ids = String(expr).match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+    const need = ids.filter(i => !CONST.has(i) && !isFn(expr, i));
+    if (need.every(i => have.has(i))) return { expr, out };
+  }
+  return null;
+}
+
+/** 执行一条法则：取出口、绑符号、求值。算不出来就报缺什么，不兜底。 */
+function calcLaw(lawId, bind) {
+  const L = LAWS[lawId];
+  if (!L) return { ok: false, reason: '库里没有法则「' + lawId + '」' };
+  const pick = pickExpr(L, bind);
+  if (!pick) {
+    return {
+      ok: false,
+      reason: '给了 ' + Object.keys(bind).join('、') + '，凑不出能算的出口',
+      law: L.zh,
+    };
+  }
+  try {
+    const env = bindSymbols(L.symbols, bind);
+    const v = evalExpr(pick.expr, env);
+    return { ok: true, value: v, expr: pick.expr, out: pick.out, law: L.zh };
+  } catch (e) {
+    return { ok: false, reason: e.message, law: L.zh };
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   二·五、采样：图上的每个点都得是义原算的
+   ───────────────────────────────────────────────────────────
+   画函数不许自己造曲线。造出来的曲线永远是对的 —— 义原把 g 读成 98，
+   图上还是一条漂亮的抛物线，看不出来。这就是「不可验证」：
+   错的地方在图上长得跟对的一样。
+   所以时刻 t 切成 n 段，每段的位置都用 calcLaw 现算；
+   哪一步算不出来就留 null，图上断线 —— 缺在哪，看得见。
+   ═══════════════════════════════════════════════════════════ */
+/* 一个时刻，一组法则。specs = [[lawId, 固定绑定], ...]，t 由这里统一注入。 */
+function sampleAt(specs, t) {
+  const vals = {}, missing = [];
+  for (let i = 0; i < specs.length; i++) {
+    const lawId = specs[i][0];
+    const bind = Object.assign({}, specs[i][1], { t: t });
+    const r = calcLaw(lawId, bind);
+    if (r && r.ok && typeof r.value === 'number' && isFinite(r.value)) vals[lawId] = r.value;
+    else missing.push(lawId);
+  }
+  return { t: t, vals: vals, missing: missing };
+}
+
+/* 一段运动切成 n 段，n+1 个采样点。 */
+function sampleRun(specs, T, n) {
+  const pts = [];
+  for (let i = 0; i <= n; i++) pts.push(sampleAt(specs, T * i / n));
+  return pts;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   二·六、尺度：1 格 = unit 米
+   ───────────────────────────────────────────────────────────
+   图上的距离必须能对上读数区的数字。原来每个画函数自己 auto-fit
+   （4.2/total、3.0/h、1.15/A），同一个 1 米在不同场景里占的格子数完全不同 ——
+   图能看，但量不出来，也就没法拿它校验读数。
+
+   现在统一：世界坐标 1 单位 = unit 米，网格每格 1 单位，角落标出来。
+   unit 可选，因为简谐振幅 0.1 米、平抛高度 20 米 —— 一把尺子量不了两个。
+
+   注意分工：位置按米走尺子，球半径和箭头长度是视觉常量。
+   球按 0.1 米画就看不见了，那不是尺度问题，是标注。
+   ═══════════════════════════════════════════════════════════ */
+const UNIT_STEPS = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100];
+const TARGET_CELLS = 6;
+
+/* 内联快照，源文件 paint_scale.js。改那边记得同步这边。 */
+
+/* 自动挑一把尺子：让物体大约占 6 格。太少看不清，太多格子挤成一片。 */
+function pickUnit(spanMeters) {
+  const want = Math.max(spanMeters, 1e-9) / TARGET_CELLS;
+  let best = UNIT_STEPS[0], bestD = Infinity;
+  for (let i = 0; i < UNIT_STEPS.length; i++) {
+    const u = UNIT_STEPS[i];
+    const d = Math.abs(Math.log(u / want));
+    if (d < bestD) { bestD = d; best = u; }
+  }
+  return best;
+}
+
+/* 米 → 世界单位。物理量过这一道，画法常量不过。
+   「墙离平衡位置多远」「弹簧多长」「球离地多高」这些不是物理量，是摆件位置 ——
+   它们跟着尺子放大会把整个画面撑爆（简谐 A=0.1 m、unit=0.05 时，
+   0.9 米弹簧长会变成 18 格，物块直接被挤出画面）。
+   球半径、箭头长度同理：画多大是标注，不是尺度。 */
+function W(m) { return m / (state.unit || 1); }
+
+/* 每个场景的物理跨度（米），用来挑尺子。 */
+function spanOf(scene, r) {
+  if (!r) return 1;
+  switch (scene) {
+    case 'incline':       return r.L || 6;
+    case 'uniform_accel': return Math.max(Math.abs(r.x) || 1, 0.5);
+    case 'free_fall':     return Math.max(r.h || 1, 0.5);
+    case 'projectile':    return Math.max(Math.abs(r.x) || 1, r.h || 1, 0.5);
+    case 'circular':      return Math.max(2 * (r.r || 1), 0.5);
+    case 'shm':           return Math.max(2 * Math.abs(r.A || 0.1), 0.05);
+    case 'pendulum':      return Math.max(r.L || 1, 0.2);
+    case 'collision':     return Math.max(Math.abs(r.v1 || 1) + Math.abs(r.v2 || 1), 1);
+    case 'energy_slide':  return Math.max((r.h || 1) / Math.max(Math.sin((r.theta || 30) * Math.PI / 180), 1e-6), 1);
+    default:              return 1;
+  }
+}
+
+/* 示意对象的真实尺寸（米）。
+ *
+ * 图上的球不是「一个点」，是一颗有半径的球。它有多大，跟场景尺度有关 ——
+ *   20 米高落下来的球和 0.1 米振幅的振子，不可能同尺寸。
+ * 但它是米，不是格。所以这里给米，画的时候一律过 W()：
+ *   自动档下球约占 0.15 格（看得见），
+ *   手动锁细尺子，同一颗球就变大；锁粗尺子，它就缩成点。
+ * 缩成点是对的 —— 你选了 1 格 = 5 米去看一颗 0.1 米的球，它本来就该是点。
+ * 想看球就换细尺子，那正是尺子存在的理由。
+ */
+function demoSize(scene, r) {
+  const span = Math.max(spanOf(scene, r), 1e-6);
+  /* 球半径 = 跨度的 1/30。自动档下 ≈ 0.1 格（直径 0.2 格）。 */
+  const ball = Math.max(span / 30, 0.005);
+  return { span, ball };
+}
+
+/* 尺子写在画布左上角。不标出来等于没尺子。 */
+function drawScaleNote(ctx, w) {
+  ctx.fillStyle = '#8b96a8';
+  ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  const u = state.unit || 1;
+  ctx.fillText('1 格 = ' + (u >= 1 ? u : u.toFixed(2)) + ' m', w - 14, 12);
+}
+
+/* 把采样点连成线。算不出的点断线，不补、不猜。 */
+function strokeSamples(ctx, P, pts, toXYZ, style) {
+  let pen = false;
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    if (pts[i].missing.length) { pen = false; continue; }
+    const q = toXYZ(pts[i].vals, pts[i].t);
+    if (!q) { pen = false; continue; }
+    const p = P(q);
+    if (pen) ctx.lineTo(p[0], p[1]); else { ctx.moveTo(p[0], p[1]); pen = true; }
+  }
+  ctx.strokeStyle = style.color;
+  ctx.lineWidth = style.width || 2;
+  if (style.dash) ctx.setLineDash(style.dash);
+  ctx.stroke();
+  if (style.dash) ctx.setLineDash([]);
+}
+
+/* 按进度取采样点里最接近的一个 —— 动画也走采样，不另算。 */
+function sampleNear(pts, prog) {
+  if (!pts.length) return null;
+  const i = Math.max(0, Math.min(pts.length - 1, Math.round(prog * (pts.length - 1))));
+  return pts[i];
+}
+
+/* ═══════════════════════════════════════════════════════════
+   三、推理编排
+   ───────────────────────────────────────────────────────────
+   这里只决定「先算哪个、拿什么去算」—— 解题路线，不是物理定律。
+   每个数都来自上面 calcLaw，编排层自己不写公式。
+   ═══════════════════════════════════════════════════════════ */
+/* 轨迹步的两个通用记录器。
+   新场景的轨迹函数都用这两个 —— 老斜面那条里有一份内联的同名局部函数，
+   不动它（能跑、验证过），新的走这里。 */
+function runStep(steps, lawId, bind, why) {
+  const r = calcLaw(lawId, bind);
+  const L = LAWS[lawId];
+  steps.push({
+    n: steps.length + 1,
+    lawId, lawZh: L ? L.zh : lawId,
+    up: L ? L.up : [],
+    form: L ? L.form : null,
+    bind, expr: r.expr || null,
+    ok: r.ok,
+    value: r.ok ? r.value : null,
+    why,
+    note: L ? L.note : '',
+    domain: L ? L.domain : null,
+    error: r.ok ? null : r.reason,
+  });
+  return r.ok ? r.value : null;
+}
+
+/* 不是法则的一步：判断、受力分析、把通用法则特例化成当前情境。
+   这些必须显式出现在轨迹里 —— 藏起来就会让人以为「用了法则就直接出答案」。 */
+function judgeStep(steps, title, form, bind, value, why, note) {
+  steps.push({
+    n: steps.length + 1, lawId: null, lawZh: title, up: [],
+    form, bind, expr: null, ok: true, value, why, note,
+    domain: null, error: null,
+  });
+  return value;
+}
+
+function traceInclineBlock(p) {
+  // L 是斜面长度，题目给的几何输入，不是法则。图上要画「滑到哪儿」，
+  //   就得知道一共多长 —— 没有它只能按比例演示，不能假装「到底了」。
+  const { m, theta, mu, g, L = 6 } = p;
+  const steps = [];
+
+  function run(lawId, bind, why) {
+    const r = calcLaw(lawId, bind);
+    const L = LAWS[lawId];
+    steps.push({
+      n: steps.length + 1,
+      lawId, lawZh: L ? L.zh : lawId,
+      up: L ? L.up : [],
+      form: L ? L.form : null,
+      bind, expr: r.expr || null,
+      ok: r.ok,
+      value: r.ok ? r.value : null,
+      why,
+      note: L ? L.note : '',
+      domain: L ? L.domain : null,
+      error: r.ok ? null : r.reason,
+    });
+    return r.ok ? r.value : null;
+  }
+
+  function judge(name, form, bind, value, why, note) {
+    steps.push({
+      n: steps.length + 1, lawId: null, lawZh: name, up: [],
+      form, bind, expr: null, ok: true, value, why, note,
+      domain: null, error: null,
+    });
+    return value;
+  }
+
+  const G = run('phys_gravity', { m, g },
+    '物体在地表受重力，大小等于质量乘重力加速度。方向竖直向下，不随斜面倾斜。');
+  if (G === null) return { ok: false, steps };
+
+  const Gx = run('phys_incline_component', { m, g, theta },
+    '把重力沿斜面分解。沿斜面那份让物体往下滑，它是 mg·sinθ。');
+  const N = run('phys_incline_normal', { m, g, theta },
+    '垂直斜面方向没有加速度，支持力顶住重力垂直斜面的那份，N = mg·cosθ。');
+  if (Gx === null || N === null) return { ok: false, steps };
+
+  const fMax = run('phys_static_limit', { mu, N },
+    '要滑动得先越过最大静摩擦，上限由摩擦系数和支持力定。');
+
+  const moving = Gx > fMax;
+  judge('判断：动还是不动', 'Gx ' + (moving ? '>' : '≤') + ' f_max',
+    { Gx, fmax: fMax }, moving,
+    moving
+      ? '沿斜面向下的分量 ' + Gx.toFixed(2) + ' N 超过最大静摩擦 ' + fMax.toFixed(2) + ' N，撑不住，开始下滑。'
+      : '沿斜面向下的分量 ' + Gx.toFixed(2) + ' N 没超过最大静摩擦 ' + fMax.toFixed(2) + ' N，静摩擦顶得住，物体不动。',
+    '这一步不是定律，是拿两个算出来的数比大小。物理定律不告诉你「该不该动」，只告诉你「动了以后怎么动」。');
+
+  let f, F, a;
+  if (moving) {
+    f = run('phys_friction', { mu, N },
+      '既然滑起来了，摩擦力就是滑动摩擦 f = μN。注意是 μN 不是 μmg —— 斜面上 N 不等于 mg。');
+    F = judge('受力分析：沿斜面方向的合力', 'F = Gx − f',
+      { Gx, f }, Gx - f,
+      '沿斜面方向两个力方向相反：下滑分量 ' + Gx.toFixed(2) + ' N 朝下，摩擦力 ' + f.toFixed(2) + ' N 朝上，合力 ' + (Gx - f).toFixed(2) + ' N 朝下。',
+      '合成不是计算。方向和正负由受力分析定 —— 这一步要是把摩擦力也当成朝下，数算得再对，答案也是错的。');
+    a = run('phys_newton2', { F, m },
+      '合力除以质量就是加速度。前面所有步骤都是在为这一步准备输入。');
+  } else {
+    f = judge('静摩擦自己调整到和外力一样大', 'f = Gx', { Gx }, Gx,
+      '物体不动，沿斜面方向必须平衡，静摩擦力自己调到 ' + Gx.toFixed(2) + ' N 顶住下滑分量。',
+      '静摩擦不是 μN。它按需供货，需要多大给多大，只要不超过上限。把它当成 μN 是斜面题最常见的错。');
+    F = 0;
+    a = run('phys_newton2', { F: 0, m },
+      '合力为零，加速度为零 —— 这就是牛顿第二定律在平衡情形下的样子。');
+  }
+
+  return {
+    ok: true, scene: 'incline', steps, warn: [],
+    result: { moving, G, Gx, N, fMax, f, F, a, m, theta, mu, g, L },
+    answer: moving
+      ? '物块沿斜面下滑，加速度 ' + a.toFixed(2) + ' m/s²。'
+      : '物块保持静止，加速度 0。',
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   三·补、其余运动类型
+   ───────────────────────────────────────────────────────────
+   每种运动一条轨迹，因为**编排本身就是运动类型的差别**：
+     平抛要拆成「水平匀速 + 竖直自由落体」两路再合成；
+     圆周从 ω 或 v 出发按依赖链展开；碰撞要先判「碰后是否共速」。
+   路线不一样，硬塞进一个函数里面就全是 if —— 那不是通用，是把特例藏进分支。
+   但路线里出现的每个**公式**，都来自义原库，一条都没写在这里。
+   ═══════════════════════════════════════════════════════════ */
+
+/* 匀变速直线：按已知量选路线。
+   五量（v0、v、a、t、x）任给三个能求另外两个，但走哪条法则取决于给了什么。
+   给 t 走「v=v0+at → x=v0t+at²/2」；没 t 给 x 走「v²=v0²+2ax」；只给初末速度走反解 x。
+   这不是三种运动，是同一种运动的三种已知条件。 */
+function traceUniformAccel(p) {
+  const steps = [];
+  const { v0 = 0, a, t, x, v } = p;
+  const has = k => p[k] !== undefined && p[k] !== null;
+  if (!has('a')) return { ok: false, steps, warn: ['匀变速至少要知道加速度 a'] };
+
+  if (has('t')) {
+    const vv = has('v') ? v : runStep(steps, 'phys_kin_v_t', { v0, a, t },
+      '加速度是速度的变化率，末速度等于初速度加上这段时间攒下的那部分。');
+    const xx = has('x') ? x : runStep(steps, 'phys_kin_x_t', { v0, a, t },
+      '位移 = 按初速度匀速走完的 + 加速度额外挣出来的。第二项里的 1/2 就是平均速度的来历。');
+    const vavg = runStep(steps, 'phys_kin_avg_v', { v0, v: vv },
+      '匀变速速度均匀变，平均速度就是初末中值 —— 这是匀变速独有的性质。');
+    return finishMotion(steps, { v0, a, t, x: xx, v: vv, vavg }, 'uniform_accel');
+  }
+  if (has('x')) {
+    const vv = has('v') ? v : runStep(steps, 'phys_kin_v_x', { v0, a, x },
+      '这条法则的用处是绕开时间：不知道花多久，知道走多远也能求末速度。');
+    const tt = runStep(steps, 'phys_kin_v_t', { v0, a, v: vv },
+      '速度有了，回去用速度公式反解时间。反解和正解是同一个式子。');
+    const vavg = runStep(steps, 'phys_kin_avg_v', { v0, v: vv }, '平均速度取初末中值。');
+    return finishMotion(steps, { v0, a, t: tt, x, v: vv, vavg }, 'uniform_accel');
+  }
+  if (has('v')) {
+    const xx = runStep(steps, 'phys_kin_v_x', { v0, a, v },
+      '已知初末速度和加速度，位移由这条关系直接给出，同样不需要时间。');
+    const vavg = runStep(steps, 'phys_kin_avg_v', { v0, v }, '平均速度取初末中值。');
+    return finishMotion(steps, { v0, a, t: null, x: xx, v, vavg }, 'uniform_accel');
+  }
+  return { ok: false, steps, warn: ['已知量不够：除 v0 和 a，还要再给一个（t / x / v）'] };
+}
+
+function finishMotion(steps, r, scene) {
+  const bits = [];
+  if (r.v !== null && r.v !== undefined) bits.push('末速度 ' + r.v.toFixed(2) + ' m/s');
+  if (r.x !== null && r.x !== undefined) bits.push('位移 ' + r.x.toFixed(2) + ' m');
+  if (r.t !== null && r.t !== undefined) bits.push('用时 ' + r.t.toFixed(2) + ' s');
+  return { ok: true, scene, steps, warn: [], result: r, answer: bits.join('，') + '。' };
+}
+
+/* 自由落体：两步特例化 + 匀变速的现成法则。
+   单独写这个函数不是为了多一个公式，是为了让「特例怎么从通用法则变出来」看得见。 */
+function traceFreeFall(p) {
+  const steps = [];
+  const h = p.h, g = p.g || 9.8;
+  judgeStep(steps, '特例化：初速度为零', 'v0 = 0', { v0: 0 }, 0,
+    '「自由」指初速度为零 —— 松手，不是往下扔。',
+    '这一步没有新公式。自由落体不单列法则，就是因为它只是匀变速运动的一个参数取值。');
+  judgeStep(steps, '特例化：加速度就是重力加速度', 'a = g', { a: g }, g,
+    '只受重力，加速度就是重力加速度。忽略空气阻力 —— 这是「自由」的第二层含义。',
+    '两个特例化一给，剩下的全是匀变速的现成法则。');
+  const v = runStep(steps, 'phys_kin_v_x', { v0: 0, a: g, x: h },
+    '不知道落多久，但知道落了多高，用速度与位移的关系直接求落地速度。');
+  const t = runStep(steps, 'phys_kin_v_t', { v0: 0, a: g, v }, '速度有了，反解下落时间。');
+  const vavg = runStep(steps, 'phys_kin_avg_v', { v0: 0, v }, '从静止开始的匀变速，全程平均速度是落地速度的一半。');
+  return {
+    ok: true, scene: 'free_fall', steps, warn: [],
+    result: { h, g, v, t, vavg },
+    answer: `落地速度 ${v.toFixed(2)} m/s，下落 ${t.toFixed(2)} s，全程平均速度 ${vavg.toFixed(2)} m/s。`,
+  };
+}
+
+/* 平抛：分解 → 竖直先求时间 → 水平求射程 → 合成。
+   为什么必须先竖直再水平：时间是竖直方向定的，水平速度再大也不改变落地时间。 */
+function traceProjectile(p) {
+  const steps = [];
+  const v0 = p.v0, h = p.h, g = p.g || 9.8;
+  judgeStep(steps, '分解：水平方向不受力', 'a_x = 0', { a_x: 0 }, 0,
+    '抛出后水平方向没有力（忽略空气），水平方向是匀速直线运动，速度一直是 v0。',
+    '分解不是公式，是把一个二维运动拆成两个一维运动。拆得对不对取决于力在哪几个方向。');
+  judgeStep(steps, '分解：竖直方向只受重力', 'v0y = 0, a_y = g', { v0y: 0, a_y: g }, g,
+    '竖直初速为零（水平抛出），只受重力，所以竖直方向是自由落体。',
+    '平抛 = 水平匀速 + 竖直自由落体。两个都是现成法则，平抛自己没有新公式。');
+  const t = runStep(steps, 'phys_proj_y', { y: h, g }, '高度决定下落时间。只用竖直方向 —— 水平速度多大都不影响它。');
+  if (t === null) return { ok: false, steps, warn: ['下落时间算不出来'] };
+  const x = runStep(steps, 'phys_proj_x', { v0, t }, '水平匀速，射程 = 速度 × 时间。时间来自上一步，不是另外算的。');
+  const vy = runStep(steps, 'phys_kin_v_t', { v0: 0, a: g, t }, '竖直方向是自由落体，落地竖直速度由 v=gt 给出。');
+  const v = runStep(steps, 'phys_proj_v', { v0, g, t }, '落地速度是两个方向速度的合成。两分量垂直，所以是勾股关系，不是相加。');
+  const angle = Math.atan2(vy, v0) * 180 / Math.PI;
+  judgeStep(steps, '落地速度的方向', 'tanθ = vy / v0', { vy, v0 }, angle,
+    `竖直 ${vy.toFixed(2)} m/s，水平 ${v0.toFixed(2)} m/s，落地速度与水平成 ${angle.toFixed(1)}°。`,
+    '方向不在任何一条 calc 里 —— 法则只给大小。角度是两个分量做的几何合成，属于建模不属于定律。');
+  return {
+    ok: true, scene: 'projectile', steps, warn: [],
+    result: { v0, h, g, t, x, vy, v, angle },
+    answer: `飞行 ${t.toFixed(2)} s，射程 ${x.toFixed(2)} m，落地速度 ${v.toFixed(2)} m/s（与水平成 ${angle.toFixed(1)}°）。`,
+  };
+}
+
+/* 圆周：v=ωr → T=2π/ω → a=v²/r → F=mv²/r，依赖顺序是死的。
+   向心加速度一定在向心力之前：F 的式子里含 v²/r，那部分就是 a。先算 a 再乘 m，少一次错的机会。 */
+function traceCircular(p) {
+  const steps = [];
+  const r = p.r, m = p.m;
+  let v = p.v, w = p.omega, Tt = p.T;
+  if (v === undefined && w === undefined && Tt === undefined) {
+    return { ok: false, steps, warn: ['至少要知道 v、ω、T 里的一个'] };
+  }
+  if (w === undefined && v !== undefined) {
+    w = runStep(steps, 'phys_circ_v_omega', { v, r }, '线速度除以半径得角速度 —— 同一个转动，两种描述。');
+  }
+  if (w === undefined && Tt !== undefined) {
+    w = runStep(steps, 'phys_circ_period', { T: Tt }, '转一圈用 T 秒，一圈 2π 弧度，所以 ω=2π/T。');
+  }
+  if (w === null || w === undefined) return { ok: false, steps, warn: ['角速度算不出来'] };
+  if (v === undefined) {
+    v = runStep(steps, 'phys_circ_v_omega', { omega: w, r }, '角速度乘半径得线速度 —— 转盘边缘比中心快就是这个。');
+  }
+  if (Tt === undefined) Tt = runStep(steps, 'phys_circ_period', { omega: w }, '角速度换算成周期。');
+  const an = runStep(steps, 'phys_circ_acc', { v, r },
+    '向心加速度指向圆心，大小 v²/r。它不改变速度大小，只改变方向。');
+  const F = runStep(steps, 'phys_circ_force', { m, v, r },
+    '向心力是合力在圆周运动里的名字，不是额外多出来的力。它由重力、支持力、摩擦力、绳张力这些实际力的合力提供。');
+  judgeStep(steps, '方向：向心加速度和向心力都指向圆心', '方向 ⊥ v，指向圆心', {}, null,
+    `以 ${v.toFixed(2)} m/s 沿半径 ${r} m 的圆运动，加速度 ${an.toFixed(2)} m/s² 指向圆心，需要 ${F.toFixed(2)} N 合力提供。`,
+    '大小在 calc 里，方向在这里。圆周运动的力永远垂直于速度 —— 这是它不做功的原因，也是速率不变的原因。');
+  return {
+    ok: true, scene: 'circular', steps, warn: [],
+    result: { r, m, v, omega: w, T: Tt, a_n: an, F },
+    answer: `线速度 ${v.toFixed(2)} m/s，周期 ${Tt.toFixed(2)} s，向心加速度 ${an.toFixed(2)} m/s²，所需向心力 ${F.toFixed(2)} N。`,
+  };
+}
+
+/* 简谐：周期 → 角频率 → 加速度。
+   ω 那步和圆周运动共用同一条法则，因为简谐本来就是圆周运动的投影 —— 这不是偷懒，是同构。 */
+function traceSHM(p) {
+  const steps = [];
+  const { m, k, x } = p;
+  // 振幅就是最大位移。没显式给 A 时用初位移 —— 从最大位移处释放，那一点就是振幅。
+  const A = (p.A !== undefined && p.A !== null) ? Math.abs(p.A) : (x !== undefined ? Math.abs(x) : null);
+  const T = runStep(steps, 'phys_shm_period', { m, k },
+    '周期只由质量和劲度系数决定 —— 跟振幅无关。拉得再远，来回一趟的时间一样长。');
+  if (T === null) return { ok: false, steps, warn: ['周期算不出来'] };
+  const w = runStep(steps, 'phys_circ_period', { T },
+    '角频率和周期是倒数关系（差 2π）。这条法则和圆周运动共用 —— 简谐就是圆周运动的投影。');
+  const a = (x !== undefined) ? runStep(steps, 'phys_shm_acc', { omega: w, x },
+    '加速度和位移成正比、方向相反。那个负号就是「回复力」三个字的全部内容。') : null;
+  judgeStep(steps, '简谐运动的判据', 'a = -ω²x', { omega: w, x }, a,
+    `周期 ${T.toFixed(3)} s，角频率 ${w.toFixed(3)} rad/s。` +
+    (a !== null ? `位移 ${x} m 处加速度 ${a.toFixed(3)} m/s²（负号指向平衡位置）。` : ''),
+    '是不是简谐，看的不是「像不像来回晃」，而是加速度能不能写成 -ω²x。写不成就不是简谐。');
+  return {
+    ok: true, scene: 'shm', steps, warn: [],
+    result: { m, k, x, T, omega: w, a },
+    answer: `周期 ${T.toFixed(3)} s，角频率 ${w.toFixed(3)} rad/s` +
+      (a !== null ? `，位移 ${x} m 处加速度 ${a.toFixed(3)} m/s²。` : '。'),
+  };
+}
+
+/* 单摆：一条法则，但结论要说出来 —— 周期与摆球质量无关（m 根本不在式子里）。 */
+function tracePendulum(p) {
+  const steps = [];
+  const { L, m } = p;
+  const g = p.g || 9.8;
+  const T = runStep(steps, 'phys_pendulum_period', { L, g },
+    '摆长和重力加速度决定周期。摆球质量不在式子里 —— 这不是漏写，是结论：换个更重的球，摆得一样快。');
+  if (T === null) return { ok: false, steps, warn: ['周期算不出来'] };
+  judgeStep(steps, '小角近似：单摆才是简谐运动', 'θ < 5°', { L, g }, T,
+    `摆长 ${L} m 的单摆周期 ${T.toFixed(3)} s` + (m ? `，与摆球质量 ${m} kg 无关` : '') + '。',
+    '摆角大了就不是简谐运动 —— 大角单摆周期会变长，公式失效。这条 domain 写在法则自己身上。');
+  return {
+    ok: true, scene: 'pendulum', steps, warn: [],
+    result: { L, g, m, T },
+    answer: `周期 ${T.toFixed(3)} s${m ? `，与质量 ${m} kg 无关` : ''}。`,
+  };
+}
+
+/* 碰撞：先判碰后是否共速，再走守恒。
+   弹性碰撞停在这里不硬算 —— 碰后速度是「动量守恒 + 动能守恒」联立的推论，
+   按领域规则推论不单列，所以库里没有那条公式。两条守恒法则都在，缺的是联立求解那一步。
+   老实说停在哪，比编一个假出口让它看起来能算要好。 */
+function traceCollision(p) {
+  const steps = [];
+  const { m1, v1, m2, v2 } = p;
+  const elastic = !!p.elastic;
+  // 动量法则的符号是 m 和 v（通用形式），把 m1/v1 代进去 —— 法则不知道「第一个球」这回事。
+  const p1 = runStep(steps, 'phys_momentum', { m: m1, v: v1 }, '碰前第一个物体的动量。动量是「运动的量」，方向和速度一致。');
+  const p2 = runStep(steps, 'phys_momentum', { m: m2, v: v2 }, '碰前第二个物体的动量。两个动量带符号相加 —— 相向运动时一正一负。');
+  const pTotal = p1 + p2;
+  judgeStep(steps, '系统碰前总动量', 'p = p1 + p2', { p1, p2 }, pTotal,
+    `碰前总动量 ${pTotal.toFixed(2)} kg·m/s。`,
+    '相加是矢量合成，不是法则。一维情形用正负号表示方向，加对了才有后面的守恒。');
+  judgeStep(steps, '判断：碰后是否共速',
+    elastic ? '弹性碰撞 ⇒ 分开' : '完全非弹性 ⇒ 粘在一起共速', {}, elastic ? '弹性' : '共速',
+    elastic ? '弹性碰撞动能不损失，两球碰后各走各的。'
+            : '完全非弹性碰撞动能损失最大，碰后两球粘在一起以共同速度运动。',
+    '这一步决定后面能解几个未知数。共速时两个未知数合成一个，守恒式一条就够；分开时需要两条方程。');
+
+  if (!elastic) {
+    const u = runStep(steps, 'phys_momentum_conservation', { m1, v1, m2, v2 },
+      '碰撞过程外力远小于内力，动量守恒。碰后共速，两个末速度合成一个，守恒式直接解出共同速度。');
+    const Ek1 = runStep(steps, 'phys_kinetic_energy', { m: m1, v: v1 }, '碰前第一个物体的动能。');
+    const Ek2 = runStep(steps, 'phys_kinetic_energy', { m: m2, v: v2 }, '碰前第二个物体的动能。');
+    const EkA = runStep(steps, 'phys_kinetic_energy', { m: m1 + m2, v: u }, '碰后整体（质量相加）的动能。');
+    const loss = (Ek1 + Ek2) - EkA;
+    judgeStep(steps, '动能损失', 'ΔEk = Ek前 − Ek后', { before: Ek1 + Ek2, after: EkA }, loss,
+      `碰前总动能 ${(Ek1 + Ek2).toFixed(2)} J，碰后 ${EkA.toFixed(2)} J，损失 ${loss.toFixed(2)} J。`,
+      '完全非弹性碰撞动能损失最大，这是定义特征，不是算错了。动量守恒、动能不守恒 —— 两个量要分开记。');
+    return {
+      ok: true, scene: 'collision', steps, warn: [],
+      result: { m1, v1, m2, v2, pTotal, u, EkBefore: Ek1 + Ek2, EkAfter: EkA, loss },
+      answer: `碰后共同速度 ${u.toFixed(2)} m/s，动能损失 ${loss.toFixed(2)} J。`,
+    };
+  }
+  return {
+    ok: true, scene: 'collision', steps,
+    warn: ['弹性碰撞的碰后速度是「动量守恒 + 动能守恒」联立解出来的，属推论，库里不单列。',
+           '两条守恒法则都在库里，缺的是联立解方程组 —— 轨迹层没接求解器，所以只能给碰后总动量。'],
+    result: { m1, v1, m2, v2, pTotal, solved: false },
+    answer: `弹性碰撞：碰后总动量仍是 ${pTotal.toFixed(2)} kg·m/s，两个末速度需要联立求解，这一步还没接。`,
+  };
+}
+
+/* 能量路径：同一个问题走第二条路，用来交叉验证。
+   单条法则算对只说明公式抄对了；两条独立路径对得上，才说明它们描述同一个世界。 */
+function traceEnergySlide(p) {
+  const steps = [];
+  const { m, theta, g = 9.8 } = p;
+  const mu = p.mu || 0;
+  const h = p.h;
+  if (h === undefined) return { ok: false, steps, warn: ['能量路径需要知道高度 h'] };
+  const Ep = runStep(steps, 'phys_grav_potential', { m, g, h },
+    '物体在高度 h 处存着重力势能。零势能面是人为选的，但高度差是客观的。');
+  const conserved = mu === 0;
+  judgeStep(steps, '光滑时：势能全转成动能', conserved ? 'mgh = mv²/2' : '有摩擦，机械能不守恒', { mu }, conserved,
+    conserved ? '斜面光滑，只有重力做功，机械能守恒。'
+              : `斜面有摩擦（μ=${mu}），摩擦力做负功，机械能会减少 —— 这条路径不能直接用守恒。`,
+    '这一判断决定机械能守恒能不能上场。有摩擦还用守恒，是最常见的能量题错误。');
+
+  if (conserved) {
+    const v = runStep(steps, 'phys_mech_energy', { m, g, h1: h, h2: 0, v1: 0 },
+      '机械能守恒：初态只有势能，末态只有动能，两者相等。注意 m 两边约掉了 —— 末速度和质量无关。');
+    // 下滑加速度也要算出来：画图要按真实加速度放物块。
+    //   画函数自己拿 g*sinθ 凑一个，等于把受力分析在图上重做了一遍。
+    const Gx = runStep(steps, 'phys_incline_component', { m, g, theta }, '重力沿斜面的分量，光滑时它是唯一的力。');
+    const a = runStep(steps, 'phys_newton2', { F: Gx, m }, '这个分量除以质量，就是下滑加速度 —— 光滑时 a = g·sinθ。');
+    return {
+      ok: true, scene: 'energy_slide', steps, warn: [],
+      result: { m, theta, mu, g, h, Ep, v, a, conserved: true },
+      answer: `到底速度 ${v.toFixed(2)} m/s（与质量无关）。`,
+    };
+  }
+  const x = h / Math.sin(theta * Math.PI / 180);
+  const Wg = runStep(steps, 'phys_work', { F: m * g, s: x, theta: 90 - theta },
+    '重力做的功：力竖直向下，位移沿斜面，夹角是 90°−θ，所以 cos(90°−θ)=sinθ。');
+  const N = runStep(steps, 'phys_incline_normal', { m, g, theta }, '支持力，用来算摩擦力。');
+  const f = runStep(steps, 'phys_friction', { mu, N }, '滑动摩擦力。');
+  const Wf = runStep(steps, 'phys_work', { F: f, s: x, theta: 180 }, '摩擦力与位移相反，夹角 180°，功是负的。');
+  const v = runStep(steps, 'phys_work_energy', { W: Wg + Wf, m, v1: 0 },
+    '动能定理：所有力做的功加起来等于动能的变化。初速为零，这个和就是末动能对应的速度。');
+  // 下滑加速度：沿斜面合力 = 重力分量 − 摩擦力，再除以质量
+  const Gx = runStep(steps, 'phys_incline_component', { m, g, theta }, '重力沿斜面的分量，这是推动下滑的力。');
+  const a = runStep(steps, 'phys_newton2', { F: Gx - f, m }, '沿斜面方向的合力除以质量，就是下滑加速度。');
+  return {
+    ok: true, scene: 'energy_slide', steps, warn: [],
+    result: { m, theta, mu, g, h, Ep, x, Wg, f, Wf, Wnet: Wg + Wf, v, a, conserved: false },
+    answer: `重力做功 ${Wg.toFixed(2)} J，摩擦做功 ${Wf.toFixed(2)} J，合功 ${(Wg + Wf).toFixed(2)} J，到底速度 ${v.toFixed(2)} m/s。`,
+  };
+}
+
+/* 场景登记表。界面按这个表出 chips，recompute 按 id 分派。
+   args 是默认参数 —— 切场景时用，之后由对话改。 */
+const SCENES = [
+  { id: 'incline', zh: '斜面木块', fn: traceInclineBlock,
+    args: { m: 2, theta: 30, mu: 0.2, g: 9.8, L: 6, h: 3 },
+    keys: ['m', 'theta', 'mu', 'g', 'L', 'h'], label: '质量为 2kg 的物块放在倾角 30° 的斜面上，μ=0.2',
+    say: /倾角|斜面|斜坡|下滑|滑下|滑到底/g,
+    concept: 'uniformly_accelerated_motion',
+    /* 场景语义：这个场景里，法则的符号各自是哪个数。
+       只给「题目给的已知条件」，不给轨迹层已经算出的结果 ——
+       结果要让法则自己再推一遍，两边对得上才算数（R-P13b）。 */
+    known: r => ({ v0: 0, a: r.a, x: r.L, L: r.L, v: r.v, m: r.m, theta: r.theta, mu: r.mu, g: r.g, F: r.F, N: r.N, f: r.f }) },
+  { id: 'uniform_accel', zh: '匀变速直线', fn: traceUniformAccel,
+    args: { v0: 0, a: 2, t: 5 },
+    keys: ['v0', 'a', 't'], label: '从静止开始，加速度 2 m/s²，走 5 秒',
+    say: /匀加速|匀减速|匀变速|直线运动|刹车/g,
+    concept: 'uniformly_accelerated_motion',
+    /* x 和 t 是这条运动「走出来」的，不是题面给的。
+       无脑塞进已知，问「刹车距离」时就会看到 x 已经存在而跳过 ——
+       明明算得出，却一个字不说。所以只给题面真读到的那些。 */
+    known: (r, f) => {
+      const o = { v0: r.v0, a: r.a, m: r.m };
+      if (f && f.t) o.t = r.t;
+      if (f && f.x) o.x = r.x;
+      return o;
+    } },
+  { id: 'free_fall', zh: '自由落体', fn: traceFreeFall,
+    args: { h: 20, g: 9.8 },
+    keys: ['h', 'g'], label: '从 20 m 高处自由落下',
+    say: /自由落体|自由下落|自由落下|高处落下|竖直下落|从\s*\d+\s*m\s*高/g,
+    concept: 'uniformly_accelerated_motion',
+    /* 自由落体就是「初速为零、加速度为 g、位移为 h」的匀变速 ——
+       这条对应关系是概念知识，不是公式。有它，库里的运动学法则就够用了。 */
+    known: r => ({ v0: 0, a: r.g, x: r.h, y: r.h, h: r.h, g: r.g }) },
+  { id: 'projectile', zh: '平抛运动', fn: traceProjectile,
+    args: { v0: 10, h: 20, g: 9.8 },
+    keys: ['v0', 'h', 'g'], label: '以 10 m/s 水平抛出，离地 20 m',
+    say: /平抛|水平抛出|水平射出|斜抛/g,
+    concept: 'projectile_motion',
+    known: r => ({ v0: r.v0, y: r.h, h: r.h, g: r.g, a: r.g }) },
+  { id: 'circular', zh: '匀速圆周', fn: traceCircular,
+    args: { r: 2, m: 1, v: 6 },
+    keys: ['r', 'm', 'v'], label: '半径 2 m，线速度 6 m/s，质量 1 kg',
+    say: /圆周|转圈|绕.{0,6}(?:圆|中心|圆心)/g,
+    concept: 'uniform_circular_motion',
+    known: r => ({ v: r.v, r: r.r, m: r.m }) },
+  { id: 'shm', zh: '简谐运动', fn: traceSHM,
+    args: { m: 1, k: 4, x: 0.1 },
+    keys: ['m', 'k', 'x'], label: '质量 1 kg 的振子，劲度系数 4 N/m，位移 0.1 m',
+    say: /简谐|弹簧振子|振子|振动/g,
+    concept: 'simple_harmonic_motion',
+    /* 只给题面能给的。T、omega 都是结果 ——
+       把它们塞进已知，问「求周期」时就会看到 T 已经存在而跳过，
+       明明算得出来却答「不用算」，是最难发现的一种错。 */
+    known: r => ({ A: r.A, m: r.m, k: r.k, x: r.x }) },
+  { id: 'pendulum', zh: '单摆', fn: tracePendulum,
+    args: { L: 1, g: 9.8, m: 0.5 },
+    keys: ['L', 'g', 'm'], label: '摆长 1 m，摆球 0.5 kg',
+    say: /单摆|摆长|摆球|摆动|摆到/g,
+    concept: 'pendulum',
+    known: r => ({ L: r.L, g: r.g, m: r.m }) },
+  { id: 'collision', zh: '完全非弹性碰撞', fn: traceCollision,
+    args: { m1: 2, v1: 5, m2: 3, v2: -2 },
+    keys: ['m1', 'v1', 'm2', 'v2'], label: '2kg 以 5 m/s 撞上 3kg 的 −2 m/s，碰后粘在一起',
+    say: /碰撞|相撞|撞上|迎面|碰后/g,
+    concept: 'physics_momentum',
+    known: r => ({ m1: r.m1, m2: r.m2, v1: r.v1, v2: r.v2 }) },
+  { id: 'energy_slide', zh: '斜面能量路径', fn: traceEnergySlide,
+    args: { m: 2, theta: 30, mu: 0, g: 9.8, h: 3 },
+    keys: ['m', 'theta', 'mu', 'g', 'h'], label: '从高 3 m 的光滑斜面滑到底（能量路径）',
+    say: /能量|动能定理|机械能|摩擦力做功|做多少功/g,
+    concept: 'uniformly_accelerated_motion',
+    known: r => ({ v0: 0, m: r.m, v: r.v, h: r.h, theta: r.theta, mu: r.mu, g: r.g }) },
+];
+
+/* ═══════════════════════════════════════════════════════════
+   四、从中文里读参数
+   ───────────────────────────────────────────────────────────
+   只认几种常见说法。认不出就用当前值，并在回答里说明没读到。
+   不做「猜」—— 猜错了用户看不出来，比读不到更坏。
+   ═══════════════════════════════════════════════════════════ */
+/* 从中文里读参数。
+ *
+ * 按「单位」认，不按「位置」认：看到 kg 就是质量，看到 ° 就是倾角，看到 m/s 就是速度。
+ * 这样同一句话换个说法还能读出来，不用给每种说法写一条正则。
+ *
+ * 同名多值按出现顺序分配：碰撞题里「2kg 撞上 3kg」—— 第一个 kg 给 m1，第二个给 m2。
+ * 认不出就用当前值，并在回答里说明没读到。不做「猜」—— 猜错了用户看不出来，比读不到更坏。
+ */
+function parseParams(text, base, keys) {
+  const out = Object.assign({}, base);
+  const found = {};
+  const t = String(text);
+  const want = new Set(keys && keys.length ? keys : Object.keys(base));
+  const N = '(-?[0-9]+(?:\\.[0-9]+)?)';
+  const all = (re) => [...t.matchAll(re)].map(m => parseFloat(m[1]));
+
+  /* 质量：kg / 千克 / 公斤，或「质量为 2」 */
+  if (want.has('m') || want.has('m1') || want.has('m2')) {
+    let ms = all(new RegExp(N + '\\s*(?:kg|千克|公斤)', 'gi'));
+    if (!ms.length) {
+      const mm = t.match(new RegExp('质量\\s*(?:为|是|=)?\\s*' + N));
+      if (mm) ms = [parseFloat(mm[1])];
+    }
+    if (want.has('m1') || want.has('m2')) {
+      if (ms.length >= 1 && want.has('m1')) { out.m1 = ms[0]; found.m1 = true; }
+      if (ms.length >= 2 && want.has('m2')) { out.m2 = ms[1]; found.m2 = true; }
+    } else if (ms.length && want.has('m')) {
+      out.m = ms[0]; found.m = true;
+    }
+  }
+
+  /* 倾角：度 / ° */
+  if (want.has('theta')) {
+    let d = all(new RegExp(N + '\\s*(?:度|°)', 'g'));
+    if (!d.length) {
+      const md = t.match(new RegExp('(?:倾角|角度|斜面)\\s*(?:为|是|=)?\\s*' + N));
+      if (md) d = [parseFloat(md[1])];
+    }
+    if (d.length) { out.theta = d[0]; found.theta = true; }
+  }
+
+  /* 摩擦系数 */
+  if (want.has('mu')) {
+    /* 「动摩擦因数 0.1」是最常见的说法，原来只认「摩擦系数」——
+       真题里十个有九个写「因数」，读不到就悄悄用默认值，算出来的加速度是错的。
+       读不到要能说「没读到」，不能装作读到了。 */
+    const mu = t.match(/(?:动?摩擦(?:系数|因数)|μ|mu)\s*(?:为|是|=)?\s*(0?\.[0-9]+|[01](?:\.[0-9]+)?)/i);
+    if (mu) { out.mu = parseFloat(mu[1]); found.mu = true; }
+  }
+
+  /* 重力加速度 */
+  if (want.has('g')) {
+    const gg = t.match(/(?:重力加速度|g)\s*(?:取|为|是|=)?\s*(9\.[0-9]+|10(?:\.0)?)/i);
+    if (gg) { out.g = parseFloat(gg[1]); found.g = true; }
+  }
+
+  /* 速度：m/s。多个时按出现顺序给 v0 / v / v1 / v2 */
+  const speedKeys = ['v0', 'v1', 'v2', 'v'].filter(k => want.has(k));
+  if (speedKeys.length) {
+    const vs = all(new RegExp(N + '\\s*(?:m\\/s|米\\/秒|米每秒)', 'gi'));
+    if (vs.length) {
+      if (speedKeys.includes('v0')) { out.v0 = vs[0]; found.v0 = true; }
+      if (speedKeys.includes('v1') && vs.length >= 1) { out.v1 = vs[0]; found.v1 = true; }
+      if (speedKeys.includes('v2') && vs.length >= 2) { out.v2 = vs[1]; found.v2 = true; }
+      if (speedKeys.includes('v')) {
+        const vi = speedKeys.includes('v0') ? 1 : 0;
+        if (vs.length > vi) { out.v = vs[vi]; found.v = true; }
+        else if (vs.length) { out.v = vs[0]; found.v = true; }
+      }
+    }
+  }
+
+  /* 加速度：m/s² */
+  if (want.has('a')) {
+    const as = all(new RegExp(N + '\\s*(?:m\\/s2|m\\/s²|米每二次方秒)', 'gi'));
+    if (as.length) { out.a = as[0]; found.a = true; }
+  }
+
+  /* 时间：s / 秒 */
+  if (want.has('t')) {
+    const ts = all(new RegExp(N + '\\s*(?:s\\b|秒)', 'gi'));
+    if (ts.length) { out.t = ts[0]; found.t = true; }
+  }
+
+  /* 劲度系数：N/m */
+  if (want.has('k')) {
+    const ks = all(new RegExp(N + '\\s*(?:N\\/m|牛\\/米|牛顿每米)', 'gi'));
+    if (ks.length) { out.k = ks[0]; found.k = true; }
+  }
+
+  /* 长度：m（排除 m/s 和 m/s²）。
+     高度、半径、摆长、位移都可能是 m —— 按场景有哪些键决定给谁。 */
+  const lenKeys = ['h', 'r', 'L', 'x'].filter(k => want.has(k));
+  if (lenKeys.length) {
+    /* 长度按「前面那个词」认，不按出现顺序 —— 一道题里可能同时有斜面长和高。
+       认不出词的（光秃秃一个 20m）才退回顺序分配。 */
+    const NAMED = [
+      { k: 'L', re: new RegExp('(?:斜面长|斜长|长|长度)\\s*(?:为|是|=)?\\s*' + N + '\\s*(?:m|米)(?![\\/²2])') },
+      { k: 'h', re: new RegExp('(?:高度?|离地|距地|从)\\s*(?:为|是|=)?\\s*' + N + '\\s*(?:m|米)(?![\\/²2])') },
+      { k: 'r', re: new RegExp('(?:半径)\\s*(?:为|是|=)?\\s*' + N + '\\s*(?:m|米)(?![\\/²2])') },
+    ];
+    const claimed = new Set();
+    for (const { k, re } of NAMED) {
+      if (want.has(k) && !found[k]) {
+        const mm = t.match(re);
+        if (mm) { out[k] = parseFloat(mm[1]); found[k] = true; claimed.add(out[k]); }
+      }
+    }
+    /* 光秃秃的数字按顺序分配，但**跳过已经被认领的值**。
+       「从高 3 m 的斜面滑下」里只有一个 3 m，它已经被 h 认领了；
+       再把它分给斜面长，就会得出「3 m 高的斜面长 3 m」——
+       加速度算得对，滑到底的速度错一半，而且看不出来。 */
+    const ls = all(new RegExp(N + '\\s*(?:m|米)(?![\\/²2])', 'gi')).filter(v => !claimed.has(v));
+    if (ls.length) {
+      for (const k of lenKeys) {
+        if (!found[k]) { out[k] = ls[0]; found[k] = true; break; }
+      }
+    }
+  }
+
+  /* 角速度：rad/s */
+  if (want.has('omega')) {
+    const ws = all(new RegExp(N + '\\s*(?:rad\\/s|弧度每秒)', 'gi'));
+    if (ws.length) { out.omega = ws[0]; found.omega = true; }
+  }
+
+  return { params: out, found };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   五、3D 视图
+   ───────────────────────────────────────────────────────────
+   手写投影，不引外部库（单文件约束）。
+   坐标：x 沿斜面向右，y 向上，z 朝观察者。
+   相机：yaw 绕 y 轴转，pitch 俯仰，透视除法。
+   ═══════════════════════════════════════════════════════════ */
+const GEO = { L: 5.2, W: 1.5, BW: 1.02, BH: 0.68, BD: 0.68 };
+
+const cam = { yaw: -0.50, pitch: 0.30, dist: 15, zoom: 1 };
+
+/**
+ * 投影 + 自动适配。
+ *
+ * 原来 base 写死成 min(w/8.2, h/4.0)，30° 刚好，60° 斜面高度从 2.6 涨到 4.5，
+ *   顶端和 f 箭头直接冲出画布。角度是用户随时会改的量，不能靠调常数。
+ * 所以先按 base=1 把所有关键点投一遍，量出包围盒，再定缩放和居中。
+ */
+function makeProjector(w, h, keyPoints) {
+  const cyaw = Math.cos(cam.yaw), syaw = Math.sin(cam.yaw);
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const tx = 2.4, ty = 1.05, tz = 0;
+
+  function raw(p) {
+    const x = p[0] - tx, y = p[1] - ty, z = p[2] - tz;
+    const x1 = x * cyaw - z * syaw;
+    const z1 = x * syaw + z * cyaw;
+    const y2 = y * cp - z1 * sp;
+    const z2 = y * sp + z1 * cp;
+    const f = cam.dist / (cam.dist + z2);
+    return [x1 * f, y2 * f, z2];
+  }
+
+  let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+  for (const p of keyPoints) {
+    const q = raw(p);
+    if (q[0] < minU) minU = q[0];
+    if (q[0] > maxU) maxU = q[0];
+    if (q[1] < minV) minV = q[1];
+    if (q[1] > maxV) maxV = q[1];
+  }
+  const bw = Math.max(maxU - minU, 1e-6);
+  const bh = Math.max(maxV - minV, 1e-6);
+  const padX = 62, padY = 26;
+  const scale = Math.min((w - padX) / bw, (h - padY) / bh) * cam.zoom;
+  const ox = w / 2 - (minU + maxU) / 2 * scale;
+  const oy = h / 2 + (minV + maxV) / 2 * scale;
+
+  return function project(p) {
+    const q = raw(p);
+    return [ox + q[0] * scale, oy - q[1] * scale, q[2]];
+  };
+}
+
+/** 斜面三角柱的顶点与面。角度变，顶点跟着变。 */
+function inclineSolid(thetaDeg, Lm) {
+  const a = thetaDeg * Math.PI / 180;
+  // 斜面长度按尺子走：Lm 米 = Lm/unit 格。原来写死 GEO.L=5.2，
+  //   换成 6 米斜面图上还是 5.2 格 —— 读数和图对不上。
+  const L = (Lm != null) ? W(Lm) : GEO.L;
+  const Wd = Math.max(L * 0.29, 0.6);
+  const tx = L * Math.cos(a), ty = L * Math.sin(a);
+  const v = [
+    [0, 0, -Wd], [0, 0, Wd],
+    [tx, ty, -Wd], [tx, ty, Wd],
+    [tx, 0, -Wd], [tx, 0, Wd],
+  ];
+  const faces = [
+    { i: [0, 1, 3, 2], kind: 'slope' },
+    { i: [2, 3, 5, 4], kind: 'back' },
+    { i: [0, 2, 4], kind: 'side' },
+    { i: [1, 5, 3], kind: 'side' },
+    { i: [0, 4, 5, 1], kind: 'bottom' },
+  ];
+  return { v, faces, a, L, tx, ty };
+}
+
+/** 物块：沿斜面参数 t（0..1）放一个长方体，底面贴斜面。 */
+function blockSolid(sol, t) {
+  const { a, L, tx, ty } = sol;
+  const ux = Math.cos(a), uy = Math.sin(a);
+  const nx = -Math.sin(a), ny = Math.cos(a);
+  const px = tx * t, py = ty * t;
+  const bw = GEO.BW, bh = GEO.BH, bd = GEO.BD;
+  const cx = px + nx * (bh / 2), cy = py + ny * (bh / 2);
+  const v = [];
+  for (const sy of [-bh / 2, bh / 2]) {
+    for (const sz of [-bd / 2, bd / 2]) {
+      for (const sx of [-bw / 2, bw / 2]) {
+        v.push([cx + ux * sx + nx * sy, cy + uy * sx + ny * sy, sz]);
+      }
+    }
+  }
+  // 顶点顺序：[sx-,sz-,sy-], [sx+,sz-,sy-], [sx-,sz+,sy-], [sx+,sz+,sy-], 然后 sy+
+  const faces = [
+    { i: [0, 1, 3, 2], kind: 'bottom' },
+    { i: [4, 6, 7, 5], kind: 'top' },
+    { i: [0, 2, 6, 4], kind: 'side' },
+    { i: [1, 5, 7, 3], kind: 'side' },
+    { i: [0, 4, 5, 1], kind: 'side' },
+    { i: [2, 3, 7, 6], kind: 'side' },
+  ];
+  return { v, faces, center: [cx, cy, 0], ux, uy, nx, ny };
+}
+
+/** 力方向（单位向量）。和场景里的语义方向一一对应。 */
+function forceDirs(thetaDeg) {
+  const a = thetaDeg * Math.PI / 180;
+  return {
+    G: [0, -1, 0],
+    N: [-Math.sin(a), Math.cos(a), 0],
+    f: [Math.cos(a), Math.sin(a), 0],
+  };
+}
+
+/* 采样里有点算不出来，就在画布上直接写出来。
+   断线还不够明显 —— 得说清缺的是哪条义原，不然看图的人只会以为那里本来就没有线。 */
+function drawMissingNote(ctx, w, h, pts) {
+  const miss = [];
+  for (let i = 0; i < pts.length; i++) {
+    for (let k = 0; k < pts[i].missing.length; k++) {
+      if (miss.indexOf(pts[i].missing[k]) < 0) miss.push(pts[i].missing[k]);
+    }
+  }
+  if (!miss.length) return;
+  ctx.fillStyle = '#c0392b';
+  ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.fillText('义原缺：' + miss.join('、') + ' —— 这里没算出来，图上不画', w / 2, 36);
+}
+
+/* 当前这个时刻算出来了没有。
+   算不出来就不画那个东西 —— 画在默认位置等于把缺失藏起来，
+   而藏起来的缺失正是「看着对、其实没算」的来源。 */
+/* ═══════════════════════════════════════════════════════════
+   二·六、按问的答：题目问什么，就让法则自己算出来
+   ───────────────────────────────────────────────────────────
+   前面那层只管「这个场景里有哪些量」。题目问的是「滑到底端速度多少、
+   用了多久」—— 那是两个具体目标，不是场景的全部状态。
+
+   这里不写「斜面题问速度就用 sqrt(2aL)」。那句话一旦写进代码，
+   换一道题就趴窝 —— 而题目是无穷的，公式是有限的。
+   做法是反的：给定已知量，遍历库里的法则，看哪条的 calc 里
+   有「目标量」这个出口、且其余符号都齐了，就让它算。
+   法则自带 symbols 和 calc，它知道自己需要什么、能给出什么。
+
+   算不出来的目标留着，明确说「这条算不出来」，不拿近似的顶上。
+   ═══════════════════════════════════════════════════════════ */
+
+/** 指定出口算一条法则 —— 不走 pickExpr 的自动挑，因为我们要的就是那个出口。 */
+function calcOut(lawId, out, bind) {
+  const L = LAWS[lawId];
+  if (!L || !L.calc || !L.calc[out]) return null;
+  const c = L.calc[out];
+  const expr = typeof c === 'string' ? c : c.expr;
+  try {
+    const env = bindSymbols(L.symbols, bind);
+    const v = evalExpr(expr, env);
+    if (typeof v !== 'number' || !isFinite(v)) return null;
+    return { lawId: lawId, law: L.zh, out: out, form: L.form, expr: expr, value: v };
+  } catch (e) { return null; }
+}
+
+/* 任何运动都能用的概念。动能、机械能、动量守恒、牛顿定律 —— 它们不挑运动类型，
+   斜面能用、平抛也能用。运动学公式不一样：匀变速那三条套到平抛上就错
+   （v² = v0² + 2ax 算平抛，会把水平射程当成位移，得出一个看着像速度的错数）。
+   这条边界不能靠「看起来差不多」判，得靠法则自己声明的父概念。 */
+const UNIVERSAL_CONCEPT = [
+  'kinetic_energy', 'mechanical_energy', 'conservation_law',
+  'newton_law', 'work', 'momentum', 'energy',
+];
+
+/** 这条法则能不能用在这个运动类型上。
+ *  判据是法则的 up 里有没有场景的父概念 —— 法则自己声明了自己属于哪类运动，
+ *  不该由调用方猜。 */
+function lawAllowed(L, concept) {
+  if (!concept) return true;
+  const ups = (L.up || []).map(function (x) { return String(x).split('|')[0]; });
+  for (let i = 0; i < ups.length; i++) {
+    if (UNIVERSAL_CONCEPT.indexOf(ups[i]) >= 0) return true;
+    if (ups[i] === concept) return true;
+  }
+  return false;
+}
+
+/** 给定已知量，找出所有能算出 target 的法则。按「依赖最少」排 —— 少绕一步是一条。 */
+function solveFor(target, known, concept, depth, banned) {
+  depth = depth || 0;
+  banned = banned || {};
+  /* 绕回自己要算的那个量，就是在自证。
+     问速度时，「平均速度 = (v0+v)/2」这条法则的 v 出口需要 v_avg，
+     而 v_avg 又要 v —— 补一圈补回自己，值碰巧对，法则却是错的。
+     禁掉祖先量，绕圈的路径自然断。 */
+  if (banned[target]) return [];
+  /* 补依赖最多两跳。再深就是在绕圈了（v 要 t、t 要 v），
+     绕出来的解不可信，不如老实说算不出。 */
+  if (depth > 2) return [];
+  const hits = [];
+  for (const id in LAWS) {
+    const L = LAWS[id];
+    if (!L || !L.calc || !L.calc[target]) continue;
+    if (!lawAllowed(L, concept)) continue;
+    const c = L.calc[target];
+    const expr = typeof c === 'string' ? c : c.expr;
+    const ids = String(expr).match(/[A-Za-z_][A-Za-z0-9_]*/g) || [];
+    /* 同一个符号在式子里出现几次都只算一个依赖 ——
+       不去重的话「v0*t+a*t*t/2」会被记成五个依赖，排序按个数比就没意义了。 */
+    const need = [];
+    for (let q = 0; q < ids.length; q++) {
+      const x = ids[q];
+      if (x === 'pi' || x === 'e') continue;
+      if (new RegExp('\\b' + x + '\\s*\\(').test(expr)) continue;
+      if (need.indexOf(x) < 0) need.push(x);
+    }
+    let K = known;
+    if (!need.every(function (x) { return known[x] !== undefined; })) {
+      /* 依赖不全，先看看能不能补上。问「动能」手里只有 m、v0、a、x ——
+         动能需要的是 v，而 v 是这条路自己走出来的中间量。
+         不补依赖的话，明明一步就能算，却报「凑不出法则」。 */
+      K = Object.assign({}, known);
+      for (let j = 0; j < need.length; j++) {
+        const x = need[j];
+        if (K[x] !== undefined) continue;
+        const sub = solveFor(x, K, concept, depth + 1, Object.assign({}, banned, { [target]: 1 }));
+        if (sub.length) K[x] = sub[0].value;
+      }
+    }
+    if (!need.every(function (x) { return K[x] !== undefined; })) continue;
+    const r = calcOut(id, target, K);
+    if (r) { r.need = need; r.bind = K; hits.push(r); }
+  }
+  hits.sort(function (a, b) { return a.need.length - b.need.length; });
+  return hits;
+}
+
+/* 题目问的是什么。这是语言层的事 —— 世界层给量，语言层给问法。
+   同一句「求速度」在斜面、平抛、圆周里指的不是同一个量，所以只认问法，
+   具体算哪个由法则和已知量决定。 */
+const ASK_PATTERNS = [
+  /* 「共同速度」和「向心加速度」要排在「速度」「加速度」前面 ——
+     它们是更具体的说法，先认出来就不该再按泛称算一遍。
+     target 用的是法则的出口名：向心加速度在库里叫 a_n，不是 a。 */
+  { key: 'u_common', re: /(?:碰后|共同速度|一起运动|粘在一起)/ },
+  { key: 'a_n',   re: /(?:向心加速度)/ },
+  { key: 'v',     re: /(?:速度|速率|多快|末速|落地速度|v\s*=|求\s*v)/ },
+  { key: 'v_avg', re: /(?:平均速度)/ },
+  { key: 't',     re: /(?:时间|多久|几秒|用时|历时|t\s*=)/ },
+  { key: 'a',     re: /(?:加速度|a\s*=)/ },
+  { key: 'x',     re: /(?:位移|多远|滑行|跑了|路程|射程|水平距离|水平位移|距离)/ },
+  { key: 'Ek',    re: /(?:动能)/ },
+  { key: 'F',     re: /(?:合力|合外力)/ },
+  /* 「摩擦力做功」要先认，否则「做功」会把泛称抢先占住 */
+  { key: 'W_f',   re: /(?:摩擦(?:力)?做(?:的)?功|克服摩擦)/ },
+  { key: 'W',     re: /(?:做功|做了多少功|功\s*=)/ },
+  { key: 'T',     re: /(?:周期)/ },
+];
+
+/* 算出来的量叫什么、单位是什么。这是语言层的事 —— 法则只给数和符号，
+   说给人听得翻译一次。 */
+/* 按「出口」查，不按法则查。
+   一条法则能算好几个量 —— phys_kin_v_t 的 calc 里有 v、a、t、v0 四个出口，
+   按法则名查的话「算出 t=1.6」会被标成「速度 1.6 m/s」。
+   名字跟着出口走，法则只是算法。 */
+const OUT_META = {
+  v:      { zh: '速度', unit: 'm/s' },
+  v0:     { zh: '初速度', unit: 'm/s' },
+  v_avg:  { zh: '平均速度', unit: 'm/s' },
+  t:      { zh: '时间', unit: 's' },
+  a:      { zh: '加速度', unit: 'm/s²' },
+  a_n:    { zh: '向心加速度', unit: 'm/s²' },
+  u_common: { zh: '碰后共同速度', unit: 'm/s' },
+  u1:     { zh: '物体1碰后速度', unit: 'm/s' },
+  u2:     { zh: '物体2碰后速度', unit: 'm/s' },
+  x:      { zh: '位移', unit: 'm' },
+  F:      { zh: '合力', unit: 'N' },
+  W:      { zh: '功', unit: 'J' },
+  W_f:    { zh: '摩擦力做功', unit: 'J' },
+  Ek:     { zh: '动能', unit: 'J' },
+  Ep:     { zh: '重力势能', unit: 'J' },
+  p:      { zh: '动量', unit: 'kg·m/s' },
+  T:      { zh: '周期', unit: 's' },
+  theta:  { zh: '角位移', unit: 'rad' },
+  omega:  { zh: '角速度', unit: 'rad/s' },
+};
+
+/* 问的量叫什么。算不出来时报这个名，不报符号。 */
+const ASK_META = { v: '速度', v_avg: '平均速度', t: '时间', a: '加速度', x: '位移', Ek: '动能', F: '合力', W: '功', W_f: '摩擦力做功', T: '周期', a_n: '向心加速度', u_common: '碰后共同速度' };
+
+function fmtNum(v) {
+  if (!isFinite(v)) return '—';
+  const a = Math.abs(v);
+  if (a !== 0 && (a < 0.01 || a >= 1e5)) return v.toExponential(2);
+  return (Math.round(v * 100) / 100).toString();
+}
+
+/** 题目说的是哪种运动。
+ *
+ *  这是语言层唯一必须做的事：把人的说法对到世界层的运动类型上。
+ *  「倾角 30 度从顶端下滑」这句话里没有「匀变速直线运动」六个字，
+ *   但世界层认的就是那个 —— 中间这一跳只能由语言层来做。
+ *
+ *  按「命中说法最长」排，不按顺序：斜面能量题里同时有「斜面」和「能量」，
+ *  该选能量那条，因为「能量」这个说法更具体。
+ */
+function guessScene(text) {
+  let best = null, bestLen = 0;
+  for (let i = 0; i < SCENES.length; i++) {
+    const sc = SCENES[i];
+    if (!sc.say) continue;
+    const m = text.match(sc.say);
+    if (!m) continue;
+    const len = m[0].length + (sc.id === 'energy_slide' ? 2 : 0);  // 能量题优先
+    if (len > bestLen) { bestLen = len; best = sc; }
+  }
+  return best;
+}
+
+/** 题目问的是哪一段。
+ *
+ *  「以 15 m/s 的速度水平抛出……求落地时间和水平射程」——
+ *   句子里出现了「速度」，但那是已知条件，不是要问的东西。
+ *   问的是「求」后面那段。整句扫关键词的话，已知条件全被当成问题，
+ *   算出一堆没人要的量，还容易算错。
+ */
+function askSegment(text) {
+  const t = String(text);
+  const m = t.match(/(?:试求|求|计算|算出|问)[:：]?\s*([^。；;]*)[。；;]?\s*$/);
+  if (m && m[1].trim()) return m[1];
+  const m2 = t.match(/(?:多大|多少|多久|多快|几何)/);
+  if (m2) return t.slice(Math.max(0, m2.index - 14));
+  return t;
+}
+
+/** 按题目问的算。返回 {answers, unknown} —— 算不出来的明说，不糊。 */
+function answerAsks(text, known, concept, steps) {
+  const askText = askSegment(text);
+  const want = [];
+  for (let i = 0; i < ASK_PATTERNS.length; i++) {
+    if (ASK_PATTERNS[i].re.test(askText) && want.indexOf(ASK_PATTERNS[i].key) < 0) want.push(ASK_PATTERNS[i].key);
+  }
+  /* 已经认出「共同速度」，就别再按泛称「速度」算一遍 ——
+     同一句话不该产出两条答案，其中一条还是「算不出来」。 */
+  const SPECIFIC = { u_common: ['v'], a_n: ['a'], W_f: ['W'] };
+  for (const k in SPECIFIC) {
+    if (want.indexOf(k) >= 0) {
+      for (const drop of SPECIFIC[k]) {
+        const ix = want.indexOf(drop);
+        if (ix >= 0) want.splice(ix, 1);
+      }
+    }
+  }
+  const K = Object.assign({}, known);
+  const answers = [];
+  /* 轨迹层已经算过的量，答案直接取那一步，不重算。
+     同一道题里「做功」出现两次：重力做正功、摩擦做负功。
+     重算就得先知道问的是哪个力；取轨迹那一步，`why` 里写着是哪个力，
+     而且图和答案用的是同一个数 —— 不会出现「图上一个值、答案另一个值」。 */
+  /* 两把筛子：哪条法则算的（lawId）、为什么算的（why 里写着是哪个力）。
+     只按 why 筛会撞上「滑动摩擦力」那一步 —— 它算的是力不是功。 */
+  const fromTrace = function (lawRe, whyRe) {
+    const ss = steps || [];
+    for (let i = 0; i < ss.length; i++) {
+      const st = ss[i];
+      if (!st.ok || st.value === null || st.value === undefined) continue;
+      if (!lawRe.test(st.lawId || '')) continue;
+      if (whyRe && !whyRe.test(st.why || '')) continue;
+      return st;
+    }
+    return null;
+  };
+  if (want.indexOf('W_f') >= 0 && K.W_f === undefined) {
+    const st = fromTrace(/^phys_work/, /摩擦/);
+    if (st) {
+      K.W_f = st.value;
+      answers.push({ lawId: st.lawId, law: st.lawZh, out: 'W_f', form: st.form, value: st.value });
+    }
+  }
+  /* 三轮。第一轮用场景直接给的量，第二轮用第一轮算出来的量（v 有了才能算 t），
+     第三轮收尾。轮数有上限，因为链条再长也不该无限绕 —— 绕不出来的说明库缺法则。 */
+  for (let round = 0; round < 3; round++) {
+    let moved = false;
+    for (let i = 0; i < want.length; i++) {
+      const k = want[i];
+      if (K[k] !== undefined) continue;
+      const hits = solveFor(k, K, concept);
+      if (!hits.length) continue;
+      const h = hits[0];
+      K[k] = h.value;
+      answers.push(h);
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  const unknown = want.filter(function (k) { return K[k] === undefined; });
+  return { answers: answers, unknown: unknown, known: K };
+}
+
+function sampled(s) { return !!(s && !s.missing.length); }
+
+function drawIncline(ctx, w, h, state) {
+  const Lm = (state.trace && state.trace.ok && state.trace.result && state.trace.result.L) || 6;
+  const sol = inclineSolid(state.params.theta, Lm);
+  const blk = blockSolid(sol, state.blockT);
+  const dirs = forceDirs(state.params.theta);
+
+  // 关键点：斜面六顶点 + 物块八顶点 + 三个力箭头的尖端。
+  //   投影要装得下这些点，图才不会出界。
+  const keys = sol.v.concat(blk.v);
+  for (const k of ['G', 'N', 'f']) {
+    const d = dirs[k], len = state.forceLen[k] || 1.5, c = blk.center;
+    keys.push([c[0] + d[0] * len, c[1] + d[1] * len, c[2] + d[2] * len]);
+  }
+  const P = makeProjector(w, h, keys);
+
+  ctx.clearRect(0, 0, w, h);
+
+  // 背景
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#fbfcfe');
+  g.addColorStop(1, '#f2f5fa');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+
+  // 地面网格：和其他场景同一套，格子 = 1 世界单位 = unit 米
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+
+  // ── 斜面：只填充上表面，侧壁和背面用线框 ──
+  // 原来把斜面画成实心三角柱，侧壁在画家算法里排在物块之后画，
+  //   整块把物块盖住了 —— 图上只剩三个箭头悬在斜面上，物块看不见。
+  //   侧壁本来也不该是实心的：物块坐在斜面表面，侧壁只是楔子的轮廓。
+  {
+    const sp = sol.faces[0].i.map(i => P(sol.v[i]));
+    ctx.beginPath();
+    ctx.moveTo(sp[0][0], sp[0][1]);
+    for (let i = 1; i < sp.length; i++) ctx.lineTo(sp[i][0], sp[i][1]);
+    ctx.closePath();
+    ctx.fillStyle = '#e9eef7';
+    ctx.fill();
+    ctx.strokeStyle = '#a8b2c4';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+  }
+  {
+    // 三角柱的九条棱：两个三角 + 三条横棱
+    const EDGES = [[0, 2], [2, 4], [4, 0], [1, 3], [3, 5], [5, 1], [0, 1], [2, 3], [4, 5]];
+    ctx.strokeStyle = '#c6cedb';
+    ctx.lineWidth = 1;
+    for (const e of EDGES) {
+      const a = P(sol.v[e[0]]), b = P(sol.v[e[1]]);
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    }
+  }
+
+  // ── 物块：单独一层，六个面按深度排序 ──
+  {
+    const faces = blk.faces.map(function (f) {
+      const proj = f.i.map(i => P(blk.v[i]));
+      return {
+        sub: f.kind,
+        proj: proj,
+        z: proj.reduce((s, q) => s + q[2], 0) / proj.length,
+      };
+    });
+    faces.sort((A, B) => B.z - A.z);
+    for (const f of faces) {
+      const pts = f.proj;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.closePath();
+      ctx.fillStyle = ({ top: '#8ab2f2', bottom: '#2b4e9e', side: '#4a7bd4' })[f.sub] || '#4a7bd4';
+      ctx.fill();
+      ctx.strokeStyle = '#1e3f8c';
+      ctx.lineWidth = 1.3;
+      ctx.stroke();
+    }
+  }
+
+  // 斜面角度标注
+  // 夹角里的弧线在这么扁的图区里只会画成一个孤零零的小「C」，删掉了。
+  // 直接把文字放在夹角顶点左下方，靠位置自己说明标的是哪个角。
+  {
+    const v = P([0, 0, sol.v[1][2]]);
+    ctx.fillStyle = '#5d6878';
+    ctx.font = '12px ' + FONT_STACK;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    // 往上挪开一点：窄屏时左下角是播放/复位按钮，θ 标签压上去就看不见了
+    ctx.fillText('θ = ' + state.params.theta.toFixed(0) + '°', v[0] - 8, v[1] - 46);
+  }
+
+  // 力箭头
+  const c3 = blk.center;
+  const lenScale = 1.55;
+  const arrows = [
+    { key: 'G', color: '#d93b3b', label: 'G', len: state.forceLen.G },
+    { key: 'N', color: '#2f6df6', label: 'N', len: state.forceLen.N },
+    { key: 'f', color: '#0f9d6e', label: 'f', len: state.forceLen.f },
+  ];
+  const drawn = arrows.map(ar => {
+    const d = dirs[ar.key];
+    const tip = [c3[0] + d[0] * ar.len, c3[1] + d[1] * ar.len, c3[2] + d[2] * ar.len];
+    return { ar, from: P(c3), to: P(tip), d };
+  });
+  drawn.sort((A, B) => B.to[2] - A.to[2]);
+
+  for (const it of drawn) {
+    const { ar, from, to } = it;
+    const dx = to[0] - from[0], dy = to[1] - from[1];
+    const L = Math.hypot(dx, dy) || 1;
+    const ux = dx / L, uy = dy / L;
+    const head = 9, half = 4.6;
+    const bx = to[0] - ux * head, by = to[1] - uy * head;
+
+    ctx.strokeStyle = ar.color;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(from[0], from[1]);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+
+    ctx.fillStyle = ar.color;
+    ctx.beginPath();
+    ctx.moveTo(to[0], to[1]);
+    ctx.lineTo(bx - uy * half, by + ux * half);
+    ctx.lineTo(bx + uy * half, by - ux * half);
+    ctx.closePath();
+    ctx.fill();
+
+    // 标签
+    const lx = to[0] + ux * 15, ly = to[1] + uy * 15;
+    ctx.font = '600 13px ' + FONT_STACK;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(lx, ly, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = ar.color;
+    ctx.fillText(ar.label, lx, ly);
+  }
+
+  // 重心点
+  {
+    const c = P(c3);
+    ctx.beginPath();
+    ctx.arc(c[0], c[1], 3, 0, Math.PI * 2);
+    ctx.fillStyle = '#1c2129';
+    ctx.fill();
+  }
+}
+
+const FONT_STACK = "'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',ui-sans-serif,system-ui,sans-serif";
+
+/* ═══════════════════════════════════════════════════════════
+   五·补、其余运动的 3D 画法
+   ───────────────────────────────────────────────────────────
+   都用同一套相机和投影（makeProjector），几何摆在 x∈[0,5]、y∈[0,3] 这块地方。
+   换场景不换视角 —— 视角换了，人会以为换了个世界，其实只是换了个运动。
+   每个场景只画「这个运动里真实存在的几何」：
+     平抛画抛物线，圆周画圆，简谐画弹簧，碰撞画两个球。
+     不为了画面丰富硬加东西 —— 图上多一根线，人就多以为有一个力。
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 通用小工具：3D 线段、球、箭头 ── */
+function line3(ctx, P, a, b, col, lw, dash) {
+  const p = P(a), q = P(b);
+  ctx.save();
+  ctx.setLineDash(dash || []);
+  ctx.strokeStyle = col; ctx.lineWidth = lw || 1.6;
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.stroke();
+  ctx.restore();
+}
+
+function ball3(ctx, P, c, r3, hi, lo) {
+  const p = P(c);
+  const q = P([c[0] + r3, c[1], c[2]]);
+  const rr = Math.max(Math.hypot(q[0] - p[0], q[1] - p[1]), 3);
+  const g = ctx.createRadialGradient(p[0] - rr * 0.35, p[1] - rr * 0.38, rr * 0.12, p[0], p[1], rr);
+  g.addColorStop(0, hi); g.addColorStop(1, lo);
+  ctx.beginPath(); ctx.arc(p[0], p[1], rr, 0, Math.PI * 2);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 1; ctx.stroke();
+  return p;
+}
+
+function arrow3(ctx, P, from, to, col, label) {
+  const p = P(from), q = P(to);
+  const dx = q[0] - p[0], dy = q[1] - p[1];
+  const len = Math.hypot(dx, dy);
+  if (len < 1.5) return;
+  const ux = dx / len, uy = dy / len;
+  ctx.strokeStyle = col; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0] - ux * 7, q[1] - uy * 7); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(q[0], q[1]);
+  ctx.lineTo(q[0] - ux * 9 - uy * 4, q[1] - uy * 9 + ux * 4);
+  ctx.lineTo(q[0] - ux * 9 + uy * 4, q[1] - uy * 9 - ux * 4);
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+  if (label) {
+    ctx.fillStyle = col; ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, q[0] + ux * 13, q[1] + uy * 13);
+  }
+}
+
+/* 地面 + 网格：所有场景共用的底。
+   格子间距固定 1 世界单位 = unit 米 —— 数格子就是数米，能拿来核对读数。
+   范围按场景的 keyPoints 定，不然换个场景物体就站到网格外面了。 */
+function drawGround(ctx, P, keys) {
+  const g = ctx.createLinearGradient(0, 0, 0, ch);
+  g.addColorStop(0, '#fbfcfe'); g.addColorStop(1, '#f2f5fa');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, cw, ch);
+  if (!keys || !keys.length) return;
+  let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+  for (let i = 0; i < keys.length; i++) {
+    const p = keys[i];
+    if (p[0] < x0) x0 = p[0];
+    if (p[0] > x1) x1 = p[0];
+    if (p[2] < z0) z0 = p[2];
+    if (p[2] > z1) z1 = p[2];
+  }
+  if (!isFinite(x0) || !isFinite(z0)) return;
+  x0 = Math.floor(x0) - 1; x1 = Math.ceil(x1) + 1;
+  z0 = Math.floor(z0) - 1; z1 = Math.ceil(z1) + 1;
+  ctx.lineWidth = 1;
+  for (let x = x0; x <= x1; x++) {
+    const a = P([x, 0, z0]), b = P([x, 0, z1]);
+    ctx.strokeStyle = x === 0 ? '#c9d1dd' : '#e6ebf3';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+  for (let z = z0; z <= z1; z++) {
+    const a = P([x0, 0, z]), b = P([x1, 0, z]);
+    ctx.strokeStyle = z === 0 ? '#c9d1dd' : '#e6ebf3';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+  }
+}
+
+/* ── 匀变速直线：数轴上的质点 + 速度箭头 ── */
+function drawUniformAccel(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('uniform_accel', r);
+  const total = r ? (Math.abs(r.x) || 1) : 5;
+  // 尺度：总位移占多少格由尺子定，不再 4.2/total 硬铺满。
+  //   原来那个写法让「1 格」在不同参数下代表不同米数 —— 图能看，量不出来。
+  const wx = W(total);
+  const keys = [[-0.5, 0, -0.5], [wx + 0.5, 0, 0.5], [0, 1.6, 0], [wx, 1.6, 0]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  line3(ctx, P, [0, 0, 0], [wx, 0, 0], '#9aa6b8', 1.6);
+  drawScaleNote(ctx, w);
+  if (!r) return;
+  const T = (typeof r.t === 'number' && r.t > 0) ? r.t : 1;
+  // 每个时刻的位置都问义原 x = v0*t + a*t²/2。
+  //   原来写 total*prog 线性插 —— 匀变速的位移是二次的，线性插出来的位置是错的，
+  //   而错的位置和对的在图上长得一样。
+  const pts = sampleRun([['phys_kin_x_t', { v0: r.v0 || 0, a: r.a || 0 }]], T, 60);
+  strokeSamples(ctx, P, pts, function (v) { return [W(v.phys_kin_x_t), 0.02, 0.35]; }, { color: '#0f9d6e', width: 2.4 });
+  const prog = st.playing ? Math.min(st.animT / 2.4, 1) : 0.55;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const px = got ? W(s.vals.phys_kin_x_t) : 0;
+  const c = [px, 0.24, 0];
+  if (got) {
+    // 球半径和箭头长度是视觉常量，不跟尺子走 —— 0.1 米的球按真实比例画就看不见了
+    ball3(ctx, P, c, W(bs.ball), '#8ab2f2', '#2b4e9e');
+    if (r.v) arrow3(ctx, P, c, [px + Math.min(Math.abs(r.v) * 0.12, 1.3), 0.24, 0], '#2f6df6', 'v');
+    if (r.a) arrow3(ctx, P, [px, 1.0, 0], [px + Math.min(Math.abs(r.a) * 0.25, 1.1), 1.0, 0], '#d93b3b', 'a');
+  }
+  ctx.fillStyle = '#5d6878'; ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('总位移 ' + total.toFixed(1) + ' m', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* ── 自由落体：竖直线 + 下落球 + 高度标尺 ── */
+function drawFreeFall(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('free_fall', r);
+  const H = r ? r.h : 3;
+  // 下落高度占多少格由尺子定。
+  const wy = W(H), colX = 0.6;
+  const keys = [[-0.5, 0, -0.5], [1.9, 0, 0.5], [0, wy + 0.5, 0], [1.4, wy + 0.5, 0]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  line3(ctx, P, [colX, 0, 0], [colX, wy, 0], '#aab6c8', 1.5, [5, 4]);
+  if (!r) return;
+  const T = (typeof r.t === 'number' && r.t > 0) ? r.t : 1;
+  // 落多深由 x = v0*t + a*t²/2 算（v0=0, a=g）。
+  //   原来写 y = hy*(1-t*t) —— 那是画函数自己凑的二次曲线，跟 g 一点关系没有。
+  const pts = sampleRun([['phys_kin_x_t', { v0: 0, a: r.g }]], T, 40);
+  strokeSamples(ctx, P, pts, function (v) { return [colX, wy - W(v.phys_kin_x_t), 0]; }, { color: '#f0b46a', width: 2, dash: [5, 4] });
+  const prog = st.playing ? Math.min(st.animT / 2.2, 1) : 0.45;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const drop = got ? W(s.vals.phys_kin_x_t) : 0;
+  const c = [colX, wy - drop, 0];
+  if (got) {
+    ball3(ctx, P, c, W(bs.ball), '#f0b46a', '#b4661e');
+    arrow3(ctx, P, c, [colX, c[1] - 0.72, 0], '#d93b3b', 'g');
+  }
+  ctx.fillStyle = '#5d6878'; ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('h = ' + H + ' m', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* ── 平抛：抛物线轨迹 + 速度分量 ── */
+function drawProjectile(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('projectile', r);
+  // 尺子：射程和高各占多少格由 unit 定。原来 sx=4.4/x、sy=3.0/h 是「铺满画布」，
+  //   换一组数 1 格代表的米数就变了，图上量出来的距离跟读数对不上。
+  const wx = r ? W(Math.max(r.x, 0.1)) : W(5);
+  const wy = r ? W(Math.max(r.h, 0.1)) : W(3);
+  const x0 = 0.3;
+  const keys = [[-0.5, 0, -0.5], [wx + x0 + 0.5, 0, 0.5], [0, wy + 0.5, 0], [wx + x0, wy + 0.5, 0]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  line3(ctx, P, [x0, wy, 0], [x0 + wx, wy, 0], '#c6cedb', 1.4, [5, 4]);
+  if (!r) return;
+  const T = (typeof r.t === 'number' && r.t > 0) ? r.t : 1;
+  // 轨迹的每个点都由义原算：水平 phys_proj_x、竖直 phys_proj_y。
+  //   原来写 tt*tt 凑抛物线 —— 那条曲线永远是对的，g 读错了也看不出来。
+  const pts = sampleRun([['phys_proj_x', { v0: r.v0 }], ['phys_proj_y', { g: r.g }]], T, 60);
+  strokeSamples(ctx, P, pts, function (v) {
+    return [x0 + W(v.phys_proj_x), wy - W(v.phys_proj_y), 0];
+  }, { color: '#9bb8e8', width: 2, dash: [6, 5] });
+  const prog = st.playing ? Math.min(st.animT / 2.4, 1) : 0.5;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const c = [x0 + (got ? W(s.vals.phys_proj_x) : 0), wy - (got ? W(s.vals.phys_proj_y) : 0), 0];
+  if (got) {
+    ball3(ctx, P, c, W(bs.ball), '#8ab2f2', '#2b4e9e');
+    arrow3(ctx, P, c, [c[0] + 0.75, c[1], 0], '#2f6df6', 'v₀');
+    // vy 也现算，不估
+    const vyR = calcLaw('phys_kin_v_t', { v0: 0, a: r.g, t: s.t });
+    if (vyR && vyR.ok) {
+      arrow3(ctx, P, c, [c[0], c[1] - Math.min(Math.abs(vyR.value) * 0.055 + 0.12, 0.85), 0], '#d93b3b', 'vy');
+    }
+  }
+  ctx.fillStyle = '#5d6878'; ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('射程 ' + r.x.toFixed(1) + ' m  ·  高 ' + r.h + ' m', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* ── 匀速圆周：3D 圆环 + 转动点 + 向心箭头 ── */
+function drawCircular(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('circular', r);
+  // 半径由尺子定：r 米就是 r/unit 格。原来写死 R=1.45，
+  //   换个半径圆还是那么大，读数说 r=2 m 图上量出来还是 1.45 格。
+  const R = r ? W(r.r) : W(1.4);
+  const cy = R + 0.35;
+  // keys 要包住整个圆 —— 圆顶出界就成了半个圈，看不出这是「转一圈」
+  const keys = [[-R * 1.2, -0.2, -0.7], [R * 1.2, cy + R + 0.3, 0.7]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  // 圆画在竖直面上。水平圆在这个俯角下会压成一条线，看不出是个圈 ——
+  //   而「转的是个圈」正是圆周运动唯一要看见的事。
+  ctx.beginPath();
+  for (let i = 0; i <= 72; i++) {
+    const a = i / 72 * Math.PI * 2;
+    const p = P([Math.cos(a) * R, cy + Math.sin(a) * R, 0]);
+    i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+  }
+  ctx.strokeStyle = '#c6cedb'; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]); ctx.stroke();
+  ctx.setLineDash([]);
+  if (!r) return;
+  const T = (typeof r.T === 'number' && r.T > 0) ? r.T : 1;
+  // 转到哪个角度由 θ = ω*t 算。
+  //   原来写死 animT*1.6 —— 转多快跟算出来的 ω 一点关系都没有。
+  const pts = sampleRun([['phys_kin_theta_t', { omega0: r.omega, alpha: 0 }]], T, 60);
+  const prog = st.playing ? Math.min(st.animT / 2.4, 1) : 0.35;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const ang = got ? s.vals.phys_kin_theta_t : 0;
+  const c = [Math.cos(ang) * R, cy + Math.sin(ang) * R, 0];
+  const o = [0, cy, 0];
+  ball3(ctx, P, o, 0.07, '#c6cedb', '#8f9aad');
+  if (got) {
+    line3(ctx, P, o, c, '#9aa6b8', 1.2, [3, 3]);          // 半径
+    // 向心箭头只画一半，指到圆心方向 —— 画满会穿过圆心，看着像离心力
+    arrow3(ctx, P, c, [c[0] * 0.42, cy + (c[1] - cy) * 0.42, 0], '#0f9d6e', 'F向');
+    ball3(ctx, P, c, W(bs.ball), '#8ab2f2', '#2b4e9e');
+    // 速度方向：切线，和半径垂直
+    const tang = [-Math.sin(ang), Math.cos(ang), 0];
+    arrow3(ctx, P, c, [c[0] + tang[0] * 0.85, c[1] + tang[1] * 0.85, 0], '#2f6df6', 'v');
+  }
+  ctx.fillStyle = '#5d6878'; ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('r = ' + r.r + ' m  ·  ω = ' + r.omega.toFixed(2) + ' rad/s', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* ── 简谐：弹簧 + 振子 + 平衡位置 ── */
+function drawSHM(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('shm', r);
+  const A = (r && Math.abs(r.A)) ? Math.abs(r.A) : 0.1;
+  // 振幅由尺子定：A 米就是 A/unit 格。原来写 scale = 1.15/A 把振幅硬拉到 1.15 格，
+  //   结果不管振幅是 0.05 还是 2 米，图上一模一样 —— 那图就说明不了振幅。
+  const wA = W(A);
+  // 只有振幅是物理量。墙、弹簧自然长度、球高都是摆件，用固定世界单位。
+  const wallX = 0.4, eqX = wallX + 1.1 + wA, y = 0.9, topY = 1.9;
+  const keys = [[wallX - 0.3, 0, -0.6], [eqX + wA + 0.5, topY, 0.6]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  line3(ctx, P, [wallX, 0, 0], [wallX, topY, 0], '#9aa6b8', 3);   // 墙
+  line3(ctx, P, [eqX, 0, 0], [eqX, topY, 0], '#c6cedb', 1.2, [4, 4]); // 平衡位置
+  if (!r) return;
+  const T = (typeof r.T === 'number' && r.T > 0) ? r.T : 1;
+  // 振子在哪由 x = A*cos(ω*t) 算。
+  //   原来写 sin(animT*2.2)、振幅画成 1.15 —— ω 和振幅都是画函数编的。
+  const pts = sampleRun([['phys_shm_x_t', { A: A, omega: r.omega }]], T, 60);
+  const prog = st.playing ? Math.min(st.animT / 2.2, 1) : 0.3;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const dx = got ? W(s.vals.phys_shm_x_t) : 0;
+  const bx = eqX + dx;
+  if (got) {
+    const coils = 9;
+    ctx.beginPath();
+    for (let i = 0; i <= coils * 2; i++) {
+      const u = i / (coils * 2);
+      const x = wallX + (bx - 0.25 - wallX) * u;
+      const yy = y + (i % 2 ? 0.16 : -0.16) * Math.sin(u * Math.PI);
+      const p = P([x, yy, 0]);
+      i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+    }
+    ctx.strokeStyle = '#8f9aad'; ctx.lineWidth = 1.8; ctx.stroke();
+    ball3(ctx, P, [bx, y, 0], W(bs.ball), '#8ab2f2', '#2b4e9e');
+    arrow3(ctx, P, [bx, y, 0], [eqX, y, 0], '#0f9d6e', '回复力');
+  }
+  ctx.fillStyle = '#5d6878'; ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('T = ' + (r.T ? r.T.toFixed(2) : '—') + ' s  ·  振幅不影响周期', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* ── 单摆：悬点 + 摆线 + 摆球 + 摆动弧 ── */
+function drawPendulum(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('pendulum', r);
+  // 摆长由尺子定：L 米就是 L/unit 格。原来写死 len=2.3，
+  //   摆长 1 米和 4 米的单摆画出来一样长 —— 图上量不出 L，读数说 L 是多少都行。
+  const len = r ? W(r.L) : W(2);
+  const piv = [0, len + 0.35, 0];
+  const keys = [[-len * 0.7, 0, -0.6], [len * 0.7, piv[1] + 0.3, 0.6]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  line3(ctx, P, [-len * 0.35, piv[1], 0], [len * 0.35, piv[1], 0], '#9aa6b8', 3);
+  if (!r) return;
+  const T = (typeof r.T === 'number' && r.T > 0) ? r.T : 2;
+  // 摆角走的是简谐位移：ω 从周期反解（phys_circ_period 的 omega 出口），
+  //   单摆就是简谐的特例 —— 不新建法则，换参数。
+  const wR = calcLaw('phys_circ_period', { T: T });
+  const omega = wR && wR.ok ? wR.value : 2 * Math.PI / T;
+  // 摆角幅度是「摆到多高」，不是米 —— 取 0.34 rad（约 19°），小角近似成立的范围。
+  const A0 = 0.34;
+  const pts = sampleRun([['phys_shm_x_t', { A: A0, omega: omega }]], T, 60);
+  const prog = st.playing ? Math.min(st.animT / 2.0, 1) : 0.25;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const ang = got ? s.vals.phys_shm_x_t : 0;
+  // 摆动弧
+  ctx.beginPath();
+  for (let i = 0; i <= 40; i++) {
+    const a = -A0 + i / 40 * A0 * 2;
+    const p = P([Math.sin(a) * len, piv[1] - Math.cos(a) * len, 0]);
+    i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]);
+  }
+  ctx.strokeStyle = '#c6cedb'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.stroke();
+  ctx.setLineDash([]);
+  if (got) {
+    const bob = [Math.sin(ang) * len, piv[1] - Math.cos(ang) * len, 0];
+    line3(ctx, P, piv, bob, '#8f9aad', 1.8);
+    ball3(ctx, P, bob, W(bs.ball), '#f0b46a', '#b4661e');
+    arrow3(ctx, P, bob, [bob[0], bob[1] - 0.8, 0], '#d93b3b', 'G');
+  }
+  ctx.fillStyle = '#5d6878'; ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  ctx.fillText('L = ' + r.L + ' m  ·  T = ' + (r.T ? r.T.toFixed(2) : '—') + ' s（与质量无关）', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* ── 碰撞：两球 + 速度箭头 + 碰后共速 ── */
+function drawCollision(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('collision', r);
+  /* 轨道多长不是画出来的，是球走出来的。
+     原来写死 meet=2.6 / half=2.2 —— 两个速度 5 和 -2 的球要在 0.9 s 里
+     走 6.3 米，轨道却只有 4.8 格，尺子按 7 米挑，球半路就滑出轨道。
+     现在轨道 = 球 1 走的路 + 球 2 走的路，全程按米算，尺子对得上。 */
+  const tMeet = 0.9;
+  const v1 = r ? r.v1 : 5, v2 = r ? r.v2 : -2;
+  const d1 = W(Math.abs(v1) * tMeet), d2 = W(Math.abs(v2) * tMeet);
+  const meet = d1 + 0.4;                       // 相遇点；起点留 0.4 格余量
+  const uMove = (r && typeof r.u === 'number') ? W(Math.abs(r.u) * tMeet) : 0;
+  const trackEnd = meet + Math.max(d2, uMove) + 0.4;
+  const topY = 1.4;
+  const keys = [[0, 0, 0], [trackEnd, 0, 0], [0, topY, 0], [trackEnd, topY, 0]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  line3(ctx, P, [0.2, 0, 0], [trackEnd - 0.2, 0, 0], '#9aa6b8', 1.6);
+  if (!r) return;
+  const SCALE = W(1);   // 米 → 世界单位，跟尺子一致
+  const prog = st.playing ? Math.min(st.animT / 2.2, 1) : 0.6;
+  ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+  // 两球位置由 x = v*t 算 —— 速度快的走得多，图上自己看得出来。
+  //   原来两边按同一个 prog 线性插，看起来永远同时到达。
+  const at = function (v, remain) {
+    const d = calcLaw('phys_kin_x_t', { v0: v, a: 0, t: remain });
+    return (d && d.ok) ? meet - d.value * SCALE : null;
+  };
+  if (r.solved === false) {
+    // 弹性碰撞：两个末速度要联立，轨迹层没接求解器。
+    //   这时候图只能画到碰前 —— 碰后画个大概就是在编。
+    const x1 = at(r.v1, tMeet * (1 - prog)), x2 = at(r.v2, tMeet * (1 - prog));
+    if (x1 !== null && x2 !== null) {
+      ball3(ctx, P, [x1, 0.3, 0], W(bs.ball), '#8ab2f2', '#2b4e9e');
+      ball3(ctx, P, [x2, 0.3, 0], W(bs.ball * 1.2), '#f0b46a', '#b4661e');
+      arrow3(ctx, P, [x1, 0.3, 0], [x1 + (r.v1 > 0 ? 0.7 : -0.7), 0.34, 0], '#2f6df6', 'v₁');
+      arrow3(ctx, P, [x2, 0.3, 0], [x2 + (r.v2 > 0 ? 0.7 : -0.7), 0.34, 0], '#d93b3b', 'v₂');
+    }
+    ctx.fillStyle = '#c0392b';
+    ctx.fillText('碰后速度要联立两条守恒式 —— 轨迹层没接求解器，图上只画到碰前', 14, 12);
+    return;
+  }
+  if (prog <= 0.55) {
+    const remain = tMeet * (0.55 - prog) / 0.55;
+    const x1 = at(r.v1, remain), x2 = at(r.v2, remain);
+    if (x1 !== null && x2 !== null) {
+      ball3(ctx, P, [x1, 0.3, 0], W(bs.ball), '#8ab2f2', '#2b4e9e');
+      ball3(ctx, P, [x2, 0.3, 0], W(bs.ball * 1.2), '#f0b46a', '#b4661e');
+      arrow3(ctx, P, [x1, 0.3, 0], [x1 + (r.v1 > 0 ? 0.7 : -0.7), 0.34, 0], '#2f6df6', 'v₁');
+      arrow3(ctx, P, [x2, 0.3, 0], [x2 + (r.v2 > 0 ? 0.7 : -0.7), 0.34, 0], '#d93b3b', 'v₂');
+    }
+    ctx.fillStyle = '#5d6878';
+    ctx.fillText('碰前', 14, 12);
+  } else {
+    const t2 = tMeet * (prog - 0.55) / 0.45;
+    const dR = calcLaw('phys_kin_x_t', { v0: r.u, a: 0, t: t2 });
+    if (dR && dR.ok) {
+      const x = meet + dR.value * SCALE;
+      ball3(ctx, P, [x, 0.32, 0], W(bs.ball * 1.5), '#b48cf0', '#5a3b9e');
+      arrow3(ctx, P, [x, 0.32, 0], [x + (r.u > 0 ? 0.8 : -0.8), 0.36, 0], '#0f9d6e', 'u');
+    }
+    ctx.fillStyle = '#5d6878';
+    ctx.fillText('碰后共速 u = ' + r.u.toFixed(2) + ' m/s', 14, 12);
+  }
+}
+
+/* ── 能量路径：斜面 + 高度标尺 + 势能/动能条 ── */
+function drawEnergySlide(ctx, w, h, st) {
+  const r = st.trace && st.trace.ok ? st.trace.result : null;
+  const bs = demoSize('energy_slide', r);
+  const th = (r ? r.theta : 30) * Math.PI / 180;
+  // 斜面长度 = h/sinθ 米，按尺子走。原来写死 L=4.2 格，
+  //   h 改成 10 米图上还是那么长 —— 图上量出来的长度和读数没关系。
+  const Lm = r ? (r.h / Math.max(Math.sin(th), 1e-6)) : 6;
+  const L = W(Lm);
+  const top = [L * Math.cos(th), L * Math.sin(th), 0];
+  const keys = [[0, 0, 0], top, [L, 0, 0], [0, top[1], 0], [L, top[1], 0]];
+  const P = makeProjector(w, h, keys);
+  drawGround(ctx, P, keys);
+  drawScaleNote(ctx, w);
+  // 斜面轮廓
+  line3(ctx, P, [0, 0, 0], top, '#8f9aad', 2.4);
+  line3(ctx, P, [0, 0, 0], [L, 0, 0], '#9aa6b8', 1.6);
+  line3(ctx, P, top, [top[0], 0, 0], '#c6cedb', 1.2, [5, 4]);
+  if (!r) return;
+  // 下滑距离由 x = v0*t + a*t²/2 算，a 是受力分析算出来的（Gx − f 除以 m）
+  const aSlide = (typeof r.a === 'number') ? r.a : 0;
+  const Ls = r.h / Math.sin(th);
+  const Tslide = Math.sqrt(2 * Ls / Math.max(Math.abs(aSlide), 1e-6));
+  const pts = sampleRun([['phys_kin_x_t', { v0: 0, a: aSlide }]], Tslide, 40);
+  const prog = st.playing ? Math.min(st.animT / 2.4, 1) : 0.5;
+  const s = sampleNear(pts, prog);
+  const got = sampled(s);
+  const dist = got ? s.vals.phys_kin_x_t : 0;
+  const frac = Math.min(Math.max(dist / Ls, 0), 1);
+  // 球贴着斜面坐：沿斜面法线偏一个球半径，不沿竖直方向硬挪。
+  //   法线是 (-sinθ, cosθ)，竖直偏会让球离面越来越远。
+  const rb = Math.min(0.25, L * 0.08);   // 球半径：跟尺子走，但不许大到盖住斜面
+  const c = [top[0] * (1 - frac) - Math.sin(th) * rb, top[1] * (1 - frac) + Math.cos(th) * rb, 0];
+  if (got) ball3(ctx, P, c, W(bs.ball), '#8ab2f2', '#2b4e9e');
+  // 能量条：Ep 和 Ek 都问义原，柱子的比例就是真实比例。
+  //   原来是 (1-prog) 对半分 —— 那两根柱子永远是「守恒」的，因为它不来自任何计算。
+  const hNow = r.h * (1 - frac);
+  const vR = calcLaw('phys_kin_v_x', { v0: 0, a: aSlide, x: dist });
+  const vNow = vR && vR.ok ? Math.abs(vR.value) : 0;
+  const epR = calcLaw('phys_grav_potential', { m: r.m, g: r.g, h: hNow });
+  const ekR = calcLaw('phys_kinetic_energy', { m: r.m, v: vNow });
+  const epOk = !!(epR && epR.ok), ekOk = !!(ekR && ekR.ok);
+  const Ep = epOk ? epR.value : 0;
+  const Ek = ekOk ? ekR.value : 0;
+  const tot = (Ep + Ek) || 1;
+  // 一根柱子堆叠：Ep 在下、Ek 在上。总量一格不变才是守恒看得见。
+  const barTop = 52, barH = 110, barX = 22, barW = 20;
+  if (epOk && ekOk) {
+    ctx.fillStyle = '#eef1f7';
+    ctx.fillRect(barX, barTop, barW, barH);
+    const hEp = barH * (Ep / tot), hEk = barH * (Ek / tot);
+    ctx.fillStyle = '#2f6df6';
+    ctx.fillRect(barX, barTop + barH - hEp, barW, hEp);
+    ctx.fillStyle = '#0f9d6e';
+    ctx.fillRect(barX, barTop + barH - hEp - hEk, barW, hEk);
+    ctx.fillStyle = '#5d6878'; ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText('Ek', barX + barW + 6, barTop + 8);
+    ctx.fillText('Ep', barX + barW + 6, barTop + barH - 8);
+  } else {
+    // 能量算不出来就不画柱子 —— 空柱子会被读成「能量是零」，那是另一个错误答案
+    ctx.fillStyle = '#c0392b'; ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText('能量算不出：' + (!epOk ? 'phys_grav_potential ' : '') + (!ekOk ? 'phys_kinetic_energy' : ''), barX, barTop);
+  }
+  ctx.textBaseline = 'top';
+  ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('h = ' + r.h + ' m  ·  μ = ' + r.mu + '  ·  Ep ' + Ep.toFixed(1) + ' J  ·  Ek ' + Ek.toFixed(1) + ' J', 14, 12);
+  drawMissingNote(ctx, w, h, pts);
+}
+
+/* 场景 → 画法。没登记的场景退回斜面（登记表里都有，这个兜底只是防手滑）。 */
+const PAINT = {
+  incline: drawIncline,
+  uniform_accel: drawUniformAccel,
+  free_fall: drawFreeFall,
+  projectile: drawProjectile,
+  circular: drawCircular,
+  shm: drawSHM,
+  pendulum: drawPendulum,
+  collision: drawCollision,
+  energy_slide: drawEnergySlide,
+};
+
+/* ═══════════════════════════════════════════════════════════
+   六、状态与渲染
+   ═══════════════════════════════════════════════════════════ */
+/* 当前场景 + 它的参数。
+   参数放在 params 里而不是摊平在 state 上，是因为九个场景的参数名不一样：
+     斜面要 m/θ/μ，平抛要 v0/h，圆周要 r/m/v，碰撞要 m1/v1/m2/v2。
+   摊平就成了九个场景的并集，切场景时满屏都是不属于当前场景的字段。 */
+const state = {
+  scene: 'incline',
+  params: Object.assign({}, SCENES[0].args),
+  trace: null,
+  blockT: 0.85,   // 沿斜面从底到顶的比例，0.85 = 放在靠顶端
+  unit: 1,        // 1 格 = unit 米
+  unitAuto: true, // 自动挑尺子；用户选过就固定
+  playing: false,
+  animT: 0,
+  forceLen: { G: 1.5, N: 1.5, f: 1.35 },
+};
+
+function sceneOf(id) {
+  return SCENES.find(s => s.id === (id || state.scene)) || SCENES[0];
+}
+
+/* 场景 chips。九个运动类型排一行 ——
+   用 chips 不用下拉，是因为这些场景本身就是「同一套义原能跑哪几种运动」的展示，
+   得让人一眼看见有九种，下拉菜单会把这件事藏起来。 */
+function renderScenes() {
+  el.scenes.innerHTML = '';
+  for (const sc of SCENES) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = sc.zh;
+    b.setAttribute('aria-pressed', String(sc.id === state.scene));
+    b.addEventListener('click', function () { switchScene(sc.id); });
+    el.scenes.appendChild(b);
+  }
+}
+
+/* 切场景：参数换成该场景的默认值，三个出口全部重算。
+   不保留上一个场景的参数 —— 参数名都不一样，保留下来只会让新场景读到不存在的键。 */
+function switchScene(id) {
+  if (id === state.scene) return;
+  const sc = sceneOf(id);
+  state.scene = sc.id;
+  state.params = Object.assign({}, sc.args);
+  state.animT = 0;
+  state.playing = false;
+  if (el.btnPlay) { el.btnPlay.textContent = '▶ 播放'; el.btnPlay.classList.remove('on'); }
+  renderScenes();
+  if (el.sub) el.sub.textContent = sc.zh + ' · 同一个场景，三个出口：话、3D 图、义原运算';
+  recompute();
+  addMsg('bot', '切到「' + sc.zh + '」。' + sc.label + '。\n' + stateLine());
+}
+
+const el = {
+  say: document.getElementById('say'),
+  trace: document.getElementById('trace'),
+  cv: document.getElementById('cv'),
+  readout: document.getElementById('readout'),
+  msgs: document.getElementById('msgs'),
+  input: document.getElementById('input'),
+  send: document.getElementById('send'),
+  file: document.getElementById('file'),
+  btnPlay: document.getElementById('btnPlay'),
+  btnReset: document.getElementById('btnReset'),
+  selUnit: document.getElementById('selUnit'),
+  scenes: document.getElementById('scenes'),
+  sub: document.getElementById('sub'),
+};
+
+const ctx = el.cv.getContext('2d');
+let cw = 800, ch = 400;
+
+function resizeCanvas() {
+  const box = el.cv.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cw = Math.max(box.width, 200);
+  ch = Math.max(box.height, 140);
+  el.cv.width = Math.round(cw * dpr);
+  el.cv.height = Math.round(ch * dpr);
+  el.cv.style.width = cw + 'px';
+  el.cv.style.height = ch + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  draw();
+}
+
+function draw() {
+  const rr = state.trace && state.trace.ok ? state.trace.result : null;
+  if (state.unitAuto) state.unit = pickUnit(spanOf(state.scene, rr));
+  const painter = PAINT[state.scene] || drawIncline;
+  painter(ctx, cw, ch, state);
+  el.readout.innerHTML = readoutHTML(state.trace);
+}
+
+/* 读数区：每种运动显示它自己关心的那几个量。
+   不显示不属于这个场景的量 —— 平抛没有「支持力」，硬塞一个 0 只会让人以为算错了。 */
+function readoutHTML(t) {
+  if (!t || !t.ok) return '';
+  const r = t.result;
+  const row = (k, v, u) => k + ' <b>' + v + '</b>' + (u ? ' ' + u : '') + '<br>';
+  const f = v => (v === null || v === undefined) ? '—' : Number(v).toFixed(2);
+  switch (t.scene) {
+    case 'incline':
+      return row('G', f(r.G), 'N') + row('N', f(r.N), 'N') + row('f', f(r.f), 'N') +
+        (r.moving ? 'a <b>' + f(r.a) + '</b> m/s²' : '静止（f 为静摩擦）');
+    case 'uniform_accel':
+      return row('v', f(r.v), 'm/s') + row('x', f(r.x), 'm') + row('t', f(r.t), 's') +
+        row('v̄', f(r.vavg), 'm/s');
+    case 'free_fall':
+      return row('v', f(r.v), 'm/s') + row('t', f(r.t), 's') + row('v̄', f(r.vavg), 'm/s');
+    case 'projectile':
+      return row('t', f(r.t), 's') + row('x', f(r.x), 'm') + row('vy', f(r.vy), 'm/s') +
+        row('v', f(r.v), 'm/s') + row('θ', f(r.angle), '°');
+    case 'circular':
+      return row('v', f(r.v), 'm/s') + row('ω', f(r.omega), 'rad/s') + row('T', f(r.T), 's') +
+        row('a_n', f(r.a_n), 'm/s²') + row('F', f(r.F), 'N');
+    case 'shm':
+      return row('T', f(r.T), 's') + row('ω', f(r.omega), 'rad/s') +
+        (r.a !== null && r.a !== undefined ? row('a', f(r.a), 'm/s²') : '');
+    case 'pendulum':
+      return row('T', f(r.T), 's') + row('L', f(r.L), 'm');
+    case 'collision':
+      return row('p前', f(r.pTotal), 'kg·m/s') +
+        (r.solved === false ? '碰后两速度未解出' :
+          row('u', f(r.u), 'm/s') + row('ΔEk', f(r.loss), 'J'));
+    case 'energy_slide':
+      return row('Ep', f(r.Ep), 'J') +
+        (r.conserved ? row('v', f(r.v), 'm/s')
+          : row('W重', f(r.Wg), 'J') + row('Wf', f(r.Wf), 'J') + row('v', f(r.v), 'm/s'));
+    default:
+      return '';
+  }
+}
+
+/* ── 力箭头长度按大小比例，但不按绝对数值（数值差太多会画成一根长一根短） ── */
+function updateForceLen() {
+  const r = state.trace && state.trace.ok ? state.trace.result : null;
+  if (!r) return;
+  const max = Math.max(r.G, r.N, r.f, 1e-6);
+  const base = 1.62;
+  // 按平方根缩：摩擦力和重力差五六倍，线性缩的话 f 只剩一小截，
+  //   看不出方向；平方根把差距压到看得清又不失比例的区间。
+  const k = v => 0.55 + 0.45 * Math.sqrt(Math.max(v, 0) / max);
+  state.forceLen = { G: base * k(r.G), N: base * k(r.N), f: base * k(r.f) };
+}
+
+/* ═══════════════════════════════════════════════════════════
+   七、三个出口
+   ═══════════════════════════════════════════════════════════ */
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function n2(v) { return Number(v).toFixed(2); }
+
+/* 语言回答：每种运动说自己的事。
+   斜面那段最详细（它有「动不动」的分支），别的场景按它的物理主线说 ——
+   平抛说「时间由高度定」，圆周说「向心力是合力的名字」，碰撞说「动量守恒动能不守恒」。
+   共同点：不背公式，说的是「为什么是这个数」。 */
+function renderSay(t) {
+  if (!t || !t.ok) {
+    const w = t && t.warn && t.warn.length ? t.warn.join('　') : '';
+    el.say.innerHTML = '<p class="empty">推理没走完。' + esc(w) + '</p>';
+    return;
+  }
+  const r = t.result;
+  const f = v => (v === null || v === undefined) ? '—' : Number(v).toFixed(2);
+  let html = '';
+
+  switch (t.scene) {
+    case 'incline': {
+      html += '<p class="lead">' + r.m + ' kg 的物块放在倾角 ' + r.theta.toFixed(0) +
+        '° 的斜面上，μ = ' + r.mu.toFixed(2) + '。</p>';
+      html += '<p>重力 <span class="num">' + f(r.G) + ' N</span> 拆成两份：沿斜面 <span class="num">' +
+        f(r.Gx) + ' N</span>、垂直斜面 <span class="num">' + f(r.N) + ' N</span>。' +
+        '垂直那份由支持力顶住，所以 N = ' + f(r.N) + ' N，最大静摩擦 ' + f(r.fMax) + ' N。</p>';
+      if (r.moving) {
+        html += '<p>沿斜面向下 ' + f(r.Gx) + ' N > 上限 ' + f(r.fMax) +
+          ' N，撑不住，物块下滑。滑动摩擦 ' + f(r.f) + ' N，合力 ' + f(r.F) + ' N。</p>';
+        html += '<p class="verdict">物块沿斜面下滑，加速度 <strong>' + f(r.a) + ' m/s²</strong>。</p>';
+        html += '<p class="caution">注意斜面上 N ≠ mg：摩擦力是 μN = ' + f(r.f) +
+          ' N，不是 μmg = ' + f(r.mu * r.m * r.g) + ' N。</p>';
+      } else {
+        html += '<p>沿斜面向下 ' + f(r.Gx) + ' N ≤ 上限 ' + f(r.fMax) +
+          ' N，顶得住，物块不动。静摩擦自己调到 ' + f(r.f) + ' N 正好抵消。</p>';
+        html += '<p class="verdict">物块保持静止，加速度 <strong>0</strong>。</p>';
+        html += '<p class="caution">静止时摩擦力不是 μN：' + f(r.fMax) +
+          ' N 只是上限，实际静摩擦 ' + f(r.f) + ' N —— 由平衡条件定。</p>';
+      }
+      break;
+    }
+
+    case 'uniform_accel':
+      html += '<p class="lead">初速度 ' + f(r.v0) + ' m/s，加速度 ' + f(r.a) + ' m/s²。</p>';
+      html += '<p>加速度恒定，所以速度是均匀变的 —— 匀变速三个字的意思就是「加速度不变」，不是「速度均匀」。</p>';
+      html += '<p class="verdict">末速度 <strong>' + f(r.v) + ' m/s</strong>' +
+        (r.x !== null && r.x !== undefined ? '，位移 <strong>' + f(r.x) + ' m</strong>' : '') +
+        (r.t !== null && r.t !== undefined ? '，用时 <strong>' + f(r.t) + ' s</strong>' : '') + '。</p>';
+      html += '<p class="caution">平均速度取初末中值 ' + f(r.vavg) + ' m/s —— 这条只对匀变速成立。非匀变速的平均速度不能这么算。</p>';
+      break;
+
+    case 'free_fall':
+      html += '<p class="lead">从 ' + r.h + ' m 高处自由落下，g = ' + r.g + ' m/s²。</p>';
+      html += '<p>自由落体没有自己的公式：它就是匀变速运动取 v0 = 0、a = g。两个参数一给，剩下的全是现成法则。</p>';
+      html += '<p class="verdict">落地速度 <strong>' + f(r.v) + ' m/s</strong>，下落 <strong>' + f(r.t) + ' s</strong>。</p>';
+      html += '<p class="caution">落地速度只跟高度有关，跟质量无关 —— m 在 v = √(2gh) 里根本没出现。两个球一轻一重同时落地，就是这个道理。</p>';
+      break;
+
+    case 'projectile':
+      html += '<p class="lead">以 ' + f(r.v0) + ' m/s 水平抛出，离地 ' + r.h + ' m。</p>';
+      html += '<p>平抛要拆开看：水平方向没有力，是匀速直线；竖直方向只受重力，是自由落体。两个方向各自走，互不干扰。</p>';
+      html += '<p>竖直方向决定下落时间：<span class="num">' + f(r.t) + ' s</span>。这一步只用高度，跟水平速度一点关系都没有。</p>';
+      html += '<p class="verdict">射程 <strong>' + f(r.x) + ' m</strong>，落地速度 <strong>' + f(r.v) + ' m/s</strong>' +
+        '，与水平成 <strong>' + f(r.angle) + '°</strong>。</p>';
+      html += '<p class="caution">水平速度加倍，射程加倍，但落地时间不变 —— 这就是平抛最反直觉的地方。落地速度是两个分量按勾股合成，不是相加。</p>';
+      break;
+
+    case 'circular':
+      html += '<p class="lead">半径 ' + r.r + ' m 的圆，线速度 ' + f(r.v) + ' m/s，质量 ' + r.m + ' kg。</p>';
+      html += '<p>角速度 ' + f(r.omega) + ' rad/s，转一圈 ' + f(r.T) + ' s。同一个转动，说「每秒走多少米」还是「每秒转多少弧度」都行。</p>';
+      html += '<p class="verdict">向心加速度 <strong>' + f(r.a_n) + ' m/s²</strong>，需要向心力 <strong>' + f(r.F) + ' N</strong>。</p>';
+      html += '<p class="caution">向心力不是一种新的力，是合力在圆周运动里的名字。它由重力、支持力、摩擦力、绳张力这些实际力提供 —— 分析时别在受力图上多画一个「向心力」。</p>';
+      break;
+
+    case 'shm':
+      html += '<p class="lead">质量 ' + r.m + ' kg 的振子，劲度系数 ' + r.k + ' N/m。</p>';
+      html += '<p>周期 <span class="num">' + f(r.T) + ' s</span> 只由质量和劲度系数决定 —— 跟振幅无关。拉得再远，来回一趟的时间一样长。</p>';
+      if (r.a !== null && r.a !== undefined) {
+        html += '<p class="verdict">位移 ' + r.x + ' m 处，加速度 <strong>' + f(r.a) + ' m/s²</strong>（负号表示指向平衡位置）。</p>';
+      }
+      html += '<p class="caution">判断是不是简谐运动，看的不是「像不像来回晃」，而是加速度能不能写成 −ω²x。写不成，就不是简谐。</p>';
+      break;
+
+    case 'pendulum':
+      html += '<p class="lead">摆长 ' + r.L + ' m 的单摆，g = ' + r.g + ' m/s²。</p>';
+      html += '<p class="verdict">周期 <strong>' + f(r.T) + ' s</strong>' +
+        (r.m ? '，与摆球质量 ' + r.m + ' kg 无关' : '') + '。</p>';
+      html += '<p class="caution">质量不在式子里，这不是漏写，是结论。摆角大了就不成立 —— 大角单摆周期会变长，小角近似失效。</p>';
+      break;
+
+    case 'collision':
+      html += '<p class="lead">' + r.m1 + ' kg 以 ' + f(r.v1) + ' m/s 撞上 ' + r.m2 +
+        ' kg 的 ' + f(r.v2) + ' m/s。</p>';
+      html += '<p>碰前总动量 <span class="num">' + f(r.pTotal) + ' kg·m/s</span>。碰撞过程外力远小于内力，动量守恒。</p>';
+      if (r.solved === false) {
+        html += '<p class="verdict">弹性碰撞：碰后总动量仍是 <strong>' + f(r.pTotal) + ' kg·m/s</strong>。</p>';
+        html += '<p class="caution">两个末速度要「动量守恒 + 动能守恒」联立才能解出，那是推论，库里不单列。两条守恒法则都在，缺的是联立求解那一步 —— 现在没接，所以这里停住，不编一个假答案。</p>';
+      } else {
+        html += '<p class="verdict">碰后粘在一起，共同速度 <strong>' + f(r.u) + ' m/s</strong>。</p>';
+        html += '<p>碰前总动能 ' + f(r.EkBefore) + ' J，碰后 ' + f(r.EkAfter) + ' J，损失 <strong>' + f(r.loss) + ' J</strong>。</p>';
+        html += '<p class="caution">动量守恒、动能不守恒 —— 这两个量要分开记。完全非弹性碰撞的动能损失是所有碰撞里最大的，这是它的定义特征，不是算错了。</p>';
+      }
+      break;
+
+    case 'energy_slide':
+      html += '<p class="lead">质量 ' + r.m + ' kg 从高 ' + r.h + ' m 的斜面上滑到底，μ = ' + (r.mu || 0) + '。</p>';
+      if (r.conserved) {
+        html += '<p>斜面光滑，只有重力做功，机械能守恒。初态全是势能，末态全是动能。</p>';
+        html += '<p class="verdict">到底速度 <strong>' + f(r.v) + ' m/s</strong>。</p>';
+        html += '<p class="caution">这个数跟质量无关 —— m 在等式两边约掉了。而同样的答案，用牛顿第二定律加运动学也能算出来，两条路必须一致。</p>';
+      } else {
+        html += '<p>斜面有摩擦，摩擦力做负功，机械能减少 —— 这条路径不能直接用守恒，要走动能定理。</p>';
+        html += '<p>重力做功 <span class="num">' + f(r.Wg) + ' J</span>，摩擦做功 <span class="num">' + f(r.Wf) +
+          ' J</span>，合功 <span class="num">' + f(r.Wnet) + ' J</span>。</p>';
+        html += '<p class="verdict">到底速度 <strong>' + f(r.v) + ' m/s</strong>。</p>';
+        html += '<p class="caution">有摩擦还用机械能守恒，是最常见的能量题错误。判断依据是「有没有非保守力做功」，不是「题目像不像能量题」。</p>';
+      }
+      break;
+
+    default:
+      html += '<p class="lead">' + esc(t.answer || '') + '</p>';
+  }
+
+  if (t.warn && t.warn.length) {
+    html += '<p class="caution">' + t.warn.map(esc).join('<br>') + '</p>';
+  }
+  el.say.innerHTML = html;
+}
+
+function renderTrace(t) {
+  if (!t || !t.ok) {
+    el.trace.innerHTML = '<div class="empty">推理没走完。</div>';
+    return;
+  }
+  const laws = [...new Set(t.steps.filter(s => s.lawId).map(s => s.lawZh))];
+  const judgeN = t.steps.filter(s => !s.lawId).length;
+
+  let html = '<div class="tsum">用了 <b>' + laws.length + '</b> 条法则，共 <b>' +
+    t.steps.length + '</b> 步，其中 <b>' + judgeN +
+    '</b> 步是判断和受力分析 —— 那些不是定律，是拿算出来的数做决定。</div>';
+
+  // 先把用到的定理列成一排，一眼看全；下面才是每一步的代入过程。
+  //   轨迹有八步，一屏放不下，滚下去才知道用了哪几条 —— 那就不叫「直观看到用了哪些定理」了。
+  // pill 按「定理」去重，不按「步」—— 同一條定律用两次（比如碰撞里算两个球的动能）
+  //   在 pill 里只该占一格，不然「用了 6 条法则」会数成 6 条，实际只有 3 条。
+  html += '<div class="lawstrip">';
+  const lawSeen = new Map();
+  for (const s of t.steps) {
+    if (s.lawId && !lawSeen.has(s.lawZh)) lawSeen.set(s.lawZh, lawSeen.size + 1);
+  }
+  for (const [zh, idx] of lawSeen) {
+    html += '<span class="pill"><i>' + idx + '</i>' + esc(zh) + '</span>';
+  }
+  html += '</div>';
+
+  for (const s of t.steps) {
+    const cls = s.lawId ? 'step' : 'step judge';
+    html += '<div class="' + cls + '">';
+    html += '<div class="no">' + s.n + '</div>';
+    html += '<div>';
+    html += '<div class="law">' + esc(s.lawZh) +
+      (s.form ? '<span class="form">' + esc(s.form) + '</span>' : '') + '</div>';
+
+    if (s.up && s.up.length) {
+      html += '<div class="up">义原：' +
+        s.up.map(u => esc(String(u).split('|').pop())).join('<span class="arrow">→</span>') +
+        '</div>';
+    }
+
+    if (s.expr) {
+      const binds = Object.entries(s.bind).map(([k, v]) =>
+        k + '=' + (typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(2)) : v)
+      ).join('，');
+      html += '<div class="calc">' + esc(s.expr) + '　[' + esc(binds) + ']　= ' +
+        '<span class="val">' + (typeof s.value === 'number' ? n2(s.value) : String(s.value)) +
+        '</span></div>';
+    } else if (s.value !== null && s.value !== undefined) {
+      html += '<div class="calc">' +
+        (typeof s.value === 'boolean' ? (s.value ? '成立 → 走滑动这条路' : '不成立 → 走静止这条路') :
+          '<span class="val">' + n2(s.value) + '</span>') + '</div>';
+    }
+
+    if (s.why) html += '<div class="why">' + esc(s.why) + '</div>';
+    if (s.note) html += '<div class="note">' + esc(s.note) + '</div>';
+
+    if (s.domain && s.domain.invalidWhen && s.domain.invalidWhen.length) {
+      html += '<div class="dom">适用域：' + esc((s.domain.world || '').replace(/^science:/, '')) +
+        '　<span class="bad">失效：' + s.domain.invalidWhen.map(esc).join('；') + '</span></div>';
+    }
+    if (s.error) html += '<div class="dom bad">' + esc(s.error) + '</div>';
+
+    html += '</div></div>';
+  }
+
+  el.trace.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   八、重算
+   ═══════════════════════════════════════════════════════════ */
+function recompute() {
+  const sc = sceneOf();
+  state.trace = sc.fn(state.params);
+  // 力箭头长度只有斜面场景用得上（别的场景没有三个固定方向的力）
+  if (state.scene === 'incline') updateForceLen();
+  renderSay(state.trace);
+  renderTrace(state.trace);
+  // 物块从斜面顶端放（0.85），下滑时 t 减小 —— blockT 越大位置越高。
+  state.blockT = 0.85;
+  state.animT = 0;
+  draw();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   九、动画：物块沿斜面下滑
+   ═══════════════════════════════════════════════════════════ */
+let rafId = null, lastTs = 0;
+
+function tick(ts) {
+  if (!state.playing) return;
+  const dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0.016;
+  lastTs = ts;
+
+  const r = state.trace && state.trace.ok ? state.trace.result : null;
+  if (r && r.moving) {
+    state.animT += dt;
+    // 下滑多远由 x = v0*t + a*t²/2 算，a 是受力分析算出来的（Gx − f 除以 m）。
+    //   原来写 v*animT 线性插 —— 匀加速的位移是二次的，而且那个 0.22
+    //   是画函数编出来的「视觉速度」，跟 a 只沾一个乘法，量纲都不对。
+    // blockT 只做一件事：把「走了多少米」映射成「画到斜面哪儿」。不改物理量。
+    const Ls = Math.max(r.L || 6, 1e-6);
+    const xR = calcLaw('phys_kin_x_t', { v0: 0, a: r.a, t: state.animT });
+    const dist = (xR && xR.ok && typeof xR.value === 'number') ? xR.value : null;
+    if (dist === null) {
+      // 算不出位置就别让物块动 —— 动起来等于替义原编了一个位置
+      state.playing = false;
+      el.btnPlay.textContent = '▶ 播放';
+      el.btnPlay.classList.remove('on');
+    } else {
+      // 从顶往下滑：blockT 越大位置越高，所以是减。
+      //   原来写 0.62 + ... 一路加到 0.92 —— 那是往上滑，方向反了。
+      // 下限留 0.25 而不是 0：斜面画成三角形，越往低端越窄，
+      //   物块中心到 0 附近时会有一半探到斜面外，看着像掉下去。
+      //   这是画法的边界，不是物理的 —— 所以留一点余量，别让画法骗人。
+      state.blockT = Math.max(0.85 - 0.60 * (dist / Ls), 0.25);
+      if (dist >= Ls) {
+        state.blockT = 0.25;
+        state.playing = false;
+        el.btnPlay.textContent = '▶ 播放';
+        el.btnPlay.classList.remove('on');
+      }
+    }
+  } else {
+    state.playing = false;
+    el.btnPlay.textContent = '▶ 播放';
+    el.btnPlay.classList.remove('on');
+  }
+  draw();
+  rafId = requestAnimationFrame(tick);
+}
+
+function play() {
+  if (state.playing) {
+    state.playing = false;
+    el.btnPlay.textContent = '▶ 播放';
+    el.btnPlay.classList.remove('on');
+    if (rafId) cancelAnimationFrame(rafId);
+    return;
+  }
+  const r = state.trace && state.trace.ok ? state.trace.result : null;
+  if (!r || !r.moving) {
+    addMsg('bot', '物块现在是静止的，没有运动过程可播。把摩擦系数调小或把倾角调大就会动起来。');
+    return;
+  }
+  state.animT = 0;
+  state.blockT = 0.85;
+  state.playing = true;
+  lastTs = 0;
+  el.btnPlay.textContent = '⏸ 暂停';
+  el.btnPlay.classList.add('on');
+  rafId = requestAnimationFrame(tick);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   十、交互
+   ═══════════════════════════════════════════════════════════ */
+function addMsg(who, text, files) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + who;
+  let html = '<div class="who">' + (who === 'user' ? '你' : '岚客') + '</div>';
+  html += '<div class="bubble">' + esc(text).replace(/\n/g, '<br>') + '</div>';
+  if (files && files.length) {
+    html += '<div class="files">' + files.map(f => '<span>' + esc(f) + '</span>').join('') + '</div>';
+  }
+  d.innerHTML = html;
+  el.msgs.appendChild(d);
+  el.msgs.scrollTop = el.msgs.scrollHeight;
+}
+
+function addThumb(name, src) {
+  const d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = '<div class="who">你</div><div class="bubble">' +
+    '<img class="thumb" alt="' + esc(name) + '" src="' + src + '"></div>';
+  el.msgs.appendChild(d);
+  el.msgs.scrollTop = el.msgs.scrollHeight;
+}
+
+/* 把一句话里的参数读进来并重算，返回变了什么。
+   submit 和「读文本文件」共用这一条 —— 文件内容无非就是一段更长的文字。 */
+/* 参数的显示名和单位。解析和回话都用这一张表 —— 加场景时只补表，不补分支。 */
+const PARAM_META = {
+  m: { zh: '质量', unit: 'kg' },
+  m1: { zh: '物体1质量', unit: 'kg' },
+  m2: { zh: '物体2质量', unit: 'kg' },
+  theta: { zh: '倾角', unit: '°' },
+  mu: { zh: '摩擦系数', unit: '' },
+  g: { zh: '重力加速度', unit: 'm/s²' },
+  v0: { zh: '初速度', unit: 'm/s' },
+  v1: { zh: '物体1速度', unit: 'm/s' },
+  v2: { zh: '物体2速度', unit: 'm/s' },
+  v: { zh: '速度', unit: 'm/s' },
+  a: { zh: '加速度', unit: 'm/s²' },
+  t: { zh: '时间', unit: 's' },
+  x: { zh: '位移', unit: 'm' },
+  h: { zh: '高度', unit: 'm' },
+  r: { zh: '半径', unit: 'm' },
+  k: { zh: '劲度系数', unit: 'N/m' },
+  L: { zh: '摆长', unit: 'm' },
+  omega: { zh: '角速度', unit: 'rad/s' },
+};
+
+function applyParams(text) {
+  const sc = sceneOf();
+  const before = Object.assign({}, state.params);
+  const { params, found } = parseParams(text, before, sc.keys);
+  const changed = [];
+  for (const k of sc.keys) {
+    if (!found[k]) continue;
+    if (params[k] === before[k]) continue;
+    /* 同一个键在不同场景里不是同一个东西：L 在斜面是斜面长，在单摆是摆长。
+       按场景给名字，不能一张表套所有场景。 */
+    const meta = (sc.id === 'incline' && k === 'L') ? { zh: '斜面长', unit: 'm' } : (PARAM_META[k] || { zh: k, unit: '' });
+    changed.push(meta.zh + ' ' + before[k] + ' → ' + params[k] + (meta.unit ? ' ' + meta.unit : ''));
+  }
+  for (const k of sc.keys) {
+    if (found[k]) state.params[k] = params[k];
+  }
+  /* 斜面题常给「高 3 m」不给斜面长。高不是斜面长 ——
+     斜面长 = h / sinθ。不换算的话，3 m 高的斜面会被画成 3 m 长，
+     加速度对了、滑到底的速度就错。 */
+  if (sc.id === 'incline' && found.h && !found.L) {
+    const hh = state.params.h;
+    const th = state.params.theta * Math.PI / 180;
+    if (hh > 0 && Math.sin(th) > 1e-6) {
+      const LL = hh / Math.sin(th);
+      changed.push('斜面长按高 ' + hh + ' m、倾角 ' + state.params.theta + '° 换算得 ' + (Math.round(LL * 100) / 100) + ' m');
+      state.params.L = LL;
+    }
+  }
+  /* 题面里的「说法」要转成参数的方向和有无。
+     参数读的是数字，数字本身不带方向 —— 「加速度大小 5」的 5 没有符号。 */
+  const t = String(text);
+  /* 「光滑」就是 μ=0。真题里写「光滑斜面」远多于写「μ=0」，
+     读不到就沿用上一次的摩擦系数 —— 一道光滑题会带着上一题的 μ 算，
+     数字看着像样，全是错的。 */
+  if (sc.id === 'incline' && /光滑|无摩擦|不计摩擦/.test(t)) {
+    if (state.params.mu !== 0) { state.params.mu = 0; changed.push('摩擦系数 → 0（题面说光滑）'); }
+  }
+
+  /* 刹车：加速度方向和运动方向相反，是负的。
+     「加速度大小 5 m/s²」说的是大小，方向得从「刹车」这两个字里读出来。
+     不取负的话，末速度会越刹越大 —— 20 m/s 刹到 45 m/s。 */
+  if (sc.id === 'uniform_accel' && /刹车|制动|刹停|停下|停止|静止下来/.test(t)) {
+    const av = Math.abs(state.params.a || 0);
+    if (state.params.a !== -av) { state.params.a = -av; changed.push('加速度 → ' + (-av) + ' m/s²（刹车，方向与运动相反）'); }
+    /* 刹到停，末速度是 0。给了 v 就不用猜要刹多久 —— 走「已知初末速度」那条路线。 */
+    state.params.v = 0;
+    if (state.params.t !== undefined) { delete state.params.t; changed.push('去掉固定时长，改成刹到停止'); }
+  }
+
+  /* 「撞上静止的物体」里的「静止」是 v2 = 0。
+     不认的话会沿用上一次的 v2，动量算出来是另一个数 ——
+     而且因为公式没错，结果看着完全正常。 */
+  if (sc.id === 'collision' && /静止|不动/.test(t) && !found.v2) {
+    if (state.params.v2 !== 0) { state.params.v2 = 0; changed.push('物体2初速度 → 0（题面说静止）'); }
+  }
+
+  recompute();
+  return { changed: changed, found: found };
+}
+
+/* 一句话说清「现在是什么状况」。
+   每个场景说自己的主线 —— 斜面说动没动，平抛说时间，碰撞说动量。 */
+function stateLine() {
+  const t = state.trace;
+  if (!t || !t.ok) return '';
+  const r = t.result;
+  const f = v => Number(v).toFixed(2);
+  switch (t.scene) {
+    case 'incline':
+      return r.moving
+        ? '当前：μ=' + f(r.mu) + ' 的摩擦撑不住，物块下滑，加速度 ' + f(r.a) + ' m/s²。'
+        : '当前：静摩擦顶得住，物块静止，加速度 0。';
+    case 'uniform_accel':
+      return '当前：末速度 ' + f(r.v) + ' m/s' + (r.x !== null && r.x !== undefined ? '，位移 ' + f(r.x) + ' m' : '') + '。';
+    case 'free_fall':
+      return '当前：落地速度 ' + f(r.v) + ' m/s，下落 ' + f(r.t) + ' s。';
+    case 'projectile':
+      return '当前：飞行 ' + f(r.t) + ' s，射程 ' + f(r.x) + ' m，落地 ' + f(r.v) + ' m/s。';
+    case 'circular':
+      return '当前：向心加速度 ' + f(r.a_n) + ' m/s²，需要向心力 ' + f(r.F) + ' N。';
+    case 'shm':
+      return '当前：周期 ' + f(r.T) + ' s，角频率 ' + f(r.omega) + ' rad/s。';
+    case 'pendulum':
+      return '当前：周期 ' + f(r.T) + ' s（与质量无关）。';
+    case 'collision':
+      return r.solved === false
+        ? '当前：碰后总动量 ' + f(r.pTotal) + ' kg·m/s，末速度未解出。'
+        : '当前：碰后共速 ' + f(r.u) + ' m/s，动能损失 ' + f(r.loss) + ' J。';
+    case 'energy_slide':
+      return '当前：到底速度 ' + f(r.v) + ' m/s' + (r.conserved ? '（机械能守恒）' : '（动能定理）') + '。';
+    default:
+      return '';
+  }
+}
+
+const TEXT_EXT = /\.(txt|md|markdown|json|csv|log|tex)$/i;
+const IMG_EXT = /\.(png|jpe?g|gif|webp|bmp)$/i;
+
+el.file.addEventListener('change', function () {
+  const files = Array.from(el.file.files || []);
+  el.file.value = '';
+  if (!files.length) return;
+  addMsg('user', '（发了 ' + files.length + ' 个附件）', files.map(f => f.name));
+
+  const texts = [], others = [];
+  let imgs = 0, left = files.length;
+
+  function finish() {
+    const lines = [];
+
+    if (texts.length) {
+      // 文本文件就是一段更长的文字，直接喂给同一个参数解析
+      const joined = texts.map(t => t.body).join('\n');
+      const res = applyParams(joined);
+      const from = texts.map(t => t.name).join('、');
+      if (res.changed.length) {
+        lines.push('从「' + from + '」里读到参数：' + res.changed.join('，') + '。三个区已重算。');
+      } else if (res.found.m || res.found.theta || res.found.mu || res.found.g) {
+        lines.push('「' + from + '」里的参数和当前一致，没变。');
+      } else {
+        lines.push('「' + from + '」读进来了，但里面没找到质量、倾角或摩擦系数。');
+      }
+      const sl = stateLine();
+      if (sl) lines.push(sl);
+    }
+
+    if (imgs) {
+      lines.push('图收到 ' + imgs + ' 张，已经贴在对话里。' +
+        '但这一页在浏览器本地跑，没有读图通道 —— 图上的题面我读不出来，' +
+        '要么把题面打成字发我，要么等接上世界层的视觉通道。');
+    }
+
+    if (others.length) {
+      lines.push('这几个类型还不认：' + others.join('、') + '。现在能读的是文本类（txt/md/json/csv）和图片（只显示不解析）。');
+    }
+
+    addMsg('bot', lines.join('\n'));
+  }
+
+  files.forEach(function (f) {
+    const isImg = IMG_EXT.test(f.name) || /^image\//.test(f.type || '');
+    const isTxt = TEXT_EXT.test(f.name) || /^text\//.test(f.type || '');
+    if (isImg) {
+      const rd = new FileReader();
+      rd.onload = function () { imgs++; addThumb(f.name, rd.result); if (--left === 0) finish(); };
+      rd.onerror = function () { others.push(f.name); if (--left === 0) finish(); };
+      rd.readAsDataURL(f);
+    } else if (isTxt) {
+      const rd = new FileReader();
+      rd.onload = function () { texts.push({ name: f.name, body: String(rd.result) }); if (--left === 0) finish(); };
+      rd.onerror = function () { others.push(f.name); if (--left === 0) finish(); };
+      rd.readAsText(f);
+    } else {
+      others.push(f.name);
+      if (--left === 0) finish();
+    }
+  });
+});
+
+function submit() {
+  const text = el.input.value.trim();
+  if (!text) return;
+  addMsg('user', text);
+  el.input.value = '';
+
+  const lines = [];
+
+  /* ① 先认这是哪种运动。认错了后面对得再准也是白算 —— 所以这一步要说出来，
+        让人一眼看见系统把题读成了什么，读错了当场能纠。 */
+  const sc = guessScene(text);
+  if (sc) {
+    if (sc.id !== state.scene) switchScene(sc.id);
+    lines.push('读成「' + sc.zh + '」。');
+  }
+
+  /* ② 读参数 */
+  const res = applyParams(text);
+  if (res.changed.length) {
+    lines.push('参数：' + res.changed.join('，') + '。');
+  } else {
+    const got = Object.keys(res.found).filter(k => res.found[k]);
+    if (got.length) lines.push('参数和当前一致（' + got.map(k => (PARAM_META[k] || { zh: k }).zh).join('、') + '）。');
+    else lines.push('这句里没读到参数，用当前值算。');
+  }
+
+  /* ③ 按题目问的答。
+        已知量从场景的结果里取，符号名对齐法则的 symbols —— 场景给什么，法则就要什么，
+        中间不做改名。 */
+  const r = state.trace && state.trace.ok ? state.trace.result : null;
+  if (r) {
+    const scNow = sceneOf();
+    const known = scNow.known ? scNow.known(r, res.found) : {};
+    /* 「刹到停」里的「停」是题面给的末速度，不是算出来的。
+       匀变速场景的 known 不给 v（v 通常是结果），但这道题里它是条件 ——
+       不给的话，算刹车距离就缺一个数，明明一步能算却报凑不出法则。 */
+    if (scNow.id === 'uniform_accel' && /刹车|制动|刹停|停下|停止|静止下来/.test(text)) known.v = 0;
+    /* null 不是已知。匀变速走「已知初末速度」那条路线时 t 是 null ——
+       不剔掉，问「刹车时间」就会看到 t 已经存在而跳过，明明算得出来却说不用算。 */
+    for (const k in known) {
+      const v = known[k];
+      if (v === undefined || v === null || (typeof v === 'number' && !isFinite(v))) delete known[k];
+    }
+
+    const ans = answerAsks(text, known, scNow.concept, state.trace.steps);
+    if (ans.answers.length) {
+      lines.push('');
+      for (const a of ans.answers) {
+        const meta = (scNow.concept === 'projectile_motion' && a.out === 'x')
+          ? { zh: '射程', unit: 'm' }
+          : (OUT_META[a.out] || { zh: a.out, unit: '' });
+        lines.push('· ' + meta.zh + ' = ' + fmtNum(a.value) + (meta.unit ? ' ' + meta.unit : '')
+          + '　（' + a.form + '，义原 ' + a.lawId + '）');
+      }
+    }
+    if (ans.unknown.length) {
+      lines.push('');
+      lines.push('这几问算不出来：' + ans.unknown.map(k => (ASK_META[k] || k)).join('、')
+        + ' —— 现有 ' + Object.keys(known).join('、') + ' 凑不出能算出它的法则，不拿近似的顶上。');
+    }
+  }
+
+  const sl = stateLine();
+  if (sl) lines.push('', sl);
+  addMsg('bot', lines.join('\n'));
+}
+
+el.send.addEventListener('click', submit);
+el.input.addEventListener('keydown', function (e) {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+    e.preventDefault();
+    submit();
+  }
+});
+/* 尺子：自动挑 or 手动定。手动定之后就不再跟着场景跳 —— 换场景还看同一把尺子，
+   才比得出「这个运动的尺度是那个的几倍」。 */
+el.selUnit.addEventListener('change', function () {
+  const v = el.selUnit.value;
+  if (v === 'auto') { state.unitAuto = true; }
+  else { state.unitAuto = false; state.unit = parseFloat(v); }
+  draw();
+});
+
+el.btnPlay.addEventListener('click', play);
+el.btnReset.addEventListener('click', function () {
+  state.playing = false;
+  if (rafId) cancelAnimationFrame(rafId);
+  el.btnPlay.textContent = '▶ 播放';
+  el.btnPlay.classList.remove('on');
+  state.blockT = 0.85;
+  state.animT = 0;
+  cam.yaw = -0.50; cam.pitch = 0.30; cam.zoom = 1;
+  draw();
+});
+
+/* 拖拽旋转 */
+let drag = null;
+el.cv.addEventListener('pointerdown', function (e) {
+  drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch };
+  el.cv.setPointerCapture(e.pointerId);
+  el.cv.classList.add('dragging');
+});
+el.cv.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  cam.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+  cam.pitch = Math.max(-0.15, Math.min(1.15, drag.pitch + (e.clientY - drag.y) * 0.006));
+  draw();
+});
+el.cv.addEventListener('pointerup', function () {
+  drag = null;
+  el.cv.classList.remove('dragging');
+});
+el.cv.addEventListener('pointercancel', function () {
+  drag = null;
+  el.cv.classList.remove('dragging');
+});
+el.cv.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  cam.zoom = Math.max(0.55, Math.min(2.4, cam.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  draw();
+}, { passive: false });
+
+/* 分隔条 */
+function initSplitters() {
+  const root = document.documentElement;
+  const workspace = document.querySelector('.workspace');
+  const output = document.querySelector('.output');
+
+  function bind(sp, onMove) {
+    sp.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      sp.setPointerCapture(e.pointerId);
+      sp.classList.add('dragging');
+      const move = ev => onMove(ev);
+      const up = () => {
+        sp.classList.remove('dragging');
+        sp.removeEventListener('pointermove', move);
+        sp.removeEventListener('pointerup', up);
+        sp.removeEventListener('pointercancel', up);
+        resizeCanvas();
+      };
+      sp.addEventListener('pointermove', move);
+      sp.addEventListener('pointerup', up);
+      sp.addEventListener('pointercancel', up);
+    });
+    sp.addEventListener('keydown', function (e) {
+      const step = e.shiftKey ? 32 : 8;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); onMove(null, -step); }
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); onMove(null, step); }
+    });
+  }
+
+  const v = document.querySelector('.splitter.v');
+  if (v) bind(v, function (ev, delta) {
+    const rect = workspace.getBoundingClientRect();
+    const cur = document.querySelector('.chat').getBoundingClientRect().width;
+    let next = ev ? rect.right - ev.clientX - 7 : cur + delta;
+    next = Math.max(260, Math.min(rect.width - 380, next));
+    root.style.setProperty('--chat-w', next + 'px');
+  });
+
+  const hs = document.querySelectorAll('.splitter.h');
+  if (hs[0]) bind(hs[0], function (ev, delta) {
+    const rect = output.getBoundingClientRect();
+    const p1 = output.children[0].getBoundingClientRect();
+    const p2 = output.children[2].getBoundingClientRect();
+    const total = p1.height + p2.height;
+    let next = ev ? ev.clientY - rect.top : p1.height + delta;
+    next = Math.max(66, Math.min(total - 120, next));
+    root.style.setProperty('--r1', next + 'px');
+    root.style.setProperty('--r2', (total - next) + 'px');
+  });
+  if (hs[1]) bind(hs[1], function (ev, delta) {
+    const p2 = output.children[2].getBoundingClientRect();
+    const p3 = output.children[4].getBoundingClientRect();
+    const total = p2.height + p3.height;
+    let next = ev ? ev.clientY - p2.top : p2.height + delta;
+    next = Math.max(110, Math.min(total - 90, next));
+    root.style.setProperty('--r2', next + 'px');
+    root.style.setProperty('--r3', (total - next) + 'px');
+  });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   十一、启动
+   ═══════════════════════════════════════════════════════════ */
+try {
+  renderScenes();
+  recompute();
+  initSplitters();
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(function () { resizeCanvas(); }).observe(el.cv.parentElement);
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+  addMsg('bot', '顶上那排是九种运动类型，都是同一套义原跑出来的。左边三块是三个出口：语言回答、3D 图、义原运算（用了哪几条定理、每步代入了什么）。\n右边发一句话就能改参数，比如「倾角改成 60 度」「高度改成 40 米」。');
+} catch (err) {
+  el.say.innerHTML = '<p class="empty">启动出错：' + esc(err && err.message ? err.message : String(err)) + '</p>';
+}
+</script>
+</body>
+</html>

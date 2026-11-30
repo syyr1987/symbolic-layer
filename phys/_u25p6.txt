@@ -1,0 +1,382 @@
+
+// ------------------------------------------------------------
+// 查询函数：层的判定
+// ------------------------------------------------------------
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/性质|重力|弹力|摩擦力|形变|重心|胡克|劲度|动摩擦|静摩擦|滑动摩擦|支持力|压力|拉力|流体阻力|弹性限度/.test(s)) return LAYERS[0];
+  if (/第三定律|作用力|反作用力|相互作用|成对|平衡力|受力分析|施力物体|受力物体|异体/.test(s)) return LAYERS[1];
+  if (/合力|分力|合成|分解|共点力|平行四边形|对角线|正交分解|平衡|矢量|标量/.test(s)) return LAYERS[2];
+  return EMPTY(K(LAYERS[0]), '可问性质层、相互作用层、合成层，也可以输入重力、弹力、摩擦力、牛顿第三定律、合力、共点力、平行四边形定则等关键词。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：性质层（13）
+// ------------------------------------------------------------
+export function gravityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/重力/.test(s)) return GRAVITY;
+  if (/G=mg|竖直向下/.test(s)) return GRAVITY;
+  return EMPTY(K(GRAVITY), '可问重力、G=mg、重力的方向。');
+}
+
+export function centerGravityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/重心/.test(s)) return CENTER_GRAVITY;
+  if (/悬挂法|均匀.*形状/.test(s)) return CENTER_GRAVITY;
+  return EMPTY(K(CENTER_GRAVITY), '可问重心、悬挂法。');
+}
+
+export function forceDiagramOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/力的图示|标度/.test(s)) return FORCE_DIAGRAM;
+  if (/力的示意图|有向线段/.test(s)) return FORCE_DIAGRAM;
+  return EMPTY(K(FORCE_DIAGRAM), '可问力的图示、力的示意图、标度。');
+}
+
+export function deformationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/形变/.test(s)) return DEFORMATION;
+  if (/平面镜|微小形变/.test(s)) return DEFORMATION;
+  return EMPTY(K(DEFORMATION), '可问形变、微小形变怎么观察。');
+}
+
+export function elasticForceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/弹力/.test(s)) return ELASTIC_FORCE;
+  if (/恢复原状|绳的拉力/.test(s)) return ELASTIC_FORCE;
+  return EMPTY(K(ELASTIC_FORCE), '可问弹力、弹力的方向。');
+}
+
+export function hookeLawOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/胡克定律|F=kx/.test(s)) return HOOKE_LAW;
+  if (/劲度系数|弹性限度/.test(s)) return HOOKE_LAW;
+  return EMPTY(K(HOOKE_LAW), '可问胡克定律、F=kx、劲度系数。');
+}
+
+export function hookeExperimentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/探究弹簧|弹簧.*形变量/.test(s)) return HOOKE_EXPERIMENT;
+  if (/钩码|F-x图像/.test(s)) return HOOKE_EXPERIMENT;
+  return EMPTY(K(HOOKE_EXPERIMENT), '可问探究弹簧弹力与形变量的关系这个实验。');
+}
+
+export function slidingFrictionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/滑动摩擦力|动摩擦因数/.test(s)) return SLIDING_FRICTION;
+  if (/相对滑动/.test(s)) return SLIDING_FRICTION;
+  return EMPTY(K(SLIDING_FRICTION), '可问滑动摩擦力、动摩擦因数。');
+}
+
+export function frictionTableOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/动摩擦因数表|材料.*动摩擦/.test(s)) return FRICTION_TABLE;
+  if (/钢与冰|橡胶轮胎/.test(s)) return FRICTION_TABLE;
+  return EMPTY(K(FRICTION_TABLE), '可问几种材料间的动摩擦因数表。');
+}
+
+export function slidingExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/雪橇/.test(s)) return SLIDING_EXAMPLE;
+  if (/马拉|冰道/.test(s)) return SLIDING_EXAMPLE;
+  return EMPTY(K(SLIDING_EXAMPLE), '可问雪橇在冰道上匀速前进这个例题。');
+}
+
+export function staticFrictionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/静摩擦力/.test(s)) return STATIC_FRICTION;
+  if (/相对运动趋势/.test(s)) return STATIC_FRICTION;
+  return EMPTY(K(STATIC_FRICTION), '可问静摩擦力、最大静摩擦力。');
+}
+
+export function staticExperimentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/小纸团|F-t图像/.test(s)) return STATIC_EXPERIMENT;
+  if (/力传感器|静摩擦力.*变化/.test(s)) return STATIC_EXPERIMENT;
+  return EMPTY(K(STATIC_EXPERIMENT), '可问静摩擦力的大小随拉力的变化这个演示。');
+}
+
+export function fluidResistanceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/流体/.test(s)) return FLUID_RESISTANCE;
+  if (/流线型|雨滴/.test(s)) return FLUID_RESISTANCE;
+  return EMPTY(K(FLUID_RESISTANCE), '可问流体的阻力、流线型。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：相互作用层（7）
+// ------------------------------------------------------------
+export function actionReactionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/作用力和反作用力|反作用力/.test(s)) return ACTION_REACTION;
+  if (/相互的|掰手腕/.test(s)) return ACTION_REACTION;
+  return EMPTY(K(ACTION_REACTION), '可问作用力和反作用力。');
+}
+
+export function newtonThirdOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/牛顿第三定律|第三定律/.test(s)) return NEWTON_THIRD;
+  if (/等大.*反向|大小相等.*方向相反/.test(s)) return NEWTON_THIRD;
+  return EMPTY(K(NEWTON_THIRD), '可问牛顿第三定律。');
+}
+
+export function thirdExperimentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/两个弹簧测力计|测力计.*对拉/.test(s)) return THIRD_EXPERIMENT;
+  if (/探究.*作用力和反作用力/.test(s)) return THIRD_EXPERIMENT;
+  return EMPTY(K(THIRD_EXPERIMENT), '可问用弹簧测力计探究作用力和反作用力关系的实验。');
+}
+
+export function thirdSensorOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/力传感器/.test(s)) return THIRD_SENSOR;
+  if (/拓展学习/.test(s)) return THIRD_SENSOR;
+  return EMPTY(K(THIRD_SENSOR), '可问用力传感器探究作用力和反作用力关系的拓展学习。');
+}
+
+export function thirdApplyOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/划船|驱动轮/.test(s)) return THIRD_APPLY;
+  if (/牛顿第三定律.*应用|应用.*第三定律/.test(s)) return THIRD_APPLY;
+  return EMPTY(K(THIRD_APPLY), '可问牛顿第三定律的应用，例如划船、汽车驱动轮。');
+}
+
+export function forceAnalysisOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/受力分析/.test(s)) return FORCE_ANALYSIS;
+  if (/分析物体受力/.test(s)) return FORCE_ANALYSIS;
+  return EMPTY(K(FORCE_ANALYSIS), '可问物体受力的初步分析。');
+}
+
+export function balanceVsReactionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/平衡力.*反作用力|反作用力.*平衡力/.test(s)) return BALANCE_VS_REACTION;
+  if (/区别/.test(s)) return BALANCE_VS_REACTION;
+  return EMPTY(K(BALANCE_VS_REACTION), '可问一对平衡力与一对作用力和反作用力的区别。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：合成层（12）
+// ------------------------------------------------------------
+export function concurrentForcesOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/共点力/.test(s)) return CONCURRENT_FORCES;
+  if (/作用线.*相交/.test(s)) return CONCURRENT_FORCES;
+  return EMPTY(K(CONCURRENT_FORCES), '可问共点力。');
+}
+
+export function resultantComponentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/合力|分力/.test(s)) return RESULTANT_COMPONENT;
+  if (/等效替代/.test(s)) return RESULTANT_COMPONENT;
+  return EMPTY(K(RESULTANT_COMPONENT), '可问合力、分力。');
+}
+
+export function compositionResolutionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/力的合成|力的分解/.test(s)) return COMPOSITION_RESOLUTION;
+  if (/合成.*分解|分解.*合成/.test(s)) return COMPOSITION_RESOLUTION;
+  return EMPTY(K(COMPOSITION_RESOLUTION), '可问力的合成、力的分解。');
+}
+
+export function paraExperimentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/橡皮条|小圆环/.test(s)) return PARA_EXPERIMENT;
+  if (/探究.*合成规律/.test(s)) return PARA_EXPERIMENT;
+  return EMPTY(K(PARA_EXPERIMENT), '可问探究两个互成角度的力的合成规律这个实验。');
+}
+
+export function paraRuleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/平行四边形定则|对角线/.test(s)) return PARA_RULE;
+  if (/邻边/.test(s)) return PARA_RULE;
+  return EMPTY(K(PARA_RULE), '可问平行四边形定则、对角线。');
+}
+
+export function resolutionInfiniteOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/无数|无数组/.test(s)) return RESOLUTION_INFINITE;
+  if (/分解.*任意|任意.*分解/.test(s)) return RESOLUTION_INFINITE;
+  return EMPTY(K(RESOLUTION_INFINITE), '可问一个力分解成无数对分力的任意性。');
+}
+
+export function compositionExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/32N|44N|54N/.test(s)) return COMPOSITION_EXAMPLE;
+  if (/例题.*合力|标度.*10N/.test(s)) return COMPOSITION_EXAMPLE;
+  return EMPTY(K(COMPOSITION_EXAMPLE), '可问 32 N 与 44 N 求合力的例题。');
+}
+
+export function vectorScalarOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/矢量|标量/.test(s)) return VECTOR_SCALAR;
+  if (/算术法则/.test(s)) return VECTOR_SCALAR;
+  return EMPTY(K(VECTOR_SCALAR), '可问矢量与标量。');
+}
+
+export function equilibriumOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/平衡状态|合力为0|合力为零/.test(s)) return EQUILIBRIUM;
+  if (/共点力.*平衡|平衡.*条件/.test(s)) return EQUILIBRIUM;
+  return EMPTY(K(EQUILIBRIUM), '可问平衡状态、共点力平衡的条件。');
+}
+
+export function orthogonalOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/正交分解/.test(s)) return ORTHOGONAL;
+  if (/坐标轴|两个.*垂直.*方向/.test(s)) return ORTHOGONAL;
+  return EMPTY(K(ORTHOGONAL), '可问正交分解。');
+}
+
+export function eqExample1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/滑梯|滑板/.test(s)) return EQ_EXAMPLE1;
+  if (/2\.4|临界.*高度/.test(s)) return EQ_EXAMPLE1;
+  return EMPTY(K(EQ_EXAMPLE1), '可问滑梯的临界高度这个例题。');
+}
+
+export function eqExample2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/悬绳|水平绳/.test(s)) return EQ_EXAMPLE2;
+  if (/例题.*绳/.test(s)) return EQ_EXAMPLE2;
+  return EMPTY(K(EQ_EXAMPLE2), '可问悬绳与水平绳拉力的例题。');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|贯通/.test(s)) return CROSS_LAYER;
+  if (/全章|性质层.*相互作用层/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '可问全章三层怎么贯通。');
+}
+
+// ------------------------------------------------------------
+// 查询函数：习题、术语、数值、陷阱
+// ------------------------------------------------------------
+const EX_GROUPS = [
+  [S1_EXERCISES, '3.1'],
+  [S2_EXERCISES, '3.2'],
+  [S3_EXERCISES, '3.3'],
+  [S4_EXERCISES, '3.4'],
+  [S5_EXERCISES, '3.5'],
+  [REVIEW_A, '复习A'],
+  [REVIEW_B, '复习B'],
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const m = s.match(/^(3\.[1-5]|复习A|复习B)-?(\d+)$/);
+  if (m) {
+    const tag = m[1];
+    const no = Number(m[2]);
+    for (const g of EX_GROUPS) {
+      if (g[1] !== tag) continue;
+      const hit = g[0].find((e) => e.no === no);
+      if (hit) return hit;
+    }
+  }
+  for (const g of EX_GROUPS) for (const e of g[0]) if (N(e.question).includes(s)) return e;
+  return EMPTY(['no', 'question', 'answer', 'keyPoint'], '可问题号如 3.1-1、3.2-3、3.3-2、3.4-5、3.5-1、复习A-5、复习B-2，也可以输入题目中的关键词。');
+}
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  for (const t of TERM_LIST) if (N(t['术语']).includes(s)) return t;
+  for (const t of TERM_LIST) if (s.includes(N(t['术语']))) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t.q) === s) return t;
+  for (const t of TRAPS) if (N(t.q).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t.q))) return t;
+  return null;
+}

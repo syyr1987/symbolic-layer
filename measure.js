@@ -85,7 +85,7 @@ export function squareR(A) {
 // ───────────────────────────── sq 索引 ─────────────────────────────
 
 /**
- * 从闭包建 sq 索引。键是「点-点」，值是距离的平方（有理数 { num, den }）。
+ * 从闭包建 sq 索引。键是「点-点」，值是距离的平方（根式对象，k = 1 的单项）。
  *
  * 两种写法都收，因为它们说的是同一件事的两个面：
  *   sq(P, Q, 2)        —— 距离的平方是 2，内部计算用这个（勾股定理是平方关系）
@@ -173,7 +173,7 @@ function sidesOf(idx, P, Q, Rr) {
   const b = sqOf(idx, Q, Rr);
   const c = sqOf(idx, P, Rr);
   if (a === null || b === null || c === null) return null;
-  if (a.num === 0 || b.num === 0) return null;   // Q 和 P 或 Q 和 R 重合，不成角
+  if (rToNum(a) === 0 || rToNum(b) === 0) return null;   // Q 和 P 或 Q 和 R 重合，不成角
   return { a, b, c };
 }
 

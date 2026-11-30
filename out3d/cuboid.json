@@ -1,0 +1,2272 @@
+{
+ "kind": "cuboid",
+ "cn": "长方体",
+ "verts": [
+  {
+   "name": "A",
+   "p": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "B",
+   "p": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "C",
+   "p": [
+    2,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "D",
+   "p": [
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "name": "A1",
+   "p": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "B1",
+   "p": [
+    2,
+    0,
+    1
+   ]
+  },
+  {
+   "name": "C1",
+   "p": [
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "name": "D1",
+   "p": [
+    0,
+    1,
+    1
+   ]
+  }
+ ],
+ "faces": [
+  [
+   "B",
+   "A",
+   "D",
+   "C"
+  ],
+  [
+   "A1",
+   "A",
+   "B",
+   "B1"
+  ],
+  [
+   "D",
+   "A",
+   "A1",
+   "D1"
+  ],
+  [
+   "B1",
+   "B",
+   "C",
+   "C1"
+  ],
+  [
+   "C1",
+   "C",
+   "D",
+   "D1"
+  ],
+  [
+   "D1",
+   "A1",
+   "B1",
+   "C1"
+  ]
+ ],
+ "edges": [
+  {
+   "a": "A",
+   "b": "B"
+  },
+  {
+   "a": "B",
+   "b": "C"
+  },
+  {
+   "a": "C",
+   "b": "D"
+  },
+  {
+   "a": "D",
+   "b": "A"
+  },
+  {
+   "a": "A1",
+   "b": "B1"
+  },
+  {
+   "a": "B1",
+   "b": "C1"
+  },
+  {
+   "a": "C1",
+   "b": "D1"
+  },
+  {
+   "a": "D1",
+   "b": "A1"
+  },
+  {
+   "a": "A",
+   "b": "A1"
+  },
+  {
+   "a": "B",
+   "b": "B1"
+  },
+  {
+   "a": "C",
+   "b": "C1"
+  },
+  {
+   "a": "D",
+   "b": "D1"
+  }
+ ],
+ "claims": [
+  {
+   "f": "perp_ll(AD, AB)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(AD, BC)",
+   "pred": "para_ll",
+   "a": "AD",
+   "b": "BC",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AB, CD)",
+   "pred": "para_ll",
+   "a": "AB",
+   "b": "CD",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(AA1, AB)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(AA1, BB1)",
+   "pred": "para_ll",
+   "a": "AA1",
+   "b": "BB1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AB, A1B1)",
+   "pred": "para_ll",
+   "a": "AB",
+   "b": "A1B1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(AD1, AB)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(AD1, BC1)",
+   "pred": "para_ll",
+   "a": "AD1",
+   "b": "BC1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AB, C1D1)",
+   "pred": "para_ll",
+   "a": "AB",
+   "b": "C1D1",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(AA1, AC)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "AC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(AA1, CC1)",
+   "pred": "para_ll",
+   "a": "AA1",
+   "b": "CC1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AC, A1C1)",
+   "pred": "para_ll",
+   "a": "AC",
+   "b": "A1C1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(AA1, AD)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(AA1, DD1)",
+   "pred": "para_ll",
+   "a": "AA1",
+   "b": "DD1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AD, A1D1)",
+   "pred": "para_ll",
+   "a": "AD",
+   "b": "A1D1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(B1C1, AB1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "AB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(B1C1, AD)",
+   "pred": "para_ll",
+   "a": "B1C1",
+   "b": "AD",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AB1, DC1)",
+   "pred": "para_ll",
+   "a": "AB1",
+   "b": "DC1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(A1D1, BA1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "BA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(A1D1, BC)",
+   "pred": "para_ll",
+   "a": "A1D1",
+   "b": "BC",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BA1, CD1)",
+   "pred": "para_ll",
+   "a": "BA1",
+   "b": "CD1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(BB1, BC)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(BB1, CC1)",
+   "pred": "para_ll",
+   "a": "BB1",
+   "b": "CC1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BC, B1C1)",
+   "pred": "para_ll",
+   "a": "BC",
+   "b": "B1C1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(BB1, BD)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "BD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(BB1, DD1)",
+   "pred": "para_ll",
+   "a": "BB1",
+   "b": "DD1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BD, B1D1)",
+   "pred": "para_ll",
+   "a": "BD",
+   "b": "B1D1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(CB1, CD)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(CB1, DA1)",
+   "pred": "para_ll",
+   "a": "CB1",
+   "b": "DA1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(CD, A1B1)",
+   "pred": "para_ll",
+   "a": "CD",
+   "b": "A1B1",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(CC1, CD)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(CC1, DD1)",
+   "pred": "para_ll",
+   "a": "CC1",
+   "b": "DD1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(CD, C1D1)",
+   "pred": "para_ll",
+   "a": "CD",
+   "b": "C1D1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(A1D1, A1B1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(A1D1, B1C1)",
+   "pred": "para_ll",
+   "a": "A1D1",
+   "b": "B1C1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(A1B1, C1D1)",
+   "pred": "para_ll",
+   "a": "A1B1",
+   "b": "C1D1",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AD, B1C1)",
+   "pred": "para_ll",
+   "a": "AD",
+   "b": "B1C1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(B1C1, BC)",
+   "pred": "para_ll",
+   "a": "B1C1",
+   "b": "BC",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(B1C1, A1D1)",
+   "pred": "para_ll",
+   "a": "B1C1",
+   "b": "A1D1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(A1D1, AD)",
+   "pred": "para_ll",
+   "a": "A1D1",
+   "b": "AD",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BC, A1D1)",
+   "pred": "para_ll",
+   "a": "BC",
+   "b": "A1D1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(CD1, BA1)",
+   "pred": "para_ll",
+   "a": "CD1",
+   "b": "BA1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(CC1, BB1)",
+   "pred": "para_ll",
+   "a": "CC1",
+   "b": "BB1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(DD1, BB1)",
+   "pred": "para_ll",
+   "a": "DD1",
+   "b": "BB1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(B1D1, BD)",
+   "pred": "para_ll",
+   "a": "B1D1",
+   "b": "BD",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(DA1, CB1)",
+   "pred": "para_ll",
+   "a": "DA1",
+   "b": "CB1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(A1B1, CD)",
+   "pred": "para_ll",
+   "a": "A1B1",
+   "b": "CD",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(DD1, CC1)",
+   "pred": "para_ll",
+   "a": "DD1",
+   "b": "CC1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(C1D1, CD)",
+   "pred": "para_ll",
+   "a": "C1D1",
+   "b": "CD",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(C1D1, A1B1)",
+   "pred": "para_ll",
+   "a": "C1D1",
+   "b": "A1B1",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(AB, AA1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, AB)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, BB1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, AB)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, CC1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, AB)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, DD1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC, AA1)",
+   "pred": "perp_ll",
+   "a": "AC",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, AC)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "AC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC, BB1)",
+   "pred": "perp_ll",
+   "a": "AC",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, AC)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "AC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC, CC1)",
+   "pred": "perp_ll",
+   "a": "AC",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, AC)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "AC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC, DD1)",
+   "pred": "perp_ll",
+   "a": "AC",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, AA1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, AD)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, BB1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, AD)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, CC1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, AD)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, DD1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, BC)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, AA1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, BB1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, BC)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, CC1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, BC)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, DD1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, BD)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "BD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD, AA1)",
+   "pred": "perp_ll",
+   "a": "BD",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD, BB1)",
+   "pred": "perp_ll",
+   "a": "BD",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, BD)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "BD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD, CC1)",
+   "pred": "perp_ll",
+   "a": "BD",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, BD)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "BD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD, DD1)",
+   "pred": "perp_ll",
+   "a": "BD",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, CD)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, AA1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, CD)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, BB1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, CC1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, CD)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, DD1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, AB)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, BC)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, AD)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, AB)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, B1C1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, AB)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, A1D1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, AA1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, B1C1)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, AA1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, A1D1)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, AB1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "AB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB1, BC)",
+   "pred": "perp_ll",
+   "a": "AB1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, AB1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "AB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB1, AD)",
+   "pred": "perp_ll",
+   "a": "AB1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB1, B1C1)",
+   "pred": "perp_ll",
+   "a": "AB1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, AB1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "AB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB1, A1D1)",
+   "pred": "perp_ll",
+   "a": "AB1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, BA1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "BA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BA1, BC)",
+   "pred": "perp_ll",
+   "a": "BA1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, BA1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "BA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BA1, AD)",
+   "pred": "perp_ll",
+   "a": "BA1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, BA1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "BA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BA1, B1C1)",
+   "pred": "perp_ll",
+   "a": "BA1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BA1, A1D1)",
+   "pred": "perp_ll",
+   "a": "BA1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, BB1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, B1C1)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, BB1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, A1D1)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, A1B1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, BC)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, A1B1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, AD)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, A1B1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, B1C1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, A1D1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, AD)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, CD)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, AD)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, C1D1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, AA1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, A1B1)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, AA1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, C1D1)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, AD1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, AD1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, CD)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, AD1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, A1B1)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, AD1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, C1D1)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, DA1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, AB)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, DA1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, CD)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, DA1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, A1B1)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, DA1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, C1D1)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, DD1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, A1B1)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, DD1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, C1D1)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, A1D1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, CD)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, A1D1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, C1D1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, BC)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, CD)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, BC)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, C1D1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, BB1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, A1B1)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, BB1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, C1D1)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, BC1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, AB)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, BC1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, CD)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, BC1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, A1B1)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, BC1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, C1D1)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AB, CB1)",
+   "pred": "perp_ll",
+   "a": "AB",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, AB)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, CB1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, CB1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, A1B1)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, CB1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, C1D1)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1B1, CC1)",
+   "pred": "perp_ll",
+   "a": "A1B1",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, A1B1)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "A1B1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, CC1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, C1D1)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, B1C1)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, CD)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(C1D1, B1C1)",
+   "pred": "perp_ll",
+   "a": "C1D1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, C1D1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "C1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, CC1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, B1C1)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, CC1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, A1D1)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, CD1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "CD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD1, BC)",
+   "pred": "perp_ll",
+   "a": "CD1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, CD1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "CD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD1, AD)",
+   "pred": "perp_ll",
+   "a": "CD1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, CD1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "CD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD1, B1C1)",
+   "pred": "perp_ll",
+   "a": "CD1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, CD1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "CD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD1, A1D1)",
+   "pred": "perp_ll",
+   "a": "CD1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, DC1)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "DC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DC1, BC)",
+   "pred": "perp_ll",
+   "a": "DC1",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD, DC1)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "DC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DC1, AD)",
+   "pred": "perp_ll",
+   "a": "DC1",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, DC1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "DC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DC1, B1C1)",
+   "pred": "perp_ll",
+   "a": "DC1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, DC1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "DC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DC1, A1D1)",
+   "pred": "perp_ll",
+   "a": "DC1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1C1, DD1)",
+   "pred": "perp_ll",
+   "a": "B1C1",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, B1C1)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "B1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1D1, DD1)",
+   "pred": "perp_ll",
+   "a": "A1D1",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, A1D1)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "A1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, A1C1)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "A1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1C1, AA1)",
+   "pred": "perp_ll",
+   "a": "A1C1",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, A1C1)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "A1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1C1, BB1)",
+   "pred": "perp_ll",
+   "a": "A1C1",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, A1C1)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "A1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1C1, CC1)",
+   "pred": "perp_ll",
+   "a": "A1C1",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, A1C1)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "A1C1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(A1C1, DD1)",
+   "pred": "perp_ll",
+   "a": "A1C1",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AA1, B1D1)",
+   "pred": "perp_ll",
+   "a": "AA1",
+   "b": "B1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1D1, AA1)",
+   "pred": "perp_ll",
+   "a": "B1D1",
+   "b": "AA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BB1, B1D1)",
+   "pred": "perp_ll",
+   "a": "BB1",
+   "b": "B1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1D1, BB1)",
+   "pred": "perp_ll",
+   "a": "B1D1",
+   "b": "BB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CC1, B1D1)",
+   "pred": "perp_ll",
+   "a": "CC1",
+   "b": "B1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1D1, CC1)",
+   "pred": "perp_ll",
+   "a": "B1D1",
+   "b": "CC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DD1, B1D1)",
+   "pred": "perp_ll",
+   "a": "DD1",
+   "b": "B1D1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(B1D1, DD1)",
+   "pred": "perp_ll",
+   "a": "B1D1",
+   "b": "DD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(A1B1, AB)",
+   "pred": "para_ll",
+   "a": "A1B1",
+   "b": "AB",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(C1D1, AB)",
+   "pred": "para_ll",
+   "a": "C1D1",
+   "b": "AB",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(CC1, AA1)",
+   "pred": "para_ll",
+   "a": "CC1",
+   "b": "AA1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(DD1, AA1)",
+   "pred": "para_ll",
+   "a": "DD1",
+   "b": "AA1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(CD, AB)",
+   "pred": "para_ll",
+   "a": "CD",
+   "b": "AB",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BB1, AA1)",
+   "pred": "para_ll",
+   "a": "BB1",
+   "b": "AA1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BC, AD)",
+   "pred": "para_ll",
+   "a": "BC",
+   "b": "AD",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(BC1, AD1)",
+   "pred": "para_ll",
+   "a": "BC1",
+   "b": "AD1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(A1C1, AC)",
+   "pred": "para_ll",
+   "a": "A1C1",
+   "b": "AC",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(DC1, AB1)",
+   "pred": "para_ll",
+   "a": "DC1",
+   "b": "AB1",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(DA1, AD1)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, DA1)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, BC1)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, CB1)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, AC1)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "AC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC1, DA1)",
+   "pred": "perp_ll",
+   "a": "AC1",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, AC1)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "AC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC1, CB1)",
+   "pred": "perp_ll",
+   "a": "AC1",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, AD1)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, CB1)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, BC1)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, DA1)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DA1, BD1)",
+   "pred": "perp_ll",
+   "a": "DA1",
+   "b": "BD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD1, DA1)",
+   "pred": "perp_ll",
+   "a": "BD1",
+   "b": "DA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CB1, BD1)",
+   "pred": "perp_ll",
+   "a": "CB1",
+   "b": "BD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD1, CB1)",
+   "pred": "perp_ll",
+   "a": "BD1",
+   "b": "CB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, CA1)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "CA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CA1, AD1)",
+   "pred": "perp_ll",
+   "a": "CA1",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, CA1)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "CA1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CA1, BC1)",
+   "pred": "perp_ll",
+   "a": "CA1",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AD1, DB1)",
+   "pred": "perp_ll",
+   "a": "AD1",
+   "b": "DB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DB1, AD1)",
+   "pred": "perp_ll",
+   "a": "DB1",
+   "b": "AD1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC1, DB1)",
+   "pred": "perp_ll",
+   "a": "BC1",
+   "b": "DB1",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(DB1, BC1)",
+   "pred": "perp_ll",
+   "a": "DB1",
+   "b": "BC1",
+   "measured": 90,
+   "expect": 90
+  }
+ ]
+}

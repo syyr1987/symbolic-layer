@@ -1,0 +1,91 @@
+
+// ── 板块 5：复习题 + TERM_LIST + NUM_LIST ──
+
+checkEx(M.EXERCISES_REVIEW_A, 'EXERCISES_REVIEW_A', 7);
+has(M.EXERCISES_REVIEW_A[0].answer, '33 J', 'A-1 关屏每张');
+has(M.EXERCISES_REVIEW_A[0].answer, '89 J', 'A-1 开屏每张');
+has(M.EXERCISES_REVIEW_A[0].answer, '1.3×10⁴ J', 'A-1 总电能');
+has(M.EXERCISES_REVIEW_A[1].answer, '56%', 'A-2 效率');
+has(M.EXERCISES_REVIEW_A[1].answer, '6.72×10⁵ J', 'A-2 水吸热');
+has(M.EXERCISES_REVIEW_A[2].answer, '36 mW', 'A-3 黄光功率');
+has(M.EXERCISES_REVIEW_A[2].answer, '2 240 W', 'A-3 广告牌总功率');
+has(M.EXERCISES_REVIEW_A[2].keyPoint, '1.4 V', 'A-3 要点用红光电压');
+has(M.EXERCISES_REVIEW_A[3].answer, '1.2 A', 'A-4 工作点电流');
+has(M.EXERCISES_REVIEW_A[3].answer, '3.6 V', 'A-4 工作点电压');
+has(M.EXERCISES_REVIEW_A[3].answer, '4.32 W', 'A-4 输出功率');
+has(M.EXERCISES_REVIEW_A[3].answer, '2 : 3', 'A-4 功率比');
+has(M.EXERCISES_REVIEW_A[3].keyPoint, 'r : R', 'A-4 要点功率比等于电阻比');
+has(M.EXERCISES_REVIEW_A[4].answer, '10 W', 'A-5 机械功率');
+has(M.EXERCISES_REVIEW_A[4].answer, '2 A', 'A-5 电动机电流');
+has(M.EXERCISES_REVIEW_A[4].keyPoint, '非纯电阻', 'A-5 要点非纯电阻');
+has(M.EXERCISES_REVIEW_A[5].answer, '585 W', 'A-6 十盏总功率');
+has(M.EXERCISES_REVIEW_A[5].answer, '5.3 V', 'A-6 十盏线损电压');
+has(M.EXERCISES_REVIEW_A[5].answer, '14 W', 'A-6 十盏线损功率');
+has(M.EXERCISES_REVIEW_A[5].answer, '1.14×10³ W', 'A-6 二十盏总功率');
+has(M.EXERCISES_REVIEW_A[5].keyPoint, '2r', 'A-6 要点两条线相加');
+has(M.EXERCISES_REVIEW_A[6].answer, '斜率 20', 'A-7 a 斜率');
+has(M.EXERCISES_REVIEW_A[6].answer, '3.3', 'A-7 b 斜率');
+has(M.EXERCISES_REVIEW_A[6].answer, '－5', 'A-7 AB 斜率');
+has(M.EXERCISES_REVIEW_A[6].answer, '2.5 V', 'A-7 截距电动势');
+has(M.EXERCISES_REVIEW_A[6].keyPoint, 'AB 的斜率绝对值', 'A-7 要点读 R2');
+
+checkEx(M.EXERCISES_REVIEW_B, 'EXERCISES_REVIEW_B', 5);
+has(M.EXERCISES_REVIEW_B[0].answer, 'U 增大', 'B-1 电压增大');
+has(M.EXERCISES_REVIEW_B[0].answer, 'I1 减小', 'B-1 I1 减小');
+has(M.EXERCISES_REVIEW_B[0].answer, 'P 增大', 'B-1 总功率增大');
+has(M.EXERCISES_REVIEW_B[0].keyPoint, '干路电流恒定', 'B-1 要点前提');
+has(M.EXERCISES_REVIEW_B[1].answer, '45 W', 'B-2 车灯功率减少');
+has(M.EXERCISES_REVIEW_B[1].answer, '9.5 V', 'B-2 启动瞬间路端电压');
+has(M.EXERCISES_REVIEW_B[1].keyPoint, 'U²/RL', 'B-2 要点车灯电阻不变');
+has(M.EXERCISES_REVIEW_B[2].answer, '742 V', 'B-3 首尾输出电压');
+has(M.EXERCISES_REVIEW_B[2].answer, '750 V', 'B-3 每行电动势');
+has(M.EXERCISES_REVIEW_B[2].answer, '1 250 Ω', 'B-3 每行内阻');
+has(M.EXERCISES_REVIEW_B[2].keyPoint, '并联只降内阻不升压', 'B-3 要点并联合成');
+has(M.EXERCISES_REVIEW_B[3].answer, 'R2 ＝ 0', 'B-4 第 (1) 问');
+has(M.EXERCISES_REVIEW_B[3].answer, '2.5 Ω', 'B-4 第 (2) 问');
+has(M.EXERCISES_REVIEW_B[3].answer, '1.5 Ω', 'B-4 第 (3) 问');
+has(M.EXERCISES_REVIEW_B[3].keyPoint, '三个不同的等效对象', 'B-4 要点三个最大');
+has(M.EXERCISES_REVIEW_B[4].answer, '0.85 V', 'B-5 电动势约值');
+has(M.EXERCISES_REVIEW_B[4].answer, '8.4×10² Ω', 'B-5 内阻约值');
+has(M.EXERCISES_REVIEW_B[4].answer, '0.9', 'B-5 第一组电流');
+has(M.EXERCISES_REVIEW_B[4].keyPoint, '无穷大', 'B-5 要点电压表内阻无穷大');
+
+// ── 术语表 43 条 ──
+eq(M.TERM_LIST.length, 43, 'TERM_LIST 43 条');
+for (const t of M.TERM_LIST) {
+  eq(keysOf(t), TK, `术语「${t['术语']}」字段集`);
+  nonEmpty(t['术语'], '术语名非空');
+  nonEmpty(t['定义'], `术语「${t['术语']}」定义非空`);
+  nonEmpty(t['要点'], `术语「${t['术语']}」要点非空`);
+  nonEmpty(t['注意'], `术语「${t['术语']}」注意非空`);
+}
+const termNames = M.TERM_LIST.map((t) => t['术语']);
+eq(new Set(termNames).size, 43, '术语名不重复');
+for (const n of ['电功', '电功率', '焦耳定律', '发热功率', '纯电阻电路', '非纯电阻电路', '闭合电路', '电动势', '内阻', '闭合电路欧姆定律', '路端电压', '断路', '短路', '电阻表', '能量守恒定律', '能量的耗散', '能量的品质', '化石能源', '可再生能源', '太阳能', '水能', '风能', '核裂变', '核聚变', '温室效应', '酸雨', '光化学烟雾', '可持续发展']) {
+  ok(termNames.includes(n), `术语表含「${n}」`);
+}
+has(M.TERM_LIST.find((t) => t['术语'] === '电功')['定义'], 'UIt', '电功定义含 UIt');
+has(M.TERM_LIST.find((t) => t['术语'] === '焦耳定律')['定义'], 'I²Rt', '焦耳定律定义含 I²Rt');
+has(M.TERM_LIST.find((t) => t['术语'] === '电动势')['定义'], 'W/q', '电动势定义含 W/q');
+has(M.TERM_LIST.find((t) => t['术语'] === '路端电压')['定义'], 'Ir', '路端电压定义含 Ir');
+has(M.TERM_LIST.find((t) => t['术语'] === '能量守恒定律')['定义'], '总量保持不变', '能量守恒定义');
+
+// ── 数值表 37 条 ──
+eq(M.NUM_LIST.length, 37, 'NUM_LIST 37 条');
+for (const n of M.NUM_LIST) {
+  eq(keysOf(n), NK, `数值「${n['对象']}」字段集`);
+  nonEmpty(n['对象'], '数值对象名非空');
+  nonEmpty(n['数值'], `数值「${n['对象']}」数值非空`);
+  nonEmpty(n['含义'], `数值「${n['对象']}」含义非空`);
+  nonEmpty(n['注意'], `数值「${n['对象']}」注意非空`);
+  ok(!/^[0-9]/.test(n['对象']), `数值对象名「${n['对象']}」不能以数字开头`);
+}
+const numNames = M.NUM_LIST.map((n) => n['对象']);
+eq(new Set(numNames).size, 37, '数值对象名不重复');
+const numVals = M.NUM_LIST.map((n) => n['数值']);
+for (const v of ['1 J', '1 W', '3.85 V', '0.23 Ω', '1.5 V', '12.5 V', '0.05 Ω', '160 W·h', '80 km/h', '70 kW', '13% 左右', '100 m', '1.0×10⁴ m³/s', '90%', '700 J/(m²·s)', '1.3 kg/m³', '4.2×10³ J/(kg·℃)', '140 行', '5 000 个', '0.15 V', '0.25 Ω', '800 Ω', '100 Ω', '20 mA']) {
+  ok(numVals.includes(v), `数值表含「${v}」`);
+}
+has(M.NUM_LIST.find((n) => n['对象'] === '干电池的电动势')['数值'], '1.5 V', '干电池电动势 1.5 V');
+has(M.NUM_LIST.find((n) => n['对象'] === '汽车蓄电池的内阻')['数值'], '0.05 Ω', '汽车内阻 0.05 Ω');
+has(M.NUM_LIST.find((n) => n['对象'] === '橙汁电池实验电流表的内阻')['数值'], '100 Ω', '橙汁实验电流表 100 Ω');

@@ -18,6 +18,7 @@
  */
 
 import { makeLawSet } from './sememe_law.js';
+import { calcLaw } from './sememe_calc.js';
 
 /* ══════════ 零、义原法则 ══════════ */
 
@@ -28,6 +29,13 @@ export const getSememes = LAW.getSememes;
 export const lawOf = LAW.lawOf;
 export const lawText = LAW.lawText;
 export const lawWhy = LAW.lawWhy;
+
+/** 查义原并算。查不到就抛 —— 不许兜底。 */
+function calc(id, bind) {
+  const L = LAW.lawOf(id);
+  if (!L) throw new Error(`义原库里缺 ${id}`);
+  return calcLaw(L, bind);
+}
 
 /* ══════════ 一、计数 ══════════ */
 
@@ -110,26 +118,30 @@ function independentEvent(text) {
   }
   const why = lawWhy('prob_independent');
   const r6 = x => Math.round(x * 1e6) / 1e6;
+  // 四种组合的公式全在义原里，一次算出来按问法取。
+  //   为什么一次全算：它们同源（乘法 + 对立事件），分开算就会各自演化 ——
+  //   比如哪天「至少一个」改成先算三项再加，其余三条不会跟着变。
+  const Q = calc('prob_independent', { p1, p2 });
 
   if (/至少[一有]?[人个]|至少有一/.test(t)) {
-    const v = 1 - (1 - p1) * (1 - p2);
+    const v = Q.atLeastOne;
     return { ok: true, kind: '独立事件', value: v,
       text: `P(至少一人成功) = 1 - P(都失败) = 1 - (1-${p1})(1-${p2}) = ${r6(v)}`
         + `（正面算要加「甲成乙败 + 甲败乙成 + 都成」三项，反面只有一项）`
         + (why ? `（依据：${why}）` : '') };
   }
   if (/都(?:能|解出|成功|发生|命中)|同时(?:解出|成功|发生)/.test(t)) {
-    const v = p1 * p2;
+    const v = Q.both;
     return { ok: true, kind: '独立事件', value: v,
       text: `P(都发生) = ${p1} × ${p2} = ${r6(v)}` + (why ? `（依据：${why}）` : '') };
   }
   if (/都没|都不能|都(?:未|没有)|都不/.test(t)) {
-    const v = (1 - p1) * (1 - p2);
+    const v = Q.none;
     return { ok: true, kind: '独立事件', value: v,
       text: `P(都没发生) = (1-${p1})(1-${p2}) = ${r6(v)}` + (why ? `（依据：${why}）` : '') };
   }
   if (/恰有[一1]/.test(t)) {
-    const v = p1 * (1 - p2) + (1 - p1) * p2;
+    const v = Q.exactlyOne;
     return { ok: true, kind: '独立事件', value: v,
       text: `P(恰有一人成功) = ${p1}×(1-${p2}) + (1-${p1})×${p2} = ${r6(v)}`
         + `（两种情况互斥，各自是「甲成乙败」和「甲败乙成」）`
@@ -394,7 +406,7 @@ function binomial(text) {
   const m = /B\s*\(\s*(\d+)\s*,\s*(\d+(?:\.\d+)?)\s*\)/.exec(t);
   if (!m) return null;
   const n = Number(m[1]), p = Number(m[2]);
-  const E = n * p, D = n * p * (1 - p);
+  const { E, D } = calc('prob_binomial_mv', { n, p });
   const want = /方差|D\s*\(/.test(t) && !/期望|E\s*\(/.test(t) ? 'D'
     : /期望|E\s*\(/.test(t) && !/方差|D\s*\(/.test(t) ? 'E' : 'both';
   const parts = [];
@@ -451,8 +463,10 @@ function chi2Test(text) {
     return { ok: false, kind: '缺条件',
       reason: '列联表有一行或一列全为 0，K² 的分母是 0 —— 这种情况下检验做不了，要先合并类别' };
   }
+  // K² 的公式在义原里。上面的 den 和 diff 不是重复 —— 它们是印给人看的中间量
+  //   （「分母 = 30×70×40×60 = 5040000」这句要它），公式本身不在这里。
   const diff = a * d - b * c;
-  const k2 = (n * diff * diff) / den;
+  const k2 = calc('prob_chi2', { a, b, c, d });
 
   const why = lawWhy('prob_chi2');
 

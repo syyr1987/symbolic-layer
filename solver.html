@@ -1,0 +1,1516 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>立体几何解题器 · 两直线所成角</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#131920; --panel2:#1a222c; --line:#26313d;
+    --fg:#c9d4e0; --dim:#6b7c8f; --accent:#58a6ff;
+    --ok:#3fb950; --bad:#f85149; --warn:#f0883e;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--fg);
+    font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  .sr{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
+  }
+  header{
+    display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;
+    padding:13px 20px; border-bottom:1px solid var(--line); background:var(--panel);
+  }
+  header h1{font-size:15px; font-weight:600; letter-spacing:.02em}
+  header .sub{font-size:12px; color:var(--dim)}
+
+  .ask{
+    display:flex; gap:9px; padding:13px 20px 9px;
+    border-bottom:1px solid var(--line); background:var(--panel2);
+  }
+  #q{
+    flex:1; min-width:0; padding:9px 12px; border-radius:7px;
+    border:1px solid var(--line); background:var(--bg); color:var(--fg);
+    font:13px/1.5 var(--mono);
+  }
+  #q:focus{outline:2px solid var(--accent); outline-offset:1px; border-color:transparent}
+  #go{
+    padding:9px 22px; border-radius:7px; border:1px solid #2f6fb8;
+    background:#1b4a7d; color:#dce9f7; font:600 13px/1.5 inherit;
+    cursor:pointer; white-space:nowrap;
+  }
+  #go:hover{background:#22598f}
+  #go:active{transform:translateY(1px)}
+  #go:disabled{opacity:.55; cursor:default}
+
+  .samples{
+    display:flex; gap:7px; flex-wrap:wrap; align-items:center;
+    padding:9px 20px; border-bottom:1px solid var(--line);
+    background:var(--panel2); font-size:12px;
+  }
+  .samples .lab{color:var(--dim); margin-right:2px}
+  .samples button{
+    padding:4px 11px; border-radius:20px; border:1px solid var(--line);
+    background:transparent; color:var(--dim); font:12px/1.5 inherit;
+    cursor:pointer; max-width:100%; text-align:left;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .samples button:hover{border-color:#3a4b5e; color:var(--fg)}
+  .samples button:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+  /* 真题按钮跟自造示例分开：真真题值得先点 */
+  .samples button.gk{
+    border-color:#8a5a2b; color:#d8a468; background:rgba(138,90,43,.14);
+  }
+  .samples button.gk:hover{border-color:#b57a3d; color:#f0c48c; background:rgba(138,90,43,.24)}
+  .samples .lab + button.gk{margin-left:0}
+  /* 线面角、二面角各给一色 —— 现在示例里混了三种角，光看名字容易点错 */
+  .samples button.ang{border-color:#2f5d7a; color:#7fb6d6; background:rgba(47,93,122,.16)}
+  .samples button.ang:hover{border-color:#3f7a9e; color:#a5d3ee; background:rgba(47,93,122,.26)}
+  .samples button.ang2{border-color:#6a4a7a; color:#b795c6; background:rgba(106,74,122,.16)}
+  .samples button.ang2:hover{border-color:#8a5f9e; color:#d4b3e0; background:rgba(106,74,122,.26)}
+  /* 有向二面角单列一色 —— 跟「两平面所成角」不是一回事，别让人以为是重复的 */
+  .samples button.di{border-color:#7a5a2f; color:#d6b47f; background:rgba(122,90,47,.16)}
+  .samples button.di:hover{border-color:#9e763f; color:#eed3a5; background:rgba(122,90,47,.26)}
+
+  main{flex:1; display:flex; min-height:0}
+  #stage{flex:1; position:relative; min-width:0; min-height:0}
+  #cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
+  #cv.drag{cursor:grabbing}
+  #hint{
+    position:absolute; left:16px; bottom:13px; font:11px/1 var(--mono);
+    color:var(--dim); pointer-events:none; user-select:none;
+  }
+
+  aside{
+    width:352px; flex:none; border-left:1px solid var(--line);
+    background:var(--panel); overflow-y:auto; padding:16px;
+  }
+  .verdict{
+    border:1px solid var(--line); border-radius:10px; padding:14px 16px;
+    background:var(--panel2); margin-bottom:14px;
+  }
+  .verdict .k{font:11px/1.4 var(--mono); color:var(--dim); letter-spacing:.06em}
+  .verdict .v{font:600 27px/1.25 var(--mono); margin-top:3px; color:var(--fg)}
+  .verdict .c{font:12px/1.5 var(--mono); color:var(--dim); margin-top:5px}
+  .verdict.ok{border-color:#26543a}
+  .verdict.ok .v{color:var(--ok)}
+  .verdict.bad{border-color:#5c2a28}
+  .verdict.bad .v{color:var(--bad); font-size:15px; line-height:1.6; font-weight:500}
+  /* 符号解：式子可能很长，字号要压下来并允许折行，不能像数字那样 27px 一行铺开 */
+  .verdict .eq{font:600 15px/1.7 var(--mono); color:var(--ok); margin-top:6px;
+               word-break:break-word; overflow-wrap:anywhere}
+
+  .meta{display:grid; grid-template-columns:auto 1fr; gap:7px 14px; font-size:12.5px}
+  .meta dt{color:var(--dim); white-space:nowrap; font-family:var(--mono); font-size:11.5px; padding-top:2px}
+  .meta dd{color:var(--fg); font-family:var(--mono); font-size:12px; overflow-wrap:anywhere}
+  .meta dd .tag{
+    display:inline-block; padding:1px 7px; border-radius:4px;
+    background:#233040; color:#8fb6dd; font-size:11px; margin-right:5px;
+  }
+
+  .note{
+    margin-top:16px; padding-top:13px; border-top:1px solid var(--line);
+    font-size:12px; line-height:1.7; color:var(--dim);
+  }
+  .note strong{color:#9fb0c2; font-weight:600}
+  .note code{
+    font-family:var(--mono); font-size:11.5px; background:#1b2431;
+    padding:1px 5px; border-radius:3px; color:#8fb6dd;
+  }
+
+  @media (max-width:860px){
+    main{flex-direction:column}
+    aside{width:100%; border-left:none; border-top:1px solid var(--line); max-height:46%}
+    #stage{min-height:260px}
+  }
+
+  @media print{
+    body{background:#fff; color:#111; overflow:visible; height:auto; display:block}
+    header,.samples,.ask,#stage,#hint{display:none}
+    aside{width:auto; border:none; overflow:visible; padding:0}
+    .verdict,.meta dd,.meta dt,.note{color:#111}
+    .verdict{border-color:#999}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>立体几何解题器</h1>
+  <p class="sub">输入题面，出答案 —— 正方体 / 长方体 / 正四棱柱 / 直三棱柱 / 正四棱锥，求线线角、线面角、二面角</p>
+</header>
+
+<section class="ask" aria-label="题目输入">
+  <label class="sr" for="q">输入一道立体几何题</label>
+  <input id="q" type="text" autocomplete="off" spellcheck="false"
+         placeholder="在正方体 ABCD-A1B1C1D1 中，E 为棱 BB1 的中点，求异面直线 AE 与 CD1 所成角"
+         value="在正方体 ABCD-A1B1C1D1 中，E 为棱 BB1 的中点，求异面直线 AE 与 CD1 所成角">
+  <button id="go" type="button">求解</button>
+</section>
+
+<section class="samples" aria-label="示例题目">
+  <span class="lab">真题</span>
+  <button type="button" class="gk" data-q="在正方体 ABCD-A1B1C1D1 中，P 为 B1D1 的中点，求直线 PB 与 AD1 所成角">2021 全国乙 · 正方体</button>
+  <button type="button" class="gk" data-q="在长方体 ABCD-A1B1C1D1 中，AB=BC=1，AA1=√3，求异面直线 AD1 与 DB1 所成角">2018 新课标Ⅱ · 长方体</button>
+  <button type="button" class="gk" data-q="在直三棱柱 ABC-A1B1C1 中，∠ABC=120°，AB=2，BC=CC1=1，求异面直线 AB1 与 BC1 所成角">2017 新课标Ⅱ · 三棱柱 120°</button>
+  <button type="button" class="gk" data-q="在直三棱柱 ABC-A1B1C1 中，∠BCA=90°，M、N 分别是 A1B1、A1C1 的中点，BC=CA=CC1，求异面直线 BM 与 AN 所成角">2014 新课标Ⅱ · 三棱柱 双中点</button>
+  <button type="button" class="gk" data-q="在直三棱柱 ABC-A1B1C1 中，∠BCA=90°，CA=CC1=2CB，求异面直线 BC1 与 AB1 所成角">2012 陕西 · 三棱柱 2:1</button>
+  <button type="button" class="gk" data-q="在直三棱柱 ABC-A1B1C1 中，∠BAC=90°，AB=AC=AA1，求异面直线 BA1 与 AC1 所成角">2010 大纲Ⅰ · 三棱柱 全等</button>
+  <button type="button" class="gk" data-q="在正四棱柱 ABCD-A1B1C1D1 中，AA1=2AB，E 为 AA1 的中点，求异面直线 BE 与 CD1 所成角">2009 黑龙江 · 正四棱柱</button>
+  <span class="lab">示例</span>
+  <button type="button" data-q="在正方体 ABCD-A1B1C1D1 中，E 为棱 BB1 的中点，求异面直线 AE 与 CD1 所成角">正方体 a · BB1 中点 · AE 与 CD1</button>
+  <button type="button" data-q="在棱长为 2 的正方体 ABCD-A1B1C1D1 中，E 为棱 BB1 的中点，求异面直线 AE 与 CD1 所成角">正方体 a=2 · 同题</button>
+  <button type="button" data-q="在正方体 ABCD-A1B1C1D1 中，求直线 AB1 与 BC1 所成角">正方体 · 面对角线 AB1 与 BC1</button>
+  <button type="button" data-q="在正方体 ABCD-A1B1C1D1 中，M、N 分别是 AB、CD 的中点，求 MN 与 AC 所成角">正方体 · 双中点 · MN 与 AC</button>
+  <button type="button" data-q="在正方体 ABCD-A1B1C1D1 中，E 为 AA1 的中点，F 为 CC1 的中点，求 BE 与 DF 所成角">正方体 · 两中点 · BE 与 DF</button>
+  <button type="button" data-q="在长方体 ABCD-A1B1C1D1 中，AB=a, AD=b, AA1=c，E 为 BB1 的中点，求 AE 与 CD1 所成角">长方体 abc · BB1 中点 · AE 与 CD1</button>
+  <button type="button" data-q="在长方体 ABCD-A1B1C1D1 中，AB=2, AD=1, AA1=3，E 为 BB1 的中点，求 AE 与 CD1 所成角">长方体 2·1·3 · 同题</button>
+  <button type="button" data-q="在正四棱锥 P-ABCD 中，底面边长为 a，高为 h，E 为 PA 的中点，求 BE 与 PC 所成角">正四棱锥 ah · PA 中点 · BE 与 PC</button>
+  <button type="button" data-q="在正四棱锥 P-ABCD 中，底面边长为 2，高为 √3，E 为 PA 的中点，求 BE 与 PC 所成角">正四棱锥 a=2 h=√3 · 同题</button>
+  <span class="lab">线面角</span>
+  <button type="button" class="ang" data-q="在正方体 ABCD-A1B1C1D1 中，求 A1B 与平面 ABCD 所成角">正方体 · A1B 与底面</button>
+  <button type="button" class="ang" data-q="在正方体 ABCD-A1B1C1D1 中，求 AC1 与平面 ABCD 所成角">正方体 · AC1 与底面</button>
+  <button type="button" class="ang" data-q="在正四棱锥 P-ABCD 中，底面边长为 a，高为 h，求 PA 与平面 ABCD 所成角">正四棱锥 ah · PA 与底面</button>
+  <span class="lab">二面角</span>
+  <button type="button" class="ang2" data-q="在正方体 ABCD-A1B1C1D1 中，求平面 A1BD 与平面 ABCD 所成角">正方体 · A1BD 与底面</button>
+  <button type="button" class="ang2" data-q="在正方体 ABCD-A1B1C1D1 中，求平面 A1BC1 与平面 ABCD 所成角">正方体 · A1BC1 与底面</button>
+  <button type="button" class="ang2" data-q="在长方体 ABCD-A1B1C1D1 中，AB=a，AD=b，AA1=c，求平面 A1BD 与平面 ABCD 所成角">长方体 abc · A1BD 与底面</button>
+  <span class="lab">有向二面角</span>
+  <button type="button" class="di" data-q="在正方体 ABCD-A1B1C1D1 中，求二面角 A1-BD-C 的大小">正方体 · A1-BD-C 钝</button>
+  <button type="button" class="di" data-q="在正方体 ABCD-A1B1C1D1 中，求二面角 A1-BD-A 的大小">正方体 · A1-BD-A 锐</button>
+  <button type="button" class="di" data-q="在正四棱锥 P-ABCD 中，底面边长为 2，高为 1，求二面角 P-AB-C 的大小">正四棱锥 2·1 · P-AB-C</button>
+</section>
+
+<main>
+  <div id="stage">
+    <canvas id="cv" aria-label="几何体三维视图"></canvas>
+    <p id="hint">拖动旋转 · 滚轮缩放 · 双击复位</p>
+  </div>
+  <aside id="out" aria-live="polite"></aside>
+</main>
+
+<script>
+(function(){
+'use strict';
+try {
+
+/* ══════════════════════════════════════════════════════════
+   一、图形定义
+   模型坐标：x 向右、y 向里、z 向上（A 在原点）。
+   这跟渲染的屏幕坐标不是一回事 —— 渲染时会把 z 换到屏幕纵向，
+   否则正方体是躺倒的。见 rot() 里的轴映射。
+   ══════════════════════════════════════════════════════════ */
+const SHAPES = {
+  cube: {
+    cn: '正方体',
+    vars: ['a'],
+    // 边长一律写成 a，不再默认 1 —— 题面说「棱长为 2」就传 2，
+    //   什么都没说就保留 a，最后输出含 a 的式子（角度其实与 a 无关，会自己约掉）。
+    pts: v => {
+      const a = v[0];
+      return { A:[Z, Z, Z], B:[a, Z, Z], C:[a, a, Z], D:[Z, a, Z],
+               A1:[Z, Z, a], B1:[a, Z, a], C1:[a, a, a], D1:[Z, a, a] };
+    },
+    edges: [['A','B'],['B','C'],['C','D'],['D','A'],
+            ['A1','B1'],['B1','C1'],['C1','D1'],['D1','A1'],
+            ['A','A1'],['B','B1'],['C','C1'],['D','D1']],
+    // 面必须显式给 —— 只有棱的话，等轴测下体对角线两端重合，
+    //   整个体看着像两个菱形叠着，不像个立方体。有面才有体积感。
+    faces: [['A','B','C','D'], ['A1','B1','C1','D1'],
+            ['A','B','B1','A1'], ['B','C','C1','B1'],
+            ['C','D','D1','C1'], ['D','A','A1','D1']],
+  },
+  cuboid: {
+    cn: '长方体',
+    vars: ['a', 'b', 'c'],
+    pts: v => {
+      const [a, b, c] = v;
+      return { A:[Z, Z, Z], B:[a, Z, Z], C:[a, b, Z], D:[Z, b, Z],
+               A1:[Z, Z, c], B1:[a, Z, c], C1:[a, b, c], D1:[Z, b, c] };
+    },
+    edges: [['A','B'],['B','C'],['C','D'],['D','A'],
+            ['A1','B1'],['B1','C1'],['C1','D1'],['D1','A1'],
+            ['A','A1'],['B','B1'],['C','C1'],['D','D1']],
+    faces: [['A','B','C','D'], ['A1','B1','C1','D1'],
+            ['A','B','B1','A1'], ['B','C','C1','B1'],
+            ['C','D','D1','C1'], ['D','A','A1','D1']],
+  },
+  // 直三棱柱：底面是任意三角形，侧棱垂直底面。
+  //   底面三个顶点光靠边长定不下来 —— 三角形有三条边，但只有两个自由度，
+  //   所以必须有角度信息。两种给法分开建系：
+  //   ① 给了直角（∠BAC / ∠ABC / ∠BCA = 90°）
+  //        直角顶点放原点，两条直角边沿 x、y 轴。坐标全是单项式，
+  //        边长是字母也完全算得动，公因式还能约干净。
+  //   ② 给了别的角（∠ABC = 120° 这类）
+  //        以角顶点为原点、一边沿 x 轴，另一边 = (q·cosθ, q·sinθ, 0)。
+  //        只有特殊角能让 cos/sin 落成干净常数，所以非特殊角会拒绝。
+  //   meta 记录哪个顶点是原点、哪两个点是 P/Q —— 同一个公式要能摆到 A、B、C 任意一个角上。
+  prism3: {
+    cn: '直三棱柱',
+    vars: ['a', 'b', 'h'],
+    rep: [1.2, 0.9, 1.6],
+    pts: v => {
+      const m = v.meta || { mode: 'right', O: 'A', P: 'B', Q: 'C' };
+      const h = v[2];
+      const out = {};
+      if (m.mode === 'right'){
+        const p = v[0], q = v[1];
+        out[m.O] = [Z, Z, Z];
+        out[m.P] = [p, Z, Z];
+        out[m.Q] = [Z, q, Z];
+        out[m.O + '1'] = [Z, Z, h];
+        out[m.P + '1'] = [p, Z, h];
+        out[m.Q + '1'] = [Z, q, h];
+      } else {
+        const q = v[0], p = v[1], ct = v[3], st = v[4];
+        const Qx = pmul(q, ct), Qy = pmul(q, st);
+        out[m.O] = [Z, Z, Z];
+        out[m.P] = [p, Z, Z];
+        out[m.Q] = [Qx, Qy, Z];
+        out[m.O + '1'] = [Z, Z, h];
+        out[m.P + '1'] = [p, Z, h];
+        out[m.Q + '1'] = [Qx, Qy, h];
+      }
+      return out;
+    },
+    edges: [['A','B'],['B','C'],['C','A'],
+            ['A1','B1'],['B1','C1'],['C1','A1'],
+            ['A','A1'],['B','B1'],['C','C1']],
+    // 三角形面只有三个顶点 —— 渲染那边按 names.length >= 3 判断，撑得住。
+    faces: [['A','B','C'], ['A1','B1','C1'],
+            ['A','B','B1','A1'], ['B','C','C1','B1'], ['C','A','A1','C1']],
+  },
+  // 正四棱柱：底面正方形、侧棱垂直底面 —— 本质就是 a=b 的长方体。
+  //   单独列一条是因为题目只给「AA1 = 2AB」两个量，b 必须跟着 a 走；
+  //   套用长方体的话 b 会退成自由符号，算出来是错的。
+  prism4: {
+    cn: '正四棱柱',
+    vars: ['a', 'c'],
+    rep: [1, 2],
+    pts: v => {
+      const [a, c] = v;
+      return { A:[Z, Z, Z], B:[a, Z, Z], C:[a, a, Z], D:[Z, a, Z],
+               A1:[Z, Z, c], B1:[a, Z, c], C1:[a, a, c], D1:[Z, a, c] };
+    },
+    edges: [['A','B'],['B','C'],['C','D'],['D','A'],
+            ['A1','B1'],['B1','C1'],['C1','D1'],['D1','A1'],
+            ['A','A1'],['B','B1'],['C','C1'],['D','D1']],
+    faces: [['A','B','C','D'], ['A1','B1','C1','D1'],
+            ['A','B','B1','A1'], ['B','C','C1','B1'],
+            ['C','D','D1','C1'], ['D','A','A1','D1']],
+  },
+  // 正四棱锥：底面正方形边长 a，顶点 P 在底面中心正上方，高 h。
+  //   不预设 a=h —— 正四面体是 a:h = 1:√2/2 的特例，写死就只覆盖了一种。
+  pyramid: {
+    cn: '正四棱锥',
+    vars: ['a', 'h'],
+    pts: v => {
+      const a = v[0], h = v[1], hf = pscale(a, fr(1, 2));
+      return { A:[Z, Z, Z], B:[a, Z, Z], C:[a, a, Z], D:[Z, a, Z],
+               P:[hf, hf, h] };
+    },
+    edges: [['A','B'],['B','C'],['C','D'],['D','A'],
+            ['P','A'],['P','B'],['P','C'],['P','D']],
+    faces: [['A','B','C','D'],
+            ['P','A','B'], ['P','B','C'], ['P','C','D'], ['P','D','A']],
+    // 正四棱锥必须换视角：标准等轴测是沿 x=y 的对角方向看，
+    //   而 P 和 A、以及 PA 的中点全在这条对角线上，
+    //   投影下来会重合成一条竖线，看着完全不像个锥。
+    view: { yaw: -0.62, pitch: 0.54 },
+  },
+};
+
+const POINT_RE = /[A-Z][0-9]*/g;
+
+/* ══════════════════════════════════════════════════════════
+   一·五、符号计算 —— 尺寸不能写死
+
+   题目可能说「棱长为 2」，也可能只说「棱长为 a」。
+   写死成 1，前者对（角度与边长无关），后者答不了 —— 学生要的是含 a 的式子。
+   长方体更麻烦：角度依赖 b/a、c/a，不给 a、b、c 就没法答。
+
+   所以坐标分量一律用多项式表示：
+     常数 1   → { '0,0,0': 1 }
+     变量 a   → { '1,0,0': 1 }
+     c²/2     → { '0,0,2': 1/2 }
+   系数用分数存，不用浮点 —— 中点会反复除以 2，浮点误差乘方后会放大，
+   最后算出来的 cos 落在 0.4999999，exactCos 就认不出 1/2 了。
+   题面给数字时多项式退化成常数，最后求值再走精确根式那条路。
+   ══════════════════════════════════════════════════════════ */
+const NV = 3;              // 变量槽位：a, b, c（棱锥用 a, h，第三个空着）
+
+/** 分数。所有系数都用它，避免浮点误差。 */
+function fr(n, d){
+  if (d === undefined) d = 1;
+  if (d === 0) throw new Error('除以零');
+  if (d < 0){ n = -n; d = -d; }
+  const g = (function gg(x, y){ return y ? gg(y, x % y) : Math.abs(x); })(n, d) || 1;
+  return { n: n / g, d: d / g };
+}
+const F = {
+  add: (x, y) => fr(x.n * y.d + y.n * x.d, x.d * y.d),
+  sub: (x, y) => fr(x.n * y.d - y.n * x.d, x.d * y.d),
+  mul: (x, y) => fr(x.n * y.n, x.d * y.d),
+  is0: x => x.n === 0,
+  neg: x => ({ n: -x.n, d: x.d }),
+  val: x => x.n / x.d,
+};
+
+/** 多项式：Map<"i,j,k", 分数>，键是各变量的指数。 */
+const Z = new Map();                                   // 零多项式
+function pConst(f){                                    // 常数（f 是分数）
+  const m = new Map();
+  if (!F.is0(f)) m.set('0,0,0', f);
+  return m;
+}
+function pVar(i){                                      // 第 i 个变量
+  const e = [0, 0, 0]; e[i] = 1;
+  return new Map([[e.join(','), fr(1)]]);
+}
+function padd(p, q){
+  const r = new Map(p);
+  for (const [k, v] of q){
+    const cur = r.get(k);
+    const w = cur ? F.add(cur, v) : v;
+    if (F.is0(w)) r.delete(k); else r.set(k, w);
+  }
+  return r;
+}
+function pneg(p){
+  const r = new Map();
+  for (const [k, v] of p) r.set(k, F.neg(v));
+  return r;
+}
+function psub(p, q){ return padd(p, pneg(q)); }
+function pscale(p, f){
+  const r = new Map();
+  for (const [k, v] of p){
+    const w = F.mul(v, f);
+    if (!F.is0(w)) r.set(k, w);
+  }
+  return r;
+}
+function pmul(p, q){
+  const r = new Map();
+  for (const [k1, v1] of p){
+    const e1 = k1.split(',').map(Number);
+    for (const [k2, v2] of q){
+      const e2 = k2.split(',').map(Number);
+      const k = e1.map((x, i) => x + e2[i]).join(',');
+      const v = F.mul(v1, v2);
+      const cur = r.get(k);
+      const w = cur ? F.add(cur, v) : v;
+      if (F.is0(w)) r.delete(k); else r.set(k, w);
+    }
+  }
+  return r;
+}
+function pdot(u, v){
+  let s = Z;
+  for (let i = 0; i < 3; i++) s = padd(s, pmul(u[i], v[i]));
+  return s;
+}
+function pisConst(p){ return p.size === 0 || (p.size === 1 && p.has('0,0,0')); }
+function pconstVal(p){ const f = p.get('0,0,0'); return f ? F.val(f) : 0; }
+/** 代入一组数值，算出这个多项式的值 —— 渲染要用，符号坐标没法直接画。 */
+function pval(p, vals){
+  let s = 0;
+  for (const [k, f] of p){
+    const e = k.split(',').map(Number);
+    let t = F.val(f);
+    for (let i = 0; i < NV; i++) if (e[i]) t *= Math.pow(vals[i] || 0, e[i]);
+    s += t;
+  }
+  return s;
+}
+
+/** 所有项都含有的最小指数向量 —— 就是能提出来的单项式公因式。 */
+function pmongeMin(p){
+  const e = [Infinity, Infinity, Infinity];
+  for (const k of p.keys()){
+    const a = k.split(',').map(Number);
+    for (let i = 0; i < NV; i++) if (a[i] < e[i]) e[i] = a[i];
+  }
+  return e.map(x => x === Infinity ? 0 : x);
+}
+function pdivmono(p, e){
+  const r = new Map();
+  for (const [k, f] of p){
+    const a = k.split(',').map(Number).map((x, i) => x - e[i]);
+    r.set(a.join(','), f);
+  }
+  return r;
+}
+/** |−x| = |x|：最高次项系数为负就整体取负，免得式子写成 |−a²/2| 那么别扭。 */
+function pabs(p){
+  let best = null, bestDeg = -1;
+  for (const [k, f] of p){
+    const d = k.split(',').reduce((a, b) => a + +b, 0);
+    if (d > bestDeg){ bestDeg = d; best = f; }
+  }
+  return (best && best.n < 0) ? pneg(p) : p;
+}
+
+const SUP = '²³⁴⁵⁶⁷⁸⁹';
+/** 多项式转成人看的式子：c²/2 − a² 这种。 */
+function pstr(p, vars){
+  if (!p || p.size === 0) return '0';
+  const terms = [];
+  for (const [k, f] of p){
+    const e = k.split(',').map(Number);
+    let body = '';
+    for (let i = 0; i < vars.length; i++){
+      if (!e[i]) continue;
+      body += vars[i] + (e[i] > 1 ? (SUP[e[i] - 2] || ('^' + e[i])) : '');
+    }
+    const num = Math.abs(f.n), den = f.d;
+    let txt;
+    if (body === '') txt = String(num) + (den > 1 ? '/' + den : '');
+    else txt = (num === 1 ? '' : String(num)) + body + (den > 1 ? '/' + den : '');
+    terms.push({ txt, neg: f.n < 0, deg: e.reduce((a, b) => a + b, 0) });
+  }
+  // 高次项排前面，学生读起来顺
+  terms.sort((a, b) => b.deg - a.deg);
+  let out = '';
+  terms.forEach((t, i) => {
+    if (i === 0) out += (t.neg ? '−' : '') + t.txt;
+    else out += (t.neg ? ' − ' : ' + ') + t.txt;
+  });
+  return out;
+}
+
+
+/* ══════════════════════════════════════════════════════════
+   二、解析与计算
+   ══════════════════════════════════════════════════════════ */
+
+/** 中点坐标：seg = "BB1" → (B + B1) / 2。端点缺失返回 null，不返回 NaN。 */
+function midpointOf(points, seg){
+  const m = String(seg).match(POINT_RE) || [];
+  const pa = points[m[0]], pb = points[m[1]];
+  if (!pa || !pb) return null;
+  return [0, 1, 2].map(i => pscale(padd(pa[i], pb[i]), fr(1, 2)));
+}
+
+/** 造带构造点的图形。构造点不自动连棱 —— 连了平面枚举会爆，也没必要。
+ *  vals 是尺寸：题面给了数字就是常数多项式，没给就是 a/b/c 这些变量。 */
+function shapeWithPoints(kind, extra, vals){
+  const SH = SHAPES[kind];
+  if (!SH) return null;
+  const points = SH.pts(vals);
+  for (const name in extra){
+    const spec = extra[name];
+    if (Array.isArray(spec)){ points[name] = spec; continue; }
+    const p = midpointOf(points, spec);
+    if (p) points[name] = p;
+  }
+  return { kind, cn: SH.cn, vars: SH.vars, points, edges: SH.edges.slice(),
+           faces: SH.faces.slice(), view: SH.view || null };
+}
+
+/** 叉积。分量的每一项都是多项式乘减，符号情况下照样成立。 */
+function pcross(u, v){
+  return [
+    psub(pmul(u[1], v[2]), pmul(u[2], v[1])),
+    psub(pmul(u[2], v[0]), pmul(u[0], v[2])),
+    psub(pmul(u[0], v[1]), pmul(u[1], v[0])),
+  ];
+}
+
+/** 平面法向量。三个点定一个平面，(P2−P1)×(P3−P1) 就是法向。
+ *  三点共线时叉积为零向量，后面会当退化处理。 */
+function planeNormal(points, names){
+  const p = names.map(n => points[n]);
+  if (p.length < 3 || p.some(x => !x)) return null;
+  const u = [0, 1, 2].map(i => psub(p[1][i], p[0][i]));
+  const v = [0, 1, 2].map(i => psub(p[2][i], p[0][i]));
+  return pcross(u, v);
+}
+
+/** 线面角。定义是斜线与它在平面内投影的夹角，所以
+ *      sin θ = |u·n| / (|u|·|n|)
+ *  这里算的正是那个 sin 的分子分母 —— 名字叫 angleLP 但返回的是 sin 的三件套，
+ *  交给 ratioResult 按 sin 模式转成度数。
+ *  （不是 cos：cos 算出来是法向与直线的夹角，那个角是线面角的余角。） */
+function angleLP(points, line, plane){
+  const m = String(line).match(POINT_RE) || [];
+  const pa = points[m[0]], pb = points[m[1]];
+  if (!pa || !pb) return null;
+  const u = [0, 1, 2].map(i => psub(pb[i], pa[i]));
+  const n = planeNormal(points, plane);
+  if (!n) return null;
+  const dot = pdot(u, n), nu = pdot(u, u), nv = pdot(n, n);
+  if (nu.size === 0 || nv.size === 0) return null;
+  return { dot, nu, nv };
+}
+
+/** 二面角。两个平面的法向量夹角，取 |cos| 得锐角。
+ *  注意：真正的二面角可能是钝角，|cos| 给不出符号 —— 这一版只报锐角。 */
+function anglePP(points, pl1, pl2){
+  const n1 = planeNormal(points, pl1), n2 = planeNormal(points, pl2);
+  if (!n1 || !n2) return null;
+  const dot = pdot(n1, n2), nu = pdot(n1, n1), nv = pdot(n2, n2);
+  if (nu.size === 0 || nv.size === 0) return null;
+  return { dot, nu, nv };
+}
+
+/** 两直线所成角。取 |cos| —— AB 和 BA 是同一根线，方向反了不影响所成角。
+ *  返回的是分子分母原始多项式，不在这里开方 ——
+ *  符号情况下 √(a²+c²/4) 没法化简成好看的形式，硬算只会得到一个错的近似值。 */
+function angleLL(points, l1, l2){
+  const dir = l => {
+    const m = String(l).match(POINT_RE) || [];
+    const pa = points[m[0]], pb = points[m[1]];
+    if (!pa || !pb) return null;
+    return [0, 1, 2].map(i => psub(pb[i], pa[i]));
+  };
+  const u = dir(l1), v = dir(l2);
+  if (!u || !v) return null;
+  const dot = pdot(u, v), nu = pdot(u, u), nv = pdot(v, v);
+  if (nu.size === 0 || nv.size === 0) return null;   // 退化成一个点
+  return { dot, nu, nv };
+}
+
+/**
+ * 二面角 P-L-Q：中间那截是棱，两边各一个点决定半平面。
+ *   平面角的定义是过棱上一点作棱的垂线，两条垂线（分别落在两个半平面内、
+ *   指向 P 和 Q）的夹角。这个角有方向，范围 0°~180°，可以是钝角。
+ *
+ * 跟「平面 α 与平面 β 所成角」不是一回事 —— 后者按教材约定取锐角。
+ *   写成「二面角 A1-BD-C」时方向是明确的：A1 在哪一侧、C 在哪一侧都定了，
+ *   所以能判钝锐；写成「平面 A1BD 与平面 ABCD」时没有方向，只能取锐角。
+ *
+ * 算法：把 P、Q 各自投影到「过 L1 且垂直于棱」的平面上，两个投影向量的夹角就是答案。
+ *   投影公式 w − (w·e/|e|²)e 里有除法，这里两边都乘上 |e|² 把分母消掉 ——
+ *   最后算 cos 时分子分母各带一个 |e|²，约得干净，不用真做多项式除法。
+ */
+function angleDihedral(points, P, L1, L2, Q){
+  const pP = points[P], p1 = points[L1], p2 = points[L2], pQ = points[Q];
+  if (!pP || !p1 || !p2 || !pQ) return null;
+  const e = [0, 1, 2].map(i => psub(p2[i], p1[i]));
+  const ee = pdot(e, e);
+  if (ee.size === 0) return null;
+  const proj = X => {
+    const w = [0, 1, 2].map(i => psub(X[i], p1[i]));
+    const we = pdot(w, e);
+    return [0, 1, 2].map(i => psub(pmul(ee, w[i]), pmul(we, e[i])));
+  };
+  const u = proj(pP), v = proj(pQ);
+  const nu = pdot(u, u), nv = pdot(v, v);
+  // 投影长度为零说明这个点就落在棱上 —— 二面角退化成一条线，没有平面角。
+  if (nu.size === 0 || nv.size === 0) return null;
+  return { dot: pdot(u, v), nu, nv };
+}
+
+/** 把 angleLL / angleLP / anglePP / angleDihedral 的原始结果变成能显示的答案。
+ *  mode 决定这个比值是 cos 还是 sin：
+ *    两直线、二面角走 cos；线面角走 sin（sin 才是线面角本身）。
+ *  三项全是常数 → 数值 + 精确根式；否则 → 含字母的式子。 */
+function ratioResult(a, vars, mode, signed){
+  const RN = mode === 'sin' ? 'sin' : 'cos';
+  // 点积恒等于 0 —— 两条线垂直，不用管模长是字母还是数字。
+  //   不先拦这一下，cos 会写成 |0| ／ ( √(6a²) · √(2a²) ) 这种没意义的样子。
+  if (pisConst(a.dot) && pconstVal(a.dot) === 0){
+    // sin = 0 时线面角是 0°（直线落在平面里），cos = 0 时是 90°。
+    return { sym: false, cos: 0, deg: mode === 'sin' ? 0 : 90, ratioName: RN, signed: !!signed };
+  }
+
+  // 先试一条更彻底的路：三项都是单项式、且两个分母的变量指数全偶时，
+  //   分母开方后变量幂恰好能被分子整除，边长整个约干净。
+  //   例：正方体里 AC1 与底面的线面角，分子 a³、分母 √(3a²)·√(a⁴) = √3·a³，
+  //   不这么判的话只能输出 |a| ／ (√3·√(a²))，明明等于 1/√3 却看着还依赖 a。
+  //   根号下指数不是全偶（比如 √(a²+b²)）就开不出来，退回下面的符号路径。
+  const oneTerm = p => p.size === 0 || p.size === 1;
+  if (oneTerm(a.dot) && oneTerm(a.nu) && oneTerm(a.nv)){
+    const gd = pmongeMin(a.dot), gu = pmongeMin(a.nu), gv = pmongeMin(a.nv);
+    const evenOK = gu.every(x => x % 2 === 0) && gv.every(x => x % 2 === 0);
+    let exact = evenOK;
+    for (let i = 0; evenOK && i < NV; i++){
+      if (gd[i] !== (gu[i] + gv[i]) / 2) exact = false;
+    }
+    if (exact){
+      const cd = pconstVal(pdivmono(a.dot, gd));
+      const cu = pconstVal(pdivmono(a.nu, gu));
+      const cv = pconstVal(pdivmono(a.nv, gv));
+      if (cu > 0 && cv > 0){
+        // signed 时不取绝对值：二面角算出来是负的，就说明它是钝角。
+        const raw = signed ? cd / Math.sqrt(cu * cv) : Math.abs(cd) / Math.sqrt(cu * cv);
+        const r = Math.max(-1, Math.min(1, raw));
+        const deg = mode === 'sin'
+          ? Math.asin(r) * 180 / Math.PI
+          : Math.acos(r) * 180 / Math.PI;
+        return { sym: false, cos: r, deg, ratioName: RN, signed: !!signed };
+      }
+    }
+  }
+
+  // 先把三项共有的单项式公因式提出来约掉。
+  //   正方体的所有角都与边长无关，a² 会同时出现在分子和两个分母的根号里，
+  //   不约的话会输出 |−a²/2| / (√(5a²/4)·√(2a²)) —— 看着像还依赖 a，其实能约干净。
+  //   长方体、棱锥提不出公因式（各项指数不同），保持字母式子。
+  const g = pmongeMin(a.dot);
+  const gn = pmongeMin(a.nu), gv = pmongeMin(a.nv);
+  for (let i = 0; i < NV; i++) g[i] = Math.min(g[i], gn[i], gv[i]);
+
+  let dot = a.dot, nu = a.nu, nv = a.nv;
+  if (g.some(x => x > 0)){
+    dot = pdivmono(dot, g); nu = pdivmono(nu, g); nv = pdivmono(nv, g);
+  }
+
+  if (pisConst(dot) && pisConst(nu) && pisConst(nv)){
+    const dn = pconstVal(dot), un = pconstVal(nu), vn = pconstVal(nv);
+    if (un <= 0 || vn <= 0) return null;
+    const raw = signed ? dn / Math.sqrt(un * vn) : Math.abs(dn) / Math.sqrt(un * vn);
+    const r = Math.max(-1, Math.min(1, raw));
+    const deg = mode === 'sin'
+      ? Math.asin(r) * 180 / Math.PI
+      : Math.acos(r) * 180 / Math.PI;
+    return { sym: false, cos: r, deg, ratioName: RN, signed: !!signed };
+  }
+
+  // signed 时不套绝对值 —— 二面角的式子本身就带方向，加了绝对值反而把钝角信息抹掉。
+  const dotS = pstr(signed ? dot : pabs(dot), vars), nuS = pstr(nu, vars), nvS = pstr(nv, vars);
+  return {
+    sym: true, dotS, nuS, nvS, ratioName: RN, signed: !!signed,
+    cosStr: (signed ? dotS : '|' + dotS + '|') + ' ／ ( √(' + nuS + ') · √(' + nvS + ') )',
+  };
+}
+
+function parseShape(text){
+  const t = String(text).replace(/\s+/g, '');
+  // 正四棱柱先判：它不含「正方体/长方体」字样，也不该被「四棱锥」抢走。
+  if (/正四棱柱/.test(t)) return { kind: 'prism4' };
+  // 只认「直三棱柱」—— 斜三棱柱侧棱不垂直底面，建系公式完全不同，不能混。
+  if (/直三棱柱/.test(t)) return { kind: 'prism3' };
+  let m = t.match(/(正方体|长方体)([A-Z][A-Z0-9]*)-([A-Z][A-Z0-9]*)/);
+  if (m) return { kind: m[1] === '正方体' ? 'cube' : 'cuboid' };
+  m = t.match(/(四棱锥)([A-Z])-([A-Z])([A-Z])([A-Z])([A-Z])/);
+  if (m) return { kind: 'pyramid' };
+  return null;
+}
+
+/**
+ * 从题面里抠尺寸。
+ *
+ *   正方体：「棱长为 2」「棱长为 a」「边长 a」
+ *   长方体：「AB=2, AD=1, AA1=3」「AB=a, AD=b, AA1=c」
+ *   棱锥：  「底面边长为 2，高为 √3」「底面边长 a，高 h」「PA ⊥ 底面，PA=2」
+ *
+ * 抠不到就退回字母 —— 这是关键：
+ *   题面只说「正方体 ABCD-A1B1C1D1」的时候，边长就是 a，不是 1。
+ *   按 1 算出来的数字看起来没问题（角度确实与边长无关），
+ *   但长方体就完了：b/a、c/a 不同，角度完全不同，写死等于答非所问。
+ */
+function parseDims(text, kind){
+  const SH = SHAPES[kind];
+  const vars = SH.vars;
+  const t = String(text).replace(/\s+/g, '');
+
+  // 一个「值」的写法：2 / 1.5 / 2/3 / √3 / a / b / h
+  const toP = (s) => {
+    if (!s) return null;
+    s = s.replace(/[，,。；;：:）)]+$/, '');
+    let m;
+    // √n 是无理数，多项式存不下（系数只有分数）。
+    //   转成高精度浮点，最后 cos 落成 √3/2 这种还是能被 exactCos 认出来。
+    if ((m = /^√(\d+)$/.exec(s))) return pConst(fr(Math.round(Math.sqrt(+m[1]) * 1e9), 1e9));
+    if ((m = /^(\d+)\/(\d+)$/.exec(s))) return pConst(fr(+m[1], +m[2]));
+    if ((m = /^(\d+)\.(\d+)$/.exec(s))){
+      const d = Math.pow(10, m[2].length);
+      return pConst(fr(+m[1] * d + +m[2], d));
+    }
+    if (/^\d+$/.test(s)) return pConst(fr(+s, 1));
+    if ((m = /^([a-zA-Z])$/.exec(s))){
+      const i = vars.indexOf(m[1].toLowerCase());
+      if (i >= 0) return pVar(i);
+    }
+    return null;
+  };
+
+  const grab = (res) => {
+    for (const re of res){
+      const m = re.exec(t);
+      if (m){
+        const v = toP(m[1]);
+        if (v) return v;
+      }
+    }
+    return null;
+  };
+  // 只抓数值/字母本身：写成 "棱长为 2 的正方体" 时，宽松的 [^，]+ 会把
+  //   "2的正方体ABCD-A1B1C1D1中" 整段吞掉，toP 认不出就退回字母 a，尺寸白给了。
+  const TAIL = '([0-9a-zA-Z√./]+)';
+
+  // 扫「X=Y=…=值」形式的赋值。
+  //   题目常写「AB=BC=1」这种链式等式，直接对 AB= 抓尾巴会抓到「BC」两个字母，
+  //   toP 认不出就退回符号 a —— 题面白给的 1 就丢了。
+  //   改成按逗号分段、每段按 = 切开：最后一段是值，前面几段都是名字。
+  // 把「名字…=值」全拆出来，分两轮解析：
+  //   第一轮认纯值（AB=1、AA1=√3）；
+  //   第二轮认比例（AA1=2AB），因为右边那个名字得先有值才能乘系数。
+  //   题目常写「AA1 = 2AB」只给关系不给数字，只跑一轮会把它当成认不出的字符串丢掉。
+  const SEGS = [];
+  for (const seg of t.split(/[，,；;。]/)){
+    const parts = seg.split('=');
+    if (parts.length < 2) continue;
+    const names = [];
+    for (let i = 0; i < parts.length - 1; i++){
+      const nm = parts[i].replace(/^[^A-Z0-9]*/, '').replace(/[^A-Z0-9].*$/, '');
+      if (/^[A-Z][A-Z0-9]*$/.test(nm)) names.push(nm);
+    }
+    if (names.length) SEGS.push({ names, val: parts[parts.length - 1] });
+  }
+
+  const A = {};
+  let usedRatio = false;
+  for (const sg of SEGS){
+    const v = toP(sg.val);
+    if (v) for (const n of sg.names) A[n] = v;
+  }
+  // 棱名 → 变量下标。比例式右边常常是个没赋过值的棱名，
+  //   比如「AA1 = 2AB」里的 AB —— 它不是「AB 这个量等于几」，而是「a 这个符号」。
+  const EDGEVAR = {
+    cube:    { AB:0, AD:0, AA1:0, A1B1:0 },
+    cuboid:  { AB:0, A1B1:0, AD:1, BC:1, B1C1:1, AA1:2, BB1:2, CC1:2 },
+    prism4:  { AB:0, AD:0, BC:0, A1B1:0, AA1:1, BB1:1, CC1:1 },
+    // 底面三条边是三个独立的量，不能硬映射到同一个变量 —— 只映射高方向。
+    prism3:  { AA1:2, BB1:2, CC1:2, A1A:2 },
+    pyramid: { AB:0, AD:0, BC:0, CD:0, PA:1, PB:1, PC:1, PD:1 },
+  };
+  const edgeVar = nm => {
+    const tbl = EDGEVAR[kind];
+    return (tbl && tbl[nm] !== undefined) ? pVar(tbl[nm]) : null;
+  };
+
+  // 比例式可能连环（AD=2AB、AA1=3AD），多跑几遍直到不动。
+  for (let pass = 0; pass < 3; pass++){
+    let moved = false;
+    for (const sg of SEGS){
+      if (A[sg.names[0]]) continue;
+      const m = /^(\d+(?:\.\d+)?)?([A-Z][A-Z0-9]*)$/.exec(sg.val);
+      if (!m) continue;
+      // prism3 的题常写「CA = CC1 = 2CB」，基准边 CB 自己从来没被赋过值，
+      //   它就是这个三角形的自由边长 —— 给它一个符号 a 当基准，比例才解得动。
+      const base = A[m[2]] || edgeVar(m[2]) || (kind === 'prism3' ? pVar(0) : null);
+      if (!base) continue;
+      // 基准边自己也得落值，否则「AB = AC = AA1」里 AA1 会一直是空符号，
+      //   高就被当成独立变量 h，而实际 h = a。
+      if (!A[m[2]]) A[m[2]] = base;
+      const v = pscale(base, fr(m[1] ? +m[1] : 1, 1));
+      for (const n of sg.names) A[n] = v;
+      usedRatio = true;
+      moved = true;
+    }
+    if (!moved) break;
+  }
+
+  const pick = (...ns) => { for (const n of ns) if (A[n]) return A[n]; return null; };
+
+  let vals;
+  let prism3Meta = null;
+  if (kind === 'cube'){
+    const a = pick('AB') || grab([new RegExp('棱长为' + TAIL), new RegExp('棱长' + TAIL),
+                                  new RegExp('边长为' + TAIL)]);
+    vals = [a || pVar(0)];
+  } else if (kind === 'cuboid'){
+    // 长方体里 AD = BC，题目常写「AB=BC=1」而不写 AD。
+    const a = pick('AB');
+    const b = pick('AD', 'BC');
+    const c = pick('AA1', 'A1A');
+    vals = [a || pVar(0), b || pVar(1), c || pVar(2)];
+  } else if (kind === 'prism3'){
+    // 底面三角形的形状必须靠角度定 —— 光给边长定不下来（三条边只有两个自由度）。
+    const angM = /∠([A-Z])([A-Z])([A-Z])=(-?\d+(?:\.\d+)?)/.exec(t);
+    const hEdge = pick('AA1', 'BB1', 'CC1', 'A1A') || grab([new RegExp('高为' + TAIL)]);
+    if (!angM){
+      vals = [pVar(0), pVar(1), hEdge || pVar(2)];
+      prism3Meta = null;
+    } else {
+      const O = angM[2], P = angM[1], Q = angM[3];   // ∠BPQ 的顶点是中间那个字母
+      const deg = +angM[4];
+      const len = (u, v) => pick(u + v, v + u);
+      if (deg === 90){
+        // 直角顶点放原点，两条直角边沿 x、y —— 全是单项式。
+        const p = len(O, P), q = len(O, Q);
+        vals = [p || pVar(0), q || pVar(1), hEdge || pVar(2)];
+        prism3Meta = { mode: 'right', O, P, Q };
+      } else {
+        // 非直角：以角顶点为原点，OP 沿 x 轴，OQ 与 x 轴成 θ 角。
+        //   只有特殊角能让 cos/sin 变成干净常数，否则符号算不动 —— 下面会拦。
+        const ct = Math.cos(deg * Math.PI / 180), st = Math.sin(deg * Math.PI / 180);
+        const q = len(O, Q), p = len(O, P);
+        vals = [q || pVar(0), p || pVar(1), hEdge || pVar(2),
+                pConst(fr(Math.round(ct * 1e12), 1e12)),
+                pConst(fr(Math.round(st * 1e12), 1e12))];
+        prism3Meta = { mode: 'gen', O, P, Q, deg };
+      }
+    }
+  } else if (kind === 'prism4'){
+    // 正四棱柱只有两个自由度：底边 a、高 c。
+    const a = pick('AB', 'AD', 'BC');
+    const c = pick('AA1', 'A1A', 'CC1');
+    vals = [a || pVar(0), c || pVar(1)];
+  } else {
+    const a = pick('AB', 'AD', 'BC') || grab([new RegExp('底面边长为' + TAIL), new RegExp('底边长为' + TAIL),
+                    new RegExp('底面边长' + TAIL)]);
+    const h = pick('PA', 'PB', 'PO') || grab([new RegExp('高为' + TAIL), new RegExp('高是' + TAIL),
+                    new RegExp('高' + TAIL)]);
+    vals = [a || pVar(0), h || pVar(1)];
+  }
+  while (vals.length < NV) vals.push(Z);
+  // 三棱柱的建系方案（哪个顶点是原点）不是数组能表达的，挂在数组上当属性带着走。
+  //   不序列化、不参与任何数值计算，只是给 SHAPES.prism3.pts 看。
+  if (prism3Meta) vals.meta = prism3Meta;
+
+  const anySym = vars.some((v, i) => !pisConst(vals[i]));
+  const label = vars.map((v, i) =>
+    pisConst(vals[i]) ? v + ' = ' + String(+pconstVal(vals[i]).toFixed(4)) : v).join('，');
+  return { vals, vars, label, anySym, usedRatio };
+}
+
+/** 渲染用的代表值：符号尺寸没法直接画，取一组能看出形状的数。
+ *   不能取 1,1,1 —— 长方体 a=b=c 会退化成正方体，看不出区别。 */
+function repVals(vals, vars, kind){
+  const dflt = (SHAPES[kind] && SHAPES[kind].rep) || [1, 1.6, 2.2];
+  const out = [];
+  // 按 vals 全长走，不是 vars.length —— 三棱柱在三个尺寸后面还挂了 cosθ、sinθ，
+  //   它们是常数，直接转成数字就行，漏掉的话画出来是个退化的扁三角形。
+  for (let i = 0; i < vals.length; i++){
+    if (pisConst(vals[i])) out.push(pconstVal(vals[i]));
+    else out.push(i < vars.length ? dflt[i] : 1);
+  }
+  while (out.length < NV) out.push(1);
+  if (vals.meta) out.meta = vals.meta;
+  return out;
+}
+
+/**
+ * 中点声明。
+ *   「为」和「是」都认 —— 课本写「E 为棱 BB1 的中点」更常见。
+ *   线段名不能用 [A-Z]{2}：BB1、AA1、C1D1 都是三个字符，
+ *   用两位只能匹配 AB、CD 这种，带编号的棱一条都认不出来。
+ */
+function parseMidpoints(text){
+  const raw = String(text);
+  // 「求」也要切 —— 求角题没有「求证」二字，只按「求证」切会把整句丢掉。
+  const cut = raw.search(/求证|证明|试证|求/);
+  const t = (cut >= 0 ? raw.slice(0, cut) : raw).replace(/\s+/g, '');
+  const out = [];
+  let m;
+  const re2 = /([A-Z])、([A-Z])分别是(?:棱|边)?([A-Z][A-Z0-9]*?)、(?:棱|边)?([A-Z][A-Z0-9]*?)的中点/g;
+  while ((m = re2.exec(t))) out.push([m[1], m[3]], [m[2], m[4]]);
+  const re1 = /([A-Z])(?:是|为)(?:棱|边)?([A-Z][A-Z0-9]*?)的中点/g;
+  while ((m = re1.exec(t))) out.push([m[1], m[2]]);
+  const seen = {};
+  return out.filter(p => {
+    const k = p[0] + '|' + p[1];
+    if (seen[k]) return false;
+    seen[k] = 1;
+    return true;
+  });
+}
+
+function parseGoal(text){
+  let t = String(text).replace(/\s+/g, '');
+  const cut = t.match(/(?:求证|证明|试证|证出)[:：]?(.*)$/);
+  if (cut) t = cut[1];
+  const P = '([A-Z][A-Z0-9]*)';
+  // 平面名是一串顶点：ABC、A1B1C1、ABCD、A1B1C1D1 都要认。
+  //   不能写 [A-Z][A-Z0-9]* —— 那会一路吃到「与」前面的所有字母，
+  //   而 ABC 这种要按单点切开。数字只跟着字母走，所以 [A-Z][0-9]? 是正确粒度。
+  const PL = '((?:[A-Z][0-9]?){3,})';
+  // 不带「求」字 —— 原文是「求异面直线AE与CD1所成角」，
+  //   「求」和字母之间隔着「异面直线」，用「求${P}」直接匹配不上。
+  const tries = [
+    // 「二面角 A1-BD-C」：中间那截是棱，两边各一个点决定半平面。
+    //   这个写法方向是明确的 —— 钝角就报钝角，不取绝对值。
+    //   必须排在「平面…与平面…」前面：二面角题面常常两种写法同时出现，
+    //   先认带方向的，认不出再退回取锐角的两平面夹角。
+    [new RegExp('二面角([A-Z][0-9]?)-([A-Z][0-9]?)([A-Z][0-9]?)-([A-Z][0-9]?)'),
+      m => ['angle_di', m[1], m[2], m[3], m[4]]],
+    // 二面角先判：写成「平面 A 与平面 B」时，如果先走线面角规则，
+    //   第一项会被当成一条直线名，整句就解析歪了。
+    [new RegExp('平面' + PL + '与平面' + PL), m => ['angle_pp', m[1], m[2]]],
+    [new RegExp('平面' + PL + '和平面' + PL), m => ['angle_pp', m[1], m[2]]],
+    // 线面角：直线 与 平面。正反两种语序都认。
+    [new RegExp(P + '与平面' + PL), m => ['angle_lp', m[1], m[2]]],
+    [new RegExp(P + '和平面' + PL), m => ['angle_lp', m[1], m[2]]],
+    [new RegExp('平面' + PL + '与' + P), m => ['angle_lp', m[2], m[1]]],
+    // 两直线
+    [new RegExp(P + '与' + P + '所成角'), m => ['angle_ll', m[1], m[2]]],
+    [new RegExp(P + '和' + P + '所成角'), m => ['angle_ll', m[1], m[2]]],
+    [new RegExp(P + '与' + P + '的夹角'), m => ['angle_ll', m[1], m[2]]],
+  ];
+  for (const pair of tries){
+    const m = pair[0].exec(t);
+    if (m) return pair[1](m);
+  }
+  return null;
+}
+
+function solveAngle(text){
+  const sp = parseShape(text);
+  if (!sp) return { ok: false, reason: '认不出是哪种图形 —— 只支持正方体、长方体、正四棱柱、直三棱柱、正四棱锥' };
+
+  const goal = parseGoal(text);
+  if (!goal) return { ok: false, reason: '认不出求角目标 —— 会处理「XX 与 YY 所成角」「XX 与平面 YZW 所成角」「平面 XYZ 与平面 UVW 所成角」「二面角 A-BC-D」', shape: sp.kind };
+
+  const mids = parseMidpoints(text);
+  const extra = {};
+  for (const p of mids) extra[p[0]] = p[1];
+
+  const dims = parseDims(text, sp.kind);
+  const shp = shapeWithPoints(sp.kind, extra, dims.vals);
+  if (!shp) return { ok: false, reason: '没有 ' + sp.kind + ' 的坐标定义' };
+
+  const l1 = goal[1], l2 = goal[2];
+  const pts = t => String(t).match(/[A-Z][0-9]?/g) || [];
+
+  let a, lines, mode, signed = false;
+  if (goal[0] === 'angle_ll'){
+    a = angleLL(shp.points, l1, l2);
+    lines = [l1, l2];
+    mode = 'cos';
+  } else if (goal[0] === 'angle_di'){
+    // 二面角：带方向，不取绝对值。
+    a = angleDihedral(shp.points, goal[1], goal[2], goal[3], goal[4]);
+    lines = ['二面角 ' + goal[1] + '-' + goal[2] + goal[3] + '-' + goal[4]];
+    mode = 'cos';
+    signed = true;
+  } else if (goal[0] === 'angle_lp'){
+    a = angleLP(shp.points, l1, pts(l2));
+    lines = [l1, '平面 ' + l2];
+    mode = 'sin';
+  } else {
+    a = anglePP(shp.points, pts(l1), pts(l2));
+    lines = ['平面 ' + l1, '平面 ' + l2];
+    mode = 'cos';
+  }
+  if (!a) return { ok: false, reason: '算不出 ' + lines[0] + ' 与 ' + lines[1] + ' 的角 —— 端点缺失或图形退化', shape: sp.kind };
+
+  const res = ratioResult(a, dims.vars, mode, signed);
+  if (!res) return { ok: false, reason: '图形退化了，这个角没有定义', shape: sp.kind };
+
+  // 渲染只认数字坐标 —— 符号坐标没法画。用代表值求一份数值版出来。
+  const rv = repVals(dims.vals, dims.vars, sp.kind);
+  const numPoints = {};
+  for (const n in shp.points) numPoints[n] = shp.points[n].map(c => pval(c, rv));
+
+  return {
+    ok: true, shape: sp.kind, cn: shp.cn, lines, mids, ratioName: res.ratioName, goalKind: goal[0],
+    sym: res.sym, cos: res.cos, deg: res.deg, signed: res.signed,
+    cosStr: res.cosStr, dotS: res.dotS, nuS: res.nuS, nvS: res.nvS,
+    dimsLabel: dims.label, dimsVars: dims.vars,
+    dimsConst: !dims.anySym, dimsAnySym: dims.anySym, dimsRatio: dims.usedRatio,
+    points: numPoints, edges: shp.edges, faces: shp.faces, view: shp.view || null,
+  };
+}
+
+/** cos 值反推精确形式，认不出就返回 null（不硬凑分数）。
+ *  必须化简：√9/5 是 3/5，√1/2 是 1/2 —— 直接输出 √9/5 等于把答案写丑了，
+ *  而且学生抄到卷子上是要被扣分的。 */
+function exactCos(c){
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  // 上限放到 128：高考答案里 √30/10、√42/7 这种很常见，
+  //   系数在根号外的还要再平方一次 —— 3√10/10 得写成 √90/10 才认得出来。
+  for (let m = 1; m <= 24; m++){
+    for (let n = 1; n <= 128; n++){
+      if (Math.abs(Math.sqrt(n) / m - c) >= 1e-9) continue;
+      // √n = a√b，把完全平方因子提到根号外
+      let a = 1, b = n;
+      for (let k = 2; k * k <= b; k++){
+        while (b % (k * k) === 0){ b /= k * k; a *= k; }
+      }
+      const g = gcd(a, m);
+      const an = a / g, mn = m / g;
+      if (b === 1) return mn === 1 ? String(an) : an + '/' + mn;
+      return (an === 1 ? '√' + b : an + '√' + b) + '/' + mn;
+    }
+  }
+  return null;
+}
+
+/* ══════════════════════════════════════════════════════════
+   三、渲染
+   正交投影，不是透视 —— 透视下每个点各一套缩放，
+   等长的棱画出来不等长，网格和对象一起变形，刻度就成了假的。
+   ══════════════════════════════════════════════════════════ */
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+let W = 1, H = 1, DPR = 1;
+let center = [0, 0, 0];
+
+/* 默认等轴测：yaw = -45°、pitch = arctan(1/√2) = 35.264°。
+   只有这个角度下三条坐标轴的缩短率相同，正方体三条棱画出来才等长。 */
+let S = { yaw: -0.7854, pitch: 0.6155, zoom: 1.55, fit: 0.385 };
+let VIEW = null;
+
+function rot(p, yaw, pitch){
+  // 轴映射：模型 z 是高度，渲染的 y 才是屏幕纵向。不换的话正方体是躺倒的。
+  const x0 = p[0] - center[0], y0 = p[2] - center[2], z0 = p[1] - center[1];
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const x1 =  x0 * cy + z0 * sy;
+  const z1 = -x0 * sy + z0 * cy;
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const y2 = y0 * cp - z1 * sp;
+  const z2 = y0 * sp + z1 * cp;
+  return [x1, y2, z2];
+}
+
+function project(p){
+  const q = rot(p, S.yaw, S.pitch);
+  const s = Math.min(W, H) / 2 * S.zoom * S.fit;
+  return { x: W / 2 + q[0] * s, y: H / 2 - q[1] * s, z: q[2] };
+}
+
+function vertsOf(){
+  if (!VIEW) return [];
+  return Object.keys(VIEW.points).map(name => ({ name, p: VIEW.points[name] }));
+}
+
+function resize(){
+  const r = cv.parentElement.getBoundingClientRect();
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = Math.max(1, Math.round(r.width));
+  H = Math.max(1, Math.round(r.height));
+  cv.width = W * DPR; cv.height = H * DPR;
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+  const vs = vertsOf();
+  if (vs.length){
+    center = [0, 1, 2].map(i => vs.reduce((s, v) => s + v.p[i], 0) / vs.length);
+    const radius = Math.max.apply(null, vs.map(v =>
+      Math.hypot(v.p[0] - center[0], v.p[1] - center[1], v.p[2] - center[2])));
+    // 正交投影下没有 1/z 收窄，系数要比透视时小一档。
+    S.fit = 0.385 / (radius || 1);
+  }
+  draw();
+}
+
+function seg(a, b, style, w){
+  const p = project(a), q = project(b);
+  ctx.strokeStyle = style; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+}
+
+function drawGrid(){
+  if (!VIEW) return;
+  const vs = vertsOf();
+  const z0 = 0;
+  const pad = 0.35;
+  const gx0 = Math.floor((Math.min.apply(null, vs.map(v => v.p[0])) - pad) * 2) / 2;
+  const gx1 = Math.ceil ((Math.max.apply(null, vs.map(v => v.p[0])) + pad) * 2) / 2;
+  const gy0 = Math.floor((Math.min.apply(null, vs.map(v => v.p[1])) - pad) * 2) / 2;
+  const gy1 = Math.ceil ((Math.max.apply(null, vs.map(v => v.p[1])) + pad) * 2) / 2;
+
+  const c00 = project([gx0, gy0, z0]), c10 = project([gx1, gy0, z0]);
+  const c11 = project([gx1, gy1, z0]), c01 = project([gx0, gy1, z0]);
+  ctx.beginPath();
+  ctx.moveTo(c00.x, c00.y); ctx.lineTo(c10.x, c10.y);
+  ctx.lineTo(c11.x, c11.y); ctx.lineTo(c01.x, c01.y);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(86,108,132,0.10)';
+  ctx.fill();
+
+  for (let x = gx0; x <= gx1 + 1e-9; x += 0.5){
+    const major = Math.abs(x - Math.round(x)) < 1e-9;
+    seg([x, gy0, z0], [x, gy1, z0],
+      major ? 'rgba(138,166,196,0.62)' : 'rgba(120,144,170,0.20)',
+      major ? 1.3 : 0.8);
+  }
+  for (let y = gy0; y <= gy1 + 1e-9; y += 0.5){
+    const major = Math.abs(y - Math.round(y)) < 1e-9;
+    seg([gx0, y, z0], [gx1, y, z0],
+      major ? 'rgba(138,166,196,0.62)' : 'rgba(120,144,170,0.20)',
+      major ? 1.3 : 0.8);
+  }
+}
+
+function drawAxes(){
+  if (!VIEW) return;
+  const vs = vertsOf();
+  const maxC = Math.max.apply(null, vs.map(v => Math.max(v.p[0], v.p[1], v.p[2])));
+  const Lxy = maxC + 0.45, Lz = maxC + 0.30;
+  const O = project([0, 0, 0]);
+  const axes = [
+    { v: [Lxy, 0, 0], c: '#f85149', n: 'x' },
+    { v: [0, Lxy, 0], c: '#3fb950', n: 'y' },
+    { v: [0, 0, Lz],  c: '#58a6ff', n: 'z' },
+  ];
+  for (const a of axes){
+    const q = project(a.v);
+    ctx.strokeStyle = a.c; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.34;
+    ctx.beginPath(); ctx.moveTo(O.x, O.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.font = '700 11px ui-monospace'; ctx.fillStyle = a.c;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(a.n, q.x, q.y - 9);
+  }
+  ctx.font = '600 10px ui-monospace'; ctx.fillStyle = 'rgba(168,188,210,0.92)';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const nmax = Math.min(3, Math.round(maxC));
+  for (let i = 1; i <= nmax; i++){
+    const px = project([i, 0, 0]); ctx.fillText(String(i), px.x, px.y + 10);
+    const py = project([0, i, 0]); ctx.fillText(String(i), py.x + 10, py.y);
+    const pz = project([0, 0, i]); ctx.fillText(String(i), pz.x + 11, pz.y);
+  }
+}
+
+function draw(){
+  ctx.clearRect(0, 0, W, H);
+  if (!VIEW) return;
+
+  drawGrid();
+
+  const vs = vertsOf();
+  const proj = {};
+  for (const v of vs) proj[v.name] = project(v.p);
+
+  let zLo = Infinity, zHi = -Infinity;
+  for (const k in proj){ if (proj[k].z < zLo) zLo = proj[k].z; if (proj[k].z > zHi) zHi = proj[k].z; }
+  const zRange = Math.max(1e-6, zHi - zLo);
+  // z 大 = 近：投影里 z2 = y0*sp + (...)cp，梯度指向体对角线远端，
+  //   等轴测下观察者就在 (1,1,1) 那一侧，z 越大越靠近眼睛。
+  const near01 = z => Math.max(0, Math.min(1, (z - zLo) / zRange));
+
+  // 模型空间里「朝观察者」的方向 —— 对 rot() 求梯度得到，不是猜的。
+  //   背面剔除和光照都要用它，所以放外面算一次。
+  const _cy = Math.cos(S.yaw), _sy = Math.sin(S.yaw);
+  const _cp = Math.cos(S.pitch), _sp = Math.sin(S.pitch);
+  const EYE = [-_cp * _sy, _cp * _cy, _sp];
+
+  // 面：先做背面剔除，再按法向打光。
+  //   只按平均深度排序是错的 —— 正方体顶面和底面的平均深度只差 0.58，
+  //   而它们法向相同、亮度相同，排出来还是三块一样的菱形。
+  //   凸多面体（正方体、棱锥）只要剔除背面就够了，不需要画家算法。
+  if (VIEW.faces){
+    // 光从左上前方来：模型 x 向右、y 向里、z 向上
+    const L = [0.38, -0.34, 0.86];
+    const ln = Math.hypot(L[0], L[1], L[2]);
+    const Ln = [L[0] / ln, L[1] / ln, L[2] / ln];
+
+    // 体中心 = 全部顶点均值。背面剔除靠它，不靠法向 ——
+    //   faces 的顶点绕序不统一，法向朝里朝外说不准，用符号判断会把正面剔掉。
+    //   改成「面心相对体心是否朝眼睛」，凸多面体上这个判据和绕序无关。
+    let bx = 0, by = 0, bz = 0, bn = 0;
+    for (const k in VIEW.points){
+      const p = VIEW.points[k];
+      bx += p[0]; by += p[1]; bz += p[2]; bn++;
+    }
+    if (bn) { bx /= bn; by /= bn; bz /= bn; }
+
+    const vis = [];
+    for (const f of VIEW.faces){
+      const names = f.filter(n => proj[n]);
+      if (names.length < 3) continue;
+
+      let fx = 0, fy = 0, fz = 0;
+      for (const n of names){
+        const p = VIEW.points[n];
+        fx += p[0]; fy += p[1]; fz += p[2];
+      }
+      fx /= names.length; fy /= names.length; fz /= names.length;
+      const facing = (fx - bx) * EYE[0] + (fy - by) * EYE[1] + (fz - bz) * EYE[2];
+      // 背对眼睛就整块不画。正方体上这条会剔掉底面和两个背面 ——
+      //   之前漏剔底面，它的 alpha 叠在侧面下面，三块面的亮度被拉平了。
+      if (facing <= 0) continue;
+
+      // 法向只用来打光，用模型坐标算 —— 屏幕坐标被投影压扁了一个维度，算出来是错的
+      const P = names.slice(0, 3).map(n => VIEW.points[n]);
+      const u = [P[1][0] - P[0][0], P[1][1] - P[0][1], P[1][2] - P[0][2]];
+      const v = [P[2][0] - P[0][0], P[2][1] - P[0][1], P[2][2] - P[0][2]];
+      let nx = u[1] * v[2] - u[2] * v[1];
+      let ny = u[2] * v[0] - u[0] * v[2];
+      let nz = u[0] * v[1] - u[1] * v[0];
+      const nn = Math.hypot(nx, ny, nz) || 1;
+      nx /= nn; ny /= nn; nz /= nn;
+
+      const shade = Math.abs(nx * Ln[0] + ny * Ln[1] + nz * Ln[2]);
+      const zs = names.map(n => proj[n].z);
+      vis.push({ names, shade, z: zs.reduce((a, b) => a + b, 0) / zs.length });
+    }
+    vis.sort((a, b) => a.z - b.z);
+
+    for (const o of vis){
+      const ps = o.names.map(n => proj[n]);
+      ctx.beginPath();
+      ctx.moveTo(ps[0].x, ps[0].y);
+      for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i].x, ps[i].y);
+      ctx.closePath();
+      // alpha 下限给到 0.42：背光侧面太透的话，地面网格会从体里透出来，
+      //   看着像网格穿过了立方体。上限 0.92 保证朝光面够亮。
+      ctx.fillStyle = 'rgba(74,124,180,' + (0.42 + o.shade * 0.50).toFixed(3) + ')';
+      ctx.fill();
+    }
+  }
+
+  // 棱：被挡的压淡
+  for (const e of VIEW.edges){
+    const pa = proj[e[0]], pb = proj[e[1]];
+    if (!pa || !pb) continue;
+    const d = (near01(pa.z) + near01(pb.z)) / 2;
+    ctx.strokeStyle = 'rgba(150,172,196,' + (0.26 + d * 0.52).toFixed(3) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+  }
+
+  // 目标线：最上层高亮，两条用不同颜色
+  if (VIEW.lines){
+    const cols = ['#58a6ff', '#3fb950'];
+    VIEW.lines.forEach((ln, i) => {
+      const m = String(ln).match(POINT_RE) || [];
+      const pa = proj[m[0]], pb = proj[m[1]];
+      if (!pa || !pb) return;
+      ctx.strokeStyle = cols[i]; ctx.lineWidth = 2.6; ctx.globalAlpha = 0.95;
+      ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
+      ctx.globalAlpha = 1;
+      // 线名标在中点偏一点的位置
+      const mx = (pa.x + pb.x) / 2, my = (pa.y + pb.y) / 2;
+      ctx.font = '700 11.5px ui-monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(11,15,20,0.94)';
+      ctx.strokeText(ln, mx, my);
+      ctx.fillStyle = cols[i];
+      ctx.fillText(ln, mx, my);
+    });
+  }
+
+  drawAxes();
+
+  // 顶点：投影重合的合并标签（等轴测下体对角线两端会重合）
+  const vlab = vs.map(v => ({ v, p: proj[v.name] })).filter(o => o.p);
+  const merged = [];
+  for (const o of vlab){
+    const g = merged.find(g => Math.hypot(g.p.x - o.p.x, g.p.y - o.p.y) < 2.5);
+    if (g) g.names.push(o.v.name);
+    else merged.push({ p: o.p, names: [o.v.name], v: o.v });
+  }
+  for (const g of merged){
+    const p = g.p, depth = near01(p.z);
+    const isMid = g.names.some(n => VIEW.mids.indexOf(n) >= 0);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, isMid ? 3.4 : 2.6, 0, Math.PI * 2);
+    ctx.fillStyle = isMid
+      ? 'rgba(240,136,62,0.95)'
+      : 'rgba(201,212,224,' + (0.45 + depth * 0.55).toFixed(3) + ')';
+    ctx.fill();
+
+    const nm = g.names.join('/');
+    ctx.font = '700 12px ui-monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(11,15,20,0.92)';
+    ctx.strokeText(nm, p.x, p.y - 14);
+    ctx.fillStyle = isMid
+      ? 'rgba(240,170,110,' + (0.62 + depth * 0.38).toFixed(3) + ')'
+      : 'rgba(178,196,214,' + (0.42 + depth * 0.58).toFixed(3) + ')';
+    ctx.fillText(nm, p.x, p.y - 14);
+
+    // 符号解时这些坐标是代表值（a=1、b=1.6、c=2.2 画出来的），不是题目给的数据，
+    //   前面加 ≈ 免得被当成真实坐标抄走。
+    const co = (VIEW && VIEW.approx ? '≈' : '') + '(' + g.v.p.map(x => +x.toFixed(2)).join(',') + ')';
+    ctx.font = '10px ui-monospace';
+    ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(11,15,20,0.92)';
+    ctx.strokeText(co, p.x, p.y + 14);
+    ctx.fillStyle = 'rgba(140,160,182,' + (0.52 + depth * 0.44).toFixed(3) + ')';
+    ctx.fillText(co, p.x, p.y + 14);
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   四、输出面板
+   ══════════════════════════════════════════════════════════ */
+const out = document.getElementById('out');
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
+function renderPanel(r){
+  if (!r.ok){
+    out.innerHTML =
+      '<div class="verdict bad">' +
+        '<div class="k">做不出来</div>' +
+        '<div class="v">' + esc(r.reason) + '</div>' +
+      '</div>' +
+      '<p class="note">不会就是不会 —— 返回一个看着像答案的数比说不会更糟。' +
+      '这页处理<strong>两直线所成角、线面角、平面与平面所成角</strong>三种；' +
+      '平面用「平面 ABC」这种三点以上的写法，线面角用「AE 与平面 ABCD 所成角」。</p>';
+    return;
+  }
+
+  const midRows = r.mids.length
+    ? r.mids.map(p => {
+        const c = r.points[p[0]];
+        return '<span class="tag">' + esc(p[0]) + '</span>' + esc(p[1]) + ' 的中点 → (' +
+               c.map(x => +x.toFixed(2)).join(', ') + ')';
+      }).join('<br>')
+    : '无（题目没给中点）';
+
+  // 答案区：符号解给式子，数值解给角度
+  //   二面角只有一个「名字」，没有「A 与 B」这种两个对象，标题要分开拼。
+  const title = r.goalKind === 'angle_di'
+    ? esc(r.lines[0])
+    : esc(r.lines[0]) + ' 与 ' + esc(r.lines[1]) + ' 所成角';
+  let head;
+  if (r.sym){
+    head =
+      '<div class="verdict ok sym">' +
+        '<div class="k">' + title + '</div>' +
+        '<div class="eq">' + esc(r.ratioName) + ' = ' + esc(r.cosStr) + '</div>' +
+        '<div class="c">含 ' + esc(r.dimsVars.join('、')) + '，代入具体边长才能算出度数</div>' +
+      '</div>';
+  } else {
+    const ex = exactCos(Math.abs(r.cos));
+    // cos 为负 —— 二面角是钝角。这个信息不能省，学生看到 0.577 会当成 54.74°。
+    const sign = r.cos < 0 ? '−' : '';
+    const obtuse = r.cos < 0
+      ? '<div class="c">cos 是负的 —— 这是个钝角，比 90° 大</div>'
+      : '';
+    // 题面给的是字母、结果却是数字 —— 说明边长在约分时消掉了，这本身就是结论
+    // 两种情况要分开说：正方体是「边长随便取都对」；
+    //   正四棱柱 AA1=2AB 是「比例锁死了才对」，边长本身仍可缩放。
+    const canceled = !r.dimsConst
+      ? (r.dimsRatio
+          ? '<div class="c">棱长按题面给的比例联动，约掉后与具体边长无关 —— ' +
+            '比例一变，答案就变</div>'
+          : '<div class="c">边长 ' + esc(r.dimsVars.join('、')) + ' 全部约掉 —— 这类角与尺寸无关，' +
+            '换成任意边长答案都一样</div>')
+      : '';
+    head =
+      '<div class="verdict ok">' +
+        '<div class="k">' + title + '</div>' +
+        '<div class="v">' + r.deg.toFixed(2) + '°</div>' +
+        '<div class="c">' + esc(r.ratioName) + ' = ' + sign + Math.abs(r.cos).toFixed(6) +
+          (ex ? ' = ' + sign + ex : '') + '</div>' +
+        obtuse + canceled +
+      '</div>';
+  }
+
+  out.innerHTML = head +
+    '<dl class="meta">' +
+      '<dt>图形</dt><dd>' + esc(r.cn) + '</dd>' +
+      '<dt>尺寸</dt><dd>' + esc(r.dimsLabel) +
+        (r.dimsAnySym
+          ? (r.dimsRatio
+              ? ' <span style="color:var(--dim)">（按题面给的比例联动，比例未定时用代表值画图）</span>'
+              : ' <span style="color:var(--dim)">（字母未给定）</span>')
+          : '') + '</dd>' +
+      // 二面角只有一个名字，没有「A 与 B」两个对象 —— 拼第二枚标签会印出 undefined。
+      '<dt>目标</dt><dd>' + r.lines.filter(Boolean).map(function(x){
+          return '<span class="tag">' + esc(x) + '</span>';
+        }).join('') + '</dd>' +
+      '<dt>构造点</dt><dd>' + midRows + '</dd>' +
+      '<dt>顶点数</dt><dd>' + Object.keys(r.points).length + ' 个（其中构造点 ' + r.mids.length + ' 个）</dd>' +
+    '</dl>' +
+    '<p class="note">' +
+      '<strong>所成角的定义</strong>是把两条线平移到相交后取的锐角，' +
+      '所以对 cos 取了绝对值 —— 向量 AB 和 BA 是同一根线，方向反了 cos 差个负号，角不变。' +
+      '<br><br><strong>关于尺寸</strong>：坐标里写的是字母，不是数字。' +
+      '题面给了具体边长就代进去，没给就保留 a、b、c —— 长方体的角依赖 b/a、c/a，' +
+      '随便定一组数等于答非所问。正方体例外：它的所有角都与边长无关，会自己约掉。' +
+      (r.dimsAnySym
+        ? '本题有字母没给定，图是按 a=1、b=1.6、c=2.2 这组代表值画的（图上坐标带 ≈），' +
+          '只为看出形状，不代表题目数据。'
+        : '') +
+      '<br><br><strong>关于图</strong>：正交投影，没有透视收缩，等长的棱画出来就等长。' +
+      '正方体用等轴测（水平 −45°、俯角 35.26°），只有这个角度三条轴的缩短率才相同，' +
+      '代价是体对角线两端会投影到同一点（图里 A 和 C₁ 并在一起）。' +
+      '棱锥换了视角 —— P、A 正好在等轴测的对角线上，会压成一条竖线。' +
+      '图只是示意，实际尺寸按面板里的「尺寸」一栏。' +
+    '</p>';
+}
+
+/** cos 值反推精确形式，认不出就返回 null（不硬凑分数）。
+ *  必须化简：√9/5 是 3/5，√1/2 是 1/2 —— 直接输出 √9/5 等于把答案写丑了，
+ *  而且学生抄到卷子上是要被扣分的。 */
+
+
+/* ══════════════════════════════════════════════════════════
+   五、交互
+   ══════════════════════════════════════════════════════════ */
+const qEl = document.getElementById('q');
+const goEl = document.getElementById('go');
+
+function run(){
+  const text = qEl.value.trim();
+  if (!text){
+    out.innerHTML = '<div class="verdict bad"><div class="k">空</div>' +
+                    '<div class="v">先输入一道题</div></div>';
+    return;
+  }
+  goEl.disabled = true;
+  try {
+    const r = solveAngle(text);
+    renderPanel(r);
+    VIEW = r.ok
+      ? { points: r.points, edges: r.edges, faces: r.faces, mids: r.mids.map(p => p[0]),
+          lines: r.lines, approx: !!r.sym }
+      : null;
+    // 每种图形自带的默认视角 —— 棱锥在标准等轴测下会压成一条线。
+    if (r.ok && r.view){ S.yaw = r.view.yaw; S.pitch = r.view.pitch; }
+    if (VIEW) resize(); else draw();
+  } finally {
+    goEl.disabled = false;
+  }
+}
+
+goEl.addEventListener('click', run);
+qEl.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+
+document.querySelectorAll('.samples button').forEach(b => {
+  b.addEventListener('click', () => {
+    qEl.value = b.getAttribute('data-q');
+    run();
+  });
+});
+
+/* 拖动旋转 / 滚轮缩放 / 双击复位 */
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch };
+  cv.setPointerCapture(e.pointerId);
+  cv.classList.add('drag');
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  S.yaw = drag.yaw + (e.clientX - drag.x) * 0.008;
+  // 别让视角压到平视：地面网格会退化成一条线，等于把刻度整个抽掉。
+  S.pitch = Math.max(-1.22, Math.min(1.22, drag.pitch + (e.clientY - drag.y) * 0.008));
+  draw();
+});
+const endDrag = () => { drag = null; cv.classList.remove('drag'); };
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  S.zoom = Math.max(0.5, Math.min(3.2, S.zoom * (e.deltaY > 0 ? 0.92 : 1.08)));
+  draw();
+}, { passive: false });
+cv.addEventListener('dblclick', () => {
+  S.yaw = -0.7854; S.pitch = 0.6155; S.zoom = 1.55;
+  draw();
+});
+
+window.addEventListener('resize', resize);
+
+resize();
+run();
+
+} catch (err){
+  // 脚本挂了也要留下能读的东西 —— 不能白屏。
+  const o = document.getElementById('out');
+  if (o) o.innerHTML = '<div class="verdict bad"><div class="k">出错</div>' +
+    '<div class="v">页面脚本没能跑起来</div></div>' +
+    '<p class="note">' + String(err && err.message ? err.message : err) + '</p>';
+}
+})();
+</script>
+</body>
+</html>

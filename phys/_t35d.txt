@@ -1,0 +1,22 @@
+
+// 3.1 感应层 8 个对象
+objOf('FARADAY_DISCOVERY', Q4K, ['1822', '10 年']);
+objOf('ELECTROMAGNETIC_INDUCTION', Q4K, ['电磁感应', '感应电流']);
+objOf('INDUCTION_CONDITION', Q4K, ['磁通量发生变化', '产生感应电流的条件']);
+objOf('FLUX_CHANGE_WAYS', Q4K, ['面积', '磁场强弱']);
+objOf('COIL_EXPERIMENT', Q4K, ['线圈 A', '电流表']);
+objOf('FARADAY_DYNAMO', Q4K, ['1831 年圣诞节前夕', '最早的发电机']);
+objOf('INDUCTION_APPLICATION', Q4K, ['变压器', '电磁炉']);
+objOf('FARADAY_STSE', Q4K, ['铁匠家庭', '戴维']);
+
+// 3.2 13.3 习题 6 题
+checkEx(M.EXERCISES_133, 'EXERCISES_133', 6);
+has(M.EXERCISES_133[0].answer, '不产生感应电流', '13.3-1 答案含不产生');
+has(M.EXERCISES_133[0].answer, '产生感应电流', '13.3-1 答案含产生');
+has(M.EXERCISES_133[1].answer, '面积', '13.3-2 答案含面积');
+has(M.EXERCISES_133[2].answer, '虚线框', '13.3-3 答案含虚线框');
+has(M.EXERCISES_133[3].answer, '两种情况都有', '13.3-4 答案含两种情况都有');
+has(M.EXERCISES_133[4].answer, '匀强磁场', '13.3-5 答案含匀强磁场');
+has(M.EXERCISES_133[5].answer, '乙', '13.3-6 答案含乙');
+has(M.EXERCISES_133[5].answer, '丁', '13.3-6 答案含丁');
+has(M.EXERCISES_133[5].keyPoint, '恒定', '13.3-6 要点含恒定');

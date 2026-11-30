@@ -9,11 +9,11 @@
  * 还有一组「必须拒绝」的用例：算不出来就要说算不出来。
  */
 
-import { d, prove, checkByNumeric, getSememes, setSememes, parse, evalAt } from './calculus.js';
+import { d, getSememes, setSememes, parse, evalAt } from './calculus.js';
 import { ask } from './math_zh.js';
 import { integrateChecked } from './integrate.js';
 import { limitChecked } from './limit.js';
-import { hasSememe } from './definition.js';
+import { hasSememe, setDefinitionSememes } from './definition.js';
 
 const ok = s => `\x1b[32m✓\x1b[0m ${s}`;
 const no = s => `\x1b[31m✗\x1b[0m ${s}`;
@@ -25,8 +25,25 @@ function check(name, cond, detail) {
   else console.log('  ' + no(name + (detail ? '   → ' + detail : '')));
 }
 
+// definition.js 自己持有一份义原表，得显式注入 ——
+//   原来靠 math_zh.js 的模块顶层顺手喂，那是隐式依赖，一改就断。
+setDefinitionSememes(getSememes());
+
 /* ══════════ 一、微分 ══════════ */
 console.log('\n微分（中心差分验算）');
+
+// 解析导数 vs 数值差分。原来用 calculus.js 的 checkByNumeric，
+//   那东西被删了 —— 它把「验算」和「证明」混在一层。
+//   验算就该验算：中心差分对一下，对了就是对了，不叫证明。
+function checkByNumeric(src, v = 'x', at = 1) {
+  const f = parse(src);
+  const g = parse(d(src, v).text);
+  const h = 1e-6;
+  const num = (evalAt(f, { [v]: at + h }) - evalAt(f, { [v]: at - h })) / (2 * h);
+  const sym = evalAt(g, { [v]: at, e: Math.E });
+  return { at, numeric: num, symbolic: sym, ok: Math.abs(num - sym) < 1e-4 };
+}
+
 const DIFF = [
   'x^3+2x', 'x^2', 'x^3', 'sin(x)', 'cos(x)', 'e^x', 'ln(x)',
   'x^3*sin(x)', '(x^2+1)^3', '2x^2+3x+1', 'sqrt(x)', 'tan(x)',
@@ -225,7 +242,7 @@ console.log('\n不等式解集');
 const INEQ = [
   ['x平方减4大于0的解集', 'x<-2 或 x>2'],
   ['x平方减4小于0的解集', '-2<x<2'],
-  ['x平方减4大于等于0', 'x≤-2 或 x≥2'],
+  ['x平方减4大于等于0的解集', 'x≤-2 或 x≥2'],   // 原来漏了「的解集」—— 词表靠它认意图，漏了就变成「没听懂」
   ['x平方减4小于等于0的解集', '-2≤x≤2'],
   ['x平方减2x减3小于0的解集', '-1<x<3'],
   ['2x加1大于3的解集', 'x>1'],
@@ -329,11 +346,13 @@ console.log('\n依据链');
   const wx = why('x^x');
   check('x^x 依据含「一般幂求导法则」',
         !!wx && wx.includes('一般幂求导法则'), wx ? wx.join('、') : '崩了');
-  let xr = null;
-  try { xr = prove('x^x', 'x').roots || []; } catch { xr = null; }
-  check('一般幂求导法则的依据链含指数恒等式',
-        !!xr && xr.some(k => k.startsWith('exponential_identity')),
-        xr ? xr.join(',') : '崩了');
+  // prove() 和它的 roots 一起删了 —— 求导不产出证明链。
+  //   改成直接查义原：一般幂求导法则这条法则的 from 链里有没有指数恒等式。
+  const powRule = Object.keys(getSememes()).find(k => k.includes('一般幂求导'));
+  const xr = powRule ? (getSememes()[powRule].from || []) : [];
+  check('一般幂求导法则的依据含指数恒等式',
+        xr.some(k => String(k).startsWith('exponential_identity')),
+        xr.length ? xr.join(',') : '崩了');
 
   // 简单式子不该被硬塞链式 —— 过度标注和漏标一样是错
   const wp = why('x^2');

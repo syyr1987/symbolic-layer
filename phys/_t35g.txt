@@ -1,0 +1,99 @@
+
+// 6.1 41 个 route 函数四分支
+const camel = (k) => k.toLowerCase().replace(/_([a-z])/g, (m, c) => c.toUpperCase()) + 'Of';
+const isE = (r) => r && typeof r === 'object' && !Array.isArray(r) && typeof r['说明'] === 'string';
+for (const r of M.ROUTES) {
+  const fn = M[camel(r.key)];
+  eq(typeof fn, 'function', `route ${r.key} 函数存在`);
+  const self = fn(r.name);
+  ok(self !== null && typeof self === 'object', `route ${r.key} name 命中自己`);
+  const probe = r.key === 'MAGNETIC_FIELD' ? '磁极' : '磁场';
+  const other = fn(probe);
+  ok(isE(other), `route ${r.key} 命中别人落 EMPTY`);
+  has(other['说明'], '问的是', `route ${r.key} 命中别人说明含「问的是」`);
+  const none = fn('光合作用');
+  ok(isE(none), `route ${r.key} 完全未命中 EMPTY`);
+  has(none['说明'], '没有命中', `route ${r.key} 完全未命中说明含「没有命中」`);
+  for (const q of ['', '   ', null, undefined]) eq(fn(q), null, `route ${r.key} 空输入 ${JSON.stringify(q)} null`);
+}
+eq(M.ROUTES.length, 41, 'ROUTES 41 条');
+for (const r of M.ROUTES) {
+  eq(keysOf(r), 'key,name,terms,res', `ROUTES ${r.key} 字段集`);
+  arr(r.terms, `ROUTES ${r.key}.terms`);
+  ok(r.name.length > 0, `ROUTES ${r.key}.name 非空`);
+  ok(Array.isArray(r.res) && r.res.length > 0, `ROUTES ${r.key}.res 非空`);
+}
+const dupMap = {};
+for (const r of M.ROUTES) for (const t of r.terms) (dupMap[t] = dupMap[t] || []).push(r.key);
+eq(Object.entries(dupMap).filter(([, v]) => v.length > 1).length, 0, 'ROUTES 无重复 term');
+eq(M.ROUTES.length, Object.keys(M.HINT).length, 'HINT 条数等于 ROUTES 条数');
+for (const r of M.ROUTES) nonEmpty(M.HINT[r.key], `HINT.${r.key}`);
+
+// 6.2 res 兜底抽样（terms 全不命中，只靠正则）
+eq(M.emSpectrumOf('波谱'), M.EM_SPECTRUM, 'res 兜底 波谱 -> EM_SPECTRUM');
+eq(M.emCommunicationOf('通信'), M.EM_COMMUNICATION, 'res 兜底 通信 -> EM_COMMUNICATION');
+eq(M.listenUniverseOf('天眼'), M.LISTEN_UNIVERSE, 'res 兜底 天眼 -> LISTEN_UNIVERSE');
+eq(M.crossLayerOf('三层'), M.CROSS_LAYER, 'res 兜底 三层 -> CROSS_LAYER');
+eq(M.chapterSummaryOf('全章'), M.CHAPTER_SUMMARY, 'res 兜底 全章 -> CHAPTER_SUMMARY');
+eq(M.bTableOf('核磁共振'), M.B_TABLE, 'res 兜底 核磁共振 -> B_TABLE');
+eq(M.faradayDiscoveryOf('法拉第'), M.FARADAY_DISCOVERY, 'res 兜底 法拉第 -> FARADAY_DISCOVERY');
+eq(M.faradayStseOf('电气化时代'), M.FARADAY_STSE, 'res 兜底 电气化时代 -> FARADAY_STSE');
+eq(M.lightEmTheoryOf('光的电磁'), M.LIGHT_EM_THEORY, 'res 兜底 光的电磁 -> LIGHT_EM_THEORY');
+eq(M.planckConstantOf('普朗克常'), M.PLANCK_CONSTANT, 'res 兜底 普朗克常 -> PLANCK_CONSTANT');
+eq(M.faradayDynamoOf('圆盘'), M.FARADAY_DYNAMO, 'res 兜底 圆盘 -> FARADAY_DYNAMO');
+eq(M.coilExperimentOf('线圈的实验'), M.COIL_EXPERIMENT, 'res 兜底 线圈的实验 -> COIL_EXPERIMENT');
+
+// 6.3 长词优先（短 term 不吃长问法）
+eq(M.magneticFluxOf('磁通量'), M.MAGNETIC_FLUX, '磁通量 命中 MAGNETIC_FLUX');
+eq(M.fluxChangeWaysOf('磁通量变化'), M.FLUX_CHANGE_WAYS, '磁通量变化 命中 FLUX_CHANGE_WAYS');
+eq(M.fluxChangeWaysOf('磁通量变化的途径'), M.FLUX_CHANGE_WAYS, '磁通量变化的途径 命中 FLUX_CHANGE_WAYS');
+eq(M.electromagneticWaveOf('电磁波'), M.ELECTROMAGNETIC_WAVE, '电磁波 命中 ELECTROMAGNETIC_WAVE');
+eq(M.emSpectrumOf('电磁波谱'), M.EM_SPECTRUM, '电磁波谱 命中 EM_SPECTRUM');
+eq(M.electromagneticFieldOf('电磁场'), M.ELECTROMAGNETIC_FIELD, '电磁场 命中 ELECTROMAGNETIC_FIELD');
+eq(M.maxwellTheoryOf('电磁场理论'), M.MAXWELL_THEORY, '电磁场理论 命中 MAXWELL_THEORY');
+eq(M.blackBodyOf('黑体'), M.BLACK_BODY, '黑体 命中 BLACK_BODY');
+eq(M.thermalRadiationOf('热辐射'), M.THERMAL_RADIATION, '热辐射 命中 THERMAL_RADIATION');
+eq(M.energyQuantumOf('能量子'), M.ENERGY_QUANTUM, '能量子 命中 ENERGY_QUANTUM');
+eq(M.photonOf('光子'), M.PHOTON, '光子 命中 PHOTON');
+eq(M.energyLevelOf('能级'), M.ENERGY_LEVEL, '能级 命中 ENERGY_LEVEL');
+eq(M.quantumMechanicsOf('量子力学'), M.QUANTUM_MECHANICS, '量子力学 命中 QUANTUM_MECHANICS');
+eq(M.energyQuantumOf('量子化'), M.ENERGY_QUANTUM, '量子化 命中 ENERGY_QUANTUM');
+eq(M.oerstedExperimentOf('电流的磁效应'), M.OERSTED_EXPERIMENT, '电流的磁效应 命中 OERSTED_EXPERIMENT');
+eq(M.electricMagnetismLinkOf('电与磁的联系'), M.ELECTRIC_MAGNETISM_LINK, '电与磁的联系 命中 LINK');
+eq(M.inductionConditionOf('感应电流的条件'), M.INDUCTION_CONDITION, '感应电流的条件 命中 CONDITION');
+eq(M.inductionConditionOf('感应电流'), M.INDUCTION_CONDITION, '感应电流 命中 CONDITION');
+eq(M.electromagneticInductionOf('电磁感应'), M.ELECTROMAGNETIC_INDUCTION, '电磁感应 命中 INDUCTION');
+eq(M.inductionApplicationOf('发电机'), M.INDUCTION_APPLICATION, '发电机 命中 APPLICATION');
+eq(M.faradayDynamoOf('圆盘发电机'), M.FARADAY_DYNAMO, '圆盘发电机 命中 DYNAMO');
+eq(M.magneticFluxDensityOf('磁感应强度'), M.MAGNETIC_FLUX_DENSITY, '磁感应强度 命中 DENSITY');
+eq(M.magneticFieldOf('磁场'), M.MAGNETIC_FIELD, '磁场 命中 FIELD');
+eq(M.geomagnetismOf('地磁场'), M.GEOMAGNETISM, '地磁场 命中 GEOMAGNETISM');
+eq(M.uniformMagneticFieldOf('匀强磁场'), M.UNIFORM_MAGNETIC_FIELD, '匀强磁场 命中 UNIFORM');
+eq(M.magneticInductionLineOf('磁感线'), M.MAGNETIC_INDUCTION_LINE, '磁感线 命中 LINE');
+eq(M.waveSpeedOf('波速'), M.WAVE_SPEED, '波速 命中 WAVE_SPEED');
+eq(M.waveSpeedOf('波长'), M.WAVE_SPEED, '波长 命中 WAVE_SPEED');
+eq(M.waveSpeedOf('频率'), M.WAVE_SPEED, '频率 命中 WAVE_SPEED');
+
+// 6.4 crossLayerOf 分支
+eq(M.crossLayerOf('三层怎么贯通'), M.CROSS_LAYER, 'crossLayer 三层怎么贯通');
+eq(M.crossLayerOf('三层靠什么串起来'), M.CROSS_LAYER, 'crossLayer 串起来');
+eq(M.crossLayerOf('各层之间怎么联系起来'), M.CROSS_LAYER, 'crossLayer 联系起来');
+eq(M.crossLayerOf('跨层'), M.CROSS_LAYER, 'crossLayer 跨层');
+fnEmpty('crossLayerOf', '光合作用', Q4E, '没有命中');
+fnNull('crossLayerOf');
+
+// 6.5 exerciseOf 分支
+eq(M.exerciseOf('13.1-1'), M.EXERCISES_131[0], 'exerciseOf 13.1-1');
+eq(M.exerciseOf('13.1组1'), M.EXERCISES_131[0], 'exerciseOf 13.1组1');
+eq(M.exerciseOf('13.5-3'), M.EXERCISES_135[2], 'exerciseOf 13.5-3');
+eq(M.exerciseOf('A组1'), M.EXERCISES_REVIEW_A[0], 'exerciseOf A组1');
+eq(M.exerciseOf('A-7'), M.EXERCISES_REVIEW_A[6], 'exerciseOf A-7');
+eq(M.exerciseOf('B-1'), M.EXERCISES_REVIEW_B[0], 'exerciseOf B-1');
+eq(M.exerciseOf('b-5'), M.EXERCISES_REVIEW_B[4], 'exerciseOf b-5 小写');
+eq(M.exerciseOf('13.2－2'), M.EXERCISES_132[1], 'exerciseOf 全角减号');
+eq(M.exerciseOf(M.EXERCISES_133[0].question), M.EXERCISES_133[0], 'exerciseOf 精确题干');
+eq(M.exerciseOf('题：' + M.EXERCISES_134[0].question + ' 怎么算'), M.EXERCISES_134[0], 'exerciseOf 查询包含题干');
+fnEmpty('exerciseOf', '13.1-99', EXK + ',说明', '超出范围');
+fnEmpty('exerciseOf', '13.9-1', EXK + ',说明', '没有第');
+fnEmpty('exerciseOf', '光合作用', EXK + ',说明', '没有找到');
+fnNull('exerciseOf');

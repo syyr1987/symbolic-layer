@@ -1,0 +1,35 @@
+
+// ══ 查询函数：termOf / numberOf / trapOf ══════════════════
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  const sorted = [...TERM_LIST].sort((a, b) => N(b['术语']).length - N(a['术语']).length);
+  for (const t of sorted) if (s.includes(N(t['术语']))) return t;
+  for (const t of sorted) if (N(t['术语']).includes(s)) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t['q']) === s) return t;
+  for (const t of TRAPS) if (N(t['q']).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t['q']))) return t;
+  if (s === '对' || s === '错') for (const t of TRAPS) if (t['a'] === s) return t;
+  return null;
+}

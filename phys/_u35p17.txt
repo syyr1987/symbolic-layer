@@ -1,0 +1,61 @@
+
+const route = (key) => (q) => {
+  const s = NN(q);
+  if (!s) return null;
+  const r = pickRoute(s, ROUTES);
+  const obj = OBJ_OF[key];
+  if (r && r.key === key) return obj;
+  const hint = r ? `问的是「${r.name}」，${HINT[key]}` : `没有命中「${obj['对象']}」的任何专用词，${HINT[key]}`;
+  return EMPTY(K(obj), hint);
+};
+
+export const magnetPoleOf = route('MAGNET_POLE');
+export const electricMagnetismLinkOf = route('ELECTRIC_MAGNETISM_LINK');
+export const oerstedExperimentOf = route('OERSTED_EXPERIMENT');
+export const magneticFieldOf = route('MAGNETIC_FIELD');
+export const magneticInductionLineOf = route('MAGNETIC_INDUCTION_LINE');
+export const ampereRuleOf = route('AMPERE_RULE');
+export const molecularCurrentOf = route('MOLECULAR_CURRENT');
+export const magnetApplicationOf = route('MAGNET_APPLICATION');
+export const currentElementOf = route('CURRENT_ELEMENT');
+export const magneticFluxDensityOf = route('MAGNETIC_FLUX_DENSITY');
+export const uniformMagneticFieldOf = route('UNIFORM_MAGNETIC_FIELD');
+export const magneticFluxOf = route('MAGNETIC_FLUX');
+export const geomagnetismOf = route('GEOMAGNETISM');
+export const faradayDiscoveryOf = route('FARADAY_DISCOVERY');
+export const electromagneticInductionOf = route('ELECTROMAGNETIC_INDUCTION');
+export const inductionConditionOf = route('INDUCTION_CONDITION');
+export const fluxChangeWaysOf = route('FLUX_CHANGE_WAYS');
+export const coilExperimentOf = route('COIL_EXPERIMENT');
+export const faradayDynamoOf = route('FARADAY_DYNAMO');
+export const inductionApplicationOf = route('INDUCTION_APPLICATION');
+export const faradayStseOf = route('FARADAY_STSE');
+export const maxwellTheoryOf = route('MAXWELL_THEORY');
+export const electromagneticFieldOf = route('ELECTROMAGNETIC_FIELD');
+export const electromagneticWaveOf = route('ELECTROMAGNETIC_WAVE');
+export const lightEmTheoryOf = route('LIGHT_EM_THEORY');
+export const hertzExperimentOf = route('HERTZ_EXPERIMENT');
+export const emSpectrumOf = route('EM_SPECTRUM');
+export const waveSpeedOf = route('WAVE_SPEED');
+export const emEnergyOf = route('EM_ENERGY');
+export const emCommunicationOf = route('EM_COMMUNICATION');
+export const thermalRadiationOf = route('THERMAL_RADIATION');
+export const blackBodyOf = route('BLACK_BODY');
+export const energyQuantumOf = route('ENERGY_QUANTUM');
+export const planckConstantOf = route('PLANCK_CONSTANT');
+export const photonOf = route('PHOTON');
+export const energyLevelOf = route('ENERGY_LEVEL');
+export const quantumMechanicsOf = route('QUANTUM_MECHANICS');
+export const listenUniverseOf = route('LISTEN_UNIVERSE');
+export const chapterSummaryOf = route('CHAPTER_SUMMARY');
+
+export function bTableOf(q) {
+  const s = NN(q);
+  if (!s) return null;
+  const r = pickRoute(s, ROUTES);
+  if (r && r.key === 'B_TABLE') return B_TABLE;
+  const hint = r
+    ? `问的是「${r.name}」，${HINT.B_TABLE}`
+    : `没有命中「一些磁场的磁感应强度」的任何专用词，${HINT.B_TABLE}`;
+  return EMPTY(NMF, hint);
+}

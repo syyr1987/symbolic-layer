@@ -1,0 +1,3171 @@
+{
+ "_note": "化学结构算子的默认环境。知识来源是课本；这份文件只是学到的结果缓存，可重建（node _build_chem_ctx.mjs）。",
+ "_builtAt": "2026-11-24T21:15:33.887Z",
+ "shells": {
+  "H": {
+   "sym": "H",
+   "Z": 1,
+   "layers": [
+    1
+   ],
+   "outer": 1
+  },
+  "He": {
+   "sym": "He",
+   "Z": 2,
+   "layers": [
+    2
+   ],
+   "outer": 2
+  },
+  "Li": {
+   "sym": "Li",
+   "Z": 3,
+   "layers": [
+    2,
+    1
+   ],
+   "outer": 1
+  },
+  "Be": {
+   "sym": "Be",
+   "Z": 4,
+   "layers": [
+    2,
+    2
+   ],
+   "outer": 2
+  },
+  "B": {
+   "sym": "B",
+   "Z": 5,
+   "layers": [
+    2,
+    3
+   ],
+   "outer": 3
+  },
+  "C": {
+   "sym": "C",
+   "Z": 6,
+   "layers": [
+    2,
+    4
+   ],
+   "outer": 4
+  },
+  "N": {
+   "sym": "N",
+   "Z": 7,
+   "layers": [
+    2,
+    5
+   ],
+   "outer": 5
+  },
+  "O": {
+   "sym": "O",
+   "Z": 8,
+   "layers": [
+    2,
+    6
+   ],
+   "outer": 6
+  },
+  "F": {
+   "sym": "F",
+   "Z": 9,
+   "layers": [
+    2,
+    7
+   ],
+   "outer": 7
+  },
+  "Ne": {
+   "sym": "Ne",
+   "Z": 10,
+   "layers": [
+    2,
+    8
+   ],
+   "outer": 8
+  },
+  "Na": {
+   "sym": "Na",
+   "Z": 11,
+   "layers": [
+    2,
+    8,
+    1
+   ],
+   "outer": 1
+  },
+  "Mg": {
+   "sym": "Mg",
+   "Z": 12,
+   "layers": [
+    2,
+    8,
+    2
+   ],
+   "outer": 2
+  },
+  "Al": {
+   "sym": "Al",
+   "Z": 13,
+   "layers": [
+    2,
+    8,
+    3
+   ],
+   "outer": 3
+  },
+  "Si": {
+   "sym": "Si",
+   "Z": 14,
+   "layers": [
+    2,
+    8,
+    4
+   ],
+   "outer": 4
+  },
+  "P": {
+   "sym": "P",
+   "Z": 15,
+   "layers": [
+    2,
+    8,
+    5
+   ],
+   "outer": 5
+  },
+  "S": {
+   "sym": "S",
+   "Z": 16,
+   "layers": [
+    2,
+    8,
+    6
+   ],
+   "outer": 6
+  },
+  "Cl": {
+   "sym": "Cl",
+   "Z": 17,
+   "layers": [
+    2,
+    8,
+    7
+   ],
+   "outer": 7
+  },
+  "Ar": {
+   "sym": "Ar",
+   "Z": 18,
+   "layers": [
+    2,
+    8,
+    8
+   ],
+   "outer": 8
+  },
+  "K": {
+   "sym": "K",
+   "Z": 19,
+   "layers": [
+    2,
+    8,
+    8,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "钾",
+   "from": "aufbau"
+  },
+  "Ca": {
+   "sym": "Ca",
+   "Z": 20,
+   "layers": [
+    2,
+    8,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钙",
+   "from": "aufbau"
+  },
+  "Sc": {
+   "sym": "Sc",
+   "Z": 21,
+   "layers": [
+    2,
+    8,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钪",
+   "from": "aufbau"
+  },
+  "Ti": {
+   "sym": "Ti",
+   "Z": 22,
+   "layers": [
+    2,
+    8,
+    10,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钛",
+   "from": "aufbau"
+  },
+  "V": {
+   "sym": "V",
+   "Z": 23,
+   "layers": [
+    2,
+    8,
+    11,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钒",
+   "from": "aufbau"
+  },
+  "Cr": {
+   "sym": "Cr",
+   "Z": 24,
+   "layers": [
+    2,
+    8,
+    13,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铬",
+   "from": "aufbau+exc"
+  },
+  "Mn": {
+   "sym": "Mn",
+   "Z": 25,
+   "layers": [
+    2,
+    8,
+    13,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锰",
+   "from": "aufbau"
+  },
+  "Fe": {
+   "sym": "Fe",
+   "Z": 26,
+   "layers": [
+    2,
+    8,
+    14,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铁",
+   "from": "aufbau"
+  },
+  "Co": {
+   "sym": "Co",
+   "Z": 27,
+   "layers": [
+    2,
+    8,
+    15,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钴",
+   "from": "aufbau"
+  },
+  "Ni": {
+   "sym": "Ni",
+   "Z": 28,
+   "layers": [
+    2,
+    8,
+    16,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镍",
+   "from": "aufbau"
+  },
+  "Cu": {
+   "sym": "Cu",
+   "Z": 29,
+   "layers": [
+    2,
+    8,
+    18,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铜",
+   "from": "aufbau+exc"
+  },
+  "Zn": {
+   "sym": "Zn",
+   "Z": 30,
+   "layers": [
+    2,
+    8,
+    18,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锌",
+   "from": "aufbau"
+  },
+  "Ga": {
+   "sym": "Ga",
+   "Z": 31,
+   "layers": [
+    2,
+    8,
+    18,
+    3
+   ],
+   "outer": 3,
+   "fromPeriodic": true,
+   "zh": "镓",
+   "from": "aufbau"
+  },
+  "Ge": {
+   "sym": "Ge",
+   "Z": 32,
+   "layers": [
+    2,
+    8,
+    18,
+    4
+   ],
+   "outer": 4,
+   "fromPeriodic": true,
+   "zh": "锗",
+   "from": "aufbau"
+  },
+  "As": {
+   "sym": "As",
+   "Z": 33,
+   "layers": [
+    2,
+    8,
+    18,
+    5
+   ],
+   "outer": 5,
+   "fromPeriodic": true,
+   "zh": "砷",
+   "from": "aufbau"
+  },
+  "Se": {
+   "sym": "Se",
+   "Z": 34,
+   "layers": [
+    2,
+    8,
+    18,
+    6
+   ],
+   "outer": 6,
+   "fromPeriodic": true,
+   "zh": "硒",
+   "from": "aufbau"
+  },
+  "Br": {
+   "sym": "Br",
+   "Z": 35,
+   "layers": [
+    2,
+    8,
+    18,
+    7
+   ],
+   "outer": 7,
+   "fromPeriodic": true,
+   "zh": "溴",
+   "from": "aufbau"
+  },
+  "Kr": {
+   "sym": "Kr",
+   "Z": 36,
+   "layers": [
+    2,
+    8,
+    18,
+    8
+   ],
+   "outer": 8,
+   "fromPeriodic": true,
+   "zh": "氪",
+   "from": "aufbau"
+  },
+  "Rb": {
+   "sym": "Rb",
+   "Z": 37,
+   "layers": [
+    2,
+    8,
+    18,
+    8,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铷",
+   "from": "aufbau"
+  },
+  "Sr": {
+   "sym": "Sr",
+   "Z": 38,
+   "layers": [
+    2,
+    8,
+    18,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锶",
+   "from": "aufbau"
+  },
+  "Y": {
+   "sym": "Y",
+   "Z": 39,
+   "layers": [
+    2,
+    8,
+    18,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钇",
+   "from": "aufbau"
+  },
+  "Zr": {
+   "sym": "Zr",
+   "Z": 40,
+   "layers": [
+    2,
+    8,
+    18,
+    10,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锆",
+   "from": "aufbau"
+  },
+  "Nb": {
+   "sym": "Nb",
+   "Z": 41,
+   "layers": [
+    2,
+    8,
+    18,
+    12,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铌",
+   "from": "aufbau+exc"
+  },
+  "Mo": {
+   "sym": "Mo",
+   "Z": 42,
+   "layers": [
+    2,
+    8,
+    18,
+    13,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "钼",
+   "from": "aufbau+exc"
+  },
+  "Tc": {
+   "sym": "Tc",
+   "Z": 43,
+   "layers": [
+    2,
+    8,
+    18,
+    13,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锝",
+   "from": "aufbau"
+  },
+  "Ru": {
+   "sym": "Ru",
+   "Z": 44,
+   "layers": [
+    2,
+    8,
+    18,
+    15,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "钌",
+   "from": "aufbau+exc"
+  },
+  "Rh": {
+   "sym": "Rh",
+   "Z": 45,
+   "layers": [
+    2,
+    8,
+    18,
+    16,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铑",
+   "from": "aufbau+exc"
+  },
+  "Pd": {
+   "sym": "Pd",
+   "Z": 46,
+   "layers": [
+    2,
+    8,
+    18,
+    18
+   ],
+   "outer": 18,
+   "fromPeriodic": true,
+   "zh": "钯",
+   "from": "aufbau+exc"
+  },
+  "Ag": {
+   "sym": "Ag",
+   "Z": 47,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "银",
+   "from": "aufbau+exc"
+  },
+  "Cd": {
+   "sym": "Cd",
+   "Z": 48,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镉",
+   "from": "aufbau"
+  },
+  "In": {
+   "sym": "In",
+   "Z": 49,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    3
+   ],
+   "outer": 3,
+   "fromPeriodic": true,
+   "zh": "铟",
+   "from": "aufbau"
+  },
+  "Sn": {
+   "sym": "Sn",
+   "Z": 50,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    4
+   ],
+   "outer": 4,
+   "fromPeriodic": true,
+   "zh": "锡",
+   "from": "aufbau"
+  },
+  "Sb": {
+   "sym": "Sb",
+   "Z": 51,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    5
+   ],
+   "outer": 5,
+   "fromPeriodic": true,
+   "zh": "锑",
+   "from": "aufbau"
+  },
+  "Te": {
+   "sym": "Te",
+   "Z": 52,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    6
+   ],
+   "outer": 6,
+   "fromPeriodic": true,
+   "zh": "碲",
+   "from": "aufbau"
+  },
+  "I": {
+   "sym": "I",
+   "Z": 53,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    7
+   ],
+   "outer": 7,
+   "fromPeriodic": true,
+   "zh": "碘",
+   "from": "aufbau"
+  },
+  "Xe": {
+   "sym": "Xe",
+   "Z": 54,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    8
+   ],
+   "outer": 8,
+   "fromPeriodic": true,
+   "zh": "氙",
+   "from": "aufbau"
+  },
+  "Cs": {
+   "sym": "Cs",
+   "Z": 55,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    8,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铯",
+   "from": "aufbau"
+  },
+  "Ba": {
+   "sym": "Ba",
+   "Z": 56,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钡",
+   "from": "aufbau"
+  },
+  "La": {
+   "sym": "La",
+   "Z": 57,
+   "layers": [
+    2,
+    8,
+    18,
+    18,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镧",
+   "from": "aufbau+exc"
+  },
+  "Ce": {
+   "sym": "Ce",
+   "Z": 58,
+   "layers": [
+    2,
+    8,
+    18,
+    19,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铈",
+   "from": "aufbau+exc"
+  },
+  "Pr": {
+   "sym": "Pr",
+   "Z": 59,
+   "layers": [
+    2,
+    8,
+    18,
+    21,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镨",
+   "from": "aufbau"
+  },
+  "Nd": {
+   "sym": "Nd",
+   "Z": 60,
+   "layers": [
+    2,
+    8,
+    18,
+    22,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钕",
+   "from": "aufbau"
+  },
+  "Pm": {
+   "sym": "Pm",
+   "Z": 61,
+   "layers": [
+    2,
+    8,
+    18,
+    23,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钷",
+   "from": "aufbau"
+  },
+  "Sm": {
+   "sym": "Sm",
+   "Z": 62,
+   "layers": [
+    2,
+    8,
+    18,
+    24,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钐",
+   "from": "aufbau"
+  },
+  "Eu": {
+   "sym": "Eu",
+   "Z": 63,
+   "layers": [
+    2,
+    8,
+    18,
+    25,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铕",
+   "from": "aufbau"
+  },
+  "Gd": {
+   "sym": "Gd",
+   "Z": 64,
+   "layers": [
+    2,
+    8,
+    18,
+    25,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钆",
+   "from": "aufbau+exc"
+  },
+  "Tb": {
+   "sym": "Tb",
+   "Z": 65,
+   "layers": [
+    2,
+    8,
+    18,
+    27,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铽",
+   "from": "aufbau"
+  },
+  "Dy": {
+   "sym": "Dy",
+   "Z": 66,
+   "layers": [
+    2,
+    8,
+    18,
+    28,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镝",
+   "from": "aufbau"
+  },
+  "Ho": {
+   "sym": "Ho",
+   "Z": 67,
+   "layers": [
+    2,
+    8,
+    18,
+    29,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钬",
+   "from": "aufbau"
+  },
+  "Er": {
+   "sym": "Er",
+   "Z": 68,
+   "layers": [
+    2,
+    8,
+    18,
+    30,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铒",
+   "from": "aufbau"
+  },
+  "Tm": {
+   "sym": "Tm",
+   "Z": 69,
+   "layers": [
+    2,
+    8,
+    18,
+    31,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铥",
+   "from": "aufbau"
+  },
+  "Yb": {
+   "sym": "Yb",
+   "Z": 70,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镱",
+   "from": "aufbau"
+  },
+  "Lu": {
+   "sym": "Lu",
+   "Z": 71,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镥",
+   "from": "aufbau"
+  },
+  "Hf": {
+   "sym": "Hf",
+   "Z": 72,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    10,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铪",
+   "from": "aufbau"
+  },
+  "Ta": {
+   "sym": "Ta",
+   "Z": 73,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    11,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钽",
+   "from": "aufbau"
+  },
+  "W": {
+   "sym": "W",
+   "Z": 74,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    12,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钨",
+   "from": "aufbau"
+  },
+  "Re": {
+   "sym": "Re",
+   "Z": 75,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    13,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铼",
+   "from": "aufbau"
+  },
+  "Os": {
+   "sym": "Os",
+   "Z": 76,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    14,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锇",
+   "from": "aufbau"
+  },
+  "Ir": {
+   "sym": "Ir",
+   "Z": 77,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    15,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铱",
+   "from": "aufbau"
+  },
+  "Pt": {
+   "sym": "Pt",
+   "Z": 78,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    17,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "铂",
+   "from": "aufbau+exc"
+  },
+  "Au": {
+   "sym": "Au",
+   "Z": 79,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "金",
+   "from": "aufbau+exc"
+  },
+  "Hg": {
+   "sym": "Hg",
+   "Z": 80,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "汞",
+   "from": "aufbau"
+  },
+  "Tl": {
+   "sym": "Tl",
+   "Z": 81,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    3
+   ],
+   "outer": 3,
+   "fromPeriodic": true,
+   "zh": "铊",
+   "from": "aufbau"
+  },
+  "Pb": {
+   "sym": "Pb",
+   "Z": 82,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    4
+   ],
+   "outer": 4,
+   "fromPeriodic": true,
+   "zh": "铅",
+   "from": "aufbau"
+  },
+  "Bi": {
+   "sym": "Bi",
+   "Z": 83,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    5
+   ],
+   "outer": 5,
+   "fromPeriodic": true,
+   "zh": "铋",
+   "from": "aufbau"
+  },
+  "Po": {
+   "sym": "Po",
+   "Z": 84,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    6
+   ],
+   "outer": 6,
+   "fromPeriodic": true,
+   "zh": "钋",
+   "from": "aufbau"
+  },
+  "At": {
+   "sym": "At",
+   "Z": 85,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    7
+   ],
+   "outer": 7,
+   "fromPeriodic": true,
+   "zh": "砹",
+   "from": "aufbau"
+  },
+  "Rn": {
+   "sym": "Rn",
+   "Z": 86,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    8
+   ],
+   "outer": 8,
+   "fromPeriodic": true,
+   "zh": "氡",
+   "from": "aufbau"
+  },
+  "Fr": {
+   "sym": "Fr",
+   "Z": 87,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    8,
+    1
+   ],
+   "outer": 1,
+   "fromPeriodic": true,
+   "zh": "钫",
+   "from": "aufbau"
+  },
+  "Ra": {
+   "sym": "Ra",
+   "Z": 88,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镭",
+   "from": "aufbau"
+  },
+  "Ac": {
+   "sym": "Ac",
+   "Z": 89,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锕",
+   "from": "aufbau+exc"
+  },
+  "Th": {
+   "sym": "Th",
+   "Z": 90,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    18,
+    10,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钍",
+   "from": "aufbau+exc"
+  },
+  "Pa": {
+   "sym": "Pa",
+   "Z": 91,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    20,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镤",
+   "from": "aufbau+exc"
+  },
+  "U": {
+   "sym": "U",
+   "Z": 92,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    21,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "铀",
+   "from": "aufbau+exc"
+  },
+  "Np": {
+   "sym": "Np",
+   "Z": 93,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    22,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镎",
+   "from": "aufbau+exc"
+  },
+  "Pu": {
+   "sym": "Pu",
+   "Z": 94,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    24,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钚",
+   "from": "aufbau"
+  },
+  "Am": {
+   "sym": "Am",
+   "Z": 95,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    25,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镅",
+   "from": "aufbau"
+  },
+  "Cm": {
+   "sym": "Cm",
+   "Z": 96,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    25,
+    9,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锔",
+   "from": "aufbau+exc"
+  },
+  "Bk": {
+   "sym": "Bk",
+   "Z": 97,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    27,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锫",
+   "from": "aufbau"
+  },
+  "Cf": {
+   "sym": "Cf",
+   "Z": 98,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    28,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锎",
+   "from": "aufbau"
+  },
+  "Es": {
+   "sym": "Es",
+   "Z": 99,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    29,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锿",
+   "from": "aufbau"
+  },
+  "Fm": {
+   "sym": "Fm",
+   "Z": 100,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    30,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "镄",
+   "from": "aufbau"
+  },
+  "Md": {
+   "sym": "Md",
+   "Z": 101,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    31,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "钔",
+   "from": "aufbau"
+  },
+  "No": {
+   "sym": "No",
+   "Z": 102,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    8,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "锘",
+   "from": "aufbau"
+  },
+  "Lr": {
+   "sym": "Lr",
+   "Z": 103,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    8,
+    3
+   ],
+   "outer": 3,
+   "fromPeriodic": true,
+   "zh": "铹",
+   "from": "aufbau+exc"
+  },
+  "Rf": {
+   "sym": "Rf",
+   "Z": 104,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    10,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𬬻",
+   "from": "aufbau"
+  },
+  "Db": {
+   "sym": "Db",
+   "Z": 105,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    11,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𬭊",
+   "from": "aufbau"
+  },
+  "Sg": {
+   "sym": "Sg",
+   "Z": 106,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    12,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𬭳",
+   "from": "aufbau"
+  },
+  "Bh": {
+   "sym": "Bh",
+   "Z": 107,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    13,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𬭛",
+   "from": "aufbau"
+  },
+  "Hs": {
+   "sym": "Hs",
+   "Z": 108,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    14,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𬭶",
+   "from": "aufbau"
+  },
+  "Mt": {
+   "sym": "Mt",
+   "Z": 109,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    15,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "鿏",
+   "from": "aufbau"
+  },
+  "Ds": {
+   "sym": "Ds",
+   "Z": 110,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    16,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𫟼",
+   "from": "aufbau"
+  },
+  "Rg": {
+   "sym": "Rg",
+   "Z": 111,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    17,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "𬬭",
+   "from": "aufbau"
+  },
+  "Cn": {
+   "sym": "Cn",
+   "Z": 112,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    2
+   ],
+   "outer": 2,
+   "fromPeriodic": true,
+   "zh": "鿔",
+   "from": "aufbau"
+  },
+  "Nh": {
+   "sym": "Nh",
+   "Z": 113,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    3
+   ],
+   "outer": 3,
+   "fromPeriodic": true,
+   "zh": "鿭",
+   "from": "aufbau"
+  },
+  "Fl": {
+   "sym": "Fl",
+   "Z": 114,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    4
+   ],
+   "outer": 4,
+   "fromPeriodic": true,
+   "zh": "𫓧",
+   "from": "aufbau"
+  },
+  "Mc": {
+   "sym": "Mc",
+   "Z": 115,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    5
+   ],
+   "outer": 5,
+   "fromPeriodic": true,
+   "zh": "镆",
+   "from": "aufbau"
+  },
+  "Lv": {
+   "sym": "Lv",
+   "Z": 116,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    6
+   ],
+   "outer": 6,
+   "fromPeriodic": true,
+   "zh": "𫟷",
+   "from": "aufbau"
+  },
+  "Ts": {
+   "sym": "Ts",
+   "Z": 117,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    7
+   ],
+   "outer": 7,
+   "fromPeriodic": true,
+   "zh": "鿬",
+   "from": "aufbau"
+  },
+  "Og": {
+   "sym": "Og",
+   "Z": 118,
+   "layers": [
+    2,
+    8,
+    18,
+    32,
+    32,
+    18,
+    8
+   ],
+   "outer": 8,
+   "fromPeriodic": true,
+   "zh": "鿫",
+   "from": "aufbau"
+  }
+ },
+ "masses": {
+  "Ac": 227,
+  "Ge": 72.63,
+  "Po": 209,
+  "Ag": 107.8682,
+  "H": 1.00784,
+  "Pr": 140.90765,
+  "Al": 26.9815386,
+  "He": 4.002602,
+  "Pt": 195.084,
+  "Am": 243,
+  "Hf": 178.49,
+  "Pu": 244,
+  "Ar": 39.948,
+  "Hg": 200.59,
+  "Ra": 226,
+  "As": 74.9216,
+  "Ho": 164.93032,
+  "Rb": 85.4678,
+  "At": 210,
+  "Re": 186.207,
+  "Au": 196.966569,
+  "I": 126.90447,
+  "B": 10.806,
+  "In": 114.818,
+  "Ba": 137.327,
+  "Ir": 192.217,
+  "Rh": 102.9055,
+  "Be": 9.012182,
+  "K": 39.0983,
+  "Rn": 222,
+  "Kr": 83.798,
+  "Ru": 101.07,
+  "Bi": 208.9804,
+  "La": 138.90547,
+  "S": 32.059,
+  "Bk": 247,
+  "Li": 6.938,
+  "Sb": 121.76,
+  "Br": 79.904,
+  "Lr": 262,
+  "Sc": 44.955912,
+  "C": 12.0096,
+  "Lu": 174.9668,
+  "Se": 78.96,
+  "Ca": 40.078,
+  "Cd": 112.411,
+  "Mc": 288,
+  "Si": 28.084,
+  "Ce": 140.116,
+  "Md": 258,
+  "Sm": 150.36,
+  "Cf": 251,
+  "Mg": 24.305,
+  "Sn": 118.71,
+  "Cl": 35.446,
+  "Mn": 54.938045,
+  "Sr": 87.62,
+  "Cm": 247,
+  "Mo": 95.96,
+  "Ta": 180.94788,
+  "Tb": 158.92535,
+  "Co": 58.933195,
+  "N": 14.00643,
+  "Tc": 98,
+  "Cr": 51.9961,
+  "Na": 22.98976928,
+  "Te": 127.6,
+  "Cs": 132.9054519,
+  "Nb": 92.90638,
+  "Th": 232.03806,
+  "Cu": 63.546,
+  "Nd": 144.242,
+  "Ti": 47.867,
+  "Ne": 20.1797,
+  "Tl": 204.382,
+  "Tm": 168.93421,
+  "Dy": 162.5,
+  "Ni": 58.6934,
+  "Er": 167.259,
+  "No": 259,
+  "U": 238.02891,
+  "Es": 252,
+  "Np": 237,
+  "V": 50.9415,
+  "Eu": 151.964,
+  "O": 15.99903,
+  "W": 183.84,
+  "F": 18.9984032,
+  "Xe": 131.293,
+  "Fe": 55.845,
+  "Os": 190.23,
+  "Y": 88.90585,
+  "P": 30.973762,
+  "Yb": 173.054,
+  "Fm": 257,
+  "Pa": 231.03588,
+  "Zn": 65.38,
+  "Fr": 223,
+  "Pb": 207.2,
+  "Zr": 91.224,
+  "Ga": 69.723,
+  "Pd": 106.42,
+  "Gd": 157.25,
+  "Pm": 145
+ },
+ "valenceBySym": {
+  "K": {
+   "vals": [
+    1
+   ]
+  },
+  "Cl": {
+   "vals": [
+    -1,
+    1,
+    5,
+    7
+   ]
+  },
+  "Na": {
+   "vals": [
+    1
+   ]
+  },
+  "Br": {
+   "vals": [
+    -1
+   ]
+  },
+  "Ag": {
+   "vals": [
+    1
+   ]
+  },
+  "O": {
+   "vals": [
+    -2
+   ]
+  },
+  "Ca": {
+   "vals": [
+    2
+   ]
+  },
+  "S": {
+   "vals": [
+    -2,
+    4,
+    6
+   ]
+  },
+  "Mg": {
+   "vals": [
+    2
+   ]
+  },
+  "C": {
+   "vals": [
+    2,
+    4
+   ]
+  },
+  "Ba": {
+   "vals": [
+    2
+   ]
+  },
+  "Si": {
+   "vals": [
+    4
+   ]
+  },
+  "Cu": {
+   "vals": [
+    1,
+    2
+   ]
+  },
+  "N": {
+   "vals": [
+    -3,
+    2,
+    3,
+    4,
+    5
+   ]
+  },
+  "Fe": {
+   "vals": [
+    2,
+    3
+   ]
+  },
+  "P": {
+   "vals": [
+    -3,
+    3,
+    5
+   ]
+  },
+  "Al": {
+   "vals": [
+    3
+   ]
+  },
+  "Mn": {
+   "vals": [
+    2,
+    4,
+    6,
+    7
+   ]
+  },
+  "Zn": {
+   "vals": [
+    2
+   ]
+  },
+  "H": {
+   "vals": [
+    1
+   ]
+  },
+  "F": {
+   "vals": [
+    -1
+   ]
+  },
+  "Hg": {
+   "vals": [
+    2
+   ],
+   "zh": "Hg",
+   "inferred": true,
+   "inferredFrom": {
+    "HgO": 2
+   }
+  },
+  "I": {
+   "vals": [
+    -1,
+    5
+   ],
+   "zh": "I",
+   "inferred": true,
+   "inferredFrom": {
+    "KI": -1,
+    "KIO3": 5
+   }
+  },
+  "W": {
+   "vals": [
+    6
+   ],
+   "zh": "W",
+   "inferred": true,
+   "inferredFrom": {
+    "WO3": 6
+   }
+  }
+ },
+ "elemTable": {
+  "ok": true,
+  "byZh": {
+   "氢": {
+    "zh": "氢",
+    "sym": "H",
+    "ar": 1
+   },
+   "铝": {
+    "zh": "铝",
+    "sym": "Al",
+    "ar": 27
+   },
+   "铁": {
+    "zh": "铁",
+    "sym": "Fe",
+    "ar": 56
+   },
+   "氦": {
+    "zh": "氦",
+    "sym": "He",
+    "ar": 4
+   },
+   "硅": {
+    "zh": "硅",
+    "sym": "Si",
+    "ar": 28
+   },
+   "铜": {
+    "zh": "铜",
+    "sym": "Cu",
+    "ar": 63.5
+   },
+   "碳": {
+    "zh": "碳",
+    "sym": "C",
+    "ar": 12
+   },
+   "磷": {
+    "zh": "磷",
+    "sym": "P",
+    "ar": 31
+   },
+   "锌": {
+    "zh": "锌",
+    "sym": "Zn",
+    "ar": 65
+   },
+   "氮": {
+    "zh": "氮",
+    "sym": "N",
+    "ar": 14
+   },
+   "硫": {
+    "zh": "硫",
+    "sym": "S",
+    "ar": 32
+   },
+   "银": {
+    "zh": "银",
+    "sym": "Ag",
+    "ar": 108
+   },
+   "氧": {
+    "zh": "氧",
+    "sym": "O",
+    "ar": 16
+   },
+   "氯": {
+    "zh": "氯",
+    "sym": "Cl",
+    "ar": 35.5
+   },
+   "钡": {
+    "zh": "钡",
+    "sym": "Ba",
+    "ar": 137
+   },
+   "氟": {
+    "zh": "氟",
+    "sym": "F",
+    "ar": 19
+   },
+   "氩": {
+    "zh": "氩",
+    "sym": "Ar",
+    "ar": 40
+   },
+   "铂": {
+    "zh": "铂",
+    "sym": "Pt",
+    "ar": 195
+   },
+   "氖": {
+    "zh": "氖",
+    "sym": "Ne",
+    "ar": 20
+   },
+   "钾": {
+    "zh": "钾",
+    "sym": "K",
+    "ar": 39
+   },
+   "金": {
+    "zh": "金",
+    "sym": "Au",
+    "ar": 197
+   },
+   "钠": {
+    "zh": "钠",
+    "sym": "Na",
+    "ar": 23
+   },
+   "钙": {
+    "zh": "钙",
+    "sym": "Ca",
+    "ar": 40
+   },
+   "汞": {
+    "zh": "汞",
+    "sym": "Hg",
+    "ar": 201
+   },
+   "镁": {
+    "zh": "镁",
+    "sym": "Mg",
+    "ar": 24
+   },
+   "锰": {
+    "zh": "锰",
+    "sym": "Mn",
+    "ar": 55
+   },
+   "碘": {
+    "zh": "碘",
+    "sym": "I",
+    "ar": 127
+   },
+   "钪": {
+    "zh": "钪",
+    "sym": "Sc",
+    "from": "aufbau"
+   },
+   "钛": {
+    "zh": "钛",
+    "sym": "Ti",
+    "from": "aufbau"
+   },
+   "钒": {
+    "zh": "钒",
+    "sym": "V",
+    "from": "aufbau"
+   },
+   "铬": {
+    "zh": "铬",
+    "sym": "Cr",
+    "from": "aufbau+exc"
+   },
+   "钴": {
+    "zh": "钴",
+    "sym": "Co",
+    "from": "aufbau"
+   },
+   "镍": {
+    "zh": "镍",
+    "sym": "Ni",
+    "from": "aufbau"
+   },
+   "镓": {
+    "zh": "镓",
+    "sym": "Ga",
+    "from": "aufbau"
+   },
+   "锗": {
+    "zh": "锗",
+    "sym": "Ge",
+    "from": "aufbau"
+   },
+   "砷": {
+    "zh": "砷",
+    "sym": "As",
+    "from": "aufbau"
+   },
+   "硒": {
+    "zh": "硒",
+    "sym": "Se",
+    "from": "aufbau"
+   },
+   "溴": {
+    "zh": "溴",
+    "sym": "Br",
+    "from": "aufbau"
+   },
+   "氪": {
+    "zh": "氪",
+    "sym": "Kr",
+    "from": "aufbau"
+   },
+   "铷": {
+    "zh": "铷",
+    "sym": "Rb",
+    "from": "aufbau"
+   },
+   "锶": {
+    "zh": "锶",
+    "sym": "Sr",
+    "from": "aufbau"
+   },
+   "钇": {
+    "zh": "钇",
+    "sym": "Y",
+    "from": "aufbau"
+   },
+   "锆": {
+    "zh": "锆",
+    "sym": "Zr",
+    "from": "aufbau"
+   },
+   "铌": {
+    "zh": "铌",
+    "sym": "Nb",
+    "from": "aufbau+exc"
+   },
+   "钼": {
+    "zh": "钼",
+    "sym": "Mo",
+    "from": "aufbau+exc"
+   },
+   "锝": {
+    "zh": "锝",
+    "sym": "Tc",
+    "from": "aufbau"
+   },
+   "钌": {
+    "zh": "钌",
+    "sym": "Ru",
+    "from": "aufbau+exc"
+   },
+   "铑": {
+    "zh": "铑",
+    "sym": "Rh",
+    "from": "aufbau+exc"
+   },
+   "钯": {
+    "zh": "钯",
+    "sym": "Pd",
+    "from": "aufbau+exc"
+   },
+   "镉": {
+    "zh": "镉",
+    "sym": "Cd",
+    "from": "aufbau"
+   },
+   "铟": {
+    "zh": "铟",
+    "sym": "In",
+    "from": "aufbau"
+   },
+   "锡": {
+    "zh": "锡",
+    "sym": "Sn",
+    "from": "aufbau"
+   },
+   "锑": {
+    "zh": "锑",
+    "sym": "Sb",
+    "from": "aufbau"
+   },
+   "碲": {
+    "zh": "碲",
+    "sym": "Te",
+    "from": "aufbau"
+   },
+   "氙": {
+    "zh": "氙",
+    "sym": "Xe",
+    "from": "aufbau"
+   },
+   "铯": {
+    "zh": "铯",
+    "sym": "Cs",
+    "from": "aufbau"
+   },
+   "镧": {
+    "zh": "镧",
+    "sym": "La",
+    "from": "aufbau+exc"
+   },
+   "铈": {
+    "zh": "铈",
+    "sym": "Ce",
+    "from": "aufbau+exc"
+   },
+   "镨": {
+    "zh": "镨",
+    "sym": "Pr",
+    "from": "aufbau"
+   },
+   "钕": {
+    "zh": "钕",
+    "sym": "Nd",
+    "from": "aufbau"
+   },
+   "钷": {
+    "zh": "钷",
+    "sym": "Pm",
+    "from": "aufbau"
+   },
+   "钐": {
+    "zh": "钐",
+    "sym": "Sm",
+    "from": "aufbau"
+   },
+   "铕": {
+    "zh": "铕",
+    "sym": "Eu",
+    "from": "aufbau"
+   },
+   "钆": {
+    "zh": "钆",
+    "sym": "Gd",
+    "from": "aufbau+exc"
+   },
+   "铽": {
+    "zh": "铽",
+    "sym": "Tb",
+    "from": "aufbau"
+   },
+   "镝": {
+    "zh": "镝",
+    "sym": "Dy",
+    "from": "aufbau"
+   },
+   "钬": {
+    "zh": "钬",
+    "sym": "Ho",
+    "from": "aufbau"
+   },
+   "铒": {
+    "zh": "铒",
+    "sym": "Er",
+    "from": "aufbau"
+   },
+   "铥": {
+    "zh": "铥",
+    "sym": "Tm",
+    "from": "aufbau"
+   },
+   "镱": {
+    "zh": "镱",
+    "sym": "Yb",
+    "from": "aufbau"
+   },
+   "镥": {
+    "zh": "镥",
+    "sym": "Lu",
+    "from": "aufbau"
+   },
+   "铪": {
+    "zh": "铪",
+    "sym": "Hf",
+    "from": "aufbau"
+   },
+   "钽": {
+    "zh": "钽",
+    "sym": "Ta",
+    "from": "aufbau"
+   },
+   "钨": {
+    "zh": "钨",
+    "sym": "W",
+    "from": "aufbau"
+   },
+   "铼": {
+    "zh": "铼",
+    "sym": "Re",
+    "from": "aufbau"
+   },
+   "锇": {
+    "zh": "锇",
+    "sym": "Os",
+    "from": "aufbau"
+   },
+   "铱": {
+    "zh": "铱",
+    "sym": "Ir",
+    "from": "aufbau"
+   },
+   "铊": {
+    "zh": "铊",
+    "sym": "Tl",
+    "from": "aufbau"
+   },
+   "铅": {
+    "zh": "铅",
+    "sym": "Pb",
+    "from": "aufbau"
+   },
+   "铋": {
+    "zh": "铋",
+    "sym": "Bi",
+    "from": "aufbau"
+   },
+   "钋": {
+    "zh": "钋",
+    "sym": "Po",
+    "from": "aufbau"
+   },
+   "砹": {
+    "zh": "砹",
+    "sym": "At",
+    "from": "aufbau"
+   },
+   "氡": {
+    "zh": "氡",
+    "sym": "Rn",
+    "from": "aufbau"
+   },
+   "钫": {
+    "zh": "钫",
+    "sym": "Fr",
+    "from": "aufbau"
+   },
+   "镭": {
+    "zh": "镭",
+    "sym": "Ra",
+    "from": "aufbau"
+   },
+   "锕": {
+    "zh": "锕",
+    "sym": "Ac",
+    "from": "aufbau+exc"
+   },
+   "钍": {
+    "zh": "钍",
+    "sym": "Th",
+    "from": "aufbau+exc"
+   },
+   "镤": {
+    "zh": "镤",
+    "sym": "Pa",
+    "from": "aufbau+exc"
+   },
+   "铀": {
+    "zh": "铀",
+    "sym": "U",
+    "from": "aufbau+exc"
+   },
+   "镎": {
+    "zh": "镎",
+    "sym": "Np",
+    "from": "aufbau+exc"
+   },
+   "钚": {
+    "zh": "钚",
+    "sym": "Pu",
+    "from": "aufbau"
+   },
+   "镅": {
+    "zh": "镅",
+    "sym": "Am",
+    "from": "aufbau"
+   },
+   "锔": {
+    "zh": "锔",
+    "sym": "Cm",
+    "from": "aufbau+exc"
+   },
+   "锫": {
+    "zh": "锫",
+    "sym": "Bk",
+    "from": "aufbau"
+   },
+   "锎": {
+    "zh": "锎",
+    "sym": "Cf",
+    "from": "aufbau"
+   },
+   "锿": {
+    "zh": "锿",
+    "sym": "Es",
+    "from": "aufbau"
+   },
+   "镄": {
+    "zh": "镄",
+    "sym": "Fm",
+    "from": "aufbau"
+   },
+   "钔": {
+    "zh": "钔",
+    "sym": "Md",
+    "from": "aufbau"
+   },
+   "锘": {
+    "zh": "锘",
+    "sym": "No",
+    "from": "aufbau"
+   },
+   "铹": {
+    "zh": "铹",
+    "sym": "Lr",
+    "from": "aufbau+exc"
+   },
+   "𬬻": {
+    "zh": "𬬻",
+    "sym": "Rf",
+    "from": "aufbau"
+   },
+   "𬭊": {
+    "zh": "𬭊",
+    "sym": "Db",
+    "from": "aufbau"
+   },
+   "𬭳": {
+    "zh": "𬭳",
+    "sym": "Sg",
+    "from": "aufbau"
+   },
+   "𬭛": {
+    "zh": "𬭛",
+    "sym": "Bh",
+    "from": "aufbau"
+   },
+   "𬭶": {
+    "zh": "𬭶",
+    "sym": "Hs",
+    "from": "aufbau"
+   },
+   "鿏": {
+    "zh": "鿏",
+    "sym": "Mt",
+    "from": "aufbau"
+   },
+   "𫟼": {
+    "zh": "𫟼",
+    "sym": "Ds",
+    "from": "aufbau"
+   },
+   "𬬭": {
+    "zh": "𬬭",
+    "sym": "Rg",
+    "from": "aufbau"
+   },
+   "鿔": {
+    "zh": "鿔",
+    "sym": "Cn",
+    "from": "aufbau"
+   },
+   "鿭": {
+    "zh": "鿭",
+    "sym": "Nh",
+    "from": "aufbau"
+   },
+   "𫓧": {
+    "zh": "𫓧",
+    "sym": "Fl",
+    "from": "aufbau"
+   },
+   "镆": {
+    "zh": "镆",
+    "sym": "Mc",
+    "from": "aufbau"
+   },
+   "𫟷": {
+    "zh": "𫟷",
+    "sym": "Lv",
+    "from": "aufbau"
+   },
+   "鿬": {
+    "zh": "鿬",
+    "sym": "Ts",
+    "from": "aufbau"
+   },
+   "鿫": {
+    "zh": "鿫",
+    "sym": "Og",
+    "from": "aufbau"
+   }
+  },
+  "bySym": {
+   "H": {
+    "zh": "氢",
+    "sym": "H",
+    "ar": 1
+   },
+   "Al": {
+    "zh": "铝",
+    "sym": "Al",
+    "ar": 27
+   },
+   "Fe": {
+    "zh": "铁",
+    "sym": "Fe",
+    "ar": 56
+   },
+   "He": {
+    "zh": "氦",
+    "sym": "He",
+    "ar": 4
+   },
+   "Si": {
+    "zh": "硅",
+    "sym": "Si",
+    "ar": 28
+   },
+   "Cu": {
+    "zh": "铜",
+    "sym": "Cu",
+    "ar": 63.5
+   },
+   "C": {
+    "zh": "碳",
+    "sym": "C",
+    "ar": 12
+   },
+   "P": {
+    "zh": "磷",
+    "sym": "P",
+    "ar": 31
+   },
+   "Zn": {
+    "zh": "锌",
+    "sym": "Zn",
+    "ar": 65
+   },
+   "N": {
+    "zh": "氮",
+    "sym": "N",
+    "ar": 14
+   },
+   "S": {
+    "zh": "硫",
+    "sym": "S",
+    "ar": 32
+   },
+   "Ag": {
+    "zh": "银",
+    "sym": "Ag",
+    "ar": 108
+   },
+   "O": {
+    "zh": "氧",
+    "sym": "O",
+    "ar": 16
+   },
+   "Cl": {
+    "zh": "氯",
+    "sym": "Cl",
+    "ar": 35.5
+   },
+   "Ba": {
+    "zh": "钡",
+    "sym": "Ba",
+    "ar": 137
+   },
+   "F": {
+    "zh": "氟",
+    "sym": "F",
+    "ar": 19
+   },
+   "Ar": {
+    "zh": "氩",
+    "sym": "Ar",
+    "ar": 40
+   },
+   "Pt": {
+    "zh": "铂",
+    "sym": "Pt",
+    "ar": 195
+   },
+   "Ne": {
+    "zh": "氖",
+    "sym": "Ne",
+    "ar": 20
+   },
+   "K": {
+    "zh": "钾",
+    "sym": "K",
+    "ar": 39
+   },
+   "Au": {
+    "zh": "金",
+    "sym": "Au",
+    "ar": 197
+   },
+   "Na": {
+    "zh": "钠",
+    "sym": "Na",
+    "ar": 23
+   },
+   "Ca": {
+    "zh": "钙",
+    "sym": "Ca",
+    "ar": 40
+   },
+   "Hg": {
+    "zh": "汞",
+    "sym": "Hg",
+    "ar": 201
+   },
+   "Mg": {
+    "zh": "镁",
+    "sym": "Mg",
+    "ar": 24
+   },
+   "Mn": {
+    "zh": "锰",
+    "sym": "Mn",
+    "ar": 55
+   },
+   "I": {
+    "zh": "碘",
+    "sym": "I",
+    "ar": 127
+   },
+   "Sc": {
+    "zh": "钪",
+    "sym": "Sc",
+    "from": "aufbau"
+   },
+   "Ti": {
+    "zh": "钛",
+    "sym": "Ti",
+    "from": "aufbau"
+   },
+   "V": {
+    "zh": "钒",
+    "sym": "V",
+    "from": "aufbau"
+   },
+   "Cr": {
+    "zh": "铬",
+    "sym": "Cr",
+    "from": "aufbau+exc"
+   },
+   "Co": {
+    "zh": "钴",
+    "sym": "Co",
+    "from": "aufbau"
+   },
+   "Ni": {
+    "zh": "镍",
+    "sym": "Ni",
+    "from": "aufbau"
+   },
+   "Ga": {
+    "zh": "镓",
+    "sym": "Ga",
+    "from": "aufbau"
+   },
+   "Ge": {
+    "zh": "锗",
+    "sym": "Ge",
+    "from": "aufbau"
+   },
+   "As": {
+    "zh": "砷",
+    "sym": "As",
+    "from": "aufbau"
+   },
+   "Se": {
+    "zh": "硒",
+    "sym": "Se",
+    "from": "aufbau"
+   },
+   "Br": {
+    "zh": "溴",
+    "sym": "Br",
+    "from": "aufbau"
+   },
+   "Kr": {
+    "zh": "氪",
+    "sym": "Kr",
+    "from": "aufbau"
+   },
+   "Rb": {
+    "zh": "铷",
+    "sym": "Rb",
+    "from": "aufbau"
+   },
+   "Sr": {
+    "zh": "锶",
+    "sym": "Sr",
+    "from": "aufbau"
+   },
+   "Y": {
+    "zh": "钇",
+    "sym": "Y",
+    "from": "aufbau"
+   },
+   "Zr": {
+    "zh": "锆",
+    "sym": "Zr",
+    "from": "aufbau"
+   },
+   "Nb": {
+    "zh": "铌",
+    "sym": "Nb",
+    "from": "aufbau+exc"
+   },
+   "Mo": {
+    "zh": "钼",
+    "sym": "Mo",
+    "from": "aufbau+exc"
+   },
+   "Tc": {
+    "zh": "锝",
+    "sym": "Tc",
+    "from": "aufbau"
+   },
+   "Ru": {
+    "zh": "钌",
+    "sym": "Ru",
+    "from": "aufbau+exc"
+   },
+   "Rh": {
+    "zh": "铑",
+    "sym": "Rh",
+    "from": "aufbau+exc"
+   },
+   "Pd": {
+    "zh": "钯",
+    "sym": "Pd",
+    "from": "aufbau+exc"
+   },
+   "Cd": {
+    "zh": "镉",
+    "sym": "Cd",
+    "from": "aufbau"
+   },
+   "In": {
+    "zh": "铟",
+    "sym": "In",
+    "from": "aufbau"
+   },
+   "Sn": {
+    "zh": "锡",
+    "sym": "Sn",
+    "from": "aufbau"
+   },
+   "Sb": {
+    "zh": "锑",
+    "sym": "Sb",
+    "from": "aufbau"
+   },
+   "Te": {
+    "zh": "碲",
+    "sym": "Te",
+    "from": "aufbau"
+   },
+   "Xe": {
+    "zh": "氙",
+    "sym": "Xe",
+    "from": "aufbau"
+   },
+   "Cs": {
+    "zh": "铯",
+    "sym": "Cs",
+    "from": "aufbau"
+   },
+   "La": {
+    "zh": "镧",
+    "sym": "La",
+    "from": "aufbau+exc"
+   },
+   "Ce": {
+    "zh": "铈",
+    "sym": "Ce",
+    "from": "aufbau+exc"
+   },
+   "Pr": {
+    "zh": "镨",
+    "sym": "Pr",
+    "from": "aufbau"
+   },
+   "Nd": {
+    "zh": "钕",
+    "sym": "Nd",
+    "from": "aufbau"
+   },
+   "Pm": {
+    "zh": "钷",
+    "sym": "Pm",
+    "from": "aufbau"
+   },
+   "Sm": {
+    "zh": "钐",
+    "sym": "Sm",
+    "from": "aufbau"
+   },
+   "Eu": {
+    "zh": "铕",
+    "sym": "Eu",
+    "from": "aufbau"
+   },
+   "Gd": {
+    "zh": "钆",
+    "sym": "Gd",
+    "from": "aufbau+exc"
+   },
+   "Tb": {
+    "zh": "铽",
+    "sym": "Tb",
+    "from": "aufbau"
+   },
+   "Dy": {
+    "zh": "镝",
+    "sym": "Dy",
+    "from": "aufbau"
+   },
+   "Ho": {
+    "zh": "钬",
+    "sym": "Ho",
+    "from": "aufbau"
+   },
+   "Er": {
+    "zh": "铒",
+    "sym": "Er",
+    "from": "aufbau"
+   },
+   "Tm": {
+    "zh": "铥",
+    "sym": "Tm",
+    "from": "aufbau"
+   },
+   "Yb": {
+    "zh": "镱",
+    "sym": "Yb",
+    "from": "aufbau"
+   },
+   "Lu": {
+    "zh": "镥",
+    "sym": "Lu",
+    "from": "aufbau"
+   },
+   "Hf": {
+    "zh": "铪",
+    "sym": "Hf",
+    "from": "aufbau"
+   },
+   "Ta": {
+    "zh": "钽",
+    "sym": "Ta",
+    "from": "aufbau"
+   },
+   "W": {
+    "zh": "钨",
+    "sym": "W",
+    "from": "aufbau"
+   },
+   "Re": {
+    "zh": "铼",
+    "sym": "Re",
+    "from": "aufbau"
+   },
+   "Os": {
+    "zh": "锇",
+    "sym": "Os",
+    "from": "aufbau"
+   },
+   "Ir": {
+    "zh": "铱",
+    "sym": "Ir",
+    "from": "aufbau"
+   },
+   "Tl": {
+    "zh": "铊",
+    "sym": "Tl",
+    "from": "aufbau"
+   },
+   "Pb": {
+    "zh": "铅",
+    "sym": "Pb",
+    "from": "aufbau"
+   },
+   "Bi": {
+    "zh": "铋",
+    "sym": "Bi",
+    "from": "aufbau"
+   },
+   "Po": {
+    "zh": "钋",
+    "sym": "Po",
+    "from": "aufbau"
+   },
+   "At": {
+    "zh": "砹",
+    "sym": "At",
+    "from": "aufbau"
+   },
+   "Rn": {
+    "zh": "氡",
+    "sym": "Rn",
+    "from": "aufbau"
+   },
+   "Fr": {
+    "zh": "钫",
+    "sym": "Fr",
+    "from": "aufbau"
+   },
+   "Ra": {
+    "zh": "镭",
+    "sym": "Ra",
+    "from": "aufbau"
+   },
+   "Ac": {
+    "zh": "锕",
+    "sym": "Ac",
+    "from": "aufbau+exc"
+   },
+   "Th": {
+    "zh": "钍",
+    "sym": "Th",
+    "from": "aufbau+exc"
+   },
+   "Pa": {
+    "zh": "镤",
+    "sym": "Pa",
+    "from": "aufbau+exc"
+   },
+   "U": {
+    "zh": "铀",
+    "sym": "U",
+    "from": "aufbau+exc"
+   },
+   "Np": {
+    "zh": "镎",
+    "sym": "Np",
+    "from": "aufbau+exc"
+   },
+   "Pu": {
+    "zh": "钚",
+    "sym": "Pu",
+    "from": "aufbau"
+   },
+   "Am": {
+    "zh": "镅",
+    "sym": "Am",
+    "from": "aufbau"
+   },
+   "Cm": {
+    "zh": "锔",
+    "sym": "Cm",
+    "from": "aufbau+exc"
+   },
+   "Bk": {
+    "zh": "锫",
+    "sym": "Bk",
+    "from": "aufbau"
+   },
+   "Cf": {
+    "zh": "锎",
+    "sym": "Cf",
+    "from": "aufbau"
+   },
+   "Es": {
+    "zh": "锿",
+    "sym": "Es",
+    "from": "aufbau"
+   },
+   "Fm": {
+    "zh": "镄",
+    "sym": "Fm",
+    "from": "aufbau"
+   },
+   "Md": {
+    "zh": "钔",
+    "sym": "Md",
+    "from": "aufbau"
+   },
+   "No": {
+    "zh": "锘",
+    "sym": "No",
+    "from": "aufbau"
+   },
+   "Lr": {
+    "zh": "铹",
+    "sym": "Lr",
+    "from": "aufbau+exc"
+   },
+   "Rf": {
+    "zh": "𬬻",
+    "sym": "Rf",
+    "from": "aufbau"
+   },
+   "Db": {
+    "zh": "𬭊",
+    "sym": "Db",
+    "from": "aufbau"
+   },
+   "Sg": {
+    "zh": "𬭳",
+    "sym": "Sg",
+    "from": "aufbau"
+   },
+   "Bh": {
+    "zh": "𬭛",
+    "sym": "Bh",
+    "from": "aufbau"
+   },
+   "Hs": {
+    "zh": "𬭶",
+    "sym": "Hs",
+    "from": "aufbau"
+   },
+   "Mt": {
+    "zh": "鿏",
+    "sym": "Mt",
+    "from": "aufbau"
+   },
+   "Ds": {
+    "zh": "𫟼",
+    "sym": "Ds",
+    "from": "aufbau"
+   },
+   "Rg": {
+    "zh": "𬬭",
+    "sym": "Rg",
+    "from": "aufbau"
+   },
+   "Cn": {
+    "zh": "鿔",
+    "sym": "Cn",
+    "from": "aufbau"
+   },
+   "Nh": {
+    "zh": "鿭",
+    "sym": "Nh",
+    "from": "aufbau"
+   },
+   "Fl": {
+    "zh": "𫓧",
+    "sym": "Fl",
+    "from": "aufbau"
+   },
+   "Mc": {
+    "zh": "镆",
+    "sym": "Mc",
+    "from": "aufbau"
+   },
+   "Lv": {
+    "zh": "𫟷",
+    "sym": "Lv",
+    "from": "aufbau"
+   },
+   "Ts": {
+    "zh": "鿬",
+    "sym": "Ts",
+    "from": "aufbau"
+   },
+   "Og": {
+    "zh": "鿫",
+    "sym": "Og",
+    "from": "aufbau"
+   }
+  },
+  "count": 115
+ }
+}

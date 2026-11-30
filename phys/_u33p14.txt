@@ -1,0 +1,95 @@
+
+const OBJ_OF = {
+  POWER_SOURCE: POWER_SOURCE, STEADY_FIELD: STEADY_FIELD, STEADY_CURRENT: STEADY_CURRENT,
+  CURRENT_DEF: CURRENT_DEF, CURRENT_DIRECTION: CURRENT_DIRECTION, CURRENT_UNIT: CURRENT_UNIT,
+  CURRENT_MICRO: CURRENT_MICRO, DRIFT_SPEED: DRIFT_SPEED, FIELD_SETUP_SPEED: FIELD_SETUP_SPEED,
+  BATTERY_CAPACITY: BATTERY_CAPACITY,
+  RESISTANCE: RESISTANCE, UI_IMAGE: UI_IMAGE, RESISTANCE_LAW_EXPERIMENT: RESISTANCE_LAW_EXPERIMENT,
+  RESISTANCE_LAW: RESISTANCE_LAW, RESISTIVITY: RESISTIVITY, RESISTIVITY_TABLE: RESISTIVITY_TABLE,
+  RESISTIVITY_TEMP: RESISTIVITY_TEMP, SUPERCONDUCTOR: SUPERCONDUCTOR,
+  VI_CHARACTERISTIC: VI_CHARACTERISTIC, NONLINEAR_ELEMENT: NONLINEAR_ELEMENT,
+  VERNIER_CALIPER: VERNIER_CALIPER, VERNIER_PRINCIPLE: VERNIER_PRINCIPLE,
+  VERNIER_READING: VERNIER_READING, MICROMETER: MICROMETER,
+  MICROMETER_PRINCIPLE: MICROMETER_PRINCIPLE, MICROMETER_READING: MICROMETER_READING,
+  RESISTIVITY_MEASURE: RESISTIVITY_MEASURE, AMMETER_CONNECTION: AMMETER_CONNECTION,
+  ACCUMULATION_METHOD: ACCUMULATION_METHOD, TOOL_CHOICE: TOOL_CHOICE,
+  SERIES_CURRENT: SERIES_CURRENT, PARALLEL_CURRENT: PARALLEL_CURRENT,
+  SERIES_VOLTAGE: SERIES_VOLTAGE, PARALLEL_VOLTAGE: PARALLEL_VOLTAGE,
+  SERIES_RESISTANCE: SERIES_RESISTANCE, PARALLEL_RESISTANCE: PARALLEL_RESISTANCE,
+  VOLTAGE_DIVIDER: VOLTAGE_DIVIDER, SERIES_DIVIDER: SERIES_DIVIDER,
+  GALVANOMETER: GALVANOMETER, VOLTMETER_CONVERT: VOLTMETER_CONVERT,
+  AMMETER_CONVERT: AMMETER_CONVERT, METER_CONVERT_EXAMPLE: METER_CONVERT_EXAMPLE,
+  METER_SCALE_MULTIPLE: METER_SCALE_MULTIPLE,
+  MULTIMETER: MULTIMETER, MULTIMETER_DIAL: MULTIMETER_DIAL, MULTIMETER_PREP: MULTIMETER_PREP,
+  MEASURE_VOLTAGE: MEASURE_VOLTAGE, MEASURE_CURRENT: MEASURE_CURRENT,
+  MEASURE_RESISTANCE: MEASURE_RESISTANCE, OHM_ZERO: OHM_ZERO,
+  MULTIMETER_RULES: MULTIMETER_RULES, DIGITAL_MULTIMETER: DIGITAL_MULTIMETER,
+  FAULT_DETECTION: FAULT_DETECTION,
+  CROSS_LAYER: CROSS_LAYER, CHAPTER_SUMMARY: CHAPTER_SUMMARY,
+};
+
+const route = (key) => (q) => {
+  const s = NN(q);
+  if (!s) return null;
+  const r = pickRoute(s, ROUTES);
+  const obj = OBJ_OF[key];
+  if (r && r.key === key) return obj;
+  const hint = r ? `问的是「${r.name}」，${HINT[key]}` : `没有命中「${obj['对象']}」的任何专用词，${HINT[key]}`;
+  return EMPTY(K(obj), hint);
+};
+
+export const powerSourceOf = route('POWER_SOURCE');
+export const steadyFieldOf = route('STEADY_FIELD');
+export const steadyCurrentOf = route('STEADY_CURRENT');
+export const currentDefOf = route('CURRENT_DEF');
+export const currentDirectionOf = route('CURRENT_DIRECTION');
+export const currentUnitOf = route('CURRENT_UNIT');
+export const currentMicroOf = route('CURRENT_MICRO');
+export const driftSpeedOf = route('DRIFT_SPEED');
+export const fieldSetupSpeedOf = route('FIELD_SETUP_SPEED');
+export const batteryCapacityOf = route('BATTERY_CAPACITY');
+export const resistanceOf = route('RESISTANCE');
+export const uiImageOf = route('UI_IMAGE');
+export const resistanceLawExperimentOf = route('RESISTANCE_LAW_EXPERIMENT');
+export const resistanceLawOf = route('RESISTANCE_LAW');
+export const resistivityOf = route('RESISTIVITY');
+export const resistivityTableOf = route('RESISTIVITY_TABLE');
+export const resistivityTempOf = route('RESISTIVITY_TEMP');
+export const superconductorOf = route('SUPERCONDUCTOR');
+export const viCharacteristicOf = route('VI_CHARACTERISTIC');
+export const nonlinearElementOf = route('NONLINEAR_ELEMENT');
+export const vernierCaliperOf = route('VERNIER_CALIPER');
+export const vernierPrincipleOf = route('VERNIER_PRINCIPLE');
+export const vernierReadingOf = route('VERNIER_READING');
+export const micrometerOf = route('MICROMETER');
+export const micrometerPrincipleOf = route('MICROMETER_PRINCIPLE');
+export const micrometerReadingOf = route('MICROMETER_READING');
+export const resistivityMeasureOf = route('RESISTIVITY_MEASURE');
+export const ammeterConnectionOf = route('AMMETER_CONNECTION');
+export const accumulationMethodOf = route('ACCUMULATION_METHOD');
+export const toolChoiceOf = route('TOOL_CHOICE');
+export const seriesCurrentOf = route('SERIES_CURRENT');
+export const parallelCurrentOf = route('PARALLEL_CURRENT');
+export const seriesVoltageOf = route('SERIES_VOLTAGE');
+export const parallelVoltageOf = route('PARALLEL_VOLTAGE');
+export const seriesResistanceOf = route('SERIES_RESISTANCE');
+export const parallelResistanceOf = route('PARALLEL_RESISTANCE');
+export const voltageDividerOf = route('VOLTAGE_DIVIDER');
+export const seriesDividerOf = route('SERIES_DIVIDER');
+export const galvanometerOf = route('GALVANOMETER');
+export const voltmeterConvertOf = route('VOLTMETER_CONVERT');
+export const ammeterConvertOf = route('AMMETER_CONVERT');
+export const meterConvertExampleOf = route('METER_CONVERT_EXAMPLE');
+export const meterScaleMultipleOf = route('METER_SCALE_MULTIPLE');
+export const multimeterOf = route('MULTIMETER');
+export const multimeterDialOf = route('MULTIMETER_DIAL');
+export const multimeterPrepOf = route('MULTIMETER_PREP');
+export const measureVoltageOf = route('MEASURE_VOLTAGE');
+export const measureCurrentOf = route('MEASURE_CURRENT');
+export const measureResistanceOf = route('MEASURE_RESISTANCE');
+export const ohmZeroOf = route('OHM_ZERO');
+export const multimeterRulesOf = route('MULTIMETER_RULES');
+export const digitalMultimeterOf = route('DIGITAL_MULTIMETER');
+export const faultDetectionOf = route('FAULT_DETECTION');
+export const crossLayerObjectOf = route('CROSS_LAYER');
+export const chapterSummaryOf = route('CHAPTER_SUMMARY');

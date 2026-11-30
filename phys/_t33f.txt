@@ -1,0 +1,74 @@
+// ── 5. 复习题 + TERM_LIST + NUM_LIST ──
+checkEx(M.EXERCISES_REVIEW_A, 'EXERCISES_REVIEW_A', 8);
+has(M.EXERCISES_REVIEW_A[0].answer, '9.95', 'A-1 R总 ≈ 9.95 Ω');
+has(M.EXERCISES_REVIEW_A[0].answer, '1.0 A', 'A-1 I ≈ 1.0 A');
+has(M.EXERCISES_REVIEW_A[1].answer, '变暗', 'A-2 灯变暗');
+has(M.EXERCISES_REVIEW_A[2].answer, '0.020', 'A-3 铜 0.020 Ω');
+has(M.EXERCISES_REVIEW_A[2].answer, '2.9 Ω', 'A-3 铝 2.9 Ω');
+has(M.EXERCISES_REVIEW_A[3].answer, '增大', 'A-4 等效电阻增大');
+has(M.EXERCISES_REVIEW_A[4].answer, '40 Ω', 'A-5(1) 40 Ω');
+has(M.EXERCISES_REVIEW_A[4].answer, '80 V', 'A-5(2) 80 V');
+has(M.EXERCISES_REVIEW_A[5].answer, '×1', 'A-6(2) ×1');
+has(M.EXERCISES_REVIEW_A[5].answer, '17.5 Ω', 'A-6(4) 约 17.5 Ω');
+has(M.EXERCISES_REVIEW_A[6].answer, '2.5 V', 'A-7(2) 2.5 V 挡打表');
+has(M.EXERCISES_REVIEW_A[6].answer, '0.5 A', 'A-7(2) 0.5 A 挡短路');
+has(M.EXERCISES_REVIEW_A[7].answer, '串联', 'A-8 电压表串联');
+has(M.EXERCISES_REVIEW_A[7].answer, '6 V', 'A-8 改用 6 V');
+
+checkEx(M.EXERCISES_REVIEW_B, 'EXERCISES_REVIEW_B', 6);
+has(M.EXERCISES_REVIEW_B[0].answer, 'I ＝ qv', 'B-1 I ＝ qv');
+has(M.EXERCISES_REVIEW_B[0].answer, '相反', 'B-1 方向与运动方向相反');
+has(M.EXERCISES_REVIEW_B[1].answer, '210 Ω', 'B-2 甲内接 210 Ω');
+has(M.EXERCISES_REVIEW_B[1].answer, '182', 'B-2 乙外接 182 Ω');
+has(M.EXERCISES_REVIEW_B[1].answer, '内接', 'B-2 应选内接');
+has(M.EXERCISES_REVIEW_B[2].answer, '分压接法', 'B-3(1) 分压接法');
+has(M.EXERCISES_REVIEW_B[2].answer, 'A 端', 'B-3(2) 滑片置 A 端');
+has(M.EXERCISES_REVIEW_B[2].answer, '5.6 Ω', 'B-3(3) 约 5.6 Ω');
+has(M.EXERCISES_REVIEW_B[3].answer, '1 Ω', 'B-4 r ＝ 1 Ω');
+has(M.EXERCISES_REVIEW_B[3].answer, '2.5 Ω', 'B-4 R13 ＝ 2.5 Ω');
+has(M.EXERCISES_REVIEW_B[4].answer, '4.21', 'B-5 甲 R1 ≈ 4.21 Ω');
+has(M.EXERCISES_REVIEW_B[4].answer, '37.9', 'B-5 甲 R2 ≈ 37.9 Ω');
+has(M.EXERCISES_REVIEW_B[4].answer, '4.02', 'B-5 乙 R1 ≈ 4.02 Ω');
+has(M.EXERCISES_REVIEW_B[4].answer, '42.1', 'B-5 乙 R2 ≈ 42.1 Ω');
+has(M.EXERCISES_REVIEW_B[5].answer, '黑表笔', 'B-6(1) 黑表笔接 A');
+has(M.EXERCISES_REVIEW_B[5].answer, '接近电源电压', 'B-6(2) 断路判据');
+
+eq(M.TERM_LIST.length, 53, 'TERM_LIST 53 条');
+{
+  const seen = new Set();
+  for (let i = 0; i < M.TERM_LIST.length; i++) {
+    const t = M.TERM_LIST[i];
+    eq(keysOf(t), TK, `TERM_LIST[${i}] 字段集`);
+    nonEmpty(t['术语'], `TERM_LIST[${i}] 术语非空`);
+    nonEmpty(t['定义'], `TERM_LIST[${i}] 定义非空`);
+    nonEmpty(t['要点'], `TERM_LIST[${i}] 要点非空`);
+    nonEmpty(t['注意'], `TERM_LIST[${i}] 注意非空`);
+    ok(!seen.has(t['术语']), `TERM_LIST[${i}] 术语唯一`);
+    seen.add(t['术语']);
+  }
+}
+const TERM_NAMES = M.TERM_LIST.map((t) => t['术语']);
+for (const nm of ['电源', '电流', '电阻', '电阻率', '电阻定律', '欧姆定律', '串联', '并联',
+  '表头', '多用电表', '欧姆调零', '机械调零', '游标卡尺', '螺旋测微器', '伏安特性曲线', '超导现象']) {
+  ok(TERM_NAMES.includes(nm), `TERM_LIST 含「${nm}」`);
+}
+
+eq(M.NUM_LIST.length, 32, 'NUM_LIST 32 条');
+{
+  const seen = new Set();
+  for (let i = 0; i < M.NUM_LIST.length; i++) {
+    const n = M.NUM_LIST[i];
+    eq(keysOf(n), NK, `NUM_LIST[${i}] 字段集`);
+    nonEmpty(n['对象'], `NUM_LIST[${i}] 对象非空`);
+    nonEmpty(n['数值'], `NUM_LIST[${i}] 数值非空`);
+    nonEmpty(n['含义'], `NUM_LIST[${i}] 含义非空`);
+    nonEmpty(n['注意'], `NUM_LIST[${i}] 注意非空`);
+    ok(!/^[0-9]/.test(n['对象']), `NUM_LIST[${i}] 对象名不以数字开头`);
+    ok(!seen.has(n['对象']), `NUM_LIST[${i}] 对象名唯一`);
+    seen.add(n['对象']);
+  }
+}
+const NUM_NAMES = M.NUM_LIST.map((n) => n['对象']);
+for (const nm of ['铜的电阻率', '铝的电阻率', '螺旋测微器精度', '游标卡尺 10 分度精度', '超导临界温度（1986 年前）']) {
+  ok(NUM_NAMES.includes(nm), `NUM_LIST 含「${nm}」`);
+}

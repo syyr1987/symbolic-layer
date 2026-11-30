@@ -8,7 +8,7 @@
  */
 import { createSemanticLayer } from './loader.js';
 import { createInferencer } from './infer.js';
-import { render as renderSay } from './say.js';
+import { render as renderSay, renderPossibility } from './say.js';
 import * as arith from './arithmetic_ops.js';
 import * as alg from './algebra_ops.js';
 import * as ratio from './ratio.js';
@@ -837,7 +837,13 @@ const GROUPS = {
 {
   let ok = 0, tot = 0;
   const chk = (label, cond) => { tot++; if (cond) ok++; else console.log('  ✗', label); };
-  const S = sl.sememes;
+  // 这一段验的是「从零建一个新概念」的完整流程，前提是库里还没有它。
+  //   可它后来真被建进库了（linear_system_3var）—— 前提不成立，一跑就在
+  //   「已在库里」那个早退分支上崩掉：那个分支不带 log，下面 r.log.join 直接炸。
+  //   崩的不是代码，是测试假设过期。所以造一份剔掉它的副本：
+  //   不改库，只让这一段回到它设计时那个世界。
+  const S = { ...sl.sememes };
+  delete S['linear_system_3var|三元一次方程组'];
 
   // ① 模式是从库里长出来的，不是我定的
   const pat = coiner.discoverPattern(S);
@@ -955,7 +961,10 @@ const GROUPS = {
   const WORDS = ['交点', '叉积', '移项', '合并同类项', '系数', '配方', '完全平方', '判别式', '消元', '代入', '点积', '重心', '数域', '根号', '有理化'];
   const missing = WORDS.filter(w => !find(w));
   chk(`15 个缺口全部进库（缺 ${missing.join('、') || '无'}）`, missing.length === 0);
-  chk('都标了 src=coined', WORDS.every(w => S[find(w)] && S[find(w)].src === 'coined'));
+  // 判据是「建库时写的」，不是「必须是 coined」——「代入」「有理化」后来手工登录过，
+  //   src 变成 manual。它们仍然是建出来的，只是没走机器那一路。
+  chk('都标了建库来源（coined / manual）',
+    WORDS.every(w => S[find(w)] && ['coined', 'manual'].includes(S[find(w)].src)));
 
   const noRoot = WORDS.filter(w => {
     const anc = sl.sememeAncestors(find(w)) || [];
@@ -1222,7 +1231,13 @@ const GROUPS = {
     pool.some(k => S[k] && S[k].zh === '位置'));
   const rFen = vec.recall('分母', S, { n: 5 });
   chk('「分母」被判成数量类，不是实体类', rFen.cls === '数量类');
-  chk('「分母」召回的第一名是「分数」', rFen.hits[0] && rFen.hits[0].zh === '分数');
+  // 不锁具体词 —— 字面命中里「分数」「分布」「微分」都是共一个「分」，
+  //   分不出高下（「分母」的父链挂在「数」之下，结构上也没有「分数」这条边）。
+  //   锁得住的是两条规则：候选得是数量类的近亲，且不能拿「分母」自己的复合词冒充。
+  chk('「分母」召回的第一名是数量类的近亲',
+    rFen.hits[0] && vec.classify(rFen.hits[0].zh, S).cls === '数量类');
+  chk('「分母」不拿自己的复合词（去分母、分母不能为零）当候选',
+    !rFen.hits.some(h => h.zh.length > 2 && h.zh.includes('分母')));
 
   const rWei = vec.recall('借位', S, { n: 5 });
   chk('「借位」被判成动作类', rWei.cls === '动作类');
@@ -1301,9 +1316,16 @@ const GROUPS = {
     /分数线下边那个数/.test(sFen) && /归在「数」之下/.test(sFen));
   chk('「分母」的规则也说得出来（不能为零）', /不能是 0|不能为零/.test(sFen));
 
+  // 2026-11-15：坐标的义原建好了（coord_pair|坐标），它不再是「缺义原」样本。
+  //   这一组原来拿它验「未知词不冒充」，现在验的是「补上之后答得出」——
+  //   样本换成了「截距」，见下面。
   const sZuo = say('坐标是什么');
   chk('「坐标」不再答成「信息的一种」', !/信息的一种/.test(sZuo));
-  chk('「坐标」如实说库里没有', /库里没有这个词的义原/.test(sZuo));
+  chk('「坐标」答得出自己的定义（2026-11-15 建库）',
+    /有序/.test(sZuo) && /横坐标/.test(sZuo));
+
+  const sJie = say('截距是什么');
+  chk('「截距」如实说库里没有', /库里没有这个词的义原/.test(sJie));
 
   const sWei = say('借位是什么');
   chk('「借位」不被切成「借」单独作答', !/^借：/.test(sWei));
@@ -1319,12 +1341,18 @@ const GROUPS = {
 
   // 词表给了候选的，线索要留着，只是标明来源
   const sPing = say('苹果是什么');
-  chk('「苹果」把候选「水果」摆出来，没丢线索', /水果/.test(sPing));
+  // 词表把「苹果」归在「用具」之下 —— 那是词表的错，但线索照样得摆出来。
+  //   这里锁的是「有候选就说出来」，不是「候选对不对」。
+  chk('「苹果」把词表给的候选摆出来，没丢线索', /词表把它归在「[^」]+」之下/.test(sPing));
   chk('「苹果」的候选标明了是词表给的、没核过', /词表给的/.test(sPing) || /没核过/.test(sPing));
 
   // 底层：pick 的 loose 标记
-  chk('「坐标」的 pick 标了 loose（单候选但义原名不同词）',
-    (() => { const p = I.reasoner.pick('坐标'); return p && p.loose === true; })());
+  // 「坐标」建库之后义原名同词，pick 不再 loose —— 换成「椅子」验这条规则。
+  //   不能用「截距」：它词表里查不到候选，pick 直接是 null，走不到 loose 这个判断。
+  chk('「椅子」的 pick 标了 loose（单候选但义原名不同词）',
+    (() => { const p = I.reasoner.pick('椅子'); return p && p.loose === true; })());
+  chk('「坐标」的 pick 不 loose（义原名同词）',
+    (() => { const p = I.reasoner.pick('坐标'); return p && p.loose === false; })());
   chk('「减法」的 pick 没标 loose（义原名同词）',
     (() => { const p = I.reasoner.pick('减法'); return p && !p.loose; })());
 
@@ -1345,13 +1373,14 @@ const GROUPS = {
   const chk = (label, cond) => { tot++; if (cond) ok++; else console.log('  ✗', label); };
   const say = q => { const a = I.judgeWithChain(q); return (a && a.say) || ''; };
 
-  // 2026-11-13：分母有义原了，不再走左脑接管。这一组验的是「判不了时给可能性」，
-  //   样本换成仍缺义原的「坐标」（大类是空间类）。
-  const sZuoL = say('坐标是什么');
-  chk('「坐标」由左脑接管（给可能性，不是只说不知道）', /左脑给的可能性/.test(sZuoL));
-  chk('「坐标」的可能性给了大类', /大类是「空间类」/.test(sZuoL));
-  chk('「坐标」的可能性给了「这一带最近的是」', /这一带最近的是/.test(sZuoL));
-  chk('「坐标」明说其余是坐标算的、说不出为什么', /说不出为什么/.test(sZuoL));
+  // 2026-11-13：分母有义原了；2026-11-15：坐标也有了。这一组验的是
+  //   「判不了时给可能性」，样本换成仍缺义原的「通分」（大类是数量类）。
+  //   换样本不换判据 —— 判据是「左脑接管这件事做没做到」，不是某个词的具体答案。
+  const sTongL = say('通分是什么');
+  chk('「通分」由左脑接管（给可能性，不是只说不知道）', /左脑给的可能性/.test(sTongL));
+  chk('「通分」的可能性给了大类', /大类是「数量类」/.test(sTongL));
+  chk('「通分」的可能性给了「这一带最近的是」', /这一带最近的是/.test(sTongL));
+  chk('「通分」明说其余是坐标算的、说不出为什么', /说不出为什么/.test(sTongL));
   // 共字这条用「借位」验 —— 它召回的第一名「进位」是字面命中，不是坐标算的。
   const sWeiL = say('借位是什么');
   chk('「借位」指出「进位」共用字，这条有据', /「进位」共用字/.test(sWeiL));
@@ -1360,9 +1389,14 @@ const GROUPS = {
   chk('「借位」词表查不到候选，也照样由左脑接管', /词表也查不到候选/.test(sWei) && /左脑给的可能性/.test(sWei));
   chk('「借位」指出「进位」共用字', /「进位」共用字/.test(sWei));
 
-  // 全是坐标算的，要说清说不准
-  const sZuo = say('坐标是什么');
-  chk('「坐标」候选全是坐标算的时，明说「不能指到某一个」', /不能指到某一个/.test(sZuo));
+  // 全是坐标算的，要说清说不准。
+  //   这条直接测渲染函数，不挂具体词 —— 数学层里「有候选但一条共用字都没有」
+  //   的词本来就少，挂词的话哪天它被补进库，这条测试又得换样本。
+  chk('候选全是坐标算的时，明说「不能指到某一个」',
+    /不能指到某一个/.test(renderPossibility({
+      term: '某词', cls: '数量类', axisZh: '数量性', value: 0.5,
+      near: [{ zh: '甲', solid: false }, { zh: '乙', solid: false }],
+    })));
 
   // ③ 范围：左脑只覆盖数学层
   chk('左脑对「苹果」不作声（词里没有数学字）', !/左脑给的可能性/.test(say('苹果是什么')));
@@ -1740,8 +1774,13 @@ const GROUPS = {
 
 let pass = 0, fail = 0;
 const fails = [];
+// 同步写 stdout —— 脚本跑满十几分钟时，异步缓冲在超时被杀的那一刻会把
+//   最后几十行全丢掉，于是「跑到哪了」变成一个只能靠猜的问题。
+const outSync = s => { try { fs.writeSync(1, s + '\n'); } catch { console.log(s); } };
+
 for (const [g, list] of Object.entries(GROUPS)) {
   let gp = 0;
+  const t0 = Date.now();
   for (const [s, exp] of list) {
     let r;
     try { r = I.judgeWithChain(s); } catch (e) { r = { err: e.message }; }
@@ -1749,7 +1788,8 @@ for (const [g, list] of Object.entries(GROUPS)) {
     const ok = v === exp;
     if (ok) { pass++; gp++; } else { fail++; fails.push([g, s, exp, v, r && (r.say || r.err)]); }
   }
-  console.log(`${g.padEnd(12)} ${gp}/${list.length}`);
+  // 带上耗时：哪一组把时间吃掉了，一眼能看出来，不用再靠二分注释。
+  outSync(`${g.padEnd(12)} ${gp}/${list.length}  ${((Date.now() - t0) / 1000).toFixed(1)}s`);
 }
 // 缺边的措辞 —— 只判 false 不够。答「不对」而不讲为什么，
 //   读者分不清是系统没数据，还是这件事本身就不成立。

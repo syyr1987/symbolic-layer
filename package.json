@@ -1,0 +1,6 @@
+{
+  "name": "semantic-layer",
+  "private": true,
+  "type": "module",
+  "description": "义原语义层：所有 .js 都是 ESM。显式声明可避免 node 逐级向上查找 package.json（云盘上该 openat 会挂起）。"
+}

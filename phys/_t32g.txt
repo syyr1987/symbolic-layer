@@ -1,0 +1,109 @@
+// ── 9. 40 个 route 函数：每个 term 全量正查 + 空输入 ──
+{
+  const camel = (key) => {
+    if (key === 'CROSS_LAYER') return 'crossLayerObjectOf';
+    return key.toLowerCase().replace(/_([a-z])/g, (m, c) => c.toUpperCase()) + 'Of';
+  };
+  const fnOf = {};
+  for (const k of EXPECT_FN) if (!['layerOf', 'crossLayerOf', 'exerciseOf', 'termOf', 'numberOf', 'trapOf'].includes(k)) fnOf[k] = M[k];
+  eq(Object.keys(fnOf).length, 40, 'route 函数 40 个');
+  for (const r of M.ROUTES) {
+    const fnName = camel(r.key);
+    ok(typeof fnOf[fnName] === 'function', `route ${r.key} 对应函数 ${fnName} 存在`);
+    if (typeof fnOf[fnName] !== 'function') continue;
+    eq(keysOf(fnOf[fnName](r.name)), Q4K, `route ${r.key} 按 name 命中自己`);
+    for (const t of r.terms) {
+      const v = fnOf[fnName](t);
+      ok(v && !v['说明'], `route ${r.key} term「${t}」命中自己`);
+      if (v && !v['说明']) eq(keysOf(v), Q4K, `route ${r.key} term「${t}」字段集`);
+    }
+    // 空输入三态
+    eq(fnOf[fnName](''), null, `route ${r.key} 空串 null`);
+    eq(fnOf[fnName](null), null, `route ${r.key} null`);
+    eq(fnOf[fnName](undefined), null, `route ${r.key} undefined`);
+    eq(fnOf[fnName]('   '), null, `route ${r.key} 纯空白`);
+    // 未命中
+    const miss = fnOf[fnName]('今天天气怎么样');
+    ok(miss && miss['说明'] && keysOf(miss) === Q4K + ',说明', `route ${r.key} 未命中返 EMPTY`);
+    ok(miss['对象'] === null && miss['依据'] === null && miss['要点'] === null && miss['注意'] === null, `route ${r.key} EMPTY 四字段全 null`);
+    has(miss['说明'], '没有命中', `route ${r.key} 未命中说明文案`);
+  }
+}
+
+// ── 10. layerOf 分支 ──
+lf('能量层', '能量层', [], ['电势能'], ['能量']);
+lf('电势层', '电势层', ['电势差'], ['等势面'], ['电势']);
+lf('应用层', '应用层', ['电容器'], ['电容'], ['器件']);
+lf('电场中两点间的电势差', '电势层', [], ['电势差'], []);
+lf('等势面越密场强越大', '电势层', [], ['等势面'], []);
+lf('U＝Ed 的适用条件', '电势层', [], [], []);
+lf('1 V/m 等于多少 N/C', '电势层', [], [], []);
+lf('电容器的电容', '应用层', [], ['电容'], []);
+lf('带电粒子在电场中加速', '应用层', [], [], []);
+lf('示波管为什么需要扫描电压', '应用层', [], [], []);
+lf('静电力做功与路径无关', '能量层', [], ['电势能'], []);
+lf('电势能与电荷量之比', '能量层', [], ['电势'], []);
+lf('零势能位置怎么选', '能量层', [], [], []);
+lf('电势差与零电势点无关', '电势层', [], ['电势差'], []);
+lfe('今天天气怎么样', '没有命中任何一层');
+fnNull('layerOf');
+
+// ── 11. crossLayerOf 分支 ──
+eq(M.crossLayerOf('三层怎么串起来'), M.CROSS_LAYER, 'crossLayerOf 三层');
+eq(M.crossLayerOf('本章主线'), M.CHAPTER_SUMMARY, 'crossLayerOf 主线');
+eq(M.crossLayerOf('本章讲了什么'), M.CHAPTER_SUMMARY, 'crossLayerOf 本章讲了什么');
+fnEmpty('crossLayerOf', '电势差', Q4K, '问的不是三层关系');
+fnNull('crossLayerOf');
+
+// ── 12. exerciseOf 分支 ──
+eq(M.exerciseOf('10.1-1'), M.S1_EXERCISES[0], 'exerciseOf 10.1-1');
+eq(M.exerciseOf('10.1-7'), M.S1_EXERCISES[6], 'exerciseOf 10.1-7');
+eq(M.exerciseOf('10.2-3'), M.S2_EXERCISES[2], 'exerciseOf 10.2-3');
+eq(M.exerciseOf('10.3-2'), M.S3_EXERCISES[1], 'exerciseOf 10.3-2');
+eq(M.exerciseOf('10.4-2'), M.S4_EXERCISES[1], 'exerciseOf 10.4-2');
+eq(M.exerciseOf('10.5-4'), M.S5_EXERCISES[3], 'exerciseOf 10.5-4');
+eq(M.exerciseOf('A-1'), M.REVIEW_A[0], 'exerciseOf A-1');
+eq(M.exerciseOf('B-1'), M.REVIEW_B[0], 'exerciseOf B-1');
+eq(M.exerciseOf('10.1－1'), M.S1_EXERCISES[0], 'exerciseOf 全角连字符');
+for (const list of [M.S1_EXERCISES, M.S2_EXERCISES, M.S3_EXERCISES, M.S4_EXERCISES, M.S5_EXERCISES, M.REVIEW_A, M.REVIEW_B]) {
+  for (const e of list) eq(M.exerciseOf(e.question), e, `exerciseOf 题干 ${e.question.slice(0, 14)}`);
+}
+fnEmpty('exerciseOf', '今天天气怎么样', EXK, '没有命中任何一道练习');
+fnNull('exerciseOf');
+
+// ── 13. termOf 三级匹配 ──
+for (const t of M.TERM_LIST) eq(M.termOf(t['术语']), t, `termOf 精确 ${t['术语']}`);
+eq(M.termOf('电容'), M.TERM_LIST[14], 'termOf 电容不抢电容器');
+eq(M.termOf('电容器'), M.TERM_LIST[8], 'termOf 电容器');
+eq(M.termOf('电势'), M.TERM_LIST[1], 'termOf 电势不抢电势能');
+eq(M.termOf('电势差'), M.TERM_LIST[2], 'termOf 电势差');
+eq(M.termOf('什么是电势差'), M.TERM_LIST[2], 'termOf 含术语');
+eq(M.termOf('电势'), M.TERM_LIST[1], 'termOf 电势再确认');
+eq(M.termOf('电容器是什么'), M.TERM_LIST[8], 'termOf 含电容器');
+eq(M.termOf('范德格拉夫'), M.TERM_LIST[36], 'termOf 术语含查询');
+eq(M.termOf('电子伏'), M.TERM_LIST[40], 'termOf 术语含查询 2');
+eq(M.termOf('今天天气怎么样'), null, 'termOf 未命中 null');
+fnNull('termOf');
+
+// ── 14. numberOf 五级匹配 ──
+for (const n of M.NUM_LIST) eq(M.numberOf(n['对象']), n, `numberOf 精确 ${n['对象']}`);
+eq(M.numberOf('1 V ＝ 1 J/C'), M.NUM_LIST[0], 'numberOf 按数值精确');
+eq(M.numberOf('1 eV ＝ 1.6×10⁻¹⁹ J'), M.NUM_LIST[5], 'numberOf 按数值精确 2');
+eq(M.numberOf('元电荷'), M.NUM_LIST[6], 'numberOf 元电荷');
+eq(M.numberOf('电子的质量'), M.NUM_LIST[7], 'numberOf 电子质量');
+eq(M.numberOf('例题 10.2 的 UAB'), M.NUM_LIST[10], 'numberOf 例题 UAB');
+eq(M.numberOf('练习 10.5 第 6 题的加速度'), M.NUM_LIST[46], 'numberOf 练习加速度');
+eq(M.numberOf('复习 A 组第 5 题的场强'), M.NUM_LIST[52], 'numberOf 复习场强');
+eq(M.numberOf('今天天气怎么样'), null, 'numberOf 未命中 null');
+fnNull('numberOf');
+
+// ── 15. trapOf 五级匹配 ──
+for (const t of ALL_TRAPS) {
+  eq(M.trapOf(t.q), t, `trapOf 精确 ${t.q.slice(0, 16)}`);
+}
+ok(M.trapOf('对') !== null, 'trapOf 对');
+eq(M.trapOf('对').a, '对', 'trapOf 对 返回 a=对');
+ok(M.trapOf('错') !== null, 'trapOf 错');
+eq(M.trapOf('错').a, '错', 'trapOf 错 返回 a=错');
+eq(M.trapOf('今天天气怎么样'), null, 'trapOf 未命中 null');
+fnNull('trapOf');

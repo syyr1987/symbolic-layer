@@ -1,0 +1,90 @@
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const l of LAYERS) if (N(l['层']) === s) return l;
+  if (/电容|法拉|微法|皮法|击穿|额定|介电|充电|放电|加速|偏转|示波管|荧光屏|扫描电压|带电粒子|圆筒|电场能|类平抛/.test(s)) return LAYERS[2];
+  if (/电势差|电压|等势面|等势线|U＝Ed|E＝U\/d|V\/m|N\/C|疏密|UAB|零电势点|沿电场方向/.test(s)) return LAYERS[1];
+  if (/路径无关|电势能|电势|做功|零势能|Ep|qU/.test(s)) return LAYERS[0];
+  return EMPTY(LFF, '没有命中任何一层的判据，请改用电势能、电势差、电容等关键词提问');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|怎么串|推理链|跨层/.test(s)) return CROSS_LAYER;
+  if (/主线|总结|本章|这一章/.test(s)) return CHAPTER_SUMMARY;
+  return EMPTY(K(CROSS_LAYER), '问的不是三层关系或本章主线，请改用三层、主线等关键词');
+}
+
+const EX_GROUPS = [
+  { sec: '10.1', list: S1_EXERCISES, kws: ['10.1-5', '4×10⁻⁹ C 的试探电荷', '判断两点电势的高低', '10.1-6', '10.1-7', '2×10⁻⁹ C 的点电荷', '10.1-8'] },
+  { sec: '10.2', list: S2_EXERCISES, kws: ['UAB ＝ 20 V', '1 eV 等于多少焦耳', '10.2-4', '两个电势不同的等势面能否相交', '10.2-5', '10.2-6'] },
+  { sec: '10.3', list: S3_EXERCISES, kws: ['4×10⁴ V 的直流电源', '10.3-4', '10.3-5'] },
+  { sec: '10.4', list: S4_EXERCISES, kws: ['10.4-1', '10.4-9', '4.5×10⁻⁴ C', '除颤器'] },
+  { sec: '10.5', list: S5_EXERCISES, kws: ['6.2 cm', '10.5-7', '偏转角的正切之比', '一价氢离子', '5000 N/C', '4.0 m 的加速距离'] },
+  { sec: 'A', list: REVIEW_A, kws: ['e、d、c、b', '间距不相等', '10-3 甲', '三个同心圆', '1.5×10⁻⁴ µF'] },
+  { sec: 'B', list: REVIEW_B, kws: ['10-5', '10-6', '10-7', '10-8'] },
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const m = s.match(/^(10\.[1-5]|A组|B组|A|B)[-－]?(\d+)$/);
+  if (m) {
+    const n = Number(m[2]);
+    let list = null;
+    if (m[1] === '10.1') list = S1_EXERCISES;
+    else if (m[1] === '10.2') list = S2_EXERCISES;
+    else if (m[1] === '10.3') list = S3_EXERCISES;
+    else if (m[1] === '10.4') list = S4_EXERCISES;
+    else if (m[1] === '10.5') list = S5_EXERCISES;
+    else if (m[1] === 'A组' || m[1] === 'A') list = REVIEW_A;
+    else list = REVIEW_B;
+    if (n >= 1 && n <= list.length) return list[n - 1];
+  }
+  for (const g of EX_GROUPS) {
+    for (let i = 0; i < g.list.length; i++) {
+      if (s.includes(N(g.kws[i]))) return g.list[i];
+    }
+  }
+  return EMPTY(['no', 'question', 'answer', 'keyPoint'], '没有命中任何一道练习，请用 10.2-5 这样的节号题号或题干里的关键短语提问');
+}
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  const sorted = [...TERM_LIST].sort((a, b) => N(b['术语']).length - N(a['术语']).length);
+  for (const t of sorted) if (s.includes(N(t['术语']))) return t;
+  for (const t of sorted) if (N(t['术语']).includes(s)) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+const TRAPS = [...TRAPS_ENERGY, ...TRAPS_POTENTIAL, ...TRAPS_APPLY];
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (s === '对' || s === '错') for (const t of TRAPS) if (t['a'] === s) return t;
+  for (const t of TRAPS) if (N(t['q']) === s) return t;
+  for (const t of TRAPS) if (s.includes(N(t['q']))) return t;
+  for (const t of TRAPS) if (N(t['q']).includes(s)) return t;
+  return null;
+}

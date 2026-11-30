@@ -25,6 +25,7 @@
  * 一条规则都不写死 —— 加新方程类型只加数据，不改这个文件。
  */
 import { parse, simp, show, evalAt, NF, ADD, MUL, POW, V } from './calculus.js';
+import { squareFree } from './exact_num.js';
 
 let SEM = null, IDX = null;
 export function setSememes(s) { SEM = s; IDX = null; }
@@ -788,19 +789,36 @@ export function fmtNum(x) {
   const r = Math.round(x);
   if (Math.abs(x - r) < 1e-10) return String(r);
 
-  for (const den of [2, 3, 4, 6, 8, 12, 5, 10]) {
+  for (const den of [2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) {
     const t = x * den;
     if (Math.abs(t - Math.round(t)) < 1e-10) return `${Math.round(t)}/${den}`;
   }
 
-  // 平方根：x² 是有理数就写成 √k
+  // 平方根：x² 是有理数就写成 √k。
+  //   化简这一步不能省 —— √8 和 2√2 是同一个数，但只有后者是人写的样子。
+  //   双曲线「虚轴长是实轴长的 √7 倍，求离心率」，e = √8 是对的，
+  //   可标准答案写的是 2√2，不化简读者得自己再算一遍才能对上。
+  //   根号里是分数时，√(k/d) = √(k·d)/d，先上下同乘再提平方因子。
   const sq = x * x;
-  for (const den of [1, 2, 3, 4, 6]) {
+  for (const den of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]) {
     if (Math.abs(sq * den - Math.round(sq * den)) < 1e-10) {
       const k = Math.round(sq * den);
       const sign = x < 0 ? '-' : '';
-      if (den === 1) return k === 1 ? `${sign}1` : `${sign}sqrt(${k})`;
-      return `${sign}sqrt(${k}/${den})`;
+      if (den === 1) {
+        if (k === 1) return `${sign}1`;
+        const { out, inner } = squareFree(k);
+        return out === 1 ? `${sign}sqrt(${k})` : `${sign}${out}sqrt(${inner})`;
+      }
+      const { out, inner } = squareFree(k * den);
+      if (inner === 1) return `${sign}${fmtNum(out / den)}`;
+      // out/den 除不尽时，把分母留成显式分数 —— 「0.5sqrt(2)」是能读但没人这么写，
+      //   人写的是「sqrt(2)/2」。数字当系数放在根号前只对整数成立。
+      //   除得尽也要约分：√5/2 的原始形态是 2sqrt(5)/4，那个 4 是 den=4 留下的，
+      //   不约分就是把中间计算步骤直接印出来。
+      const g = gcdInt(out, den);
+      const c2 = out / g, d2 = den / g;
+      if (d2 === 1) return `${sign}${c2 === 1 ? '' : c2}sqrt(${inner})`;
+      return `${sign}${c2 === 1 ? '' : c2}sqrt(${inner})/${d2}`;
     }
   }
 

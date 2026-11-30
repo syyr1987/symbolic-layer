@@ -1,0 +1,351 @@
+
+// ═══════════ 查询函数 ═══════════
+
+export function expPurposeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/实验目的|探究目的|目的|探究小车|速度随时间|为什么做这个实验/.test(s)) return EXP_PURPOSE;
+  return EMPTY(Q4F, '可问：实验目的是什么、探究小车速度随时间变化的规律、这个实验要解决什么问题。');
+}
+
+export function expSetupOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/实验装置|装置|器材|打点计时器|长木板|滑轮|槽码|小车|纸带穿|限位孔/.test(s)) return EXP_SETUP;
+  return EMPTY(Q4F, '可问：实验用什么装置、需要哪些器材、打点计时器装在哪一端。');
+}
+
+export function expStepsOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/实验步骤|操作步骤|先接通|先启动|放开小车|关闭电源|怎么做这个实验|实验过程/.test(s)) return EXP_STEPS;
+  return EMPTY(Q4F, '可问：实验步骤是什么、先通电还是先放小车、做完要不要马上关电源。');
+}
+
+export function expTableOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/表1|表格|位置编号|计数点|记录数据|0\.1s|数据表/.test(s)) return EXP_TABLE;
+  return EMPTY(Q4F, '可问：表 1 怎么设计、位置编号与时间怎么对应、每隔多久记一次。');
+}
+
+export function expDataOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/数据处理|瞬时速度|平均速度|两点间|求速度|偏离|误差/.test(s)) return EXP_DATA;
+  return EMPTY(Q4F, '可问：某点的瞬时速度怎么求、偏离的点怎么处理、为什么要用平均速度代替。');
+}
+
+export function expGraphOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/作图|图像|描点|拟合|趋势线|倾斜的直线|v-t图|画图|散点/.test(s)) return EXP_GRAPH;
+  return EMPTY(Q4F, '可问：怎么作 v-t 图、点没全落在线上怎么办、什么样的图说明是匀变速。');
+}
+
+// ── 规律层 2.2 与 2.3 ──
+
+export function uniformAccelOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/匀变速直线运动|匀变速|加速度不变|uniformvariable/.test(s)) return UNIFORM_ACCEL;
+  return EMPTY(Q4F, '可问：什么是匀变速直线运动、它的定义和条件、图像是什么形状。');
+}
+
+export function uniformAccelClassOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/匀加速|匀减速|加速还是减速|速度均匀增加|速度均匀减小/.test(s)) return UNIFORM_ACCEL_CLASS;
+  return EMPTY(Q4F, '可问：怎么区分匀加速和匀减速、只看加速度正负行不行。');
+}
+
+export function vtLineOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/倾斜的直线|直线的斜率|图线是直线|图像是直线|斜率不变|图2\.2-1/.test(s)) return VT_LINE;
+  return EMPTY(Q4F, '可问：匀变速的 v-t 图像是什么样、为什么直线代表加速度不变。');
+}
+
+export function vtRelationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/速度与时间的关系|速度公式|v=v0\+at|求末速度|末速度怎么算/.test(s)) return VT_RELATION;
+  return EMPTY(Q4F, '可问：速度与时间的关系式是什么、v0 和 a 各是什么含义。');
+}
+
+export function vtRelationDeriveOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/怎么推出|推导|由图像得|at就是|速度变化量|图线推导/.test(s)) return VT_RELATION_DERIVE;
+  return EMPTY(Q4F, '可问：速度公式是怎么从图像推出来的、at 表示什么。');
+}
+
+export function vtExample1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/36km\/h|10m\/s|0\.6m\/s|16m\/s|例题.*加速|汽车加速/.test(s)) return VT_EXAMPLE1;
+  return EMPTY(Q4F, '可问：36 km/h 加速 0.6 m/s² 走 10 s 末速度多大、这道例题怎么解。');
+}
+
+export function vtExample2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/刹车|2\.67|减到零|正方向|一维坐标系/.test(s)) return VT_EXAMPLE2;
+  return EMPTY(Q4F, '可问：刹车段为什么要建坐标系、正负号怎么定。');
+}
+
+export function areaDisplacementOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/面积|梯形|围成|位移等于|着色部分/.test(s)) return AREA_DISPLACEMENT;
+  return EMPTY(Q4F, '可问：为什么面积表示位移、梯形面积怎么算、面积法适用范围。');
+}
+
+export function xtRelationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/位移与时间的关系|位移公式|x=v0t|½at|求位移|位移怎么算/.test(s)) return XT_RELATION;
+  return EMPTY(Q4F, '可问：位移与时间的关系式是什么、初速度为零时简化成什么。');
+}
+
+export function xvRelationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/速度与位移的关系|v²|v2|2ax|消去时间|不涉及时间/.test(s)) return XV_RELATION;
+  return EMPTY(Q4F, '可问：速度与位移的关系式是什么、它怎么来的、什么时候用它。');
+}
+
+export function threeFormulasOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三个公式|选公式|用哪个公式|缺哪个量|五个量|五量/.test(s)) return THREE_FORMULAS;
+  return EMPTY(Q4F, '可问：三个公式怎么选、每个公式缺哪个量、已知三个量怎么求第四个。');
+}
+
+export function xtExample1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/舰载机|弹射|起飞|25m\/s|96m|2\.4s/.test(s)) return XT_EXAMPLE1;
+  return EMPTY(Q4F, '可问：舰载机弹射起飞滑行多远、这道例题已知什么求什么。');
+}
+
+export function xtExample2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/着舰|阻拦索|80m\/s|100m|32m\/s/.test(s)) return XT_EXAMPLE2;
+  return EMPTY(Q4F, '可问：舰载机着舰滑行多远、阻拦索的加速度多大。');
+}
+
+export function xtExample3Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/动车|里程碑|126km\/h|54km\/h|674m|0\.167/.test(s)) return XT_EXAMPLE3;
+  return EMPTY(Q4F, '可问：动车进站的加速度多大、还要走多远才停、这道例题怎么选公式。');
+}
+
+export function microDeriveOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/微元|分割|求和|小矩形|拓展学习|极限|图2\.3-4/.test(s)) return MICRO_DERIVE;
+  return EMPTY(Q4F, '可问：位移公式怎么用微元法推、小矩形面积代表什么。');
+}
+
+// ── 特例层 2.4 ──
+
+export function aristotleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/亚里士多德|重的物体下落得快|轻的物体下落得慢|两千年/.test(s)) return ARISTOTLE;
+  return EMPTY(Q4F, '可问：亚里士多德怎么看下落快慢、这个看法为什么错。');
+}
+
+export function galileoLogicOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/逻辑推理|捆在一起|伽利略的推理|自相矛盾|悖论/.test(s)) return GALILEO_LOGIC;
+  return EMPTY(Q4F, '可问：伽利略怎么用逻辑推翻重的落得快、捆在一起的推理怎么走。');
+}
+
+export function newtonTubeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/牛顿管|玻璃管|羽毛|金属片|抽掉空气|抽出空气/.test(s)) return NEWTON_TUBE;
+  return EMPTY(Q4F, '可问：牛顿管实验怎么做、抽出空气后金属片和羽毛谁落得快。');
+}
+
+export function freeFallOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/自由落体|只在重力|从静止开始下落|自由下落/.test(s)) return FREE_FALL;
+  return EMPTY(Q4F, '可问：什么是自由落体运动、它要满足哪两个条件。');
+}
+
+export function gAccelOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/重力加速度|自由落体加速度|g的方向|g的大小|9\.80665/.test(s)) return G_ACCEL;
+  return EMPTY(Q4F, '可问：重力加速度是什么、方向朝哪、大小怎么变、标准值多少。');
+}
+
+export function gTableOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/一些地点|赤道|北极|广州|北京|莫斯科|纬度|9\.780|9\.832|9\.801/.test(s)) return G_TABLE;
+  return EMPTY(Q4F, '可问：不同地点的 g 各是多少、赤道和北极差多少。');
+}
+
+export function freeFallFormulaOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/v=gt|½gt|2gx|自由落体的公式|自由落体公式/.test(s)) return FREE_FALL_FORMULA;
+  return EMPTY(Q4F, '可问：自由落体的速度公式和位移公式是什么、第三个式子怎么写。');
+}
+
+export function freeFallPhoneOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/手机|传感器|做一做|图2\.4-4|黄线/.test(s)) return FREE_FALL_PHONE;
+  return EMPTY(Q4F, '可问：怎么用手机测重力加速度、图上的黄线是什么。');
+}
+
+export function galileoMethodOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/科学漫步|斜面|冲淡重力|外推|倾角|合理外推/.test(s)) return GALILEO_METHOD;
+  return EMPTY(Q4F, '可问：伽利略为什么用斜面、怎么外推到自由落体。');
+}
+
+export function stseGalileoOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/STSE|一生|教会|审判|科学与社会|伽利略的遭遇/.test(s)) return STSE_GALILEO;
+  return EMPTY(Q4F, '可问：从伽利略的一生看科学与社会讲了什么。');
+}
+
+// ── 跨层 ──
+
+export function chapterSummaryOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/本章小结|章末|梳理|本章学了什么|知识结构|回顾本章/.test(s)) return CHAPTER_SUMMARY;
+  return EMPTY(['节', '书页', '导语', '方法', '概念梳理', '实验工具', '研究方法', '态度责任', '注意'], '可问：本章小结、这一章学了什么、知识怎么梳理。');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|贯通|怎么串联|全章结构|层与层的关系/.test(s)) return CROSS_LAYER;
+  return EMPTY(Q4F, '可问：三层怎么贯通、全章结构怎么串起来。');
+}
+
+// ── 层定位 ──
+
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/自由落体|重力加速度|伽利略|牛顿管|亚里士多德|竖直向下|9\.80665|9\.8|10m\/s2/.test(s)) return LAYERS[2];
+  if (/实验|探究|打点计时器|纸带|计数点|槽码|小车|v-t图像|描点|拟合|线性|趋势线|倾斜的直线|加速度不变/.test(s)) return LAYERS[0];
+  if (/v=v0\+at|v0t|½at²|v²−v0²|2ax|速度与时间的关系|位移与时间的关系|三个公式|五量选三|面积|梯形|微元|分割|求和|匀变速/.test(s)) return LAYERS[1];
+  return EMPTY(LFF, '本章分三层：探究层（2.1 实验）、规律层（2.2 与 2.3 三个公式）、特例层（2.4 自由落体）。');
+}
+
+// ── 术语 ──
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  for (const t of TERM_LIST) if (N(t['术语']).includes(s)) return t;
+  for (const t of TERM_LIST) if (s.includes(N(t['术语']))) return t;
+  return null;
+}
+
+// ── 数值 ──
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+// ── 陷阱 ──
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t.q) === s) return t;
+  for (const t of TRAPS) if (N(t.q).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t.q))) return t;
+  return null;
+}
+
+// ── 习题 ──
+
+const EX_GROUPS = [
+  [S1_EXERCISES, '2.1'],
+  [S2_EXERCISES, '2.2'],
+  [S3_EXERCISES, '2.3'],
+  [S4_EXERCISES, '2.4'],
+  [REVIEW_A, '复习A'],
+  [REVIEW_B, '复习B'],
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const m = s.match(/^(2\.[1-4]|复习A|复习B)-?(\d+)$/);
+  if (m) {
+    const tag = m[1];
+    const no = Number(m[2]);
+    for (const g of EX_GROUPS) {
+      if (g[1] !== tag) continue;
+      const hit = g[0].find((e) => e.no === no);
+      if (hit) return hit;
+    }
+  }
+  for (const g of EX_GROUPS) for (const e of g[0]) if (N(e.question).includes(s)) return e;
+  return EMPTY(['no', 'question', 'answer', 'keyPoint'], '可问题号如 2.1-1、2.2-3、2.3-2、2.4-5、复习A-5、复习B-2，也可以输入题目中的关键词。');
+}

@@ -1,0 +1,147 @@
+
+export function electricFieldOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电场强度|电场线|静电场中的|点电荷的电场|电场的叠加/.test(s)) return EMPTY(K(ELECTRIC_FIELD), '问的是电场的描述方式，应查电场强度、电场线或叠加');
+  if (/电场|法拉第|力线|物质存在/.test(s)) return ELECTRIC_FIELD;
+  return EMPTY(K(ELECTRIC_FIELD), '问的不是电场这个概念，请改问电场强度或库仑定律');
+}
+
+export function testChargeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/试探电荷|场源电荷|源电荷|检验电荷/.test(s)) return TEST_CHARGE;
+  return EMPTY(K(TEST_CHARGE), '问的不是试探电荷或场源电荷，请改问电场强度的定义');
+}
+
+export function fieldStrengthOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电场强度|场强|E\s*=\s*F\/q|N\/C|牛每库/.test(s)) return FIELD_STRENGTH;
+  return EMPTY(K(FIELD_STRENGTH), '问的不是电场强度的定义，请改问点电荷的电场或电场线');
+}
+
+export function pointChargeFieldOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/点电荷的电场|kQ\/r|沿半径向外|沿半径向内/.test(s)) return POINT_CHARGE_FIELD;
+  return EMPTY(K(POINT_CHARGE_FIELD), '问的不是点电荷的电场强度公式，请改问电场强度的定义');
+}
+
+export function fieldSuperpositionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电场强度的叠加|场的叠加|球形带电体|球壳|均匀带电球/.test(s)) return FIELD_SUPERPOSITION;
+  return EMPTY(K(FIELD_SUPERPOSITION), '问的不是电场强度的叠加，请改问点电荷的电场');
+}
+
+export function fieldLineOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电场线的特点|不相交|终止于/.test(s)) return EMPTY(K(FIELD_LINE), '问的是电场线的特点，应查电场线的特点');
+  if (/电场线|切线方向|疏密|蓖麻油/.test(s)) return FIELD_LINE;
+  return EMPTY(K(FIELD_LINE), '问的不是电场线，请改问电场强度或匀强电场');
+}
+
+export function fieldLineFeaturesOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电场线的特点|不相交|终止于|从正电荷出发/.test(s)) return FIELD_LINE_FEATURES;
+  return EMPTY(K(FIELD_LINE_FEATURES), '问的不是电场线的特点，请改问电场线本身的画法');
+}
+
+export function uniformFieldOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/匀强电场|平行金属板|间隔相等的平行线/.test(s)) return UNIFORM_FIELD;
+  return EMPTY(K(UNIFORM_FIELD), '问的不是匀强电场，请改问电场线或电场强度');
+}
+
+export function ratioDefinitionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/比值|定义新物理量|密度.*体积|速度.*位移/.test(s)) return RATIO_DEFINITION;
+  return EMPTY(K(RATIO_DEFINITION), '问的不是比值定义法，请改问电场强度的定义');
+}
+
+export function electrostaticEquilibriumOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电荷的分布|电荷密度|外表面/.test(s)) return EMPTY(K(ELECTROSTATIC_EQUILIBRIUM), '问的是静电平衡时电荷的分布，应查电荷分布');
+  if (/静电平衡|E\s*=\s*0|自由电子不再/.test(s)) return ELECTROSTATIC_EQUILIBRIUM;
+  return EMPTY(K(ELECTROSTATIC_EQUILIBRIUM), '问的不是静电平衡，请改问尖端放电或静电屏蔽');
+}
+
+export function chargeDistributionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电荷的分布|电荷密度|外表面|尖锐/.test(s)) return CHARGE_DISTRIBUTION;
+  return EMPTY(K(CHARGE_DISTRIBUTION), '问的不是静电平衡时电荷的分布，请改问静电平衡本身');
+}
+
+export function pointDischargeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/尖端放电|空气的电离|电晕|电离/.test(s)) return POINT_DISCHARGE;
+  return EMPTY(K(POINT_DISCHARGE), '问的不是尖端放电，请改问静电平衡或静电屏蔽');
+}
+
+export function lightningRodOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/避雷针|雷击|雷雨云/.test(s)) return LIGHTNING_ROD;
+  return EMPTY(K(LIGHTNING_ROD), '问的不是避雷针，请改问尖端放电');
+}
+
+export function electrostaticShieldingOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/静电屏蔽|金属网|屏蔽|空腔/.test(s)) return ELECTROSTATIC_SHIELDING;
+  return EMPTY(K(ELECTROSTATIC_SHIELDING), '问的不是静电屏蔽，请改问静电平衡');
+}
+
+export function electrostaticApplicationsOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/静电除尘|静电喷漆|静电复印|静电的利用|静电吸附|OPC/.test(s)) return ELECTROSTATIC_APPLICATIONS;
+  return EMPTY(K(ELECTROSTATIC_APPLICATIONS), '问的不是静电的利用，请改问静电的危害或静电屏蔽');
+}
+
+export function staticHazardOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/静电的危害|危害|爆炸|静电释放器|防止静电/.test(s)) return STATIC_HAZARD;
+  return EMPTY(K(STATIC_HAZARD), '问的不是静电的危害与防止，请改问静电的利用');
+}
+
+export function crossLayerObjectOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|怎么串|推理链|跨层/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '问的不是三层怎么串起来，请改问本章主线');
+}
+
+export function chapterSummaryOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/本章主线|主线|总结|这一章讲什么/.test(s)) return CHAPTER_SUMMARY;
+  return EMPTY(K(CHAPTER_SUMMARY), '问的不是本章主线，请改问三层怎么串');
+}

@@ -1,0 +1,145 @@
+
+export function chargeConceptOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电荷与两种电荷|两种电荷|电荷的发现|富兰克林|吉尔伯特|泰勒斯/.test(s)) return CHARGE_CONCEPT;
+  return EMPTY(K(CHARGE_CONCEPT), '问的不是电荷的发现与两种电荷，请改问电荷量、起电方式或元电荷');
+}
+
+export function chargeQuantityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电荷量|电荷的多少|库仑是|C\b/.test(s)) return CHARGE_QUANTITY;
+  return EMPTY(K(CHARGE_QUANTITY), '问的不是电荷量的定义与单位，请改问电荷守恒或元电荷');
+}
+
+export function frictionElectrificationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/摩擦起电|摩擦.*带电|得到电子|失去电子|束缚较弱/.test(s)) return FRICTION_ELECTRIFICATION;
+  return EMPTY(K(FRICTION_ELECTRIFICATION), '问的不是摩擦起电的微观原因，请改问静电感应或导体模型');
+}
+
+export function conductorInsulatorOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/导体|绝缘体|自由电子|正离子|金属的微观结构/.test(s)) return CONDUCTOR_INSULATOR;
+  return EMPTY(K(CONDUCTOR_INSULATOR), '问的不是导体与绝缘体的微观模型，请改问摩擦起电或静电感应');
+}
+
+export function electrostaticInductionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/静电感应|感应出|靠近带电体的一端|远离带电体的一端/.test(s)) return ELECTROSTATIC_INDUCTION;
+  return EMPTY(K(ELECTROSTATIC_INDUCTION), '问的不是静电感应现象，请改问感应起电或静电平衡');
+}
+
+export function inductionElectrificationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/感应起电|先分开|先移走/.test(s)) return INDUCTION_ELECTRIFICATION;
+  return EMPTY(K(INDUCTION_ELECTRIFICATION), '问的不是感应起电的操作与结果，请改问静电感应现象本身');
+}
+
+export function electrometerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/验电器|静电计|金属箔|指针/.test(s)) return ELECTROSCOPE;
+  return EMPTY(K(ELECTROSCOPE), '问的不是验电器或静电计，请改问静电感应或电荷守恒');
+}
+
+export function chargeConservationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/电荷守恒|守恒定律|代数和|创生|湮没/.test(s)) return CHARGE_CONSERVATION;
+  return EMPTY(K(CHARGE_CONSERVATION), '问的不是电荷守恒定律，请改问电荷量或元电荷');
+}
+
+export function elementaryChargeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/元电荷|比荷|密立根|1\.6|10⁻¹⁹|整数倍/.test(s)) return ELEMENTARY_CHARGE;
+  return EMPTY(K(ELEMENTARY_CHARGE), '问的不是元电荷或比荷，请改问电荷量或电荷守恒');
+}
+
+export function coulombQualitativeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/定性|随电荷量的增大|随距离的增大|P1|P2|P3|铁架台/.test(s)) return COULOMB_QUALITATIVE;
+  return EMPTY(K(COULOMB_QUALITATIVE), '问的不是电荷间作用力的定性规律，请改问库仑定律的定量关系');
+}
+
+export function pointChargeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/点电荷的电场/.test(s)) return EMPTY(K(POINT_CHARGE), '问的是点电荷的电场，应查点电荷的电场强度公式');
+  if (/点电荷|理想化模型/.test(s)) return POINT_CHARGE;
+  return EMPTY(K(POINT_CHARGE), '问的不是点电荷这个模型，请改问库仑定律或电场');
+}
+
+export function coulombLawOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/库仑定律|真空中两个静止点电荷|平方反比/.test(s)) return COULOMB_LAW;
+  return EMPTY(K(COULOMB_LAW), '问的不是库仑定律本身，请改问公式与常量或点电荷模型');
+}
+
+export function coulombFormulaOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/公式|静电力常量|比例系数|9\.0×10⁹|k\s*=/.test(s)) return COULOMB_FORMULA;
+  return EMPTY(K(COULOMB_FORMULA), '问的不是库仑定律的公式与常量，请改问库仑定律的表述');
+}
+
+export function coulombTorsionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/扭秤|悬丝|银丝|扭转的角度|木髓/.test(s)) return COULOMB_TORSION;
+  return EMPTY(K(COULOMB_TORSION), '问的不是库仑扭秤实验，请改问库仑定律的结论');
+}
+
+export function chargeHalvingOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/平分|q\/2|接触后.*一半|电荷量分配/.test(s)) return CHARGE_HALVING;
+  return EMPTY(K(CHARGE_HALVING), '问的不是电荷量的平分方法，请改问库仑扭秤或库仑定律');
+}
+
+export function coulombMagnitudeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/数量级|一百万吨|1\s*C|几百库仑|百万分之一/.test(s)) return COULOMB_MAGNITUDE;
+  return EMPTY(K(COULOMB_MAGNITUDE), '问的不是库仑的数量级，请改问静电力常量或库仑定律');
+}
+
+export function coulombSuperpositionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/叠加|矢量和|第三个点电荷/.test(s)) return COULOMB_SUPERPOSITION;
+  return EMPTY(K(COULOMB_SUPERPOSITION), '问的不是静电力的叠加，请改问库仑定律的公式');
+}
+
+export function coulombExamplesOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/例题|氢原子|等边三角形|8\.2×10⁻⁸|0\.25/.test(s)) return COULOMB_EXAMPLES;
+  return EMPTY(K(COULOMB_EXAMPLES), '问的不是库仑定律的两个例题，请改问库仑定律或静电力的叠加');
+}

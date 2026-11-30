@@ -10,8 +10,12 @@
  *   推导链再漂亮，只要最后一步的数和实际变化率对不上，就是编的。
  */
 
-import { deriveFromDefinition, hasSememe } from './definition.js';
-import './math_zh.js';   // 为了把义原装进 definition.js（note 靠它）
+import { deriveFromDefinition, hasSememe, setDefinitionSememes } from './definition.js';
+import { getSememes } from './calculus.js';
+import './math_zh.js';
+// definition.js 自己持有一份义原表，得显式喂。
+//   原来靠 math_zh.js 顶层顺手注入 —— 隐式依赖，一改就断（删 prove 那次就断了）。
+setDefinitionSememes(getSememes());
 
 const ok = s => `\x1b[32m✓\x1b[0m ${s}`;
 const no = s => `\x1b[31m✗\x1b[0m ${s}`;

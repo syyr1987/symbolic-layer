@@ -1,0 +1,395 @@
+// ── 判断题：性质与概念（30 条，对 21 错 9）──────────────────────
+
+export const TRAPS_PROP = [
+  TT('轨迹是曲线的运动叫作曲线运动。', '对', '这是曲线运动的定义，只看轨迹形状。'),
+  TT('曲线运动一定是变速运动。', '对', '速度方向时刻改变，速度矢量就变化。'),
+  TT('质点在某一点的速度方向沿曲线在这一点的切线方向。', '对', '这是由割线取极限得到的结论。'),
+  TT('曲线的切线是割线取极限得到的。', '对', 'B 点无限接近 A 点时割线的极限位置就是切线。'),
+  TT('物体做曲线运动时速度方向时刻改变。', '对', '这正是曲线运动是变速运动的原因。'),
+  TT('物体做曲线运动时加速度一定不为零。', '对', '速度方向变化说明速度矢量在变，必有加速度。'),
+  TT('物体所受合力的方向与它的速度方向不在同一直线上时，物体做曲线运动。', '对', '这是教材给出的做曲线运动的条件。'),
+  TT('平抛运动是匀变速曲线运动。', '对', '加速度恒为 g，轨迹是曲线，所以是匀变速曲线运动。'),
+  TT('平抛运动的加速度恒为 g。', '对', '只受重力，加速度大小方向都不变。'),
+  TT('抛体运动的物体只受重力。', '对', '这是抛体运动成立的前提之一。'),
+  TT('抛体运动一定有初速度。', '对', '抛体运动是被抛出的运动，初速度是必要条件。'),
+  TT('平抛运动的初速度沿水平方向。', '对', '这是平抛运动区别于斜抛运动的标志。'),
+  TT('做曲线运动的物体所受合力一定指向轨迹的凹侧。', '对', '轨迹总是向合力所指的一侧弯曲。'),
+  TT('曲线运动的速度方向沿切线，切线有两个指向，要结合运动方向选取。', '对', '切线是直线，速度方向只取与运动前进方向一致的那个指向。'),
+  TT('圆的切线可以用与圆只有一个公共点来判断。', '对', '圆是特殊曲线，初中结论在此成立。'),
+  TT('质点做曲线运动时加速度方向与速度方向一定不在同一直线上。', '对', '若共线则做直线运动，与曲线运动矛盾。'),
+  TT('曲线运动一定是变速运动，所以一定有加速度。', '对', '变速运动就是速度矢量变化，必有加速度。'),
+  TT('平抛运动的速度方向随时间不断改变。', '对', '竖直分速度不断增大，合速度方向越来越接近竖直向下。'),
+  TT('抛体运动的两个条件是空气阻力可以忽略、物体只受重力。', '对', '两条缺一不可。'),
+  TT('物体做曲线运动时，速度方向与轨迹的切线方向相同。', '对', '这是速度方向的定义性结论。'),
+  TT('加速度不为零的运动不一定是曲线运动。', '对', '匀加速直线运动加速度也不为零。'),
+  TT('合力不为零时物体一定做曲线运动。', '错', '合力与速度同向时物体做直线运动。'),
+  TT('曲线运动的速度大小一定在变化。', '错', '匀速圆周运动的速度大小不变，但方向变化。'),
+  TT('曲线运动中速度方向可能保持不变。', '错', '速度方向改变是曲线运动的本质特征。'),
+  TT('匀速圆周运动是匀速运动。', '错', '速度方向时刻变化，是变速运动。'),
+  TT('一般曲线的切线可以用与曲线只有一个公共点来判断。', '错', '一般曲线必须用割线取极限来定义切线。'),
+  TT('做曲线运动的物体一定受变力作用。', '错', '平抛运动受恒定的重力，仍是曲线运动。'),
+  TT('抛体运动的初速度一定沿水平方向。', '错', '初速度斜向上或斜向下时叫斜抛，也是抛体运动。'),
+  TT('物体做直线运动时合力一定与速度同向。', '错', '合力与速度反向时做减速直线运动。'),
+  TT('做曲线运动的物体速度方向与轨迹切线垂直。', '错', '速度方向沿切线，不是垂直切线。'),
+];
+
+// ── 判断题：合成与分解、实验（30 条，对 21 错 9）────────────────
+
+export const TRAPS_INTER = [
+  TT('蜡块沿玻璃管向上的运动是分运动。', '对', '蜡块的实际运动由两个分运动构成。'),
+  TT('蜡块相对于黑板向右上方的运动是合运动。', '对', '合运动是物体实际发生的运动。'),
+  TT('由分运动求合运动的过程叫运动的合成。', '对', '这是教材给出的定义。'),
+  TT('由合运动求分运动的过程叫运动的分解。', '对', '这是教材给出的定义。'),
+  TT('运动的合成与分解遵从矢量运算法则。', '对', '速度是矢量，不能直接相加大小。'),
+  TT('分运动与合运动具有等时性。', '对', '各分运动与合运动经历的时间相同。'),
+  TT('蜡块在两个方向都做匀速运动时，轨迹是一条过原点的直线。', '对', 'y = (vy/vx)x 是正比例函数。'),
+  TT('蜡块的速度满足 v = √(vx² + vy²)。', '对', '两个分速度互相垂直，用勾股定理合成。'),
+  TT('蜡块速度方向满足 tan θ = vy/vx。', '对', 'θ 是速度与 x 轴正方向的夹角。'),
+  TT('研究平面内的运动可以选择平面直角坐标系。', '对', '教材明确这样选取。'),
+  TT('玻璃管水平方向匀加速移动时，蜡块的轨迹不再是直线。', '对', '一个方向匀速、一个方向匀加速，合成轨迹是曲线。'),
+  TT('平抛运动可以分解为水平方向的匀速直线运动和竖直方向的自由落体运动。', '对', '这是本章实验与理论共同得出的结论。'),
+  TT('平抛运动竖直方向的分运动是自由落体运动。', '对', 'A、B 两球同时落地证明了这一点。'),
+  TT('用小锤击打弹性金属片使 A 球平抛、B 球自由下落，两球同时落地。', '对', '这是参考案例步骤 1 的实验现象。'),
+  TT('频闪照相可以记录物体在相等时间间隔到达的位置。', '对', '频闪周期保证时间间隔相等。'),
+  TT('平抛运动实验方案一可以用录制视频代替频闪照相。', '对', '教材写明可用频闪照相或者录制视频。'),
+  TT('平抛运动实验方案二先研究一个方向再研究另一个方向。', '对', '教材参考案例先研究竖直方向再研究水平方向。'),
+  TT('斜槽末端必须水平，钢球飞出后才做平抛运动。', '对', '末端不水平则初速度不沿水平方向。'),
+  TT('用复写纸和白纸可以记录钢球在挡板上的落点。', '对', '钢球挤压复写纸在白纸上留下印迹。'),
+  TT('改变小锤击打力度只改变 A 球的水平初速度，不改变下落时间。', '对', '竖直方向初速度仍为零，下落时间只由高度决定。'),
+  TT('汽艇渡河时水流只改变沿河岸方向的分运动，不改变渡河时间。', '对', '垂直河岸的分速度不受水流影响。'),
+  TT('分运动与合运动经历的时间可以不同。', '错', '等时性是分运动与合运动的基本关系。'),
+  TT('蜡块在两个方向都匀速运动时轨迹是一条抛物线。', '错', '两个匀速运动的合成轨迹是直线。'),
+  TT('运动的合成就是把两个速度的大小直接相加。', '错', '速度是矢量，要按平行四边形法则合成。'),
+  TT('平抛运动竖直方向的分运动是匀速直线运动。', '错', '竖直方向是自由落体，速度随时间增大。'),
+  TT('平抛运动水平方向的分运动是匀加速直线运动。', '错', '水平方向不受力，是匀速直线运动。'),
+  TT('平抛运动实验中，两球落地时间与 A 球的水平初速度有关。', '错', '竖直方向初速度为零，落地时间只由高度决定。'),
+  TT('方案一必须用秒表测量下落时间。', '错', '频闪周期或视频帧率已经给出相等时间间隔。'),
+  TT('斜槽末端不水平时钢球仍做平抛运动。', '错', '初速度有竖直分量，变成斜抛。'),
+  TT('汽艇渡河时水流越大渡河时间越长。', '错', '渡河时间只由河宽和垂直河岸的分速度决定。'),
+];
+
+// ── 判断题：规律与计算（40 条，对 28 错 12）──────────────────────
+
+export const TRAPS_COMP = [
+  TT('平抛运动的水平分速度始终等于初速度 v0。', '对', '水平方向不受力，加速度为零。'),
+  TT('平抛运动的竖直分速度 vy = gt。', '对', '竖直方向初速度为零，加速度为 g。'),
+  TT('平抛运动的合速度 v = √(v0² + g²t²)。', '对', '两个分速度互相垂直，用勾股定理合成。'),
+  TT('平抛运动速度方向满足 tan θ = gt/v0。', '对', 'θ 是速度与水平方向的夹角。'),
+  TT('平抛运动的水平位移 x = v0t。', '对', '水平方向匀速直线运动。'),
+  TT('平抛运动的竖直位移 y = ½gt²。', '对', '竖直方向自由落体。'),
+  TT('平抛运动的轨迹方程是 y = gx²/(2v0²)。', '对', '消去时间 t 后得到二次函数。'),
+  TT('平抛运动的轨迹是一条抛物线。', '对', '轨迹方程是 y = ax² 的形式。'),
+  TT('平抛运动的落地时间只由抛出高度决定。', '对', 't = √(2h/g)，与初速度无关。'),
+  TT('平抛运动的水平位移由初速度和抛出高度共同决定。', '对', 'x = v0√(2h/g)。'),
+  TT('平抛运动的全部运动学量都与物体质量无关。', '对', '只受重力，加速度恒为 g，与质量无关。'),
+  TT('例题 1 中物体落地时竖直分速度约 14.1 m/s。', '对', '√(2 × 10 × 10) m/s = 14.1 m/s。'),
+  TT('例题 1 中落地速度与水平地面的夹角约 55°。', '对', 'tan θ = 1.41，θ = 55°。'),
+  TT('例题 2 中小球下落的时间是 2 s。', '对', '√(2 × 20 / 10) s = 2 s。'),
+  TT('例题 2 中小球释放点与落地点之间的水平距离是 4 m。', '对', '2 m/s × 2 s = 4 m。'),
+  TT('斜抛运动的水平分速度是 v0 cos θ。', '对', '把初速度沿水平和竖直两个方向分解。'),
+  TT('斜抛运动的竖直分速度初值是 v0 sin θ。', '对', '竖直方向有初速度，不再从静止开始。'),
+  TT('斜抛运动的水平方向是匀速直线运动。', '对', '水平方向不受力。'),
+  TT('斜抛运动的竖直方向是匀变速直线运动。', '对', '竖直方向只受重力。'),
+  TT('斜抛运动的加速度恒为 g。', '对', '只受重力，加速度大小方向都不变。'),
+  TT('斜抛运动在最高点的竖直分速度为零。', '对', '最高点竖直方向速度为零，水平分速度不为零。'),
+  TT('平抛运动的速度随下落越来越大。', '对', '竖直分速度不断增大，合速度也随之增大。'),
+  TT('平抛运动的速度方向随下落越来越接近竖直向下。', '对', '夹角 θ 的正切 gt/v0 随时间增大。'),
+  TT('平抛运动中在相等时间间隔内竖直位移之比为 1:3:5:7。', '对', '这是初速度为零的匀加速运动的位移规律。'),
+  TT('平抛运动中在相等时间间隔内水平位移相等。', '对', '水平方向匀速直线运动。'),
+  TT('从同一高度平抛的物体，初速度越大水平位移越大。', '对', 'x = v0√(2h/g)，x 与 v0 成正比。'),
+  TT('平抛运动的轨迹方程里不出现质量。', '对', '只含 g、v0、x、y。'),
+  TT('斜抛运动与平抛运动的受力情况完全相同。', '对', '都是水平不受力、竖直只受重力。'),
+  TT('平抛运动的落地时间与初速度有关。', '错', 't = √(2h/g)，只由高度决定。'),
+  TT('平抛运动的竖直分速度随时间均匀减小。', '错', '竖直分速度 vy = gt 随时间均匀增大。'),
+  TT('平抛运动的速度方向满足 tan θ = v0/(gt)。', '错', '应为 tan θ = gt/v0，正切是对边比邻边。'),
+  TT('平抛运动的轨迹方程是 y = 2v0²x²/g。', '错', '应为 y = gx²/(2v0²)，系数颠倒。'),
+  TT('平抛运动的水平位移与时间成正比，所以竖直位移也与时间成正比。', '错', '竖直位移与时间的平方成正比。'),
+  TT('质量越大的物体平抛后落地越远。', '错', '平抛运动的位移与质量无关。'),
+  TT('斜抛运动的竖直方向初速度为零。', '错', '竖直方向初速度是 v0 sin θ。'),
+  TT('斜抛运动在最高点速度为零。', '错', '最高点只是竖直分速度为零，水平分速度仍存在。'),
+  TT('平抛运动是匀速曲线运动。', '错', '速度大小和方向都在变，是匀变速曲线运动。'),
+  TT('平抛运动的加速度随时间增大。', '错', '只受重力，加速度恒为 g。'),
+  TT('从同一高度平抛，初速度越大落地时间越长。', '错', '落地时间只由高度决定，与初速度无关。'),
+  TT('平抛运动的轨迹方程里含有时间 t。', '错', '轨迹方程已经消去时间 t。'),
+];
+
+export const TRAPS = [...TRAPS_PROP, ...TRAPS_INTER, ...TRAPS_COMP];
+
+// ── 查询函数 ───────────────────────────────────────────────────
+
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/平抛运动的速度|平抛运动的位移|轨迹方程|抛物线|斜抛|vx=v0|vy=gt/.test(s)) return LAYERS[2];
+  if (/分运动|合运动|运动的合成|运动的分解|蜡块|平面直角坐标系|抛体运动|平抛运动|频闪|复写纸|自由落体|斜槽/.test(s)) return LAYERS[1];
+  if (/曲线运动|切线|割线|合力|不在同一直线|变速运动|速度方向/.test(s)) return LAYERS[0];
+  return EMPTY(K(LAYERS[0]), '可问曲线运动、运动的合成与分解、抛体运动的规律。');
+}
+
+export function curvilinearOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/曲线运动/.test(s)) return CURVILINEAR;
+  return EMPTY(K(CURVILINEAR), '可问曲线运动的定义与判断依据。');
+}
+
+export function velocityDirectionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/速度方向|切线方向/.test(s)) return VELOCITY_DIRECTION;
+  return EMPTY(K(VELOCITY_DIRECTION), '可问曲线运动的速度方向怎么确定。');
+}
+
+export function tangentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/切线|割线/.test(s)) return TANGENT;
+  return EMPTY(K(TANGENT), '可问曲线的切线怎么定义。');
+}
+
+export function curvilinearConditionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/曲线运动的条件|不在同一直线|不在同一条直线/.test(s)) return CURVILINEAR_CONDITION;
+  return EMPTY(K(CURVILINEAR_CONDITION), '可问物体在什么条件下做曲线运动。');
+}
+
+export function curvilinearVariableOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/变速运动/.test(s)) return CURVILINEAR_VARIABLE;
+  return EMPTY(K(CURVILINEAR_VARIABLE), '可问曲线运动为什么是变速运动。');
+}
+
+export function waxExperimentOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/蜡块/.test(s)) return WAX_EXPERIMENT;
+  return EMPTY(K(WAX_EXPERIMENT), '可问蜡块实验的装置、现象与轨迹。');
+}
+
+export function coordinateSystemOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/平面直角坐标系|坐标系/.test(s)) return COORDINATE_SYSTEM;
+  return EMPTY(K(COORDINATE_SYSTEM), '可问研究平面运动为什么选平面直角坐标系、怎么建。');
+}
+
+export function compositionResolutionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/运动的合成|运动的分解|分运动|合运动/.test(s)) return COMPOSITION_RESOLUTION;
+  return EMPTY(K(COMPOSITION_RESOLUTION), '可问分运动、合运动、运动的合成与分解。');
+}
+
+export function elevatorExampleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/自动扶梯|步行楼梯/.test(s)) return ELEVATOR_EXAMPLE;
+  return EMPTY(K(ELEVATOR_EXAMPLE), '可问自动扶梯与步行楼梯的例题。');
+}
+
+export function projectileDefOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/抛体运动|平抛运动/.test(s)) return PROJECTILE_DEF;
+  return EMPTY(K(PROJECTILE_DEF), '可问抛体运动与平抛运动的定义和条件。');
+}
+
+export function expIdeaOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/实验思路/.test(s)) return EXP_IDEA;
+  return EMPTY(K(EXP_IDEA), '可问探究平抛运动特点的实验思路。');
+}
+
+export function expPlan1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/方案一|频闪/.test(s)) return EXP_PLAN1;
+  return EMPTY(K(EXP_PLAN1), '可问方案一（频闪照相或录制视频）怎么记录数据。');
+}
+
+export function expPlan2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/方案二/.test(s)) return EXP_PLAN2;
+  return EMPTY(K(EXP_PLAN2), '可问方案二（先研究一个方向再研究另一个）怎么设计。');
+}
+
+export function expCase1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/弹性金属片/.test(s)) return EXP_CASE1;
+  return EMPTY(K(EXP_CASE1), '可问参考案例步骤 1 探究竖直分运动的特点。');
+}
+
+export function expCase2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/斜槽|挡板|复写纸/.test(s)) return EXP_CASE2;
+  return EMPTY(K(EXP_CASE2), '可问参考案例步骤 2 探究水平分运动的特点。');
+}
+
+export function expSensorOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/传感器|超声/.test(s)) return EXP_SENSOR;
+  return EMPTY(K(EXP_SENSOR), '可问用传感器和计算机描绘平抛轨迹的原理。');
+}
+
+export function horizontalVelocityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/水平分速度|vx=v0/.test(s)) return HORIZONTAL_VELOCITY;
+  return EMPTY(K(HORIZONTAL_VELOCITY), '可问平抛运动水平方向的分速度。');
+}
+
+export function verticalVelocityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/竖直分速度|vy=gt/.test(s)) return VERTICAL_VELOCITY;
+  return EMPTY(K(VERTICAL_VELOCITY), '可问平抛运动竖直方向的分速度。');
+}
+
+export function resultantVelocityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/合速度/.test(s)) return RESULTANT_VELOCITY;
+  return EMPTY(K(RESULTANT_VELOCITY), '可问平抛运动合速度的大小和方向。');
+}
+
+export function example1Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/例题1/.test(s)) return EXAMPLE1;
+  return EMPTY(K(EXAMPLE1), '可问例题 1（10 m/s 从 10 m 高抛出求夹角）。');
+}
+
+export function horizontalDisplacementOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/水平位移|水平分位移/.test(s)) return HORIZONTAL_DISPLACEMENT;
+  return EMPTY(K(HORIZONTAL_DISPLACEMENT), '可问平抛运动水平方向的位移。');
+}
+
+export function verticalDisplacementOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/竖直位移|竖直分位移/.test(s)) return VERTICAL_DISPLACEMENT;
+  return EMPTY(K(VERTICAL_DISPLACEMENT), '可问平抛运动竖直方向的位移。');
+}
+
+export function trajectoryOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/轨迹方程|抛物线/.test(s)) return TRAJECTORY;
+  return EMPTY(K(TRAJECTORY), '可问平抛运动的轨迹方程与轨迹形状。');
+}
+
+export function example2Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/例题2|无人机/.test(s)) return EXAMPLE2;
+  return EMPTY(K(EXAMPLE2), '可问例题 2（无人机投弹求时间与水平距离）。');
+}
+
+export function obliqueProjectileOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/斜抛/.test(s)) return OBLIQUE_PROJECTILE;
+  return EMPTY(K(OBLIQUE_PROJECTILE), '可问斜抛运动的受力与分速度。');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|贯通/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '可问三层怎么贯通处理一个抛体运动问题。');
+}
+
+const EX_GROUPS = [
+  [S1_EXERCISES, '5.1'],
+  [S2_EXERCISES, '5.2'],
+  [S3_EXERCISES, '5.3'],
+  [S4_EXERCISES, '5.4'],
+  [REVIEW_A, '复习A'],
+  [REVIEW_B, '复习B'],
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const m = s.match(/^(5\.[1-4]|复习A|复习B)-?(\d+)$/);
+  if (m) {
+    const tag = m[1];
+    const no = Number(m[2]);
+    for (const g of EX_GROUPS) {
+      if (g[1] !== tag) continue;
+      const hit = g[0].find((e) => e.no === no);
+      if (hit) return hit;
+    }
+  }
+  for (const g of EX_GROUPS) for (const e of g[0]) if (N(e.question).includes(s)) return e;
+  return EMPTY(['no', 'question', 'answer', 'keyPoint'], '可问题号如 5.1-1、5.4-3、复习A-1、复习B-6。');
+}
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  for (const t of TERM_LIST) if (N(t['术语']).includes(s)) return t;
+  for (const t of TERM_LIST) if (s.includes(N(t['术语']))) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t.q) === s) return t;
+  for (const t of TRAPS) if (N(t.q).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t.q))) return t;
+  return null;
+}

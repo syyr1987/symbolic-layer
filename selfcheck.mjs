@@ -2,16 +2,16 @@
 //   全部判据都走精确比对（整数相等或根式串相等），唯一用到浮点的是「内角和 180°」，
 //   因为 arccos 没有根式表示 —— 那是数学的限制，不是实现的偷懒。
 
-import { COORDS } from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/solid_prove.js';
-import { buildClosure } from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/closure.js';
-import { verifyClosure } from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/oracle.js';
-import * as M from '/Coze/Drive/岚客/所有对话/主对话/semantic-layer/measure.js';
+import { COORDS } from './solid_prove.js';
+import { buildClosure } from './closure.js';
+import { verifyClosure } from './oracle.js';
+import * as M from './measure.js';
 import fs from 'node:fs';
 
 // 三角比现在从义原库的 calc 读公式（余弦定理、平方和恒等式）。
 //   这个自检直接 import measure.js，不经过 math_zh.js，所以注入要自己做 ——
 //   少了这一行，cosR 会明确抛错，而不是悄悄给个旧公式的结果。
-M.setSememes(JSON.parse(fs.readFileSync('/Coze/Drive/岚客/所有对话/主对话/semantic-layer/core/sememes.json', 'utf8')).entries);
+M.setSememes(JSON.parse(fs.readFileSync(new URL('./core/sememes.json', import.meta.url), 'utf8')).entries);
 
 let allBad = 0;
 for (const kind of ['cube', 'cuboid', 'pyramid']) {

@@ -25,6 +25,7 @@
 import { fmtNum } from './solve.js';
 import { makeLawSet } from './sememe_law.js';
 import { calcLaw } from './sememe_calc.js';
+import { piCoefStr } from './exact_num.js';
 
 /* ══════════ 零、义原法则 ══════════ */
 
@@ -39,6 +40,16 @@ export const lawOf = LAW.lawOf;
 export const lawText = LAW.lawText;
 export const lawWhy = LAW.lawWhy;
 
+/** 查义原并算。查不到就抛 —— 不许兜底。
+ *
+ *  兜底最贵的代价是让「义原没接上」和「接上了但算错」变成同一件事。
+ */
+function calc(id, bind) {
+  const L = LAW.lawOf(id);
+  if (!L) throw new Error(`义原库里缺 ${id}`);
+  return calcLaw(L, bind);
+}
+
 /* ══════════ 一、题面归一与解析 ══════════ */
 
 /** 归一：全角转半角、上标写成 ^2、空白去掉。
@@ -48,6 +59,16 @@ export const lawWhy = LAW.lawWhy;
  */
 function norm(text) {
   return String(text)
+    /* 根号必须先归一，而且必须在这里归一 —— 不是算错，是没读到。
+       grabEquations 的 isBody 只认 [0-9a-zA-Z+\-*\/^().]，√ 不在其中，
+       于是「=」向左右扩边界时扫到 √ 就断：√3x-y+2=0 被截成 3x-y+2=0，
+       2√3x 截成 3x（系数 2 一起丢）。截出来的还是条合法直线，所以不报错、
+       直接给出错答案 —— 这种错最难发现。
+       统一成 sqrt(...)：isBody 认字母和括号，linCoef 也认得。 */
+    .replace(/√\s*\(([^()]*)\)/g, 'sqrt($1)')
+    .replace(/√\s*(\d+(?:\.\d+)?)/g, 'sqrt($1)')
+    .replace(/√\s*([a-zA-Z])/g, 'sqrt($1)')
+    .replace(/sqrt\s+(\d+(?:\.\d+)?)/g, 'sqrt($1)')
     .replace(/²/g, '^2')
     .replace(/（/g, '(').replace(/）/g, ')')
     .replace(/[，、]/g, ',')
@@ -81,7 +102,12 @@ function parsePoints(s) {
  */
 function expandNumParen(s) {
   return String(s).replace(/(-?\d*\.?\d*)\s*\(\s*([^()]+)\s*\)/g, (all, k, inner) => {
-    const kk = k === '' || k === '+' ? 1 : k === '-' ? -1 : Number(k);
+    /* 裸括号不展开。这条不是保守，是必须 ——
+       `(-?\d*\.?\d*)` 能匹配空串，于是 sqrt(3)x 里的 (3) 会被当成
+       「1 × (3)」展开，sqrt(3)x 变成 sqrt3x，整条直线当场解析不了。
+       同理会伤到 f(x)、sin(x) 这类函数调用。只有真的带了系数才展开。 */
+    if (k === '' || k === '+') return all;
+    const kk = k === '-' ? -1 : Number(k);
     if (!isFinite(kk)) return all;
     const parts = inner.replace(/\s/g, '').replace(/-/g, '+-').split('+').filter(Boolean);
     const out = [];
@@ -108,13 +134,24 @@ function linCoef(str) {
   for (const p of s.split('+')) {
     if (!p) continue;
     if (/x/.test(p) && /y/.test(p)) return null;
-    const mm = p.match(/^(-?\d*\.?\d*)([a-z]*)$/);
+    /* 系数可以是 sqrt(n) 也可以是 k·sqrt(n)：norm 把 √ 归一成 sqrt(...) 之后，
+       这一层必须认得，否则根号系数整条直线还是解析不了。
+       数值域本来就是浮点（Math.sqrt），这里直接求值不引入新的精度问题。 */
+    const mm = p.match(/^(-?\d*\.?\d*)(?:sqrt\(([^()]*)\))?([a-z]*)$/);
     if (!mm) return null;
-    const co = mm[1] === '' || mm[1] === '+' ? 1 : mm[1] === '-' ? -1 : Number(mm[1]);
-    if (!isFinite(co)) return null;
-    if (mm[2] === 'x') c.x += co;
-    else if (mm[2] === 'y') c.y += co;
-    else if (mm[2] === '') c.c += co;
+    const base = mm[1] === '' || mm[1] === '+' ? 1 : mm[1] === '-' ? -1 : Number(mm[1]);
+    if (!isFinite(base)) return null;
+    /* 根号系数这里**故意拒绝**，不是没做完，是不敢在这里做。
+       试过求值：√3 → 1.732…，simpGeneral 为了清小数把它放大成 433/250，
+       最后输出「433x - 250y + 500 = 0」—— 一条和原题毫无关系的直线，
+       而且不报错。这比不认识更坏：不认识还能补，错答案会被当成结果。
+       真要支持，得让这一层从浮点域换成符号域（系数带 sqrt 因子不落地），
+       那是结构性改动，等定了再做。现在明确拒绝，比给个荒谬答案诚实。 */
+    if (mm[2] !== undefined) return null;
+    const co = base;
+    if (mm[3] === 'x') c.x += co;
+    else if (mm[3] === 'y') c.y += co;
+    else if (mm[3] === '') c.c += co;
     else return null;                            // x^2 之类，不是一次式
   }
   return c;
@@ -187,8 +224,10 @@ function parseLineEq(s) {
  * 拿 Infinity 往下算，后面所有公式都会得到 NaN 而不是报错，最难查。
  */
 function slopeOfLine(L) {
+  // B = 0 是竖直线，斜率不存在 —— calc 是表达式，返回不了「不存在」，
+  //   所以这个判断必须在外面。它不是公式的一部分，是公式的适用条件。
   if (L.B === 0) return null;
-  return -L.A / L.B;
+  return calc('line_slope', { A: L.A, B: L.B });
 }
 
 /** 两点求斜率。x1=x2 时不存在（竖直线），返回 null。 */
@@ -251,9 +290,9 @@ function parseCircleEq(s) {
   }
 
   // 配方：x²+Dx = (x+D/2)² - D²/4，同理 y。
-  //   r² = (D²+E²-4F)/4 —— 这个数必须为正，否则不是圆。
-  const a = -D / 2, b = -E / 2;
-  const r2 = (D * D + E * E - 4 * F) / 4;
+  //   三个系数在义原里，这里只取出圆心和 r²。
+  //   r² 必须为正，否则不是圆 —— 那个判断留给调用方，公式不管「是不是圆」。
+  const { a, b, r2 } = calc('circle_general', { D, E, F });
   return { a, b, r2, D, E, F };
 }
 
@@ -355,8 +394,10 @@ function ptSlopeForm(p, k) {
 /** 过一点、斜率 k 的直线，化成一般式。k 为 null 表示竖直线 x = x0。 */
 function lineThrough(p, k) {
   if (k === null) return simpGeneral(1, 0, -p.x);        // x = x0
-  // y - y0 = k(x - x0) 展开：kx - y + (y0 - k·x0) = 0
-  return simpGeneral(k, -1, p.y - k * p.x);
+  // y - y0 = k(x - x0) 展开后的三个系数在义原里（A=k、B=-1、C=y0-kx0）。
+  //   这里只负责取出来再化简 —— 化简是印法，不是公式。
+  const g = calc('line_point_slope', { k, y0: p.y, x0: p.x });
+  return simpGeneral(g.A, g.B, g.C);
 }
 
 /** 斜截式 y = kx + b → 一般式 kx - y + b = 0。 */
@@ -416,18 +457,34 @@ export function askLine(raw) {
   const circle = eqs.map(e => parseCircleEq(e)).find(Boolean) || null;
   const lineEqs = eqs.map(e => parseLineEq(e)).filter(Boolean);
 
+  /* ── 题面直接给「圆心(a,b) + 半径 r」，没有方程 ──
+     这类题一个等号都没有，grabEquations 抓空，落到后面就是
+     「认出是圆的题，但题面里没有能算的东西」—— 明明条件齐全。
+     圆的标准方程反过来用：知道圆心和半径就该写得出来，
+     所以这一支不该依赖「先有方程再配方」。 */
+  let direct = null;
+  if (!circle) {
+    const mc = /圆心\s*(?:为|是|在|的坐标\s*(?:为|是)?)?\s*[（(]\s*(-?\d+(?:\.\d+)?)\s*[,，]\s*(-?\d+(?:\.\d+)?)\s*[)）]/.exec(s);
+    const mr = /半径\s*(?:为|是|=|r\s*=)?\s*(-?\d+(?:\.\d+)?)/.exec(s);
+    if (mc && mr) {
+      const a = Number(mc[1]), b = Number(mc[2]), r = Number(mr[1]);
+      // 半径必须为正：0 是一个点，负数是题面写错了，两种都不该硬算。
+      if (r > 0) direct = { a, b, r, r2: r * r };
+    }
+  }
+
   /* ── 圆优先 ──
      圆的方程里含 x² y²，如果先当直线解析，会被 linCoef 拒掉；
      但反过来，直线的一般式不含平方项，不会被认成圆。所以先试圆是安全的。 */
-  if (circle) {
-    if (circle.r2 <= 1e-12) {
+  if (circle || direct) {
+    if (circle && circle.r2 <= 1e-12) {
       return { ok: false, kind: '不是圆',
         reason: `配方后 r² = ${fmtNum(circle.r2)}，`
           + (Math.abs(circle.r2) < 1e-12
             ? '等于 0，方程只表示一个点（圆心自己），不是圆'
             : '是负数，方程没有实点（叫虚圆），不是圆') };
     }
-    const c = circleFromGeneral(circle);
+    const c = direct || circleFromGeneral(circle);
 
     /* 直线与圆的位置关系 / 弦长 / 切线 */
     const lineEq = lineEqs[0] || null;
@@ -511,7 +568,9 @@ export function askLine(raw) {
 
     if (lineEq) {
       const d = distPointLine({ x: c.a, y: c.b }, lineEq);
-      const rel = Math.abs(d - c.r) < 1e-9 ? '相切' : d < c.r ? '相交于两点' : '相离';
+      // 余量 d-r：正=相离、零=相切、负=相交。公式只给余量，容差在这一层。
+      const margin = calc('line_circle_position', { d, r: c.r });
+      const rel = Math.abs(margin) < 1e-9 ? '相切' : margin < 0 ? '相交于两点' : '相离';
       const whyPos = lawWhy('line_circle_position');
       const whyDist = lawWhy('line_point_distance');
       const head = `圆心 (${fmtNum(c.a)}, ${fmtNum(c.b)}) 到直线 ${generalStr(lineEq)} 的距离 `
@@ -524,11 +583,16 @@ export function askLine(raw) {
           return { ok: false, kind: '缺条件',
             reason: `${head}。相离的直线和圆没有交点，就没有弦，弦长无从算起` };
         }
-        // 弦长用勾股：半弦、圆心距、半径构成直角三角形
-        const half = Math.sqrt(Math.max(0, c.r * c.r - d * d));
-        return { ok: true, kind: '直线与圆', position: rel, distance: d, chord: 2 * half,
+        // 弦长用勾股：半弦、圆心距、半径构成直角三角形。
+        //   「d>r 时没有弦」这个前提在义原的 assume 里 —— 上面虽然已经先判了相离，
+        //   但两处各判一遍会各自演化，所以这里接住义原抛的错，不自己再判一次。
+        let chord;
+        try { chord = calc('circle_chord_len', { r: c.r, d }); }
+        catch { return { ok: false, kind: '缺条件',
+          reason: `${head}。相离的直线和圆没有交点，就没有弦，弦长无从算起` }; }
+        return { ok: true, kind: '直线与圆', position: rel, distance: d, chord,
           text: `${head}。半弦长 sqrt(r² - d²) = sqrt(${fmtNum(c.r * c.r)} - ${fmtNum(d * d)}) `
-            + `= ${sqrtStr(c.r * c.r - d * d)}，所以弦长 = ${sqrtStr(4 * (c.r * c.r - d * d))}`
+            + `= ${sqrtStr(c.r * c.r - d * d)}，所以弦长 = ${sqrtStr(chord * chord)}`
             + (whyPos ? `（依据：${whyPos}；勾股定理）` : '') };
       }
 
@@ -544,6 +608,57 @@ export function askLine(raw) {
       return { ok: true, kind: '点与圆', position: rel,
         text: `点 (${fmtNum(p.x)}, ${fmtNum(p.y)}) 到圆心的距离平方 = ${fmtNum(d2)}，`
           + `r² = ${fmtNum(c.r2)}，所以该点${rel}` };
+    }
+
+    /* 问面积 / 周长 —— 半径已经从方程里解出来了，面积就是 πr²、周长 2πr。
+     *   原来没有这一支：题面问面积，兜底把圆心和半径印一遍就 ok:true，
+     *   看着像答了，其实一个字没回答面积。这类「答非所问但报成功」比报缺坏得多。
+     *   公式不在这儿另写一份 —— 用平面几何那两条 plane_circle_*，
+     *   同一个 πr² 有两份实现，迟早对不上。
+     *   查表走原始 sememes 而不是本模块的 lawOf：本模块前缀是 line_/circle_，
+     *   按前缀建的索引里没有 plane_ 的条目。 */
+    if (/面积|周长/.test(s)) {
+      const sem = LAW.getSememes();
+      const pickLaw = (id) => {
+        const k = sem && Object.keys(sem).find(x => x.split('|')[0] === id);
+        return k ? sem[k] : null;
+      };
+      const lines = [], miss = [], whys = [];
+      let area = null, peri = null;
+
+      if (/面积/.test(s)) {
+        const A = pickLaw('plane_circle_area');
+        if (!A) miss.push('圆的面积');
+        else {
+          area = calcLaw(A, { r: c.r });
+          lines.push(`面积 S = πr² = π×${fmtNum(c.r)}² = ${piCoefStr(area)}`);
+          if (A.zh) whys.push(A.zh);
+        }
+      }
+      if (/周长/.test(s)) {
+        const C = pickLaw('plane_circle_circumference');
+        if (!C) miss.push('圆的周长');
+        else {
+          peri = calcLaw(C, { r: c.r });
+          lines.push(`周长 C = 2πr = 2π×${fmtNum(c.r)} = ${piCoefStr(peri)}`);
+          if (C.zh) whys.push(C.zh);
+        }
+      }
+
+      if (!lines.length) {
+        return { ok: false, kind: 'not_implemented',
+          reason: `义原库里缺「${miss.join('」「')}」这条法则，算不出来` };
+      }
+      return { ok: true,
+        kind: area != null && peri != null ? '圆的面积与周长'
+          : area != null ? '圆的面积' : '圆的周长',
+        ...(area != null ? { area } : {}),
+        ...(peri != null ? { circumference: peri } : {}),
+        value: area != null && peri != null ? { area, circumference: peri }
+          : area != null ? area : peri,
+        text: `半径 r = ${fmtNum(c.r)}，` + lines.join('，')
+          + (whys.length ? `（依据：${whys.join('；')}）` : '')
+          + (miss.length ? `。另外「${miss.join('」「')}」这条义原还没建` : '') };
     }
 
     /* 问圆心、半径、方程 */
@@ -604,8 +719,11 @@ export function askLine(raw) {
     //   否则才是平行。混成一句「平行或重合」等于没判 —— 题目问的就是这两者的区别。
     //   化简后的系数已经首项为正、互质，所以同一条直线必然三个系数完全相同。
     const sameLine = L1.A === L2.A && L1.B === L2.B && L1.C === L2.C;
-    const rel = Math.abs(k1 - k2) < 1e-9 ? (sameLine ? '重合' : '平行')
-      : Math.abs(k1 * k2 + 1) < 1e-9 ? '垂直' : '既不平行也不垂直';
+    // 两个余量都在义原里：平行看 k1-k2、垂直看 k1·k2+1。
+    //   容差留在这层 —— 它取决于数的量级，不是知识。
+    const { par, perp } = calc('line_parallel_perp', { k1, k2 });
+    const rel = Math.abs(par) < 1e-9 ? (sameLine ? '重合' : '平行')
+      : Math.abs(perp) < 1e-9 ? '垂直' : '既不平行也不垂直';
     // k1·k2 用分数写：(A1/B1)·(A2/B2) = (A1·A2)/(B1·B2)，约分后是 4/9 还是 -1 一眼看得出。
     //   走小数会印成 0.44444444，读者没法判断它离 -1 有多远。
     const prod = fracStr(L1.A * L2.A, L1.B * L2.B);

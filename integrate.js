@@ -20,6 +20,7 @@ import {
   parse, simp, show, diff, evalAt,
   N, NF, V, ADD, MUL, POW, FN, NEG,
   F, F0, F1, fadd, fsub, fmul, fdiv, fneg, fisz, fone, fstr, isNum,
+  setSememes as setCalcSememes,
 } from './calculus.js';
 
 /* ══════════ 不可初等积分：把「积不出来」拆成两种 ══════════ */
@@ -37,10 +38,21 @@ import {
 let SEM = null;
 let NONELEM = null;
 
-/** 注入义原库。跟 calculus.js 那个 setSememes 分开 —— 这里只关心不可初等积分那张表。 */
+/** 注入义原库。跟 calculus.js 那个 setSememes 分开 —— 这里只关心不可初等积分那张表。
+ *
+ *  和 calculus.js 一样收两种形状（整个库 / 只有 entries）：
+ *    传整个库进来时，索引会去翻 block、version、count 这些顶层字段，
+ *    不可初等积分那张表建不起来，于是所有积不出来的式子都被归成
+ *    「可能只是我缺这条规则」，而分不清「数学上不可能」——
+ *    那正好是这张表存在的全部意义，读错了比没有更糟。
+ */
 export function setSememes(s) {
-  SEM = s;
+  SEM = (s && s.entries && typeof s.entries === 'object') ? s.entries : s;
   NONELEM = null;
+  // 验算要回代求导（diff 在 calculus.js 里），那条路也得有法则表。
+  //   只注给本模块、不注给 calculus，回代就会报「缺幂函数求导法则」——
+  //   而它明明刚积出来，看着像积分错了，其实是验算器没拿到库。
+  setCalcSememes(SEM);
 }
 
 function nonelemIndexOf() {

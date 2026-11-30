@@ -61,6 +61,17 @@ export function mulSym(a, b) {
   return reg(PF.mul(get(a), get(b)));
 }
 
+/** 符号减法 —— 「同角正余弦平方和为一」的 ratio_sub(1, ?s1) 走这里。
+ *
+ *  为什么需要一个专门的减法，而不是让义原的 build 写 "1 - ?s1"：
+ *    forwardOnce 解析 build 的正则是 /^([a-z_][a-z0-9_]*)\(([^()]*)\)$/，
+ *    只认「函数名(参数)」这一种形状，表达式一律解析失败 —— 而失败是静默的，
+ *    法则直接跳过，不报错。所以 1 减 x 必须有个名字。
+ */
+export function subSym(a, b) {
+  return reg(PF.sub(get(a), get(b)));
+}
+
 /** 符号判等 —— 两个写法不同但值相同的表达式（a^2 和 1*a^2）要认出来。 */
 export function eqSym(a, b) {
   return PF.eq(get(a), get(b));

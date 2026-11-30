@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>世界层场景 · 话 / 图 / 方程</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1f2937;
+    --ink-soft: #4b5563;
+    --ink-faint: #9ca3af;
+    --line: #e5e7eb;
+    --line-strong: #d1d5db;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --gravity: #dc2626;
+    --normal: #2563eb;
+    --friction: #059669;
+    --radius: 10px;
+    --font: 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --mono: 'Noto Sans Mono CJK SC', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    --left-w: 1fr;
+    --right-w: 336px;
+    --r1: 1.55fr;
+    --r2: 2.62fr;
+    --r3: 2.66fr;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  header {
+    flex: 0 0 auto;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+  }
+
+  header p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--ink-faint);
+  }
+
+  /* ── 工作区：左输出 / 右输入 ── */
+  .workspace {
+    flex: 1 1 0;
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) 7px minmax(260px, var(--right-w));
+    /* 行也要显式 1fr：只写 columns 时行高按内容算，面板铺不满，底部会空一条 */
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+    padding: 14px;
+    gap: 0;
+  }
+
+  .output {
+    display: grid;
+    grid-template-rows: minmax(90px, var(--r1)) 7px minmax(160px, var(--r2)) 7px minmax(110px, var(--r3));
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .pane {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .pane-head {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+  }
+
+  .pane-head .tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  .pane-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    padding: 14px 16px;
+  }
+
+  /* 话 */
+  #say { font-size: 14.5px; line-height: 1.7; }
+  #say p { margin: 0 0 7px; }
+  #say p:last-child { margin-bottom: 0; }
+  #say .result {
+    margin-top: 8px;
+    padding: 6px 11px;
+    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
+    border-radius: 0 6px 6px 0;
+    font-weight: 500;
+  }
+  #say .muted { color: var(--ink-faint); font-size: 13px; }
+
+  /* 图 */
+  .pane-figure .pane-body { padding: 8px; display: flex; align-items: center; justify-content: center; }
+  #figure { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  #figure svg { width: 100%; height: 100%; display: block; }
+
+  /* 方程 */
+  .pane-eq .pane-body { padding: 12px 16px; }
+  /* overflow-wrap 兜底：窄屏下长公式（a = (mg·sinθ − f)/m = …）没有可折的位置时会撑破面板 */
+  #eq {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.75;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  #eq .sym { color: var(--ink); }
+  #eq .sub { color: var(--ink-faint); display: inline-block; margin-top: 7px; }
+  #eq .sub:first-child { margin-top: 0; }
+  /* 固定宽度：中文标签字数不一样，「垂直斜面」会贴住后面的公式 */
+  #eq .sub.lab { display: inline-block; width: 4.6em; }
+  #eq .val { color: var(--accent); font-weight: 600; }
+
+  /* ── 拖拽条 ── */
+  .splitter {
+    position: relative;
+    background: transparent;
+    touch-action: none;
+    z-index: 2;
+  }
+  .splitter::after {
+    content: '';
+    position: absolute;
+    border-radius: 3px;
+    background: var(--line-strong);
+    opacity: 0.55;
+    transition: background 160ms ease, opacity 160ms ease;
+  }
+  .splitter.v { cursor: col-resize; }
+  .splitter.v::after { inset: 0 2px; }
+  .splitter.h { cursor: row-resize; }
+  .splitter.h::after { inset: 2px 0; }
+
+  .splitter:hover::after,
+  .splitter:focus-visible::after,
+  .splitter.dragging::after { background: var(--accent); opacity: 0.5; }
+
+  .splitter:focus-visible { outline: none; }
+  .splitter:focus-visible::after { opacity: 0.75; }
+
+  /* ── 输入区 ── */
+  .input {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .input .pane-body { padding: 16px; }
+
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    font-weight: 550;
+    color: var(--ink-soft);
+    margin-bottom: 7px;
+  }
+
+  .field label .unit {
+    font-weight: 400;
+    color: var(--ink-faint);
+    font-size: 12px;
+  }
+
+  .field .value {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .field input[type="range"] {
+    width: 100%;
+    height: 22px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .field input[type="number"] {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+    background: #fff;
+  }
+
+  .field input[type="number"]:focus,
+  .field input[type="range"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+
+  .field .hint {
+    margin-top: 5px;
+    font-size: 12px;
+    color: var(--ink-faint);
+    line-height: 1.5;
+  }
+
+  .reset {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: #fff;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: background 160ms ease, border-color 160ms ease;
+  }
+  .reset:hover { background: #f9fafb; border-color: var(--ink-faint); }
+  .reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  .legend {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  .legend h2 {
+    margin: 0 0 9px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+  }
+  .legend ul { margin: 0; padding: 0; list-style: none; }
+  .legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    padding: 3px 0;
+  }
+  .legend .swatch {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    flex: 0 0 auto;
+  }
+
+  .note {
+    margin-top: 18px;
+    padding: 10px 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 7px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #92400e;
+  }
+
+  /* ── 响应式：窄屏堆叠，拖拽失效 ── */
+  @media (max-width: 900px) {
+    body { height: auto; overflow: auto; }
+    /* body 高度改成 auto 后 flex-basis:0 会让 workspace 塌成 0 高，内容被 overflow 吃掉 */
+    .workspace {
+      flex: 0 0 auto;
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto;
+      gap: 14px;
+      padding: 12px;
+    }
+    .output {
+      grid-template-rows: auto auto auto;
+      gap: 12px;
+    }
+    .splitter { display: none; }
+    .pane-figure .pane-body { min-height: 300px; }
+    .input .pane-body { padding: 14px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  /* ── 打印 ── */
+  @media print {
+    :root { --bg: #fff; --panel: #fff; }
+    body { display: block; font-size: 12px; }
+    header { border-bottom: 1px solid #999; padding: 0 0 8px; margin-bottom: 12px; }
+    .workspace {
+      display: block;
+      padding: 0;
+    }
+    .output { display: block; }
+    .pane {
+      border: 1px solid #bbb;
+      margin-bottom: 10px;
+      break-inside: avoid;
+    }
+    .splitter, .input { display: none; }
+    .pane-head { border-bottom: 1px solid #ddd; }
+    #figure svg { max-height: 340px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>斜面上的木块 · 话 / 图 / 方程</h1>
+  <p>同一个场景，三个出口。改右边任何一个参数，三边一起变 —— 人和 AI 在外面看一遍就知道对不对。</p>
+</header>
+
+<main class="workspace">
+
+  <section class="output" aria-label="输出区">
+
+    <section class="pane pane-text" aria-labelledby="h-say">
+      <div class="pane-head"><span class="tag">上</span><span id="h-say">话 · 用中文说一遍场景</span></div>
+      <div class="pane-body" id="say"></div>
+    </section>
+
+    <div class="splitter h" role="separator" aria-orientation="horizontal" tabindex="0"
+         aria-label="调整话与图的高度" data-split="h1"></div>
+
+    <section class="pane pane-figure" aria-labelledby="h-fig">
+      <div class="pane-head"><span class="tag">中</span><span id="h-fig">图 · 受力分析</span></div>
+      <div class="pane-body"><div id="figure"></div></div>
+    </section>
+
+    <div class="splitter h" role="separator" aria-orientation="horizontal" tabindex="0"
+         aria-label="调整图与方程的高度" data-split="h2"></div>
+
+    <section class="pane pane-eq" aria-labelledby="h-eq">
+      <div class="pane-head"><span class="tag">下</span><span id="h-eq">方程 · 符号、代入、结果</span></div>
+      <div class="pane-body"><div id="eq"></div></div>
+    </section>
+
+  </section>
+
+  <div class="splitter v" role="separator" aria-orientation="vertical" tabindex="0"
+       aria-label="调整输出区与输入区的宽度" data-split="v"></div>
+
+  <aside class="input" aria-label="输入区">
+    <div class="pane-head"><span class="tag">输入</span><span>改参数，三边同步</span></div>
+    <div class="pane-body">
+
+      <div class="field">
+        <label for="m">质量 m <span class="value" id="m-out">2.0 kg</span></label>
+        <input type="range" id="m" min="0.5" max="10" step="0.1" value="2">
+      </div>
+
+      <div class="field">
+        <label for="theta">斜面倾角 θ <span class="value" id="theta-out">30°</span></label>
+        <input type="range" id="theta" min="5" max="80" step="1" value="30">
+      </div>
+
+      <div class="field">
+        <label for="mu">摩擦系数 μ <span class="value" id="mu-out">0.20</span></label>
+        <input type="range" id="mu" min="0" max="1" step="0.01" value="0.2">
+      </div>
+
+      <div class="field">
+        <label for="g">重力加速度 g <span class="unit">m/s²</span></label>
+        <input type="number" id="g" value="9.8" min="1" max="20" step="0.1">
+        <div class="hint">默认取 9.8。教材常用 10，可以改。</div>
+      </div>
+
+      <div class="field">
+        <button class="reset" type="button" id="reset">恢复默认</button>
+      </div>
+
+      <div class="legend">
+        <h2>力的颜色</h2>
+        <ul>
+          <li><span class="swatch" style="background:#dc2626"></span>重力 G</li>
+          <li><span class="swatch" style="background:#2563eb"></span>支持力 N</li>
+          <li><span class="swatch" style="background:#059669"></span>摩擦力 f</li>
+        </ul>
+      </div>
+
+      <p class="note">这里的数值是渲染层直接算的，用来验证「图和话是不是同一个场景」。义原层的推理不在这页里。</p>
+
+    </div>
+  </aside>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ══════════ 场景：一份数据，三个出口 ══════════ */
+
+  function buildScene(p) {
+    return {
+      id: 'incline_block',
+      world: 'science:physics:classical',
+      title: '斜面上的木块',
+      objects: [
+        { id: 'ground', kind: '地面', geom: { type: 'line', from: [-1, 0], to: [6.5, 0] } },
+        { id: 'incline', kind: '斜面', angleLabel: 'θ', angle: p.theta, length: 5.0,
+          geom: { type: 'line', from: [0, 0] } },
+        { id: 'block', kind: '物块', mass: p.m + ' kg', on: 'incline', at: 0.5,
+          geom: { type: 'rect', size: [0.72, 0.46] } }
+      ],
+      frame: {
+        kind: '沿斜面建系',
+        origin: 'block',
+        axes: { x: '沿斜面向下', y: '垂直斜面向外' }
+      },
+      forces: [
+        { on: 'block', kind: '重力', label: 'G', expr: 'm·g', dir: 'down', len: 0.95 },
+        { on: 'block', kind: '支持力', label: 'N', dir: { normal_to: 'incline', out: 1 }, len: 1.0 },
+        { on: 'block', kind: '摩擦力', label: 'f', dir: { along: 'incline', sense: 'up' }, len: 0.85 }
+      ],
+      givens: { m: p.m + ' kg' },
+      asks: ['物块的加速度 a']
+    };
+  }
+
+  /* ══════════ 几何展开 ══════════ */
+
+  function unit(v) {
+    var n = Math.hypot(v[0], v[1]) || 1;
+    return [v[0] / n, v[1] / n];
+  }
+
+  function rectCenter(bx, by, angDeg, size) {
+    var a = angDeg * Math.PI / 180, h = size[1];
+    return [bx - Math.sin(a) * h / 2, by + Math.cos(a) * h / 2];
+  }
+
+  function resolveGeom(scene) {
+    var geo = {}, objs = scene.objects;
+
+    for (var i = 0; i < objs.length; i++) {
+      var o = objs[i], g = o.geom || {};
+      if (g.type !== 'line') continue;
+      if (Array.isArray(g.from) && Array.isArray(g.to)) {
+        geo[o.id] = { type: 'line', from: g.from.slice(), to: g.to.slice() };
+      } else if (typeof o.angle === 'number') {
+        var L = o.length || 5, a = o.angle * Math.PI / 180;
+        var from = Array.isArray(g.from) ? g.from.slice() : [0, 0];
+        geo[o.id] = { type: 'line', from: from, to: [from[0] + L * Math.cos(a), from[1] + L * Math.sin(a)] };
+      }
+    }
+
+    for (var j = 0; j < objs.length; j++) {
+      var o2 = objs[j], g2 = o2.geom || {};
+      if (g2.type !== 'rect') continue;
+      if (o2.on && geo[o2.on]) {
+        var host = geo[o2.on];
+        var t = o2.at === undefined ? 0.5 : o2.at;
+        var x = host.from[0] + (host.to[0] - host.from[0]) * t;
+        var y = host.from[1] + (host.to[1] - host.from[1]) * t;
+        var ang = Math.atan2(host.to[1] - host.from[1], host.to[0] - host.from[0]) * 180 / Math.PI;
+        var size = g2.size || [0.72, 0.46];
+        geo[o2.id] = { type: 'rect', at: [x, y], angle: ang, size: size, center: rectCenter(x, y, ang, size) };
+      } else if (Array.isArray(g2.at)) {
+        var ang2 = g2.angle || 0, size2 = g2.size || [0.72, 0.46];
+        geo[o2.id] = { type: 'rect', at: g2.at.slice(), angle: ang2, size: size2,
+                       center: rectCenter(g2.at[0], g2.at[1], ang2, size2) };
+      }
+    }
+    return geo;
+  }
+
+  function segDir(geo) { return unit([geo.to[0] - geo.from[0], geo.to[1] - geo.from[1]]); }
+  function segAngle(geo) {
+    return Math.atan2(geo.to[1] - geo.from[1], geo.to[0] - geo.from[0]) * 180 / Math.PI;
+  }
+
+  function resolveDir(dir, scene, geo) {
+    if (typeof dir === 'string') {
+      var map = { down: [0, -1], up: [0, 1], left: [-1, 0], right: [1, 0] };
+      if (map[dir]) return map[dir];
+      throw new Error('认不出的方向名：' + dir);
+    }
+    if (dir && dir.normal_to) {
+      var g = geo[dir.normal_to];
+      if (!g) throw new Error('场景里没有对象：' + dir.normal_to);
+      var d = segDir(g), n = [-d[1], d[0]], s = dir.out === -1 ? -1 : 1;
+      return unit([n[0] * s, n[1] * s]);
+    }
+    if (dir && dir.along) {
+      var g2 = geo[dir.along];
+      if (!g2) throw new Error('场景里没有对象：' + dir.along);
+      // segDir 是 from→to（斜面底端→顶端），本身就是「向上」，别取反
+      var d2 = segDir(g2), s2 = dir.sense === 'up' ? 1 : -1;
+      return unit([d2[0] * s2, d2[1] * s2]);
+    }
+    throw new Error('认不出的方向');
+  }
+
+  function dirText(dir, scene) {
+    if (typeof dir === 'string') {
+      return { down: '竖直向下', up: '竖直向上', left: '水平向左', right: '水平向右' }[dir] || dir;
+    }
+    if (dir && dir.normal_to) {
+      var o = findObj(scene, dir.normal_to);
+      return '垂直' + o.kind + (dir.out === -1 ? '向内' : '向外');
+    }
+    if (dir && dir.along) {
+      var o2 = findObj(scene, dir.along);
+      return '沿' + o2.kind + (dir.sense === 'up' ? '向上' : '向下');
+    }
+    return '方向不明';
+  }
+
+  function findObj(scene, id) {
+    for (var i = 0; i < scene.objects.length; i++) {
+      if (scene.objects[i].id === id) return scene.objects[i];
+    }
+    throw new Error('场景里没有对象：' + id);
+  }
+
+  /* ══════════ 渲染 ══════════ */
+
+  var PROJ = { w: 760, h: 460, ox: 110, oy: 380, scale: 72 };
+
+  /* 场景在物理坐标里的包围盒。投影参数写死时内容只占画布中间一小块，
+     换个角度或换个场景还会跑到画布外，所以按包围盒算，任何场景都自动铺满。 */
+  function sceneBBox(scene, geo) {
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    function add(x, y) {
+      if (x < x0) x0 = x; if (x > x1) x1 = x;
+      if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+    scene.objects.forEach(function (o) {
+      var g = geo[o.id];
+      if (!g) return;
+      if (g.type === 'line') { add(g.from[0], g.from[1]); add(g.to[0], g.to[1]); }
+      else if (g.type === 'rect') {
+        var a = (g.angle || 0) * Math.PI / 180, w = g.size[0], h = g.size[1];
+        [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].forEach(function (c) {
+          add(g.at[0] + c[0] * Math.cos(a) - c[1] * Math.sin(a),
+              g.at[1] + c[0] * Math.sin(a) + c[1] * Math.cos(a));
+        });
+      }
+    });
+    (scene.forces || []).forEach(function (f) {
+      var host = geo[f.on];
+      if (!host) return;
+      var c = host.center || host.at;
+      var d = resolveDir(f.dir, scene, geo);
+      var len = (f.len || 1.5) + 0.55;
+      add(c[0] + d[0] * len, c[1] + d[1] * len);
+    });
+    if (scene.frame && scene.frame.drawAxes) {
+      var h0 = geo[scene.frame.origin];
+      var cc = h0 && (h0.center || h0.at);
+      if (cc) Object.keys(scene.frame.drawAxes).forEach(function (k) {
+        var d = resolveDir(scene.frame.drawAxes[k], scene, geo);
+        add(cc[0] + d[0] * 1.55, cc[1] + d[1] * 1.55);
+      });
+    }
+    if (!isFinite(x0)) return { x0: 0, y0: 0, x1: 1, y1: 1 };
+    return { x0: x0, y0: y0, x1: x1, y1: y1 };
+  }
+
+  function projector(bbox, vw, vh, withTitle) {
+    var w = vw || PROJ.w, h = vh || PROJ.h, ox, oy, scale;
+    if (bbox) {
+      // 画标题时顶部要留 84px；面板头部已经有标题时不重复画，留 26px 就够。
+      // 图区只有 270px 高的时候，84px 的上边距会把图压掉三分之一。
+      // 面板头部已经有「图 · 受力分析」，图里不再画标题，顶部只需留一点呼吸空间。
+      // 图区可用高度本来就只有 200 左右，上下各留 26/40 会直接吃掉三分之一。
+      var padX = 30, padTop = withTitle ? 84 : 12, padBottom = withTitle ? 52 : 16;
+      var bw = Math.max(bbox.x1 - bbox.x0, 1e-6), bh = Math.max(bbox.y1 - bbox.y0, 1e-6);
+      scale = Math.min((w - padX * 2) / bw, (h - padTop - padBottom) / bh);
+      var left = (w - bw * scale) / 2;
+      var top = padTop + (h - padTop - padBottom - bh * scale) / 2;
+      ox = left - bbox.x0 * scale;
+      oy = top + bbox.y1 * scale;
+    } else {
+      ox = PROJ.ox; oy = PROJ.oy; scale = PROJ.scale;
+    }
+    return {
+      w: w, h: h, scale: scale,
+      p: function (x, y) { return [ox + x * scale, oy - y * scale]; }
+    };
+  }
+
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function arrow(pr, x1, y1, x2, y2, color, width) {
+    width = width || 2.4;
+    var a = pr.p(x1, y1), b = pr.p(x2, y2);
+    var ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    var head = 11;
+    var h1 = [b[0] - head * Math.cos(ang - 0.42), b[1] - head * Math.sin(ang - 0.42)];
+    var h2 = [b[0] - head * Math.cos(ang + 0.42), b[1] - head * Math.sin(ang + 0.42)];
+    return '<g>' +
+      '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) +
+      '" x2="' + (b[0] - head * 0.7 * Math.cos(ang)).toFixed(1) +
+      '" y2="' + (b[1] - head * 0.7 * Math.sin(ang)).toFixed(1) +
+      '" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round"/>' +
+      '<polygon points="' + b[0].toFixed(1) + ',' + b[1].toFixed(1) + ' ' +
+      h1[0].toFixed(1) + ',' + h1[1].toFixed(1) + ' ' +
+      h2[0].toFixed(1) + ',' + h2[1].toFixed(1) + '" fill="' + color + '"/>' +
+      '</g>';
+  }
+
+  function textAt(pr, x, y, text, color, size, anchor) {
+    var q = pr.p(x, y);
+    return '<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" fill="' + color +
+      '" font-size="' + (size || 15) + '" font-family="' + FONT_STACK + '" text-anchor="' +
+      (anchor || 'middle') + '" dominant-baseline="middle">' + esc(text) + '</text>';
+  }
+
+  var FONT_STACK = "'Noto Sans CJK SC','PingFang SC','Microsoft YaHei',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif";
+  var FONT_MONO = "'Noto Sans Mono CJK SC',ui-monospace,SFMono-Regular,monospace";
+
+  var COL = {
+    ink: '#1f2937', faint: '#9ca3af', ground: '#374151', incline: '#4b5563',
+    block: '#1e3a5f', blockFill: '#dbeafe',
+    gravity: '#dc2626', normal: '#2563eb', friction: '#059669'
+  };
+
+  function forceColor(kind) {
+    if (/重力|weight|gravity/i.test(kind)) return COL.gravity;
+    if (/支持|法向|normal/i.test(kind)) return COL.normal;
+    if (/摩擦|friction/i.test(kind)) return COL.friction;
+    return COL.ink;
+  }
+
+  function blockShape(pr, g) {
+    var cx = g.at[0], cy = g.at[1];
+    var ang = (g.angle || 0) * Math.PI / 180;
+    var w = g.size[0], h = g.size[1];
+    var corners = [[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]];
+    var pts = corners.map(function (c) {
+      var rx = c[0] * Math.cos(ang) - c[1] * Math.sin(ang);
+      var ry = c[0] * Math.sin(ang) + c[1] * Math.cos(ang);
+      return pr.p(cx + rx, cy + ry);
+    });
+    return '<polygon points="' + pts.map(function (p) {
+      return p[0].toFixed(1) + ',' + p[1].toFixed(1);
+    }).join(' ') + '" fill="' + COL.blockFill + '" stroke="' + COL.block + '" stroke-width="2"/>';
+  }
+
+  function renderScene(scene, vw, vh, withTitle) {
+    var geo = resolveGeom(scene);
+    var pr = projector(sceneBBox(scene, geo), vw, vh, withTitle);
+    var parts = ['<rect width="' + pr.w + '" height="' + pr.h + '" fill="#ffffff"/>'];
+
+    scene.objects.forEach(function (o) {
+      var g = geo[o.id];
+      if (!g) return;
+      if (g.type === 'line') {
+        var a = pr.p(g.from[0], g.from[1]), b = pr.p(g.to[0], g.to[1]);
+        var col = o.kind === '地面' ? COL.ground : COL.incline;
+        parts.push('<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) +
+          '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) +
+          '" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>');
+        if (o.kind === '地面') {
+          for (var t = 0; t < 1; t += 0.062) {
+            var x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
+            parts.push('<line x1="' + x.toFixed(1) + '" y1="' + y.toFixed(1) +
+              '" x2="' + (x - 7).toFixed(1) + '" y2="' + (y + 9).toFixed(1) +
+              '" stroke="' + COL.faint + '" stroke-width="1.2"/>');
+          }
+        }
+        if (o.kind === '斜面' && o.angleLabel) {
+          var deg = segAngle(g);
+          // 贴着夹角里的地面放。别想着「沿斜线走一段再往里偏」—— 30° 时夹角只有 0.4 单位高，
+          // 一行字 0.13 高，偏多少都会穿过斜线；贴着地面放，30° 和 60° 都落在斜线下方。
+          var q = pr.p(g.from[0] + 0.72, g.from[1] + 0.07);
+          parts.push('<text x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) +
+            '" fill="' + COL.incline + '" font-size="14" font-family="' + FONT_STACK +
+            '" text-anchor="middle">' + esc(o.angleLabel) + ' = ' + deg.toFixed(0) + '°</text>');
+        }
+      } else if (g.type === 'rect') {
+        parts.push(blockShape(pr, g));
+      }
+    });
+
+    scene.forces.forEach(function (f) {
+      var host = geo[f.on];
+      if (!host) return;
+      var c = host.center || host.at;
+      var d = resolveDir(f.dir, scene, geo);
+      var len = f.len || 1.5;
+      var col = forceColor(f.kind);
+      parts.push(arrow(pr, c[0], c[1], c[0] + d[0] * len, c[1] + d[1] * len, col));
+      var tx = c[0] + d[0] * (len + 0.3), ty = c[1] + d[1] * (len + 0.3);
+      parts.push(textAt(pr, tx, ty, f.label, col, 16));
+      if (f.expr) {
+        var q2 = pr.p(tx, ty);
+        parts.push('<text x="' + q2[0].toFixed(1) + '" y="' + (q2[1] + 17).toFixed(1) +
+          '" fill="' + col + '" font-size="12" font-family="' + FONT_STACK +
+          '" text-anchor="middle" dominant-baseline="middle">' + esc(f.expr) + '</text>');
+      }
+    });
+
+    // 标题只在单独导出 SVG 时画。页面里面板头部已经有了，重复画会白吃掉 84px 上边距。
+    if (withTitle) {
+      parts.push('<text x="24" y="34" fill="' + COL.ink + '" font-size="17" font-weight="600" font-family="' +
+        FONT_STACK + '">' + esc(scene.title) + '</text>');
+      parts.push('<text x="24" y="55" fill="' + COL.faint + '" font-size="11.5" font-family="' +
+        FONT_MONO + '">' + esc(scene.world) + '</text>');
+    }
+
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + pr.w + ' ' + pr.h +
+      '" width="' + pr.w + '" height="' + pr.h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + esc(scene.title) + '受力分析图：重力竖直向下，支持力垂直斜面向外，摩擦力沿斜面向上">' +
+      '<title>' + esc(scene.title) + ' 受力分析</title>' +
+      '<desc>物块放在倾角 ' + esc(String(scene.objects.filter(function (o) { return o.id === 'incline'; })[0].angle)) +
+      ' 度的斜面上，受重力、支持力、摩擦力三个力。</desc>' +
+      parts.join('') + '</svg>';
+  }
+
+  /* ══════════ 语言 ══════════ */
+
+  function describeScene(scene) {
+    var objs = scene.objects, geo = resolveGeom(scene), out = [];
+
+    var incline = objs.filter(function (o) { return o.kind === '斜面'; })[0];
+    var block = objs.filter(function (o) { return o.kind === '物块'; })[0];
+    var deg = incline ? segAngle(geo[incline.id]) : 0;
+
+    out.push('<p>' +
+      (block && block.mass ? '质量为 <strong>' + esc(block.mass) + '</strong> 的' : '') +
+      '物块放在倾角 <strong>' + deg.toFixed(0) + '°</strong> 的斜面上。' +
+      '</p>');
+
+    var names = scene.forces.map(function (f) {
+      return f.kind + ' ' + f.label + '（' + dirText(f.dir, scene) + '）';
+    });
+    out.push('<p>它受 <strong>' + scene.forces.length + ' 个力</strong>：' + names.join('；') +
+      '。<span class="muted">坐标系沿斜面建系，x 轴沿斜面向下，y 轴垂直斜面向外。</span></p>');
+
+    return out.join('');
+  }
+
+  /* ══════════ 物理数值 ══════════ */
+
+  function solve(p) {
+    var rad = p.theta * Math.PI / 180;
+    var G = p.m * p.g;
+    var N = G * Math.cos(rad);
+    var fMax = p.mu * N;
+    var pull = G * Math.sin(rad);
+    var moving = pull > fMax;
+    var f = moving ? fMax : pull;
+    var net = moving ? pull - fMax : 0;
+    var a = moving ? net / p.m : 0;
+    return { G: G, N: N, f: f, fMax: fMax, pull: pull, net: net, a: a, moving: moving, rad: rad };
+  }
+
+  /* ══════════ 方程 ══════════ */
+
+  function fmt(n, d) {
+    if (!isFinite(n)) return '—';
+    return n.toFixed(d === undefined ? 2 : d);
+  }
+
+  function buildEq(p, r) {
+    var lines = [];
+
+    // 标题和公式同一行：拆成两行时三组就占六行，方程区放不下最后的结果
+    lines.push('<span class="sub lab">沿斜面</span>' +
+      (r.moving ? 'mg·sinθ − f = m·a' : 'mg·sinθ − f = 0'));
+    lines.push('<span class="sub lab">垂直斜面</span>N − mg·cosθ = 0');
+    lines.push('<span class="sub lab">摩擦</span>f ≤ μN');
+    lines.push('<span class="sub">── 代入 m=' + fmt(p.m, 1) + ', θ=' + p.theta.toFixed(0) +
+      '°, μ=' + fmt(p.mu) + ', g=' + fmt(p.g, 1) + '</span>');
+    lines.push('N  = mg·cosθ = <span class="val">' + fmt(r.N) + ' N</span>');
+    lines.push('mg·sinθ      = <span class="val">' + fmt(r.pull) + ' N</span>');
+
+    if (r.moving) {
+      lines.push('f  = μN      = <span class="val">' + fmt(r.f) + ' N</span>');
+      // 不重复「下滑分量大于最大静摩擦」—— 那句话在「话」的结果框里已经说了
+      lines.push('a = (mg·sinθ − f)/m = (' + fmt(r.pull) + ' − ' + fmt(r.f) + ')/' + fmt(p.m, 1) +
+        ' = <span class="val">' + fmt(r.a) + ' m/s²</span>');
+    } else {
+      lines.push('f = mg·sinθ = <span class="val">' + fmt(r.f) + ' N</span>（静摩擦，未达上限）');
+      lines.push('a = <span class="val">0 m/s²</span>');
+    }
+
+    return lines.join('\n');
+  }
+
+  /* ══════════ 结果陈述 ══════════ */
+
+  function resultLine(p, r) {
+    if (r.moving) {
+      return '<p class="result">下滑分量 ' + fmt(r.pull) + ' N 大于最大静摩擦 ' + fmt(r.fMax) +
+        ' N，物块沿斜面下滑，加速度 <strong>' + fmt(r.a) + ' m/s²</strong>。</p>';
+    }
+    return '<p class="result">下滑分量 ' + fmt(r.pull) + ' N 不超过最大静摩擦 ' + fmt(r.fMax) +
+      ' N，物块保持静止，加速度 <strong>0 m/s²</strong>。</p>';
+  }
+
+  /* ══════════ 状态与更新 ══════════ */
+
+  var DEFAULTS = { m: 2, theta: 30, mu: 0.2, g: 9.8 };
+  var state = { m: DEFAULTS.m, theta: DEFAULTS.theta, mu: DEFAULTS.mu, g: DEFAULTS.g };
+
+  var el = {
+    say: document.getElementById('say'),
+    figure: document.getElementById('figure'),
+    eq: document.getElementById('eq'),
+    m: document.getElementById('m'),
+    theta: document.getElementById('theta'),
+    mu: document.getElementById('mu'),
+    g: document.getElementById('g'),
+    mOut: document.getElementById('m-out'),
+    thetaOut: document.getElementById('theta-out'),
+    muOut: document.getElementById('mu-out')
+  };
+
+  function update() {
+    var p = state;
+    var scene = buildScene(p);
+    var r = solve(p);
+
+    el.say.innerHTML = describeScene(scene) + resultLine(p, r);
+    // 按图区实际像素画，不是画布比例：容器 1050×270 而 viewBox 760×460 时，
+    // meet 会按高度缩，图只剩 446px 宽，右边一大片空白。
+    var fw = Math.max(el.figure.clientWidth, 320);
+    var fh = Math.max(el.figure.clientHeight, 200);
+    // 面板头部已有「图 · 受力分析」，SVG 里不再重复画标题
+    el.figure.innerHTML = renderScene(scene, fw, fh, false);
+    el.eq.innerHTML = buildEq(p, r);
+
+    el.mOut.textContent = fmt(p.m, 1) + ' kg';
+    el.thetaOut.textContent = p.theta.toFixed(0) + '°';
+    el.muOut.textContent = fmt(p.mu);
+
+  }
+
+  function bindRange(input, key, parse) {
+    input.addEventListener('input', function () {
+      var v = parse ? parse(input.value) : parseFloat(input.value);
+      if (!isFinite(v)) return;
+      state[key] = v;
+      update();
+    });
+  }
+
+  bindRange(el.m, 'm');
+  bindRange(el.theta, 'theta');
+  bindRange(el.mu, 'mu');
+
+  // 图区尺寸一变就重画。拖分隔条、转屏、改窗口都走这里。
+  // 不重画的话图会停在旧尺寸上，拖动后一半是空白。
+  var ro = null;
+  if (typeof ResizeObserver === 'function') {
+    ro = new ResizeObserver(function () {
+      if (ro._t) cancelAnimationFrame(ro._t);
+      ro._t = requestAnimationFrame(function () { update(); });
+    });
+    ro.observe(el.figure);
+  }
+
+  el.g.addEventListener('input', function () {
+    var v = parseFloat(el.g.value);
+    if (!isFinite(v) || v <= 0) return;
+    state.g = v;
+    update();
+  });
+
+  el.g.addEventListener('blur', function () {
+    var v = parseFloat(el.g.value);
+    if (!isFinite(v) || v <= 0) {
+      el.g.value = String(state.g);
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    state.m = DEFAULTS.m;
+    state.theta = DEFAULTS.theta;
+    state.mu = DEFAULTS.mu;
+    state.g = DEFAULTS.g;
+    el.m.value = String(DEFAULTS.m);
+    el.theta.value = String(DEFAULTS.theta);
+    el.mu.value = String(DEFAULTS.mu);
+    el.g.value = String(DEFAULTS.g);
+    update();
+  });
+
+  /* ══════════ 拖拽 ══════════ */
+
+  function initSplitters() {
+    var root = document.documentElement;
+    var workspace = document.querySelector('.workspace');
+    var output = document.querySelector('.output');
+
+    function drag(splitter, onMove) {
+      splitter.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        splitter.setPointerCapture(e.pointerId);
+        splitter.classList.add('dragging');
+
+        function move(ev) { onMove(ev); }
+        function up() {
+          splitter.classList.remove('dragging');
+          splitter.removeEventListener('pointermove', move);
+          splitter.removeEventListener('pointerup', up);
+          splitter.removeEventListener('pointercancel', up);
+        }
+        splitter.addEventListener('pointermove', move);
+        splitter.addEventListener('pointerup', up);
+        splitter.addEventListener('pointercancel', up);
+      });
+
+      splitter.addEventListener('keydown', function (e) {
+        var step = e.shiftKey ? 32 : 8;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); onMove(null, -step); }
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); onMove(null, step); }
+      });
+    }
+
+    // 左右：改右栏宽度
+    var vs = document.querySelector('.splitter.v');
+    if (vs) {
+      drag(vs, function (ev, delta) {
+        var rect = workspace.getBoundingClientRect();
+        var current = document.querySelector('.input').getBoundingClientRect().width;
+        var next = ev ? rect.right - ev.clientX - 7 : current + delta;
+        next = Math.max(240, Math.min(rect.width - 340, next));
+        root.style.setProperty('--right-w', next + 'px');
+      });
+    }
+
+    // 上下：改三段高度
+    var hs = document.querySelectorAll('.splitter.h');
+    if (hs[0]) {
+      drag(hs[0], function (ev, delta) {
+        var rect = output.getBoundingClientRect();
+        var p1 = output.children[0].getBoundingClientRect();
+        var p2 = output.children[2].getBoundingClientRect();
+        var next = ev ? ev.clientY - rect.top : p1.height + delta;
+        var total = p1.height + p2.height;
+        next = Math.max(70, Math.min(total - 130, next));
+        root.style.setProperty('--r1', next + 'px');
+        root.style.setProperty('--r2', (total - next) + 'px');
+      });
+    }
+    if (hs[1]) {
+      drag(hs[1], function (ev, delta) {
+        var rect = output.getBoundingClientRect();
+        var p2 = output.children[2].getBoundingClientRect();
+        var p3 = output.children[4].getBoundingClientRect();
+        var next = ev ? ev.clientY - p2.getBoundingClientRect().top : p2.height + delta;
+        var total = p2.height + p3.height;
+        next = Math.max(120, Math.min(total - 90, next));
+        root.style.setProperty('--r2', next + 'px');
+        root.style.setProperty('--r3', (total - next) + 'px');
+      });
+    }
+  }
+
+  /* ══════════ 启动 ══════════ */
+
+  try {
+    update();
+    initSplitters();
+  } catch (err) {
+    // 脚本失败时静态内容仍可读：把错误放在话区，不吞掉
+    if (el.say) {
+      el.say.innerHTML = '<p>渲染出错了：' + esc(err && err.message ? err.message : String(err)) + '</p>';
+    }
+  }
+})();
+</script>
+
+</body>
+</html>

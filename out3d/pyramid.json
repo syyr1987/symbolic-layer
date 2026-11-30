@@ -1,0 +1,182 @@
+{
+ "kind": "pyramid",
+ "cn": "正四棱锥",
+ "verts": [
+  {
+   "name": "A",
+   "p": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "B",
+   "p": [
+    2,
+    0,
+    0
+   ]
+  },
+  {
+   "name": "C",
+   "p": [
+    2,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "D",
+   "p": [
+    0,
+    2,
+    0
+   ]
+  },
+  {
+   "name": "P",
+   "p": [
+    1,
+    1,
+    2
+   ]
+  }
+ ],
+ "faces": [
+  [
+   "B",
+   "A",
+   "D",
+   "C"
+  ],
+  [
+   "P",
+   "A",
+   "B"
+  ],
+  [
+   "D",
+   "A",
+   "P"
+  ],
+  [
+   "P",
+   "B",
+   "C"
+  ],
+  [
+   "P",
+   "C",
+   "D"
+  ]
+ ],
+ "edges": [
+  {
+   "a": "A",
+   "b": "B"
+  },
+  {
+   "a": "B",
+   "b": "C"
+  },
+  {
+   "a": "C",
+   "b": "D"
+  },
+  {
+   "a": "D",
+   "b": "A"
+  },
+  {
+   "a": "P",
+   "b": "A"
+  },
+  {
+   "a": "P",
+   "b": "B"
+  },
+  {
+   "a": "P",
+   "b": "C"
+  },
+  {
+   "a": "P",
+   "b": "D"
+  }
+ ],
+ "claims": [
+  {
+   "f": "perp_ll(AD, AB)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "AB",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "para_ll(AD, BC)",
+   "pred": "para_ll",
+   "a": "AD",
+   "b": "BC",
+   "measured": 0,
+   "expect": 0
+  },
+  {
+   "f": "para_ll(AB, CD)",
+   "pred": "para_ll",
+   "a": "AB",
+   "b": "CD",
+   "measured": 180,
+   "expect": 0
+  },
+  {
+   "f": "perp_ll(AD, CD)",
+   "pred": "perp_ll",
+   "a": "AD",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, AD)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "AD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(CD, BC)",
+   "pred": "perp_ll",
+   "a": "CD",
+   "b": "BC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BC, CD)",
+   "pred": "perp_ll",
+   "a": "BC",
+   "b": "CD",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(BD, AC)",
+   "pred": "perp_ll",
+   "a": "BD",
+   "b": "AC",
+   "measured": 90,
+   "expect": 90
+  },
+  {
+   "f": "perp_ll(AC, BD)",
+   "pred": "perp_ll",
+   "a": "AC",
+   "b": "BD",
+   "measured": 90,
+   "expect": 90
+  }
+ ]
+}

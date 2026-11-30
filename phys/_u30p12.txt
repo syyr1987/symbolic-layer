@@ -1,0 +1,233 @@
+
+// ══ 对象函数（30 个）═════════════════════════════════════
+export function workDefineOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/功的定义|什么是功|功怎么算|W=Flcos|Flcosα|力对物体做的功|功的表达式|功的单位|焦耳|分解.*垂直|不做功的分力/.test(s)) return WORK_DEFINE;
+  return EMPTY(K(WORK_DEFINE), '未匹配到「功的定义与单位」，请给出功的表达式、单位或力与位移夹角等关键词。');
+}
+
+export function workPosNegOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/正功|负功|做正功|做负功|促进|阻碍|cosα的符号|夹角.*钝角|夹角.*锐角|垂直时不做功/.test(s)) return WORK_POS_NEG;
+  return EMPTY(K(WORK_POS_NEG), '未匹配到「正功和负功」，请给出正功、负功或力与位移夹角等关键词。');
+}
+
+export function totalWorkOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/总功|合功|代数和|合力做的功|几个力.*做功|各力做功|W总|做功的总和/.test(s)) return TOTAL_WORK;
+  return EMPTY(K(TOTAL_WORK), '未匹配到「总功」，请给出总功、代数和或合力做的功等关键词。');
+}
+
+export function powerDefineOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/功率的定义|什么是功率|做功的快慢|P=W\/t|功率的单位|瓦特|千瓦|平均功率/.test(s)) return POWER_DEFINE;
+  return EMPTY(K(POWER_DEFINE), '未匹配到「功率」，请给出功率的定义、单位或做功快慢等关键词。');
+}
+
+export function powerFvOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/P=Fv|功率与速度|功率和速度|牵引力与速度|反比|瞬时功率|换挡|上坡|减小速度.*牵引力|增大牵引力/.test(s)) return POWER_FV;
+  return EMPTY(K(POWER_FV), '未匹配到「功率与速度的关系」，请给出 P=Fv、牵引力或换挡等关键词。');
+}
+
+export function ratedPowerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/额定功率|实际功率|长时间.*最大功率|发动机.*输出|54km|120km|汽车.*匀速/.test(s)) return RATED_POWER;
+  return EMPTY(K(RATED_POWER), '未匹配到「额定功率与实际功率」，请给出额定功率或实际功率等关键词。');
+}
+
+export function gravityWorkOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/重力做功|重力做的功|与路径无关|路径无关|起点和终点|高度差|沿斜面下滑.*重力|竖直下落.*重力|W_G|mgh1|mgh₁/.test(s)) return GRAVITY_WORK;
+  return EMPTY(K(GRAVITY_WORK), '未匹配到「重力做功与路径无关」，请给出重力做功、路径或高度差等关键词。');
+}
+
+export function gravPotentialEnergyOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/重力势能|Ep=mgh|mgh|势能的表达式|势能的单位|重力势能是标量|系统共有/.test(s)) return GRAV_POTENTIAL_ENERGY;
+  return EMPTY(K(GRAV_POTENTIAL_ENERGY), '未匹配到「重力势能」，请给出重力势能、Ep=mgh 或 mgh 等关键词。');
+}
+
+export function gravWorkEpOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/重力做功与重力势能|Ep1−Ep2|Ep1-Ep2|势能的变化|重力做正功.*势能|势能减少|势能增加|克服重力做功/.test(s)) return GRAV_WORK_EP;
+  return EMPTY(K(GRAV_WORK_EP), '未匹配到「重力做功与重力势能变化的关系」，请给出 Ep1−Ep2 或势能增减等关键词。');
+}
+
+export function gravPeRelativityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/参考平面|相对性|零势能面|势能零点|以桌面为参考|以地面为参考|负值.*势能|势能的差值/.test(s)) return GRAV_PE_RELATIVITY;
+  return EMPTY(K(GRAV_PE_RELATIVITY), '未匹配到「重力势能的相对性」，请给出参考平面、零势能面或势能正负等关键词。');
+}
+
+export function elasticPotentialEnergyOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/弹性势能|弹簧.*势能|形变.*势能|劲度系数.*势能|发条|拉开的弓|撑竿|跳板.*弹性|位能/.test(s)) return ELASTIC_POTENTIAL_ENERGY;
+  return EMPTY(K(ELASTIC_POTENTIAL_ENERGY), '未匹配到「弹性势能」，请给出弹性势能、弹簧形变或劲度系数等关键词。');
+}
+
+export function surfaceWorkOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/曲面|微元|分割|小斜线|代数和.*重力|拓展学习|每一段.*很短|近似看作.*直线/.test(s)) return SURFACE_WORK;
+  return EMPTY(K(SURFACE_WORK), '未匹配到「沿曲面滑下时重力做的功」，请给出曲面、微元分割或小斜线等关键词。');
+}
+
+export function kineticEnergyOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/动能是什么|动能的表达式|Ek=½mv|½mv²|动能的单位|动能是标量|速度.*二次方|动能的推导/.test(s)) return KINETIC_ENERGY;
+  return EMPTY(K(KINETIC_ENERGY), '未匹配到「动能」，请给出动能表达式、½mv² 或速度二次方等关键词。');
+}
+
+export function kineticTheoremOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/动能定理|Ek2−Ek1|Ek2-Ek1|合力做的功.*动能|动能的变化|适用范围|变力做功|曲线运动.*动能/.test(s)) return KINETIC_THEOREM;
+  return EMPTY(K(KINETIC_THEOREM), '未匹配到「动能定理」，请给出动能定理、合力做功或动能变化等关键词。');
+}
+
+export function kineticExampleAirplaneOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/飞机|喷气式|滑跑|牵引力|起飞速度|2\.5×10³|7\.0×10⁴|平均阻力是飞机/.test(s)) return KINETIC_EXAMPLE_AIRPLANE;
+  return EMPTY(K(KINETIC_EXAMPLE_AIRPLANE), '未匹配到「飞机滑跑例题」，请给出飞机、滑跑、牵引力或起飞速度等关键词。');
+}
+
+export function kineticExampleRamOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/打夯|砸|冲击力|360N|两根绳|重物.*地面|37°|夯/.test(s)) return KINETIC_EXAMPLE_RAM;
+  return EMPTY(K(KINETIC_EXAMPLE_RAM), '未匹配到「打夯例题」，请给出打夯、冲击力或两根绳等关键词。');
+}
+
+export function deductiveReasoningOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/演绎|演绎推理|归纳|一般性结论|个别性结论|从一般到个别|牛顿第二定律.*推导/.test(s)) return DEDUCTIVE_REASONING;
+  return EMPTY(K(DEDUCTIVE_REASONING), '未匹配到「演绎推理」，请给出演绎、归纳或一般性结论等关键词。');
+}
+
+export function galileoInclineOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/伽利略|斜面实验|追寻守恒量|守恒量|高度基本相同|小球.*斜面.*回到|某种东西.*不变/.test(s)) return GALILEO_INCLINE;
+  return EMPTY(K(GALILEO_INCLINE), '未匹配到「伽利略斜面实验」，请给出伽利略、斜面实验或守恒量等关键词。');
+}
+
+export function energyConversionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/转化|动能与势能|势能转化为动能|动能转化为势能|相互转化|跳板|弹起|能量.*转化/.test(s)) return ENERGY_CONVERSION;
+  return EMPTY(K(ENERGY_CONVERSION), '未匹配到「动能与势能的相互转化」，请给出转化、跳板或弹起等关键词。');
+}
+
+export function mechanicalEnergyOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/机械能是什么|机械能的定义|机械能包括|机械能的组成|动能.*重力势能.*弹性势能.*统称/.test(s)) return MECHANICAL_ENERGY;
+  return EMPTY(K(MECHANICAL_ENERGY), '未匹配到「机械能」，请给出机械能的定义或组成等关键词。');
+}
+
+export function conservationDeriveOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/推导|光滑曲面滑下|移项|½mv₂²\+mgh₂|½mv2²\+mgh2|初状态.*末状态|两式可得|守恒.*怎么来/.test(s)) return CONSERVATION_DERIVE;
+  return EMPTY(K(CONSERVATION_DERIVE), '未匹配到「机械能守恒的定量推导」，请给出推导、光滑曲面或移项等关键词。');
+}
+
+export function conservationLawOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/机械能守恒定律|守恒条件|只有重力或弹力做功|只有重力做功|机械能守恒|总机械能.*不变|Ek1\+Ep1|机械能是否守恒/.test(s)) return CONSERVATION_LAW;
+  return EMPTY(K(CONSERVATION_LAW), '未匹配到「机械能守恒定律」，请给出机械能守恒、守恒条件或只有重力做功等关键词。');
+}
+
+export function conservationExamplePendulumOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/摆|摆长|最大偏角|细线悬挂|单摆|最低点.*速度|l−lcos|l-lcos/.test(s)) return CONSERVATION_EXAMPLE_PENDULUM;
+  return EMPTY(K(CONSERVATION_EXAMPLE_PENDULUM), '未匹配到「摆的例题」，请给出摆长、最大偏角或细线悬挂等关键词。');
+}
+
+export function conservationMeaningOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/守恒定律的意义|意义|简化|不必考虑.*细节|初状态和末状态|思想方法|重要.*定律|普遍.*能量守恒/.test(s)) return CONSERVATION_MEANING;
+  return EMPTY(K(CONSERVATION_MEANING), '未匹配到「守恒定律的意义」，请给出意义、简化计算或思想方法等关键词。');
+}
+
+export function expIdeaOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/实验思路|实验方案.*怎么设计|只有重力或弹力做功.*条件|验证.*思路|阻力.*减小|减小阻力|自由下落.*斜面.*摆动/.test(s)) return EXP_IDEA;
+  return EMPTY(K(EXP_IDEA), '未匹配到「实验思路」，请给出实验思路、验证方案或减小阻力等关键词。');
+}
+
+export function expMeasureOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/物理量的测量|需要测量|数据分析|表格|天平|质量.*高度.*速度|验证.*等式/.test(s)) return EXP_MEASURE;
+  return EMPTY(K(EXP_MEASURE), '未匹配到「物理量的测量与数据分析」，请给出需要测量、表格或数据分析等关键词。');
+}
+
+export function expCaseFreefallOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/参考案例1|自由下落|打点计时器|纸带|限位孔|v_B|vB|中间时刻|Δx\/Δt|交流电源|刻度尺/.test(s)) return EXP_CASE_FREEFALL;
+  return EMPTY(K(EXP_CASE_FREEFALL), '未匹配到「参考案例 1 自由下落」，请给出打点计时器、纸带或自由下落等关键词。');
+}
+
+export function expCaseAirtrackOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/参考案例2|气垫导轨|光电门|遮光条|遮光时间|数字毫秒计|气泵|滑块.*导轨/.test(s)) return EXP_CASE_AIRTRACK;
+  return EMPTY(K(EXP_CASE_AIRTRACK), '未匹配到「参考案例 2 气垫导轨」，请给出气垫导轨、光电门或遮光条等关键词。');
+}
+
+export function chapterSummaryOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/本章主线|全章|本章小结|本章总结|整章|主线|这章讲什么/.test(s)) return CHAPTER_SUMMARY;
+  return EMPTY(K(CHAPTER_SUMMARY), '未匹配到「本章主线」，请给出本章主线、全章或小结等关键词。');
+}

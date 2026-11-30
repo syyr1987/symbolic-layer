@@ -1,0 +1,10 @@
+import { evalExpr } from './lib/proc/interp.mjs';
+const t = (e, env={}) => { try { return JSON.stringify(evalExpr(e, env)); } catch (x) { return 'ERR ' + x.message.slice(0,70); } };
+console.log('len([1,2,3])      ', t('len(A)', {A:[1,2,3]}));
+console.log('A[1]              ', t('A[1]', {A:[9,8,7]}));
+console.log('A[0..1] 切片       ', t('A[0..1]', {A:[9,8,7]}));
+console.log('floor(7/2)        ', t('floor(7/2)'));
+console.log('7 % 2             ', t('7 % 2'));
+console.log('2 ^ 10            ', t('2 ^ 10'));
+console.log('min(3,5)          ', t('min(3,5)'));
+console.log('A[0] < A[1]       ', t('A[0] < A[1]', {A:[1,2]}));

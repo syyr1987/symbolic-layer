@@ -1,0 +1,160 @@
+// 物理事实层测试 · 必修3 第九章 静电场及其应用
+import * as M from './phys_g1_u9.mjs';
+
+let pass = 0;
+const fails = [];
+const ok = (c, label) => { if (c) pass++; else fails.push(label); };
+const eq = (a, b, label) => ok(a === b, `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+const has = (x, sub, label) => ok(String(x == null ? '' : x).includes(sub), `${label}（缺「${sub}」）`);
+const arr = (x, label) => ok(Array.isArray(x) && x.length > 0, `${label}（非空数组）`);
+const nonEmpty = (x, label) => ok(typeof x === 'string' && x.length > 0, `${label}（空字符串）`);
+const keysOf = (x) => (x ? Object.keys(x).join(',') : 'null');
+
+const LFK = '层,核心问题,判据,边界';
+const LFE = '层,核心问题,判据,边界,说明';
+const EXK = 'no,question,answer,keyPoint';
+const TK = '术语,定义,要点,注意';
+const NK = '对象,数值,含义,注意';
+const TPK = 'q,a,why,ok';
+const Q4K = '对象,依据,要点,注意';
+
+const lf = (q, layer, kq, kj, kb) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFK, `layerOf(${q}) 字段集`);
+  eq(r && r['层'], layer, `layerOf(${q}) 层`);
+  for (const k of kq) has(r && r['核心问题'], k, `layerOf(${q}).核心问题`);
+  for (const k of kj) has(r && r['判据'], k, `layerOf(${q}).判据`);
+  for (const k of kb) has(r && r['边界'], k, `layerOf(${q}).边界`);
+};
+const lfe = (q, hintSub) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFE, `layerOf(${q}) 未命中字段集`);
+  for (const f of ['层', '核心问题', '判据', '边界']) eq(r && r[f], null, `layerOf(${q}).${f} null`);
+  has(r && r['说明'], hintSub, `layerOf(${q}).说明`);
+};
+const objOf = (name, fields, kws) => {
+  const o = M[name];
+  ok(o != null, `${name} 存在`);
+  eq(keysOf(o), fields, `${name} 字段集`);
+  const filled = (x) =>
+    typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number';
+  for (const f of fields.split(',')) ok(filled(o && o[f]), `${name}.${f} 非空`);
+  for (const [f, k] of kws) has(o && o[f], k, `${name}.${f} 含 ${k}`);
+};
+const fnObj = (fn, q, fields, kws) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields, `${fn}(${q}) 字段集`);
+  const filled = (x) =>
+    typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number';
+  for (const f of fields.split(',')) ok(filled(r && r[f]), `${fn}(${q}).${f} 非空`);
+  for (const [f, k] of kws) has(r && r[f], k, `${fn}(${q}).${f} 含 ${k}`);
+  return r;
+};
+const fnEmpty = (fn, q, fields, hintSub) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields + ',说明', `${fn}(${q}) 未命中字段集`);
+  for (const f of fields.split(',')) eq(r && r[f], null, `${fn}(${q}).${f} null`);
+  has(r && r['说明'], hintSub, `${fn}(${q}).说明`);
+};
+const fnNull = (fn) => {
+  eq(M[fn](''), null, `${fn} 空串 null`);
+  eq(M[fn](null), null, `${fn} null`);
+  eq(M[fn](undefined), null, `${fn} undefined`);
+  eq(M[fn]('   '), null, `${fn} 纯空白`);
+};
+const checkEx = (list, name, n) => {
+  eq(list.length, n, `${name} ${n} 题`);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    eq(keysOf(e), EXK, `${name}[${i}] 字段集`);
+    eq(e.no, i + 1, `${name}[${i}] 题号连续`);
+    nonEmpty(e.question, `${name}[${i}] 题干非空`);
+    nonEmpty(e.answer, `${name}[${i}] 答案非空`);
+    nonEmpty(e.keyPoint, `${name}[${i}] 要点非空`);
+    ok(/[。？]$/.test(e.question), `${name}[${i}] 题干带句末标点`);
+  }
+};
+
+// ── 0. 导出清单与函数类型 ──
+const EXPECT_OBJ = [
+  'Q4F', 'LFF', 'TF', 'NMF',
+  'UNIT_OPENING', 'LAYERS', 'UNIT_SKELETON', 'CONCEPT_MAP', 'ROUTES',
+  'S1_INTRO', 'S2_INTRO', 'S3_INTRO', 'S4_INTRO',
+  'CHARGE_CONCEPT', 'CHARGE_QUANTITY', 'FRICTION_ELECTRIFICATION', 'CONDUCTOR_INSULATOR',
+  'ELECTROSTATIC_INDUCTION', 'INDUCTION_ELECTRIFICATION', 'ELECTROSCOPE', 'CHARGE_CONSERVATION', 'ELEMENTARY_CHARGE',
+  'COULOMB_QUALITATIVE', 'POINT_CHARGE', 'COULOMB_LAW', 'COULOMB_FORMULA', 'COULOMB_TORSION',
+  'CHARGE_HALVING', 'COULOMB_MAGNITUDE', 'COULOMB_SUPERPOSITION', 'COULOMB_EXAMPLES',
+  'ELECTRIC_FIELD', 'TEST_CHARGE', 'FIELD_STRENGTH', 'POINT_CHARGE_FIELD', 'FIELD_SUPERPOSITION',
+  'FIELD_LINE', 'FIELD_LINE_FEATURES', 'UNIFORM_FIELD', 'RATIO_DEFINITION',
+  'ELECTROSTATIC_EQUILIBRIUM', 'CHARGE_DISTRIBUTION', 'POINT_DISCHARGE', 'LIGHTNING_ROD',
+  'ELECTROSTATIC_SHIELDING', 'ELECTROSTATIC_APPLICATIONS', 'STATIC_HAZARD',
+  'CROSS_LAYER', 'CHAPTER_SUMMARY',
+  'S1_EXERCISES', 'S2_EXERCISES', 'S3_EXERCISES', 'S4_EXERCISES', 'REVIEW_A', 'REVIEW_B',
+  'TERM_LIST', 'NUM_LIST', 'TRAPS_PROP', 'TRAPS_INTER', 'TRAPS_FIELD',
+];
+const EXPECT_FN = [
+  'chargeConceptOf', 'chargeQuantityOf', 'frictionElectrificationOf', 'conductorInsulatorOf',
+  'electrostaticInductionOf', 'inductionElectrificationOf', 'electrometerOf', 'chargeConservationOf', 'elementaryChargeOf',
+  'coulombQualitativeOf', 'pointChargeOf', 'coulombLawOf', 'coulombFormulaOf', 'coulombTorsionOf',
+  'chargeHalvingOf', 'coulombMagnitudeOf', 'coulombSuperpositionOf', 'coulombExamplesOf',
+  'electricFieldOf', 'testChargeOf', 'fieldStrengthOf', 'pointChargeFieldOf', 'fieldSuperpositionOf',
+  'fieldLineOf', 'fieldLineFeaturesOf', 'uniformFieldOf', 'ratioDefinitionOf',
+  'electrostaticEquilibriumOf', 'chargeDistributionOf', 'pointDischargeOf', 'lightningRodOf',
+  'electrostaticShieldingOf', 'electrostaticApplicationsOf', 'staticHazardOf',
+  'crossLayerObjectOf', 'chapterSummaryOf',
+  'layerOf', 'crossLayerOf', 'exerciseOf', 'termOf', 'numberOf', 'trapOf',
+];
+const COVER = [
+  M.chargeConceptOf, M.chargeQuantityOf, M.frictionElectrificationOf, M.conductorInsulatorOf,
+  M.electrostaticInductionOf, M.inductionElectrificationOf, M.electrometerOf, M.chargeConservationOf, M.elementaryChargeOf,
+  M.coulombQualitativeOf, M.pointChargeOf, M.coulombLawOf, M.coulombFormulaOf, M.coulombTorsionOf,
+  M.chargeHalvingOf, M.coulombMagnitudeOf, M.coulombSuperpositionOf, M.coulombExamplesOf,
+  M.electricFieldOf, M.testChargeOf, M.fieldStrengthOf, M.pointChargeFieldOf, M.fieldSuperpositionOf,
+  M.fieldLineOf, M.fieldLineFeaturesOf, M.uniformFieldOf, M.ratioDefinitionOf,
+  M.electrostaticEquilibriumOf, M.chargeDistributionOf, M.pointDischargeOf, M.lightningRodOf,
+  M.electrostaticShieldingOf, M.electrostaticApplicationsOf, M.staticHazardOf,
+  M.crossLayerObjectOf, M.chapterSummaryOf,
+  M.layerOf, M.crossLayerOf, M.exerciseOf, M.termOf, M.numberOf, M.trapOf,
+];
+const COVER_OBJ = [
+  M.Q4F, M.LFF, M.TF, M.NMF,
+  M.UNIT_OPENING, M.LAYERS, M.UNIT_SKELETON, M.CONCEPT_MAP,
+  M.S1_INTRO, M.S2_INTRO, M.S3_INTRO, M.S4_INTRO,
+  M.CHARGE_CONCEPT, M.CHARGE_QUANTITY, M.FRICTION_ELECTRIFICATION, M.CONDUCTOR_INSULATOR,
+  M.ELECTROSTATIC_INDUCTION, M.INDUCTION_ELECTRIFICATION, M.ELECTROSCOPE, M.CHARGE_CONSERVATION, M.ELEMENTARY_CHARGE,
+  M.COULOMB_QUALITATIVE, M.POINT_CHARGE, M.COULOMB_LAW, M.COULOMB_FORMULA, M.COULOMB_TORSION,
+  M.CHARGE_HALVING, M.COULOMB_MAGNITUDE, M.COULOMB_SUPERPOSITION, M.COULOMB_EXAMPLES,
+  M.ELECTRIC_FIELD, M.TEST_CHARGE, M.FIELD_STRENGTH, M.POINT_CHARGE_FIELD, M.FIELD_SUPERPOSITION,
+  M.FIELD_LINE, M.FIELD_LINE_FEATURES, M.UNIFORM_FIELD, M.RATIO_DEFINITION,
+  M.ELECTROSTATIC_EQUILIBRIUM, M.CHARGE_DISTRIBUTION, M.POINT_DISCHARGE, M.LIGHTNING_ROD,
+  M.ELECTROSTATIC_SHIELDING, M.ELECTROSTATIC_APPLICATIONS, M.STATIC_HAZARD,
+  M.CROSS_LAYER, M.CHAPTER_SUMMARY,
+  M.S1_EXERCISES, M.S2_EXERCISES, M.S3_EXERCISES, M.S4_EXERCISES, M.REVIEW_A, M.REVIEW_B,
+  M.TERM_LIST, M.NUM_LIST, M.TRAPS_PROP, M.TRAPS_INTER, M.TRAPS_FIELD,
+];
+
+eq(Object.keys(M).length, 102, '导出总数 102');
+eq(EXPECT_OBJ.length, 60, 'EXPECT_OBJ 60 项');
+eq(EXPECT_FN.length, 42, 'EXPECT_FN 42 项');
+eq(COVER.length, 42, 'COVER 42 项');
+eq(COVER_OBJ.length, 59, 'COVER_OBJ 59 项');
+for (const k of EXPECT_OBJ) ok(M[k] !== undefined && typeof M[k] !== 'function', `导出 ${k} 存在且非函数`);
+for (const k of EXPECT_FN) ok(typeof M[k] === 'function', `导出 ${k} 是函数`);
+for (const f of COVER) ok(typeof f === 'function', 'COVER 项是函数');
+for (const o of COVER_OBJ) ok(o !== undefined, 'COVER_OBJ 项存在');
+const fnNames = Object.keys(M).filter((k) => typeof M[k] === 'function');
+eq(fnNames.length, 42, '实测函数 42 个');
+for (const k of fnNames) ok(EXPECT_FN.includes(k), `实测函数 ${k} 在清单内`);
+const objNames = Object.keys(M).filter((k) => typeof M[k] !== 'function');
+eq(objNames.length, 60, '实测非函数 60 个');
+for (const k of objNames) ok(EXPECT_OBJ.includes(k), `实测非函数 ${k} 在清单内`);
+
+// 四字段常量内容
+eq(M.Q4F.join(','), '对象,依据,要点,注意', 'Q4F 内容');
+eq(M.LFF.join(','), '层,核心问题,判据,边界', 'LFF 内容');
+eq(M.TF.join(','), '术语,定义,要点,注意', 'TF 内容');
+eq(M.NMF.join(','), '对象,数值,含义,注意', 'NMF 内容');
+for (const f of M.Q4F) nonEmpty(f, `Q4F 项 ${f}`);
+for (const f of M.LFF) nonEmpty(f, `LFF 项 ${f}`);
+for (const f of M.TF) nonEmpty(f, `TF 项 ${f}`);
+for (const f of M.NMF) nonEmpty(f, `NMF 项 ${f}`);

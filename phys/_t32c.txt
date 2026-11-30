@@ -1,0 +1,84 @@
+// ── 3. 第一层：能量层（10.1）──
+objOf('WORK_PATH_INDEPENDENT', Q4K, [
+  ['对象', '路径无关'], ['依据', 'qE AM'], ['依据', '任意曲线'],
+  ['要点', '与电荷经过的路径无关'], ['要点', '起始位置和终止位置'], ['注意', '非匀强电场'],
+]);
+objOf('WORK_CALC_UNIFORM', Q4K, [
+  ['对象', '静电力做功'], ['依据', '恒力'], ['要点', 'AM'], ['要点', '不做功'], ['注意', '投影'],
+]);
+objOf('ELECTRIC_POTENTIAL_ENERGY', Q4K, [
+  ['对象', '电势能'], ['依据', 'Ep'], ['要点', '正功'], ['要点', '负功'], ['注意', '相对的'],
+]);
+objOf('WORK_EP_RELATION', Q4K, [
+  ['对象', '静电力做功'], ['依据', 'WAB'], ['要点', '减少量'], ['注意', '初减末'],
+]);
+objOf('ZERO_POTENTIAL_ENERGY', Q4K, [
+  ['对象', '零势能'], ['依据', '变化量'], ['要点', '无限远'], ['要点', '大地'], ['注意', '任选'],
+]);
+objOf('EP_SHARED', Q4K, [
+  ['对象', '共有'], ['依据', '重力势能'], ['要点', '不属于单个电荷'], ['注意', '单独所有'],
+]);
+objOf('ELECTRIC_POTENTIAL', Q4K, [
+  ['对象', '电势'], ['依据', '电荷量之比'], ['要点', 'φ'], ['注意', '无关'],
+]);
+objOf('POTENTIAL_UNIT', Q4K, [
+  ['对象', '单位'], ['依据', '伏特'], ['要点', '1 V ＝ 1 J/C'], ['注意', '定义式'],
+]);
+objOf('POTENTIAL_DECREASE_ALONG_LINE', Q4K, [
+  ['对象', '沿电场线'], ['依据', '逐渐减少'], ['要点', '逐渐降低'], ['注意', '负电荷'],
+]);
+objOf('POTENTIAL_SCALAR_ZERO', Q4K, [
+  ['对象', '标量'], ['依据', '零电势'], ['要点', '正负'], ['要点', '标量'], ['注意', '方向'],
+]);
+
+// 能量层 10 个对象正查
+fnObj('workPathIndependentOf', '静电力做功与路径无关', Q4K, [['要点', '路径无关']]);
+fnObj('workCalcUniformOf', '静电力做功的计算', Q4K, [['要点', 'AM']]);
+fnObj('electricPotentialEnergyOf', '电势能', Q4K, [['对象', '电势能']]);
+fnObj('workEpRelationOf', '静电力做功与电势能变化的关系', Q4K, [['要点', '减少量']]);
+fnObj('zeroPotentialEnergyOf', '零势能位置', Q4K, [['要点', '无限远']]);
+fnObj('epSharedOf', '电势能共有', Q4K, [['要点', '共有']]);
+fnObj('electricPotentialOf', '电势', Q4K, [['对象', '电势']]);
+fnObj('potentialUnitOf', '电势的单位', Q4K, [['要点', '1 V ＝ 1 J/C']]);
+fnObj('potentialDecreaseAlongLineOf', '沿电场线方向电势降低', Q4K, [['要点', '逐渐降低']]);
+fnObj('potentialScalarZeroOf', '电势是标量', Q4K, [['要点', '标量']]);
+
+// 能量层 10 个对象反查 EMPTY
+fnEmpty('workPathIndependentOf', '电容是什么', Q4K, '问的是');
+fnEmpty('workCalcUniformOf', '电势差', Q4K, '问的是');
+fnEmpty('electricPotentialEnergyOf', '电势差', Q4K, '问的是');
+fnEmpty('workEpRelationOf', '电容', Q4K, '问的是');
+fnEmpty('zeroPotentialEnergyOf', '电容', Q4K, '问的是');
+fnEmpty('epSharedOf', '电容', Q4K, '问的是');
+fnEmpty('electricPotentialOf', '电容', Q4K, '问的是');
+fnEmpty('potentialUnitOf', '电容', Q4K, '问的是');
+fnEmpty('potentialDecreaseAlongLineOf', '电容', Q4K, '问的是');
+fnEmpty('potentialScalarZeroOf', '电容', Q4K, '问的是');
+
+// 空输入三态
+for (const f of ['workPathIndependentOf', 'workCalcUniformOf', 'electricPotentialEnergyOf', 'workEpRelationOf',
+  'zeroPotentialEnergyOf', 'epSharedOf', 'electricPotentialOf', 'potentialUnitOf',
+  'potentialDecreaseAlongLineOf', 'potentialScalarZeroOf']) fnNull(f);
+
+// ── 能量层习题（10.1）──
+checkEx(M.S1_EXERCISES, 'S1_EXERCISES', 7);
+has(M.S1_EXERCISES[0].answer, '1.2×10⁻⁷ J', 'S1-1 答案 WAB');
+has(M.S1_EXERCISES[0].answer, '1.44×10⁻⁷ J', 'S1-1 答案 WBC');
+has(M.S1_EXERCISES[0].answer, '2.64×10⁻⁷ J', 'S1-1 答案 WABC');
+has(M.S1_EXERCISES[0].keyPoint, '路径无关', 'S1-1 要点');
+has(M.S1_EXERCISES[1].answer, '15 V', 'S1-2 答案 φA');
+has(M.S1_EXERCISES[1].answer, '－3×10⁻⁹ J', 'S1-2 答案 Ep2');
+has(M.S1_EXERCISES[1].keyPoint, '换一个电荷后电势仍是', 'S1-2 要点');
+has(M.S1_EXERCISES[2].answer, 'φA > φB', 'S1-3 第 1 问');
+has(M.S1_EXERCISES[2].answer, 'φC < φD', 'S1-3 第 2 问');
+has(M.S1_EXERCISES[2].answer, 'φF > φE', 'S1-3 第 3 问');
+has(M.S1_EXERCISES[3].answer, 'M 点电势高', 'S1-4 答案');
+has(M.S1_EXERCISES[4].answer, '－40 V', 'S1-5 答案 φA');
+has(M.S1_EXERCISES[4].answer, '－30 V', 'S1-5 答案 φB');
+has(M.S1_EXERCISES[4].keyPoint, '－W/q', 'S1-5 要点');
+has(M.S1_EXERCISES[5].answer, '－20 V', 'S1-6 答案 φA');
+has(M.S1_EXERCISES[5].answer, '－5×10⁻⁸ J', 'S1-6 答案 WAB');
+has(M.S1_EXERCISES[6].answer, '一直增大', 'S1-7 答案');
+eq(M.exerciseOf('10.1-1'), M.S1_EXERCISES[0], 'exerciseOf 10.1-1');
+eq(M.exerciseOf('10.1-7'), M.S1_EXERCISES[6], 'exerciseOf 10.1-7');
+eq(M.exerciseOf('10.1-5'), M.S1_EXERCISES[4], 'exerciseOf 10.1-5');

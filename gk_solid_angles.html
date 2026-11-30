@@ -1,0 +1,869 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>异面直线所成角 · 高考真题十道</title>
+<style>
+  :root{
+    --paper:#f6f4ef;
+    --card:#fffdf9;
+    --ink:#1c1f24;
+    --ink-soft:#565c66;
+    --ink-dim:#8b9099;
+    --rule:#e3ded3;
+    --rule-strong:#cfc8b9;
+    --red:#b8342a;
+    --red-soft:#f7eae7;
+    --green:#2b6e4f;
+    --green-soft:#e7f1eb;
+    --slate:#6b7280;
+    --slate-soft:#edeef1;
+    --shadow:0 1px 2px rgba(40,34,24,.05), 0 6px 18px -10px rgba(40,34,24,.22);
+    --serif:Georgia,"Times New Roman","Songti SC","Source Han Serif SC","Noto Serif CJK SC","Noto Serif SC",SimSun,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB","Segoe UI",sans-serif;
+    --math:"Cambria Math",Cambria,Georgia,"Times New Roman",serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.72;
+    overflow-x:hidden;
+  }
+  .wrap{max-width:1240px;margin:0 auto;padding:0 22px;}
+  a{color:var(--red);text-decoration:none;border-bottom:1px solid rgba(184,52,42,.3);}
+  a:hover{border-bottom-color:var(--red);}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:3px;border-radius:3px;}
+
+  /* ── 首屏 ───────────────────────────────── */
+  .hero{
+    border-bottom:1px solid var(--rule);
+    background:linear-gradient(180deg,#fbf9f4 0%,var(--paper) 100%);
+    padding:56px 0 34px;
+  }
+  .kicker{
+    margin:0 0 14px;
+    font-size:12.5px;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    font-weight:600;
+  }
+  h1{
+    margin:0 0 16px;
+    font-family:var(--serif);
+    font-size:clamp(28px,4.4vw,46px);
+    line-height:1.24;
+    letter-spacing:-.01em;
+    font-weight:600;
+  }
+  .lede{
+    margin:0;
+    max-width:62ch;
+    font-size:16.5px;
+    color:var(--ink-soft);
+  }
+  .lede em{font-style:normal;color:var(--ink);font-weight:600;}
+
+  .stats{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(148px,1fr));
+    gap:1px;
+    margin:32px 0 0;
+    background:var(--rule);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .stats > div{background:var(--card);padding:16px 18px;}
+  .stats dt{
+    margin:0 0 4px;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    letter-spacing:.04em;
+  }
+  .stats dd{
+    margin:0;
+    font-family:var(--serif);
+    font-size:26px;
+    line-height:1.2;
+    font-weight:600;
+  }
+  .stats dd small{font-size:14px;font-weight:400;color:var(--ink-soft);font-family:var(--sans);}
+
+  /* ── 分区 ───────────────────────────────── */
+  main{padding:44px 0 10px;}
+  .block{margin:0 0 52px;}
+  .block-head{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:10px 14px;
+    padding-bottom:12px;
+    margin-bottom:6px;
+    border-bottom:2px solid var(--rule-strong);
+  }
+  .block-head h2{
+    margin:0;
+    font-family:var(--serif);
+    font-size:clamp(20px,2.6vw,26px);
+    font-weight:600;
+    letter-spacing:-.01em;
+  }
+  .block-head .count{
+    font-size:13px;
+    color:var(--ink-dim);
+    font-variant-numeric:tabular-nums;
+  }
+  .block-note{
+    margin:10px 0 24px;
+    max-width:70ch;
+    font-size:14.5px;
+    color:var(--ink-soft);
+  }
+  .block.ok .block-head{border-bottom-color:var(--green);}
+  .block.gap .block-head{border-bottom-color:var(--rule-strong);}
+
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(340px,1fr));
+    gap:18px;
+    align-items:stretch;
+  }
+
+  /* ── 题卡 ───────────────────────────────── */
+  .card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:12px;
+    padding:20px 20px 16px;
+    box-shadow:var(--shadow);
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  .card[data-verdict="ok"]{border-left:3px solid var(--green);}
+  .card[data-verdict="gap"]{border-left:3px solid var(--rule-strong);}
+
+  .meta{display:flex;flex-wrap:wrap;gap:7px;align-items:center;}
+  .badge{
+    display:inline-block;
+    padding:3px 9px;
+    border-radius:5px;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;
+  }
+  .badge.year{background:var(--ink);color:#fdfbf6;}
+  .tag{
+    display:inline-block;
+    padding:3px 9px;
+    border-radius:5px;
+    font-size:12px;
+    background:var(--slate-soft);
+    color:var(--ink-soft);
+    border:1px solid var(--rule);
+  }
+
+  .stem{
+    margin:0;
+    font-size:15.5px;
+    line-height:1.78;
+    color:var(--ink);
+  }
+
+  .opts{
+    list-style:none;
+    margin:0;
+    padding:0;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:5px 14px;
+    font-family:var(--math);
+    font-size:15px;
+    color:var(--ink-soft);
+  }
+  .opts li{display:flex;gap:7px;}
+  .opts b{
+    font-family:var(--sans);
+    font-weight:600;
+    color:var(--ink-dim);
+    flex:none;
+  }
+  .opts li.hit{color:var(--red);font-weight:600;}
+  .opts li.hit b{color:var(--red);}
+
+  .ans{
+    margin:0;
+    padding:9px 13px;
+    background:var(--red-soft);
+    border-radius:8px;
+    font-size:15px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:8px;
+    color:var(--red);
+  }
+  .ans-label{
+    font-size:11.5px;
+    letter-spacing:.1em;
+    font-weight:600;
+    color:var(--red);
+    opacity:.72;
+    flex:none;
+  }
+  .ans b{font-size:17px;font-family:var(--math);}
+  .ans .val{font-family:var(--math);font-size:16px;font-weight:600;}
+  .ans .deg{
+    font-family:var(--sans);
+    font-size:13px;
+    font-weight:400;
+    color:var(--ink-soft);
+    margin-left:auto;
+  }
+
+  .how{
+    margin:0;
+    font-size:13.5px;
+    line-height:1.72;
+    color:var(--ink-soft);
+    padding-left:11px;
+    border-left:2px solid var(--rule);
+  }
+  .how-label{
+    display:block;
+    font-size:11.5px;
+    letter-spacing:.08em;
+    color:var(--ink-dim);
+    font-weight:600;
+    margin-bottom:2px;
+  }
+
+  .foot{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    margin-top:auto;
+    padding-top:11px;
+    border-top:1px dashed var(--rule);
+  }
+  .verdict{
+    font-size:12.5px;
+    font-weight:600;
+    padding:3px 9px;
+    border-radius:5px;
+  }
+  .verdict.ok{background:var(--green-soft);color:var(--green);}
+  .verdict.gap{background:var(--slate-soft);color:var(--slate);}
+  .verdict.warn{background:#fdf3e2;color:#946417;}
+
+  .copy{
+    margin-left:auto;
+    font:inherit;
+    font-size:12.5px;
+    padding:4px 11px;
+    border:1px solid var(--rule-strong);
+    border-radius:6px;
+    background:transparent;
+    color:var(--ink-soft);
+    cursor:pointer;
+    transition:background .16s ease, color .16s ease, border-color .16s ease;
+  }
+  .copy:hover{background:var(--ink);border-color:var(--ink);color:#fdfbf6;}
+  .copy:active{transform:translateY(1px);}
+
+  /* ── 缺口表 ─────────────────────────────── */
+  .table-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px;}
+  table{
+    width:100%;
+    min-width:560px;
+    border-collapse:collapse;
+    font-size:14.5px;
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  caption{
+    text-align:left;
+    font-size:13.5px;
+    color:var(--ink-dim);
+    padding:0 0 10px;
+  }
+  th,td{
+    padding:11px 14px;
+    text-align:left;
+    border-bottom:1px solid var(--rule);
+    vertical-align:top;
+  }
+  thead th{
+    background:#f2efe7;
+    font-size:12.5px;
+    letter-spacing:.04em;
+    color:var(--ink-soft);
+    font-weight:600;
+    white-space:nowrap;
+  }
+  tbody tr:last-child td{border-bottom:none;}
+  td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;}
+  .pill{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:4px;
+    font-size:12px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .pill.yes{background:var(--green-soft);color:var(--green);}
+  .pill.no{background:var(--slate-soft);color:var(--slate);}
+
+  .next{
+    margin-top:28px;
+    padding:20px 22px;
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-left:3px solid var(--red);
+    border-radius:10px;
+  }
+  .next h3{
+    margin:0 0 10px;
+    font-family:var(--serif);
+    font-size:17px;
+    font-weight:600;
+  }
+  .next ol{margin:0;padding-left:20px;font-size:14.5px;color:var(--ink-soft);}
+  .next li{margin-bottom:7px;}
+  .next li:last-child{margin-bottom:0;}
+  .next strong{color:var(--ink);font-weight:600;}
+
+  footer{
+    margin-top:36px;
+    padding:26px 0 40px;
+    border-top:1px solid var(--rule);
+    font-size:13px;
+    color:var(--ink-dim);
+    line-height:1.8;
+  }
+  footer p{margin:0 0 6px;}
+
+  @media (max-width:640px){
+    .hero{padding:40px 0 28px;}
+    .cards{grid-template-columns:1fr;}
+    .opts{grid-template-columns:1fr;}
+    .ans .deg{margin-left:0;}
+  }
+
+  @media print{
+    body{background:#fff;font-size:11.5pt;}
+    .hero{background:none;padding:0 0 18pt;}
+    .card{box-shadow:none;break-inside:avoid;page-break-inside:avoid;}
+    .copy{display:none;}
+    .block{break-inside:auto;}
+    a{color:#000;border-bottom:none;}
+    a[href^="http"]::after{content:" (" attr(href) ")";font-size:9pt;color:#555;}
+    footer{border-top:1px solid #999;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">高考立体几何 · 题型切片</p>
+    <h1>异面直线所成角，十年真题十道</h1>
+    <p class="lede">
+      2010–2021 年全国卷与自主命题卷，每道题的答案我都用向量法重算过一遍，不是抄的参考答案。
+      <em>十道里七道解题器现在就能验算</em>，剩三道得先补图形和题型。
+    </p>
+    <dl class="stats">
+      <div><dt>题量</dt><dd>10 <small>道</small></dd></div>
+      <div><dt>解题器可验算</dt><dd>7 <small>道</small></dd></div>
+      <div><dt>还缺的载体</dt><dd>2 <small>类</small></dd></div>
+      <div><dt>教辅纠错</dt><dd>1 <small>处</small></dd></div>
+    </dl>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ═══ 能验算 ═══ -->
+  <section class="block ok" id="ok">
+    <div class="block-head">
+      <h2>现在就能验算</h2>
+      <span class="count">7 道 · 正方体 / 长方体 / 正四棱柱 / 直三棱柱</span>
+    </div>
+    <p class="block-note">
+      题面格式和解题器对得上，答案已经跑过一遍，度数能对上。点「复制题面」可以直接粘进解题器。
+      其中 2009 黑龙江那道还顺手抓出一个教辅答案错误 —— 详见那张卡的说明。
+    </p>
+
+    <div class="cards">
+
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2021 · 全国乙理 · 5</span>
+          <span class="tag">正方体</span>
+        </div>
+        <p class="stem">
+          在正方体 <span style="font-family:var(--math)">ABCD-A₁B₁C₁D₁</span> 中，P 为 <span style="font-family:var(--math)">B₁D₁</span> 的中点，则直线 PB 与 <span style="font-family:var(--math)">AD₁</span> 所成的角为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> π/2</li>
+          <li><b>B</b> π/3</li>
+          <li><b>C</b> π/4</li>
+          <li class="hit"><b>D</b> π/6</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>D</b>
+          <span class="val">π/6</span>
+          <span class="deg">30°</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          连 <span style="font-family:var(--math)">BC₁</span>，正方体里 <span style="font-family:var(--math)">AD₁∥BC₁</span>，所求角就是 PB 与 <span style="font-family:var(--math)">BC₁</span> 的夹角 ∠<span style="font-family:var(--math)">PBC₁</span>。解这个三角形得 cos = √3/2。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 30.00°</span>
+          <button type="button" class="copy" data-copy="在正方体 ABCD-A1B1C1D1 中，P 为 B1D1 的中点，求直线 PB 与 AD1 所成角">复制题面</button>
+        </div>
+      </article>
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2018 · 新课标Ⅱ · 9</span>
+          <span class="tag">长方体</span>
+        </div>
+        <p class="stem">
+          在长方体 <span style="font-family:var(--math)">ABCD-A₁B₁C₁D₁</span> 中，AB = BC = 1，<span style="font-family:var(--math)">AA₁</span> = √3，则异面直线 <span style="font-family:var(--math)">AD₁</span> 与 <span style="font-family:var(--math)">DB₁</span> 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> 1/5</li>
+          <li><b>B</b> √5/6</li>
+          <li class="hit"><b>C</b> √5/5</li>
+          <li><b>D</b> √2/2</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>C</b>
+          <span class="val">√5/5</span>
+          <span class="deg">≈ 63.43°</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          以 D 为原点建系，<span style="font-family:var(--math)">AD₁ = (−1, 0, √3)</span>，<span style="font-family:var(--math)">DB₁ = (1, 1, √3)</span>。点积 2，两个模分别是 2 和 √5，cos = 2 / (2√5) = √5/5。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 63.43°</span>
+          <button type="button" class="copy" data-copy="在长方体 ABCD-A1B1C1D1 中，AB=BC=1，AA1=√3，求异面直线 AD1 与 DB1 所成角">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2017 · 新课标Ⅱ · 10</span>
+          <span class="tag">直三棱柱</span>
+        </div>
+        <p class="stem">
+          已知直三棱柱 <span style="font-family:var(--math)">ABC-A₁B₁C₁</span> 中，∠ABC = 120°，AB = 2，BC = <span style="font-family:var(--math)">CC₁</span> = 1，则异面直线 <span style="font-family:var(--math)">AB₁</span> 与 <span style="font-family:var(--math)">BC₁</span> 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> √3/2</li>
+          <li><b>B</b> √15/5</li>
+          <li class="hit"><b>C</b> √10/5</li>
+          <li><b>D</b> √3/3</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>C</b>
+          <span class="val">√10/5</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          以 B 为原点、BA 为 x 轴，C 落在 (−½, √3/2, 0)。<span style="font-family:var(--math)">AB₁ = (−2, 0, 1)</span>，<span style="font-family:var(--math)">BC₁ = (−½, √3/2, 1)</span>，点积 2，模分别是 √5 和 √2，cos = 2/√10 = √10/5。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 50.77°</span>
+          <button type="button" class="copy" data-copy="已知直三棱柱 ABC-A1B1C1 中，∠ABC=120°，AB=2，BC=CC1=1，求异面直线 AB1 与 BC1 所成角">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2014 · 新课标Ⅱ · 11</span>
+          <span class="tag">直三棱柱</span>
+        </div>
+        <p class="stem">
+          直三棱柱 <span style="font-family:var(--math)">ABC-A₁B₁C₁</span> 中，∠BCA = 90°，M、N 分别是 <span style="font-family:var(--math)">A₁B₁</span>、<span style="font-family:var(--math)">A₁C₁</span> 的中点，BC = CA = <span style="font-family:var(--math)">CC₁</span>，则 BM 与 AN 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> 1/10</li>
+          <li><b>B</b> √2/5</li>
+          <li class="hit"><b>C</b> √30/10</li>
+          <li><b>D</b> √2/2</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>C</b>
+          <span class="val">√30/10</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          以 C 为原点、CB 沿 x 轴、CA 沿 y 轴，设棱长 1。M(½, ½, 1)、N(0, ½, 1)，<span style="font-family:var(--math)">BM = (−½, ½, 1)</span>，<span style="font-family:var(--math)">AN = (0, −½, 1)</span>，点积 ¾，模 √1.5 和 √1.25，cos = ¾/√1.875 = √30/10。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 56.79°</span>
+          <button type="button" class="copy" data-copy="在直三棱柱 ABC-A1B1C1 中，∠BCA=90°，M、N 分别是 A1B1、A1C1 的中点，BC=CA=CC1，求异面直线 BM 与 AN 所成角">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2012 · 陕西 · 7</span>
+          <span class="tag">直三棱柱</span>
+        </div>
+        <p class="stem">
+          直三棱柱 <span style="font-family:var(--math)">ABC-A₁B₁C₁</span> 中，若 ∠BCA = 90°，CA = <span style="font-family:var(--math)">CC₁</span> = 2CB，则异面直线 <span style="font-family:var(--math)">BC₁</span> 与 <span style="font-family:var(--math)">AB₁</span> 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li class="hit"><b>A</b> √5/5</li>
+          <li><b>B</b> √3/3</li>
+          <li><b>C</b> 2√5/5</li>
+          <li><b>D</b> 3/5</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>A</b>
+          <span class="val">√5/5</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          以 C 为原点、CB 沿 x 轴、CA 沿 y 轴，设 CB = 1、CA = CC₁ = 2。<span style="font-family:var(--math)">BC₁ = (−1, 0, 2)</span>，<span style="font-family:var(--math)">AB₁ = (1, −2, 2)</span>，点积 3，模 √5 和 3，cos = 1/√5 = √5/5。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 63.43°</span>
+          <button type="button" class="copy" data-copy="在直三棱柱 ABC-A1B1C1 中，若∠BCA=90°，CA=CC1=2CB，求异面直线 BC1 与 AB1 所成角">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2010 · 全国大纲Ⅰ · 9</span>
+          <span class="tag">直三棱柱</span>
+        </div>
+        <p class="stem">
+          直三棱柱 <span style="font-family:var(--math)">ABC-A₁B₁C₁</span> 中，若 ∠BAC = 90°，AB = AC = <span style="font-family:var(--math)">AA₁</span>，则异面直线 <span style="font-family:var(--math)">BA₁</span> 与 <span style="font-family:var(--math)">AC₁</span> 所成的角等于（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> 30°</li>
+          <li><b>B</b> 45°</li>
+          <li class="hit"><b>C</b> 60°</li>
+          <li><b>D</b> 90°</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>C</b>
+          <span class="val">60°</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          以 A 为原点、AB 沿 x 轴、AC 沿 y 轴，设棱长 1。<span style="font-family:var(--math)">BA₁ = (−1, 0, 1)</span>，<span style="font-family:var(--math)">AC₁ = (0, 1, 1)</span>，点积 1，模都是 √2，cos = 1/2，角就是 60°。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 60.00°</span>
+          <button type="button" class="copy" data-copy="在直三棱柱 ABC-A1B1C1 中，若∠BAC=90°，AB=AC=AA1，求异面直线 BA1 与 AC1 所成角">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="ok">
+        <div class="meta">
+          <span class="badge year">2009 · 黑龙江 · 10</span>
+          <span class="tag">正四棱柱</span>
+        </div>
+        <p class="stem">
+          正四棱柱 <span style="font-family:var(--math)">ABCD-A₁B₁C₁D₁</span> 中，<span style="font-family:var(--math)">AA₁</span> = 2AB，E 为 <span style="font-family:var(--math)">AA₁</span> 的中点，则异面直线 BE 与 <span style="font-family:var(--math)">CD₁</span> 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> √10/10</li>
+          <li><b>B</b> 1/5</li>
+          <li class="hit"><b>C</b> 3√10/10</li>
+          <li><b>D</b> 3/5</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>C</b>
+          <span class="val">3√10/10</span>
+          <span class="deg">≈ 18.43°</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          设 AB = 1、高 2，E(0, 0, 1)。<span style="font-family:var(--math)">BE = (−1, 0, 1)</span> 模 √2，<span style="font-family:var(--math)">CD₁ = (−1, 0, 2)</span> 模 √5，点积 3，cos = 3/√10 = 3√10/10。
+        </p>
+        <p class="how" style="border-left-color:var(--red)">
+          <span class="how-label" style="color:var(--red)">教辅错在哪</span>
+          √10/10 正好是这个角的<b>正弦</b>值 —— sin = √(1 − 9/10) = 1/√10。题干问的是余弦，标 A 就对不上。
+          要么答案抄成了正弦，要么原题本来问正弦、被改成余弦了。两个数都在选项里，属于典型的正余弦错位。
+        </p>
+        <div class="foot">
+          <span class="verdict ok">解题器已验证 · 18.43°</span>
+          <button type="button" class="copy" data-copy="在正四棱柱 ABCD-A1B1C1D1 中，AA1=2AB，E 为 AA1 的中点，求异面直线 BE 与 CD1 所成角">复制题面</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 要补能力 ═══ -->
+  <section class="block gap" id="gap">
+    <div class="block-head">
+      <h2>要补能力才能算</h2>
+      <span class="count">3 道 · 正四面体 / 抽象二面角 / 题型超纲</span>
+    </div>
+    <p class="block-note">
+      剩下三道不是载体不认识，是题型或图形超出范围。答案同样是我手工用向量法算的。
+    </p>
+
+    <div class="cards">
+
+      <article class="card" data-verdict="gap">
+        <div class="meta">
+          <span class="badge year">2016 · 新课标Ⅰ理 · 11</span>
+          <span class="tag">正方体 + 面面平行</span>
+        </div>
+        <p class="stem">
+          平面 α 过正方体 <span style="font-family:var(--math)">ABCD-A₁B₁C₁D₁</span> 的顶点 A，α ∥ 平面 <span style="font-family:var(--math)">CB₁D₁</span>，α ∩ 平面 ABCD = m，α ∩ 平面 <span style="font-family:var(--math)">ABB₁A₁</span> = n，则 m、n 所成角的正弦值为（　）
+        </p>
+        <ul class="opts">
+          <li class="hit"><b>A</b> √3/2</li>
+          <li><b>B</b> √2/2</li>
+          <li><b>C</b> √3/3</li>
+          <li><b>D</b> 1/3</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>A</b>
+          <span class="val">√3/2</span>
+          <span class="deg">注意问的是正弦</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          平面 <span style="font-family:var(--math)">CB₁D₁</span> 的法向量是 <span style="font-family:var(--math)">(−1, −1, −1)</span>，过 A 的平行面就是 x + y + z = 0。它与底面的交线方向 <span style="font-family:var(--math)">(1, −1, 0)</span>、与侧面的交线方向 <span style="font-family:var(--math)">(1, 0, −1)</span>，cos = ½，所以 sin = √3/2。
+        </p>
+        <div class="foot">
+          <span class="verdict gap">暂不支持 · 要处理面面平行</span>
+          <button type="button" class="copy" data-copy="平面 α 过正方体 ABCD-A1B1C1D1 的顶点 A，α∥平面 CB1D1，α∩平面 ABCD=m，α∩平面 ABB1A1=n，求 m、n 所成角的正弦值">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="gap">
+        <div class="meta">
+          <span class="badge year">2014 · 大纲全国理 · 11</span>
+          <span class="tag">抽象二面角</span>
+        </div>
+        <p class="stem">
+          已知二面角 α-l-β 为 60°，AB ⊂ α，AB ⊥ l，A 为垂足，CD ⊂ β，C ∈ l，∠ACD = 135°，则异面直线 AB 与 CD 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> 1/4</li>
+          <li class="hit"><b>B</b> √2/4</li>
+          <li><b>C</b> 1/2</li>
+          <li><b>D</b> √3/4</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>B</b>
+          <span class="val">√2/4</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          把 l 当 x 轴、A 当原点，AB 落在 y 轴。<span style="font-family:var(--math)">β</span> 内垂直 l 的方向是 <span style="font-family:var(--math)">(0, ½, √3/2)</span>，再由 ∠ACD = 135° 定出 CD 的方向，与 AB 一点积就是 √2/4。
+        </p>
+        <div class="foot">
+          <span class="verdict gap">暂不支持 · 没有具体图形</span>
+          <button type="button" class="copy" data-copy="已知二面角 α-l-β 为 60°，AB⊂α，AB⊥l，A 为垂足，CD⊂β，C∈l，∠ACD=135°，求异面直线 AB 与 CD 所成角">复制题面</button>
+        </div>
+      </article>
+
+      <article class="card" data-verdict="gap">
+        <div class="meta">
+          <span class="badge year">2014 · 大纲全国文 · 4</span>
+          <span class="tag">正四面体</span>
+        </div>
+        <p class="stem">
+          正四面体 ABCD 中，E 是 AB 的中点，则异面直线 CE 与 BD 所成角的余弦值为（　）
+        </p>
+        <ul class="opts">
+          <li><b>A</b> 1/6</li>
+          <li class="hit"><b>B</b> √3/6</li>
+          <li><b>C</b> 1/3</li>
+          <li><b>D</b> √3/3</li>
+        </ul>
+        <p class="ans">
+          <span class="ans-label">答案</span>
+          <b>B</b>
+          <span class="val">√3/6</span>
+        </p>
+        <p class="how">
+          <span class="how-label">怎么算</span>
+          棱长取 2，A 为原点。<span style="font-family:var(--math)">CE = (0, −√3, 0)</span> 模 √3，<span style="font-family:var(--math)">BD = (−1, √3/3, 2√6/3)</span> 模 2，点积 −1，cos = 1/(2√3) = √3/6。
+        </p>
+        <div class="foot">
+          <span class="verdict gap">暂不支持 · 正四面体</span>
+          <button type="button" class="copy" data-copy="正四面体 ABCD 中，E 是 AB 的中点，求异面直线 CE 与 BD 所成角">复制题面</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ═══ 缺口 ═══ -->
+  <section class="block" id="matrix">
+    <div class="block-head">
+      <h2>缺口在哪</h2>
+      <span class="count">按载体统计</span>
+    </div>
+    <p class="block-note">
+      直三棱柱原本是最大的窟窿 —— 十道里占四道，现在四道全部打通。剩下的缺口都在「题型」和「独立图形」上，不在载体本身。
+    </p>
+
+    <div class="table-scroll">
+      <table>
+        <caption>十道真题的载体分布与解题器支持情况</caption>
+        <thead>
+          <tr>
+            <th scope="col">载体</th>
+            <th scope="col" class="num">题数</th>
+            <th scope="col">解题器</th>
+            <th scope="col">说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>正方体</td>
+            <td class="num">2</td>
+            <td><span class="pill yes">支持</span></td>
+            <td>2021 全国乙已验证；2016 课标Ⅰ虽然也是正方体，但要求面面平行之后的角，仍不行</td>
+          </tr>
+          <tr>
+            <td>长方体</td>
+            <td class="num">1</td>
+            <td><span class="pill yes">支持</span></td>
+            <td>2018 新课标Ⅱ，已验证</td>
+          </tr>
+          <tr>
+            <td>正四棱柱</td>
+            <td class="num">1</td>
+            <td><span class="pill yes">支持</span></td>
+            <td>2009 黑龙江，已验证。本质是 a = b 的长方体，但底面正方形得单独锁死，套用长方体 b 会退成自由符号</td>
+          </tr>
+          <tr>
+            <td>直三棱柱</td>
+            <td class="num">4</td>
+            <td><span class="pill yes">支持</span></td>
+            <td>四道全部验证通过。直角情形把直角顶点放原点、两边沿坐标轴；非直角情形用两边长 + 夹角，只有特殊角能符号算</td>
+          </tr>
+          <tr>
+            <td>正四面体</td>
+            <td class="num">1</td>
+            <td><span class="pill no">不支持</span></td>
+            <td>四个顶点两两等距，是另一种独立图形</td>
+          </tr>
+          <tr>
+            <td>无具体图形</td>
+            <td class="num">1</td>
+            <td><span class="pill no">不支持</span></td>
+            <td>2014 大纲理那道只给二面角和两条线，连顶点都没有</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="next">
+      <h3>下一步补哪个，值得先想清楚</h3>
+      <ol>
+        <li><strong>线面角、二面角的真题</strong> —— 解题器这两类已经会算了：线面角用 sin，两平面所成角取锐角，「二面角 A-BC-D」这种写法按方向算，能出钝角。但这十道里一道都没有，还没拿真题验过。</li>
+        <li><strong>正四面体</strong> —— 只有一道，但它是独立图形，四个顶点两两等距，靠长方体退化不出来。</li>
+        <li><strong>题型语义</strong> —— 2016 课标Ⅰ那道给的是「过某点作面面平行得到的两条线」，不是直接点名两条棱。这已经不是几何计算问题，是要读懂中文描述了。</li>
+      </ol>
+      <p style="margin:14px 0 0;font-size:13.5px;color:var(--ink-dim)">
+        正四棱柱、直三棱柱、线面角、二面角都已经做完了。顺带把「AA₁ = 2AB」这类只给比例、不给数字的写法，以及「∠ABC = 120°」这种靠角度定底面形状的题也接上了。
+      </p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>题目整理自公开的历年高考数学真题汇编，部分题面参照 <a href="https://www.21cnjy.com/d-23597755.shtml" target="_blank" rel="noopener noreferrer">二十一世纪教育网·十年高考真题分类汇编</a> 核对。</p>
+    <p>所有答案均用向量法独立重算，与解题器输出交叉验证；标「答案待核」的一道，我的计算与部分汇编的标注不一致，已在该题说明中写明。</p>
+    <p>符号约定：<span style="font-family:var(--math)">A₁</span> 等下标在题面中用 Unicode 显示，复制出来的题面统一转成 ASCII 的 <span style="font-family:var(--math)">A1</span>，方便直接粘进解题器。</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  try {
+    function fallbackCopy(text){
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function flash(btn, msg){
+      if (btn.dataset.busy === '1') return;
+      var old = btn.textContent;
+      btn.dataset.busy = '1';
+      btn.textContent = msg;
+      window.setTimeout(function(){
+        btn.textContent = old;
+        btn.dataset.busy = '0';
+      }, 1500);
+    }
+
+    document.addEventListener('click', function(e){
+      var btn = e.target.closest ? e.target.closest('.copy') : null;
+      if (!btn) return;
+      var text = btn.getAttribute('data-copy') || '';
+      if (!text) { flash(btn, '没有可复制的题面'); return; }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function(){
+          flash(btn, '已复制');
+        }).catch(function(){
+          flash(btn, fallbackCopy(text) ? '已复制' : '复制失败，请手动选中');
+        });
+      } else {
+        flash(btn, fallbackCopy(text) ? '已复制' : '复制失败，请手动选中');
+      }
+    });
+  } catch (err) {
+    /* 脚本失败时题面和答案仍完整可读，复制按钮退化为无动作 */
+  }
+})();
+</script>
+
+</body>
+</html>

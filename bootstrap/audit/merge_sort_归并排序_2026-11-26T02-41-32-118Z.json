@@ -1,0 +1,73 @@
+{
+ "key": "merge_sort|归并排序",
+ "at": "2026-11-26T02:41:31.536Z",
+ "gates": [
+  {
+   "step": "concept",
+   "key": "merge_sort|归并排序",
+   "fieldErrors": [],
+   "dup": []
+  },
+  {
+   "step": "law-structure",
+   "key": "proc_merge_sort|归并排序",
+   "template": "recursive_divide",
+   "errors": []
+  }
+ ],
+ "spec": "bootstrap/specs/merge_sort.mjs",
+ "verify": {
+  "sibling": "proc_bubble_sort|冒泡排序",
+  "pass": 8,
+  "total": 8,
+  "results": [
+   {
+    "input": "{\"A\":[5,2,9,1]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[3,3,1,2,2]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[1]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[4,3,2,1,0]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[1,2,3,4,5]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[7,7,7,7]}",
+    "ok": true
+   },
+   {
+    "input": "{\"A\":[10,-3,0,8,-3,5]}",
+    "ok": true
+   }
+  ]
+ },
+ "growth": {
+  "ok": true,
+  "why": "n 32→64，步数 2127→4924，涨 2.31 倍（O(n log n) 判据带 2~3）",
+  "ratio": 2.314997649271274,
+  "s1": 2127,
+  "s2": 4924
+ },
+ "dedupe": {
+  "hits": [],
+  "similarity": {
+   "ratio": 0.2777777777777778,
+   "note": "算子序列重合度 28%（29 vs 7 个算子）"
+  }
+ },
+ "kind": "概念"
+}

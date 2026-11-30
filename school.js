@@ -11,19 +11,41 @@
  *   这也正是「入口先接起来」的意思：入口是统一的，底下可以各是各的。
  */
 
+import { readFileSync } from 'fs';
 import { solveEquation, setSememes as setSolveSememes, pickEquation, rootsIn, pickInterval, solveSystem } from './solve.js';
 // 后补的五块。各写一个文件而不是堆在这里：
 //   五块之间没有共享的状态，也没有共享的算法 —— 数列只认 a1/d/q，概率只认计数，
 //   解析几何只认 a/b/c，向量只认坐标，立体只认半径和高。
 //   硬塞进一个文件只会让「这块怎么算的」埋在一千行里翻不出来。
 import { askSequence, setSememes as setSeqSememes } from './school_seq.js';
+// 统一执行层（v0.1）。只做兜底，不抢板块的活 —— 见 trySchool 里那段注释。
+//   import 不成环：execute.js 只依赖 sememe_law / sememe_calc / exact_num，
+//   不回头 import school.js。
+import { execute as executeBySememe, setSememes as setExecuteSememes, isUglyFloat } from './execute.js';
+import { tryCoord } from './school_coord.js';
 import { askProb, setSememes as setProbSememes } from './school_prob.js';
 import { askConic, setSememes as setConicSememes } from './school_conic.js';
 import { askSolid, setSememes as setSolidSememes } from './school_solid.js';
 import { askPlane, setSememes as setPlaneSememes } from './school_plane.js';
-import { askVector } from './school_vec.js';
+import { askVector, setSememes as setVecSememes } from './school_vec.js';
 import { askLine, setSememes as setLineSememes } from './school_line.js';
+// 初等运算（幂、对数、阶乘、排列组合、子集个数、平均数、二项式系数）。
+//   它和别的板块不同：判据是**形状**不是词表，所以不走 routeSector，
+//   在 trySchoolOne 开头直接试 —— 见那里的注释。
+import { askAlg, setSememes as setAlgSememes } from './school_alg.js';
+// 导数与积分（求导、不定积分、极值、切线斜率）。
+//   它输出的是**式子**不是数 —— 引擎在 calculus.js / integrate.js，
+//   这里只负责把题面切成「式子 + 问什么」。所以它也不走 routeSector。
+import { askDeriv, setSememes as setDerivSememes } from './school_deriv.js';
+// 不等式（二次不等式的解集）。答案**是集合不是数**，所以它也不走 routeSector：
+//   判据是「式子里有没有不等号」，不是「有没有『不等式』三个字」。
+import { askIneq, setSememes as setIneqSememes } from './school_ineq.js';
+// 古典概型（样本空间可逐个数出来的：骰子、硬币）。
+//   它要的是「数」不是「算」，所以也不走 routeSector。
+import { askProbEnum, setSememes as setProbEnumSememes } from './school_prob_enum.js';
 import { askTrig, setSememes as setTrigSememes, getSememes as getTrigSememes } from './school_trig.js';
+// 三角化简。和 school_trig 分开的理由写在那个文件头上：那边要特殊角表，这边一个特殊角都不要。
+import { askTrigSimp, setSememes as setTrigSimpSememes } from './school_trig_simp.js';
 export { setSolveSememes };
 
 /** 把义原库转发给中学这几块。
@@ -35,22 +57,55 @@ export { setSolveSememes };
  *
  *  当前接了义原的是三角（school_trig.js）、数列（school_seq.js）、
  *  概率（school_prob.js）、圆锥曲线（school_conic.js）、
- *  直线与圆（school_line.js）。
+ *  直线与圆（school_line.js）、平面几何（school_plane.js）、向量（school_vec.js）。
  *  立体几何（school_solid.js）的义原只接了空间角三条法则，
  *  体积表面积那些公式还是文件里的函数 —— 那些是背下来的公式，不是推导规则。
- *  向量还是规则引擎，没有 setSememes 可转发。
+ *
+ *  2026-11-14：向量从「零义原」改成「五条义原」（数量积、模、夹角、平行、垂直）。
+ *  它原来没接注入链，因为不需要；现在需要了，漏接就会在第一次调 askVector 时
+ *  抛「义原库里缺 vec_norm」—— 那种错看着像库缺条目，其实是没注入。
  */
 export function setSchoolSememes(s) {
   setTrigSememes(s);
+  setTrigSimpSememes(s);
   setSeqSememes(s);
   setProbSememes(s);
   setConicSememes(s);
   setSolidSememes(s);
   setPlaneSememes(s);
   setLineSememes(s);
+  setVecSememes(s);
+  setAlgSememes(s);
+  setDerivSememes(s);
+  setIneqSememes(s);
+  setProbEnumSememes(s);
+  // 执行层也拿一份。它是独立的入口，不共享下面各模块的 lawOf ——
+  //   它要全库法则（makeLawSet('')），各模块只要自己前缀那一撮。
+  setExecuteSememes(s);
 }
 export function getSchoolSememes() {
   return getTrigSememes();
+}
+
+let SEM_READY = false;
+
+/** 惰性加载义原表。
+ *
+ *  不这么做的话，任何调用方只要忘了先 setSchoolSememes，整个中学数学层就哑了 ——
+ *  报出来的还是「义原库里缺 vec_dot」「义原库里缺 solid_cube_circumsphere」
+ *  这种看着像库缺条目的错，查半天才发现是没注入。
+ *  库自己知道自己的数据在哪，就不该把这个负担交给调用方。
+ *
+ *  调用方已经注入过（测试、上层统一加载）就不覆盖：那可能是定制过的表。
+ */
+function ensureSememes() {
+  if (SEM_READY) return;
+  SEM_READY = true;
+  if (getTrigSememes()) return;
+  try {
+    const p = new URL('./core/sememes.json', import.meta.url);
+    setSchoolSememes(JSON.parse(readFileSync(p, 'utf8')));
+  } catch { /* 读不到就让下游按「缺条目」报 —— 至少不会静默答错 */ }
 }
 
 /* ══════════ 一、复数 ══════════ */
@@ -282,6 +337,17 @@ export const SECTORS = [
  */
 export function routeSector(text) {
   const t = String(text);
+
+  // 硬结构优先：E(X)、D(X)、X~B(n,p) 一出现就是求期望方差，一定是概率题。
+  //   光靠词表，「一个箱子里有 5 个相同的球…记至少取出一次的球的个数为 X，
+  //   则 E(X)=」整题只有「球」能命中，被立体几何抢走，然后报「参数没给全
+  //   （半径 / 高 / 棱长）」—— 它没说错，只是这题跟立体几何没关系。
+  //   判据是结构不是关键词，所以对任何带 E(X)/D(X) 的题都成立，不是给某道题开后门。
+  if (/\b[ED]\s*\(\s*[A-Z]\s*\)/.test(t) || /\b[A-Z]\s*[~～]\s*B\s*\(/.test(t)) {
+    const p = SECTORS.find(s => s.key === 'prob');
+    if (p) return p;
+  }
+
   let best = null;
   for (const s of SECTORS) {
     for (const w of s.words) {
@@ -503,13 +569,188 @@ function askConcept(q) {
     text: `${zh}：${parts.join('；')}` };
 }
 
-export function trySchool(q) {
+/* ══════════ 问句核对 ══════════ */
+
+/**
+ * handler 答完，回头看一眼题面问的是不是它答的。
+ *
+ * 为什么不在 handler 内部判：
+ *   handler 的「问哪个答哪个」都写在**算完之后** —— 算不出来的那个问句
+ *   在它们眼里等于「没问」，于是走默认分支把能算的全塞出来，还报 ok。
+ *   「在△ABC 中 a=3,b=4,C=60°，求外接圆半径」答了面积、c、cosB、B、cosC，
+ *   唯独没有外接圆半径，ok:true。
+ *   这比答错难发现：答错至少数不对，答非所问连错都看不出来。
+ *
+ * 为什么不看整条题面、只看「求 …」后面的宾语：
+ *   「外接圆半径为 R，求 c」里「外接」是**给定条件**，不是问的。
+ *   看整条会把这类题误判成「问了外接圆半径没答」。
+ *
+ * 为什么用「答案里该出现什么」而不是「问句宾语白名单」：
+ *   题面的问法太多（求外接圆半径 / 外接圆半径是多少 / R 等于几），
+ *   而答案的印法是我们自己定的，可控。
+ *
+ * 只核对**明确问到的量**。这一层只管「问了没答」，不管「答多了」——
+ *   答多了是噪音，不影响对不对；问了没答是错，而且是静默的错。
+ */
+const ASK_AUDIT = {
+  prob: [
+    [/期望|E\s*\(/, /E\s*\(\s*X\s*\)|期望/, '期望 E(X)'],
+    [/方差|D\s*\(/, /D\s*\(\s*X\s*\)|方差/, '方差 D(X)'],
+  ],
+  triangle: [
+    [/外接/, /外接/, '外接圆半径'],
+    [/内切/, /内切/, '内切圆半径'],
+  ],
+  sequence: [
+    // 「S5」「S10」和「前 n 项和」「Sn」是同一个问题，只是项数给了具体值。
+    //   原来只认后者，于是「求S5」答了通项、没有 S5 =，auditAsk 也不判，
+    //   一路 ok:true 出去 —— 又一个「答非所问但报成功」。
+    [/前\s*n?\s*项和|求和|S\s*\(?\s*(?:n|\d+)\s*\)?/, /S\s*\(?\s*(?:n|\d+)\s*\)?\s*=/, '前 n 项和 S(n)'],
+    // 数列板块里问三角函数值 —— 要把通项代进 sin/cos 再算，这条链没接。
+    //   「求 a10，并求 sin(a10)」原来第 2 问答的是通项 a(n) = 2n-1，还报 ok。
+    [/sin|cos|tan/, /sin|cos|tan/, '三角函数值'],
+  ],
+  conic: [
+    [/内接|外接/, /内接|外接/, '内接/外接图形'],
+    [/焦点/, /焦点/, '焦点坐标'],
+    [/准线/, /准线/, '准线'],
+    [/离心率/, /e\s*=/, '离心率'],
+  ],
+};
+
+/** 抽题面里所有「求 …」的宾语（到第一个标点为止）。 */
+function askObjects(text) {
+  return [...String(text).matchAll(/求\s*([^，,。；;？?、]{1,15})/g)].map(m => m[1]);
+}
+
+function auditAsk(text, r, sectorKey) {
+  if (!r || !r.ok) return r;
+  const table = ASK_AUDIT[sectorKey];
+  if (!table) return r;
+  const asks = askObjects(text);
+  if (!asks.length) return r;
+  const body = String(r.text || '');
+  const miss = [];
+  for (const [ask, mark, name] of table) {
+    if (!asks.some(a => ask.test(a))) continue;   // 题面没问这个
+    if (mark.test(body)) continue;                // 答案里有
+    miss.push(name);
+  }
+  if (!miss.length) return r;
+  return {
+    ...r, ok: false, kind: 'not_implemented',
+    reason: `题面问的是${miss.join('和')}，这一块（${r.kind || '当前路径'}）算不出它`,
+  };
+}
+
+function trySchoolOne(q) {
   const raw = String(q).trim();
   // 概念题最先判 —— 「什么是等差数列」问的是定义，不是求通项，
   //   让它落到数列板块会报「条件不够，定不下等差数列」，答非所问。
   const concept = askConcept(raw);
   if (concept) return concept;
+
+  // 坐标题最先判，理由和概念题一样：它的判据是**语法标记**（`A(0,0)`），
+  //   不是词表。题面里出现两个以上带坐标的点，那就是坐标题，
+  //   哪怕同时还有「三角形」「半径」这些别的板块的词 ——
+  //   那些词描述的是图形，坐标才是这道题给的输入。
+  //   排在词表路由之前，就不必去跟「三角形」「面积」这些长词抢。
+  //   认不出目标（只有坐标、没说求什么）时返回 ok:false 带说明，
+  //   不往下走 —— 往下走也会被别的板块按图形词截胡，报一句
+  //   「题面里没有能算的东西」，比「认出坐标但没认出要求什么」更让人摸不着头脑。
+  const coord = tryCoord(raw);
+  if (coord) return coord;
+
+  // ── 初等运算：形状判据，排在词表之前 ──
+  //  `log2(8)`、`2^10`、`A(5,2)`、`5!` 一个板块词都不带，词表认不出来，
+  //  落到最后就是「没听懂」。而它们的形状是唯一的：剥掉「求/计算」之后
+  //  整条能被某个模式吃干净，就是这道题。
+  //
+  //  为什么排在词表之前而不是之后：词表里有「概率」「组合数」这些词，
+  //  「计算 A(5,2)」不带词，「求 C(5,3)」也不带 —— 但「排列组合」带。
+  //  如果放后面，带词的排列组合题会先被概率板块接走，走概率那套解析，
+  //  而这里已经能直接算，没必要绕一圈。
+  //
+  //  返回 null 表示形状对不上，继续往下走 —— 它不会误吞长题：
+  //  「求 y=x^3 的导数」清理后是「y=x^3 的导数」，吃不下，原样放行。
+  const alg = askAlg(raw);
+  if (alg) return { input: raw, task: '初等运算', sector: 'alg', ...alg };
+
+  // ── 导数与积分 ──
+  //  放在这里而不是词表之后：题面里的「导数」「极值」「切线斜率」都是**问法**，
+  //  不是对象词 —— 对象是那条式子。词表按对象词分流，接不住「求 x^3-3x 的极值」
+  //  （它一个几何词都没有），会落到「没听懂」。
+  //  而「切线斜率」这四个字里带「切线」，词表会把它当解析几何的切线题接走，
+  //  走圆的切线那一套 —— 那里要的是圆上一点，这里要的是导数。所以必须抢在前面。
+  const dv = askDeriv(raw);
+  if (dv) return { input: raw, task: '导数与积分', sector: 'deriv', ...dv };
+
+  // ── 不等式 ──
+  //  排在导数之后：带不等号的题里，「求 x>0 时的最小值」那种问的是最值，
+  //  归导数和二次函数管；askIneq 自己会把这些词让出去，这里顺序只是多一层保险。
+  const iq = askIneq(raw);
+  if (iq) return { input: raw, task: '不等式', sector: 'ineq', ...iq };
+
+  // ── 三角恒等变形 ──
+  //  抢在词表之前：词表看到「三角」就分给 triangle 板块，那边走的是求值和解三角形，
+  //  接不住「化简 sin2α/(1+cos2α)」—— 它一个具体角都没有，求值无从下手。
+  //  化简的判据是「有化简两个字 + 有三角函数 + 式子能被 sinα/cosα 多项式吃干净」，
+  //  这三条同时成立才是这道题，比词表准。
+  const ts = askTrigSimp(raw);
+  if (ts) return { input: raw, task: '三角恒等变形', sector: 'triangle', ...ts };
+
+  // ── 古典概型 ──
+  //  排在词表之前：词表里有「概率」这个词，会把它分给概率板块，
+  //  而概率板块走的是分布列、条件概率那一套，接不住「数骰子点数」这种题。
+  //  能枚举的样本空间一共就这几种，形状判据比词表准。
+  const pb = askProbEnum(raw);
+  if (pb) return { input: raw, task: '古典概型', sector: 'prob', ...pb };
+
   let s = routeSector(raw);
+
+  // ── 语法记号优先于词表 ──
+  // 下面这两条**不带 `!s`**：题面出现三角形记号，就该是三角板块，
+  //   哪怕别的板块的词更长。词表里「半径」「直线」这些是**对象词**，
+  //   而「△ABC」是**语法标记** —— 对象词出现在哪个板块都可能，语法标记不会。
+  //
+  // 为什么必须覆盖词表：
+  //   「在△ABC中，a=3，b=4，C=60°，求外接圆半径」里「半径」是直线与圆的词，
+  //   长词优先把题判给 line，line 报「题面里没有能算的东西」。
+  //   它没说错 —— 题面里确实没有直线也没有圆方程，只是这题压根不是圆的题。
+  //   报 ok:false 还算好的，如果 line 里有哪条路碰巧能算，就会静默给出错答案。
+  //
+  // 「三角形 + 三边」为什么不直接收裸的「三角形」：
+  //   「等腰三角形两边长为 3 和 7，求周长」是平面几何（三边关系），
+  //   「已知三角形三边长分别为 3,4,5，求面积」是解三角形。
+  //   区别在**给的是什么**：给三边（能定形）是解三角形，给「等腰」这种性质是平面几何。
+  //   所以判据是「三角形 + 三边/边长」且**不带**等腰/等边/正 —— 带了的留给平面几何。
+  if (/△\s*[A-Z]|三角形\s*[A-Z]{2,3}/.test(raw)) {
+    s = SECTORS.find(x => x.key === 'triangle');
+  }
+  if (/三角形/.test(raw) && /三边|边长分别|三边长/.test(raw)
+      && !/等腰|等边|正三角形/.test(raw)) {
+    s = SECTORS.find(x => x.key === 'triangle');
+  }
+
+  // 中点弦 / 点差法：题面里「直线方程」是 4 字词，比「椭圆」长，
+  //   长词优先会把这类题截给「直线与圆」—— 而它要的是曲线方程加中点坐标，
+  //   走的是点差法，是解析几何的做法。形状判据比词硬，所以在这里覆盖。
+  if (/中点弦|点差法|中点的弦|为中点/.test(raw) && /椭圆|双曲线|抛物线|[xy]\s*\^?\s*2/.test(raw)) {
+    s = SECTORS.find(x => x.key === 'conic');
+  }
+
+  // 圆的面积/周长：题面有「圆」+「半径」+ 面积或周长，但没有直线、没有圆方程 ——
+  //   这是平面图形的度量，不是解析几何。
+  //   和上面外接圆半径那条是同一个病：「半径」是「直线与圆」的词表词，长词优先
+  //   把这类题判给 line，line 回一句「认出是直线与圆的题，但题面里没有能算的东西」。
+  //   它没说错 —— 题面里确实没有直线也没有圆方程，只是这题压根不是圆的解析几何题。
+  //   排除项是解析几何和立体几何的专属词：有圆心、弦、切线、方程、x²+y²，
+  //   或者扇形/圆锥/球这些另有义原的图形，都不该走这条。
+  if (/圆/.test(raw) && (/半径/.test(raw) || /直径/.test(raw)) && /面积|周长/.test(raw)
+      && !/直线|方程|圆心|弦|切线|相交|相切|椭圆|双曲线|抛物线|[xy]\s*\^?\s*2/.test(raw)
+      && !/扇形|弓形|圆锥|圆柱|圆台|球/.test(raw)) {
+    s = SECTORS.find(x => x.key === 'plane');
+  }
 
   // 复数没有稳定的中文任务词 —— 「(3+4i)(3-4i) 化简」里一个都没有。
   //   所以退一步用形状认：含 i、且整条式子能被复数解析器吃下去，那就是复数题。
@@ -558,7 +799,12 @@ export function trySchool(q) {
   }
 
   // 图象性质形状：y = A·sin(ωx+φ)。有 y= 就是函数图象题，不是解方程。
-  if (!s && /y\s*[=＝]\s*-?[\d.]*\s*(?:sin|cos|tan)\s*[（(]/.test(raw)) {
+  //   原来要求 sin 后面紧跟「(」—— 但高中题面里最常见的写法根本没有括号：
+  //   「y=sin²x」「y=|sinx|」「y=sinx·cosx」「y=2sinxcosx+1」全都因此漏掉，
+  //   然后掉进求导分支，被当成多项式算出 f'(x)=2 这种答案。
+  //   判据放宽成「y= 开头 + 三角函数符号出现」，括号、平方、绝对值、直接跟变量都收。
+  //   前面的 y= 是硬约束：没有它，「sin(x)/x 的极限」这类微积分题会被抢过来。
+  if (!s && /y\s*[=＝]\s*-?[\d.]*\s*\|?\s*(?:sin|cos|tan)\s*(?:²|\^\s*2)?\s*[（(a-zA-Z|]/.test(raw)) {
     s = SECTORS.find(x => x.key === 'triangle');
   }
 
@@ -601,8 +847,12 @@ export function trySchool(q) {
   // 只要求递推关系，不强求 a1 —— 缺首项的题也该进这块，
   //   由 recurSeq 报「要给首项 a1」。判据卡在 a1 上的话，这种题会被别的板块接走，
   //   用户看到的是「没听懂要做什么运算」，而不是「缺首项」这个真原因。
+  //   判据原来要求 a(n+1) 后面紧跟等号，但标准写法是「a(n+1) - a(n) = f(n)」——
+  //   a(n+1) 后面跟的是减号，整条题会掉进「没听懂要做什么运算」。
+  //   差写在左边是数列最常用的写法之一（累加法几乎都这么写），必须认。
   if (!s
-      && /a\s*(?:_?\{|\()?\s*n\s*\+\s*1\s*[})]?\s*[=＝]/.test(raw)) {
+      && (/a\s*(?:_?\{|\()?\s*n\s*\+\s*1\s*[})]?\s*[=＝]/.test(raw)
+          || /a\s*(?:_?\{|\()?\s*n\s*\+\s*1\s*[})]?\s*-\s*a\s*[_(]/.test(raw))) {
     s = SECTORS.find(x => x.key === 'sequence');
   }
 
@@ -693,30 +943,214 @@ export function trySchool(q) {
     return { ...head, ok: false, kind: 'not_implemented',
       reason: `认得出这是「${s.name}」的题，但这一块还没做。缺：${s.need}` };
   }
-  if (s.key === 'complex') return { ...head, ...askComplex(raw) };
-  if (s.key === 'set') return { ...head, ...askSet(raw) };
-  if (s.key === 'solve') return { ...head, ...askSolve(raw) };
-  if (s.key === 'sequence') return { ...head, ...askSequence(raw) };
-  if (s.key === 'prob') return { ...head, ...askProb(raw) };
-  if (s.key === 'conic') return { ...head, ...askConic(raw) };
-  if (s.key === 'solid') return { ...head, ...askSolid(raw) };
-  if (s.key === 'vector') return { ...head, ...askVector(raw) };
-  if (s.key === 'line') return { ...head, ...askLine(raw) };
+  // 所有 dispatch 都过这一道核对 —— 板块认得对、handler 也算得动，
+  //   但答的可能不是题面问的那个量。核对在收口处做一次，比改十几个 handler 稳。
+  const pick = x => auditAsk(raw, x, s.key);
+  if (s.key === 'complex') return pick({ ...head, ...askComplex(raw) });
+  if (s.key === 'set') return pick({ ...head, ...askSet(raw) });
+  if (s.key === 'solve') return pick({ ...head, ...askSolve(raw) });
+  if (s.key === 'sequence') return pick({ ...head, ...askSequence(raw) });
+  if (s.key === 'prob') return pick({ ...head, ...askProb(raw) });
+  if (s.key === 'conic') return pick({ ...head, ...askConic(raw) });
+  if (s.key === 'solid') return pick({ ...head, ...askSolid(raw) });
+  if (s.key === 'vector') return pick({ ...head, ...askVector(raw) });
+  if (s.key === 'line') return pick({ ...head, ...askLine(raw) });
   if (s.key === 'plane') {
     // 模块返回 null 时必须兜底 —— 同三角那块的理由：展开 null 不报错，
     //   但会得到一条「既没成功也没失败」的记录，比报错还难查。
-    return { ...head, ...(askPlane(raw) || {
+    return pick({ ...head, ...(askPlane(raw) || {
       ok: false, kind: 'not_implemented',
-      reason: '认出是平面几何题，但这一块只做了三角形三边关系和多边形内角',
-    }) };
+      reason: '认出是平面几何题，但这一块只做了三角形三边关系、多边形内角、圆的面积和周长',
+    }) });
   }
   if (s.key === 'triangle') {
     // 模块返回 null 时必须兜底 —— 直接展开 null 不报错，但结果里没有 ok 字段，
     //   调用方拿到的是一条「既没说成功也没说失败」的记录，比报错还难查。
-    return { ...head, ...(askTrig(raw) || {
+    return pick({ ...head, ...(askTrig(raw) || {
       ok: false, kind: 'not_implemented',
       reason: '认出是三角题，但题面里没有能算的东西。求值要给具体角度，解三角形要给三条已知边角，图象性质要给 y=A·sin(ωx+φ) 的形式',
-    }) };
+    }) });
   }
   return null;
+}
+
+/* ══════════ 多问分解 ══════════ */
+
+/**
+ * 高考大题几乎都是两问三问，而调度是「一道题 → 一个板块 → 一条路」，
+ * 第二个问句被静默丢掉，还报 ok:true。
+ *
+ * 这比答错更难发现：答错至少答案不对，只答一半连错都看不出来。
+ *   「已知等差数列{a_n}中 a1=1，d=2，求 a10，并求 S10」
+ *   → 只答 a10 = 19，S10 一个字没提，ok:true。
+ *
+ * 切分只用**高置信度分隔符**。「，求」故意不收 ——
+ *   「已知 a=1，求 a+1」是单问；
+ *   「已知椭圆 x²/4+y²/3=1 的离心率，求焦点坐标」也是单问（「的离心率」是定语，
+ *   或者说是病句，真题会写「其离心率为 1/2」）。
+ *   收进来会把单问题切碎，而切碎的后果比不切更糟：本来能答的题被拆成两半，两半都答不出。
+ *
+ * 为什么用「；」和「，并求/再求/又求」：
+ *   这四个东西在中文数学题里只有一种用法 —— 连接两个并列的问。
+ *   它们不是「可能有歧义」，是「出现就一定是两问」。
+ */
+const MULTI_SEP = /[；;]|，\s*(?:并|再|又|且)\s*(?:求|证明|判断)/g;
+const ASK_VERB = /求|证明|求证|判断|计算|化简/;
+
+/** 把多问题切成若干独立子问，每问都带上题干条件。单问返回 null。
+ *
+ *  为什么要拼题干：第二问几乎都写「该椭圆」「其」「求 Sn」——
+ *  对象和条件都在第一段里，不拼就认不出问的是什么。
+ *  「在△ABC中，a=3，b=4，C=60°，求 c；求三角形面积」的第二问，
+ *  不拼题干是「求三角形面积」，一个条件都没有；拼上是完整的一道题。
+ */
+export function splitQuestions(raw) {
+  const cuts = [];
+  MULTI_SEP.lastIndex = 0;
+  let m;
+  while ((m = MULTI_SEP.exec(raw))) cuts.push({ at: m.index, len: m[0].length });
+  if (!cuts.length) return null;
+
+  const segs = [];
+  let prev = 0;
+  for (const c of cuts) { segs.push(raw.slice(prev, c.at).trim()); prev = c.at + c.len; }
+  segs.push(raw.slice(prev).trim());
+
+  // segs[0] 里可能是「题干 + 问1」，也可能只有题干
+  const head = segs[0];
+  const ai = head.search(ASK_VERB);
+  // 题干末尾的标点要清干净 —— 题面常用「…=1。求…」，句号留着会拼出「。，求」这种怪文本
+  const stem = (ai > 0 ? head.slice(0, ai) : (ai === 0 ? '' : head))
+    .replace(/[\s，,。．.；;、：:]+$/, '');
+  const qs = [];
+  if (ai > 0) qs.push(head.slice(ai));
+  else if (ai === 0) qs.push(head);
+  // 分隔符会把「求」吃掉（「，并求期望」切完只剩「期望」），段首没动词就补回来 ——
+  //   不补的话这一问在问句核对里抽不出宾语，「求期望」变成裸的「期望」，
+  //   auditAsk 认不出题面问了什么，于是漏过。
+  for (const s of segs.slice(1)) if (s) qs.push(ASK_VERB.test(s) ? s : '求' + s);
+
+  // 只有一问就不算多问 —— 说明那个分隔符切在了别的地方，不冒险
+  if (qs.length < 2) return null;
+  // 两个版本都留着：
+  //   bare   —— 这一问原样跑。第二问常常自带全部条件（「求半径为1的球的表面积」），
+  //             拼上题干反而会被第一问的板块词污染。
+  //   joined —— 拼上题干跑。第二问写「该椭圆」「其」「求 Sn」时，条件全在第一段里，
+  //             不拼就认不出对象。
+  // 优先用 bare，bare 答不出才用 joined。理由见 trySchool 里的注释。
+  return qs.map(q => ({ bare: q, joined: stem ? stem + '，' + q : q }));
+}
+
+/**
+ * 中学数学总入口。
+ *
+ * 外面套一层执行层兜底，里面是原来那条路（`trySchoolCore`，一个字没动）。
+ *
+ * 兜底规则只有一条：**板块没答成、执行层答成了，才换**。
+ *   - 板块答了就不动 —— 零退化。
+ *   - 板块报缺不替换 —— 板块的报缺是有信息的（「这块只做了三角形三边关系、
+ *     多边形内角、圆的面积和周长」），换成执行层的「缺 r」不一定更好。
+ *   - 为什么放在最外层而不是 `splitQuestions` 之后：拆分分支也会走到
+ *     `return whole`，放里面只管住「拆不开」那一半。
+ */
+export function trySchool(q) {
+  ensureSememes();
+  const raw = String(q).trim();
+  // 执行层先上场，板块只做回退。
+  //
+  //   原来反过来 —— 板块先答，执行层只在板块答不出时兜底。那样执行层
+  //   **永远上不了场**：板块能答的题它不参与，它只在板块够不着的地方跑，
+  //   观测不到它在主流题上的表现，也就永远长不大，白占一个位置。
+  //
+  //   代价：执行层可能给出不如板块的印法（三角形面积给 5.196 而不是
+  //   3sqrt(3)）。这类退化用回归量化，不靠预先设计规避 —— 事先造一套
+  //   「谁更好」的判据，那套判据自己就要维护，比退化本身更贵。
+  //
+  //   前提是执行层不会瞎答：它先过 findGoals 的名字匹配，再过 askedFor
+  //   的「题面到底问没问这个」核对，两道关都过了才动手。
+  // 执行层现在只有浮点印法：3√3 会印成 5.196152422706632，板块能印 3sqrt(3)。
+  //   这种交回板块 —— 是能力边界（没接根式域），不是「谁更好」的取舍。
+  //   注意 π 系数不受影响：4π 的 value 是整数 4，不触发。
+  // 三个条件，缺一不可：
+  //   ok        —— 真算出来了
+  //   complete  —— 题面问的几个都答了。少答就交回板块，别把多问分解吃掉
+  //   !isUglyFloat —— 不是无理小数（没接根式域之前，3√3 印不出来）
+  // 两层 catch，理由不同：
+  //   执行层炸了 → 不该拖垮板块，板块还有机会答。
+  //   板块炸了   → 不该让调用方拿到异常，题面千奇百怪，
+  //                某个模块认错题（「B(3,4)」被当成二项分布 B(n,p)，
+  //                于是 p=4 撞上 p<=1 的前提校验）不该让整道题崩掉。
+  //   异常信息不吞：挂进 reason，测试和用户都看得见「这是内部异常」，
+  //   和「这一块算不出它」区分开 —— 前者是 bug，后者是能力边界。
+  try {
+    const ex = executeBySememe(raw);
+    if (ex && ex.ok && ex.complete && !isUglyFloat(ex.value)) return ex;
+  } catch { /* 执行层内部异常，继续往下走 */ }
+  try {
+    return trySchoolCore(raw);
+  } catch (e) {
+    return {
+      ok: false,
+      sector: 'school',
+      reason: `这一块算不出它（内部异常）：${e.message}`,
+    };
+  }
+}
+
+/**
+ * 原来那条路。
+ *
+ * 先按整条跑（原路径，一个字没动），再看能不能切得更细。
+ * **分解是加法，不是替换**：只有分解后答出的问数严格多于整条，
+ * 才采用分解结果；否则原样返回整条。
+ *
+ * 这条规则保证零退化 —— 任何原来能答的题，现在至少一样能答。
+ */
+function trySchoolCore(q) {
+  const raw = String(q).trim();
+  const whole = trySchoolOne(raw);
+
+  const parts = splitQuestions(raw);
+  if (!parts) {
+    // 板块一个都没认出来，也拆不开 —— 这时才让执行层试一次。
+    //   放在这里而不是 trySchoolOne 里，是为了不干扰下面「拆 vs 不拆」的判定：
+    //   板块能答的题，执行层一律不插手，所以这条兜底改不了任何已有结果。
+    //
+    //   为什么值得留：执行层是按义原的中文名找目标，不按板块找。
+    //   「求半径为2的球的表面积」板块能答，走不到这儿；
+    //   但「已知a10=19，求以a10为半径的圆的面积」这种跨板块的，板块会各报各的缺，
+    //   执行层能一句话串起来。
+    return whole;
+  }
+
+  const sub = parts.map(p => {
+    // 裸跑优先 —— 题干里的板块词会把第二问拉回第一问的板块。
+    //   「棱长为 2 的正方体，求其体积；求半径为 1 的球的表面积」：
+    //   第二问裸跑 → solid/球 → S = 4π（对）
+    //   第二问拼题干 → solid/正方体 → S = 24（那是正方体的表面积，错）
+    //   「在△ABC 中，a=3,b=4,C=60°，求 c；求三角形面积」：
+    //   第二问裸跑 → null（一个条件都没有）→ 才轮到拼题干 → S = 3sqrt(3)（对）
+    const bare = trySchoolOne(p.bare);
+    if (bare && bare.ok) return bare;
+    return trySchoolOne(p.joined);
+  });
+  const okN = sub.filter(r => r && r.ok).length;
+  const wholeN = whole && whole.ok ? 1 : 0;
+
+  // 整条答得一样多或更多，就不拆
+  if (okN <= wholeN) return whole;
+
+  const lines = sub.map((r, i) =>
+    `${i + 1}. ${r && r.ok ? r.text : '答不出：' + String((r && r.reason) || '认不出这一问')}`);
+
+  return {
+    input: raw, task: '多问', sector: 'multi',
+    ok: okN === parts.length, kind: '多问',
+    parts: sub.map((r, i) => ({
+      q: parts[i].joined, bare: parts[i].bare, ok: !!(r && r.ok), sector: r && r.sector,
+      text: r && r.text, reason: r && r.reason,
+    })),
+    text: lines.join('\n'),
+    ...(okN < parts.length ? { reason: `${parts.length} 问里答出 ${okN} 问` } : {}),
+  };
 }

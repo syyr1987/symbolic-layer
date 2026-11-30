@@ -1,0 +1,127 @@
+// ── 板块 6 查询函数 ───────────────────────────────────
+const OBJ_PROBES = [
+  ['keplerFirstOf', '开普勒第一定律', 'KEPLER_FIRST'],
+  ['keplerSecondOf', '开普勒第二定律', 'KEPLER_SECOND'],
+  ['keplerThirdOf', '开普勒第三定律', 'KEPLER_THIRD'],
+  ['ellipseDrawOf', '绘制椭圆', 'ELLIPSE_DRAW'],
+  ['circularApproxOf', '圆轨道近似', 'CIRCULAR_APPROX'],
+  ['planetLawHistoryOf', '地心说', 'PLANET_LAW_HISTORY'],
+  ['planetSunForceOf', '行星与太阳间的引力', 'PLANET_SUN_FORCE'],
+  ['monthEarthTestOf', '月—地检验', 'MONTH_EARTH_TEST'],
+  ['universalGravitationOf', '万有引力定律', 'UNIVERSAL_GRAVITATION'],
+  ['gravConstantOf', '引力常量', 'GRAV_CONSTANT'],
+  ['weighEarthOf', '称量地球的质量', 'WEIGH_EARTH'],
+  ['weighSunOf', '计算天体的质量', 'WEIGH_SUN'],
+  ['discoverNeptuneOf', '海王星', 'DISCOVER_NEPTUNE'],
+  ['halleyPredictOf', '预言哈雷彗星回归', 'HALLEY_PREDICT'],
+  ['cosmicVelocityOf', '三个宇宙速度', 'COSMIC_VELOCITY'],
+  ['satelliteOf', '人造卫星', 'SATELLITE'],
+  ['mannedSpaceOf', '载人航天与太空探索', 'MANNED_SPACE'],
+  ['blackHoleOf', '黑洞', 'BLACK_HOLE'],
+  ['relativityPostulateOf', '爱因斯坦的两个假设', 'RELATIVITY_POSTULATE'],
+  ['timeDilationOf', '时间延缓', 'TIME_DILATION'],
+  ['lengthContractionOf', '长度收缩', 'LENGTH_CONTRACTION'],
+  ['newtonLimitOf', '量子力学', 'NEWTON_LIMIT'],
+  ['cosmosEvolutionOf', '宇宙的起源与恒星的演化', 'COSMOS_EVOLUTION'],
+];
+eq(OBJ_PROBES.length, 23, 'OBJ_PROBES 23 组');
+for (const [fn, kw, cname] of OBJ_PROBES) {
+  fnNull(fn);
+  const r = M[fn](kw);
+  ok(r != null, `${fn}(${kw}) 非空`);
+  eq(keysOf(r), Q4K, `${fn}(${kw}) 字段集`);
+  eq(r, M[cname], `${fn}(${kw}) 返回 ${cname}`);
+  const e = M[fn]('XYZQQQ');
+  eq(keysOf(e), Q4K + ',说明', `${fn} 不命中落 EMPTY`);
+  nonEmpty(e && e['说明'], `${fn} EMPTY 说明非空`);
+  eq(e && e['对象'], null, `${fn} EMPTY 对象为 null`);
+}
+
+// layerOf
+lf('开普勒第一定律说行星沿椭圆轨道运动', '描述层', ['开普勒', '椭圆']);
+lf('行星在近日点速度较大', '描述层', ['近日点']);
+lf('万有引力定律 F = G m₁m₂/r²', '力学层', ['万有引力', '引力常量']);
+lf('卡文迪什用扭秤测出了引力常量', '力学层', ['卡文迪什', '扭秤']);
+lf('用万有引力定律称量地球的质量', '力学层', ['称量']);
+lf('第一宇宙速度是 7.9 km/s', '应用层', ['宇宙速度']);
+lf('地球同步卫星的周期是 24 小时', '应用层', ['同步卫星']);
+lf('黑洞的逃逸速度等于光速', '应用层', ['黑洞', '逃逸速度']);
+lf('时间延缓效应在高速运动时才明显', '应用层', ['时间延缓']);
+lf('牛顿力学的局限性表现在微观领域', '应用层', ['牛顿力学的局限']);
+lfe('今天天气不错', '未匹配到任何一层');
+lfe('番茄炒蛋的做法', '未匹配到任何一层');
+
+// crossLayerOf
+fnObj('crossLayerOf', '三层之间怎么贯通', Q4K, [['要点', '逃逸速度']]);
+fnEmpty('crossLayerOf', 'XYZQQQ', Q4K, '未匹配');
+
+// exerciseOf
+eq(M.exerciseOf('7.1-1'), M.S1_EXERCISES[0], 'exerciseOf 7.1-1');
+eq(M.exerciseOf('7.1-3'), M.S1_EXERCISES[2], 'exerciseOf 7.1-3');
+eq(M.exerciseOf('7.2-2'), M.S2_EXERCISES[1], 'exerciseOf 7.2-2');
+eq(M.exerciseOf('7.3-4'), M.S3_EXERCISES[3], 'exerciseOf 7.3-4');
+eq(M.exerciseOf('7.4-1'), M.S4_EXERCISES[0], 'exerciseOf 7.4-1');
+eq(M.exerciseOf('7.5-2'), M.S5_EXERCISES[1], 'exerciseOf 7.5-2');
+eq(M.exerciseOf('复习A-3'), M.REVIEW_A[2], 'exerciseOf 复习A-3');
+eq(M.exerciseOf('复习B-6'), M.REVIEW_B[5], 'exerciseOf 复习B-6');
+fnEmpty('exerciseOf', '7.1-9', EXK, '题号超出');
+fnEmpty('exerciseOf', 'XYZQQQ', EXK, '未匹配');
+eq(M.exerciseOf('7.1-2'), M.S1_EXERCISES[1], 'exerciseOf 7.1-2');
+eq(M.exerciseOf('海王星冲日'), M.REVIEW_B[5], 'exerciseOf 关键词海王星');
+fnNull('exerciseOf');
+
+// termOf
+eq(M.termOf('万有引力定律'), M.TERM_LIST[0], 'termOf 万有引力定律');
+eq(M.termOf('第一宇宙速度'), M.TERM_LIST[4], 'termOf 第一宇宙速度');
+eq(M.termOf('引力常量'), M.TERM_LIST[9], 'termOf 引力常量');
+eq(M.termOf('黑洞'), M.TERM_LIST[13], 'termOf 黑洞');
+eq(M.termOf('XYZQQQ'), null, 'termOf 未命中 null');
+fnNull('termOf');
+
+// numberOf
+eq(M.numberOf('引力常量 G 的数值'), M.NUM_LIST[0], 'numberOf 引力常量 G 的数值');
+eq(M.numberOf('引力常量G的数值'), M.NUM_LIST[0], 'numberOf 去空格也命中');
+eq(M.numberOf('第一宇宙速度'), M.NUM_LIST[3], 'numberOf 第一宇宙速度');
+eq(M.numberOf('7.9 km/s'), M.NUM_LIST[3], 'numberOf 数值精确');
+eq(M.numberOf('μ 子低速运动时的平均寿命')['对象'], 'μ 子低速运动时的平均寿命', 'numberOf μ 子低速寿命');
+eq(M.numberOf('LIGO 探测到双黑洞合并引力波信号的年份')['对象'], 'LIGO 探测到双黑洞合并引力波信号的年份', 'numberOf LIGO 双黑洞');
+eq(M.numberOf('XYZQQQ'), null, 'numberOf 未命中 null');
+fnNull('numberOf');
+
+// trapOf
+eq(M.trapOf(M.TRAPS[0].q), M.TRAPS[0], 'trapOf 第 1 条');
+eq(M.trapOf(M.TRAPS[15].q), M.TRAPS[15], 'trapOf 第 16 条');
+eq(M.trapOf(M.TRAPS[31].q), M.TRAPS[31], 'trapOf 第 32 条');
+eq(M.trapOf('XYZQQQ'), null, 'trapOf 未命中 null');
+fnNull('trapOf');
+
+// ── 板块 7 TRAPS 全量校验 ─────────────────────────────
+eq(M.TRAPS_PROP.length, 12, 'TRAPS_PROP 12 条');
+eq(M.TRAPS_INTER.length, 10, 'TRAPS_INTER 10 条');
+eq(M.TRAPS_COMP.length, 10, 'TRAPS_COMP 10 条');
+eq(M.TRAPS.length, 32, 'TRAPS 合计 32 条');
+eq(M.TRAPS.length, M.TRAPS_PROP.length + M.TRAPS_INTER.length + M.TRAPS_COMP.length, 'TRAPS 等于三组之和');
+for (let i = 0; i < 32; i++) {
+  const t = M.TRAPS[i];
+  eq(keysOf(t), TPK, `TRAPS[${i}] 字段集`);
+  ok(t['a'] === '对' || t['a'] === '错', `TRAPS[${i}] a 只能是 对/错`);
+  eq(t['ok'], t['a'] === '对', `TRAPS[${i}] ok 与 a 一致`);
+  nonEmpty(t['q'], `TRAPS[${i}] 题干非空`);
+  ok(t['why'].length >= 6, `TRAPS[${i}] why >=6 字`);
+  ok(/[。？]$/.test(t['q']), `TRAPS[${i}] 题干带句末标点`);
+}
+const TQ = M.TRAPS.map((t) => t['q']);
+eq(new Set(TQ).size, 32, 'TRAPS 题干唯一');
+const TTRUE = M.TRAPS.filter((t) => t['ok']).length;
+ok(TTRUE >= 12 && TTRUE <= 20, `TRAPS 对题数 ${TTRUE} 在 12-20 之间`);
+eq(M.TRAPS[0], M.TRAPS_PROP[0], 'TRAPS[0] 来自 TRAPS_PROP');
+eq(M.TRAPS[12], M.TRAPS_INTER[0], 'TRAPS[12] 来自 TRAPS_INTER');
+eq(M.TRAPS[22], M.TRAPS_COMP[0], 'TRAPS[22] 来自 TRAPS_COMP');
+
+// ── 板块 8 汇总 ───────────────────────────────────────
+console.log(`${pass} / ${pass + fails.length} 通过`);
+if (fails.length) {
+  for (const f of fails) console.log(' - ' + f);
+  process.exit(1);
+}
+console.log('全部通过 ✔');

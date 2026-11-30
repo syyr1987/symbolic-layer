@@ -1,0 +1,259 @@
+// ── 板块 2 描述层 ─────────────────────────────────────
+objOf('KEPLER_FIRST', Q4K, [
+  ['对象', '开普勒第一定律'],
+  ['依据', '椭圆'],
+  ['要点', '焦点'],
+  ['注意', '轨道定律'],
+]);
+objOf('KEPLER_SECOND', Q4K, [
+  ['对象', '开普勒第二定律'],
+  ['依据', '扫过的面积'],
+  ['要点', '速度较大'],
+  ['注意', '面积定律'],
+]);
+objOf('KEPLER_THIRD', Q4K, [
+  ['对象', '开普勒第三定律'],
+  ['依据', '半长轴'],
+  ['要点', 'a³/T²'],
+  ['注意', '周期定律'],
+]);
+objOf('ELLIPSE_DRAW', Q4K, [
+  ['对象', '绘制椭圆'],
+  ['依据', '图钉'],
+  ['要点', '焦点'],
+  ['注意', '圆'],
+]);
+objOf('CIRCULAR_APPROX', Q4K, [
+  ['对象', '圆轨道近似'],
+  ['依据', '按圆处理'],
+  ['要点', '太阳处在圆心'],
+  ['注意', '椭圆'],
+]);
+objOf('PLANET_LAW_HISTORY', Q4K, [
+  ['对象', '人类对行星运动规律的认识'],
+  ['依据', '匀速圆周'],
+  ['要点', '第谷'],
+  ['注意', '日心说'],
+]);
+
+checkEx(M.S1_EXERCISES, 'S1_EXERCISES', 3);
+has(M.S1_EXERCISES[0].answer, '670.5', 'S1 第 1 题答案含 670.5');
+has(M.S1_EXERCISES[0].keyPoint, '二分之三次方', 'S1 第 1 题要点含二分之三次方');
+has(M.S1_EXERCISES[1].answer, '近地点', 'S1 第 2 题答案含近地点');
+has(M.S1_EXERCISES[1].keyPoint, '开普勒第二定律', 'S1 第 2 题要点含开普勒第二定律');
+has(M.S1_EXERCISES[2].answer, '20 年', 'S1 第 3 题答案含 20 年');
+has(M.S1_EXERCISES[2].keyPoint, '第谷', 'S1 第 3 题要点含第谷');
+has(M.S1_EXERCISES[2].question, '实验室', 'S1 第 3 题题干含实验室');
+
+// ── 板块 3 力学层 7.2 ─────────────────────────────────
+objOf('PLANET_SUN_FORCE', Q4K, [
+  ['对象', '行星与太阳间的引力'],
+  ['依据', '开普勒第三定律'],
+  ['要点', '4π²km'],
+  ['注意', '地位不等'],
+]);
+objOf('MONTH_EARTH_TEST', Q4K, [
+  ['对象', '月—地检验'],
+  ['依据', '60 倍'],
+  ['要点', '2.7×10⁻³'],
+  ['注意', '同一种力'],
+]);
+objOf('UNIVERSAL_GRAVITATION', Q4K, [
+  ['对象', '万有引力定律'],
+  ['依据', 'F = G m₁m₂/r²'],
+  ['要点', '自然哲学的数学原理'],
+  ['注意', '质心'],
+]);
+objOf('GRAV_CONSTANT', Q4K, [
+  ['对象', '引力常量'],
+  ['依据', '1798'],
+  ['要点', '6.67×10⁻¹¹'],
+  ['注意', '华中科技大学'],
+]);
+
+checkEx(M.S2_EXERCISES, 'S2_EXERCISES', 4);
+has(M.S2_EXERCISES[0].answer, '9.6×10⁻⁷', 'S2 第 1 题答案含 9.6×10⁻⁷');
+has(M.S2_EXERCISES[1].answer, '1.2×10²⁸', 'S2 第 2 题答案含 1.2×10²⁸');
+has(M.S2_EXERCISES[1].keyPoint, '光年', 'S2 第 2 题要点含光年');
+has(M.S2_EXERCISES[2].answer, '1.8×10²', 'S2 第 3 题答案含 1.8×10²');
+has(M.S2_EXERCISES[3].answer, '3.06×10⁵', 'S2 第 4 题答案含 3.06×10⁵');
+has(M.S2_EXERCISES[3].keyPoint, '干扰数据', 'S2 第 4 题要点含干扰数据');
+
+// ── 板块 4 力学层 7.3 ─────────────────────────────────
+objOf('WEIGH_EARTH', Q4K, [
+  ['对象', '称量地球的质量'],
+  ['依据', 'mg = G m m地/R²'],
+  ['要点', '5.98×10²⁴'],
+  ['注意', '卡文迪什'],
+]);
+objOf('WEIGH_SUN', Q4K, [
+  ['对象', '计算天体的质量'],
+  ['依据', 'ω = 2π/T'],
+  ['要点', '4π²r³'],
+  ['注意', '算不出环绕天体'],
+]);
+objOf('DISCOVER_NEPTUNE', Q4K, [
+  ['对象', '发现未知天体'],
+  ['依据', '天王星'],
+  ['要点', '笔尖下'],
+  ['注意', '指导作用'],
+]);
+objOf('HALLEY_PREDICT', Q4K, [
+  ['对象', '预言哈雷彗星回归'],
+  ['依据', '24 颗'],
+  ['要点', '76 年'],
+  ['注意', '2061'],
+]);
+
+checkEx(M.S3_EXERCISES, 'S3_EXERCISES', 4);
+has(M.S3_EXERCISES[0].answer, '1.68', 'S3 第 1 题答案含 1.68');
+has(M.S3_EXERCISES[0].answer, '6m', 'S3 第 1 题答案含 6m');
+has(M.S3_EXERCISES[1].answer, '不含物体质量', 'S3 第 2 题答案含不含物体质量');
+has(M.S3_EXERCISES[2].answer, '5.9×10²⁴', 'S3 第 3 题答案含 5.9×10²⁴');
+has(M.S3_EXERCISES[3].answer, '17.8', 'S3 第 4 题答案含 17.8');
+has(M.S3_EXERCISES[3].answer, 'r₂²/r₁²', 'S3 第 4 题答案含 r₂²/r₁²');
+
+objOf('CROSS_LAYER', Q4K, [
+  ['对象', '三层的贯通'],
+  ['依据', '描述层'],
+  ['要点', '逃逸速度'],
+  ['注意', '推理链'],
+]);
+objOf('CHAPTER_SUMMARY', Q4K, [
+  ['对象', '本章主线'],
+  ['依据', '开普勒三定律'],
+  ['要点', '7.1 只描述现象'],
+  ['注意', '引力常量的普适性'],
+]);
+
+// ── 板块 5 应用层与全章清单 ───────────────────────────
+objOf('COSMIC_VELOCITY', Q4K, [
+  ['对象', '三个宇宙速度'],
+  ['依据', '√(Gm地/r)'],
+  ['要点', '16.7'],
+  ['注意', '√(gR)'],
+]);
+objOf('SATELLITE', Q4K, [
+  ['对象', '人造地球卫星'],
+  ['依据', '东方红一号'],
+  ['要点', '36 000'],
+  ['注意', '无形的绳子'],
+]);
+objOf('MANNED_SPACE', Q4K, [
+  ['对象', '载人航天与太空探索'],
+  ['依据', '杨利伟'],
+  ['要点', '钱学森'],
+  ['注意', '嫦娥'],
+]);
+objOf('BLACK_HOLE', Q4K, [
+  ['对象', '黑洞'],
+  ['依据', '√2'],
+  ['要点', '拉普拉斯'],
+  ['注意', '3 km'],
+]);
+objOf('RELATIVITY_POSTULATE', Q4K, [
+  ['对象', '爱因斯坦的两个假设'],
+  ['依据', '迈克耳孙'],
+  ['要点', '光速'],
+  ['注意', '1.2c'],
+]);
+objOf('TIME_DILATION', Q4K, [
+  ['对象', '时间延缓'],
+  ['依据', 'Δτ'],
+  ['要点', 'Δt > Δτ'],
+  ['注意', '15.6'],
+]);
+objOf('LENGTH_CONTRACTION', Q4K, [
+  ['对象', '长度收缩'],
+  ['依据', 'l₀'],
+  ['要点', '长度收缩效应'],
+  ['注意', '垂直于运动方向'],
+]);
+objOf('NEWTON_LIMIT', Q4K, [
+  ['对象', '牛顿力学的成就与局限性'],
+  ['依据', '微观世界'],
+  ['要点', '普朗克常量'],
+  ['注意', '特殊情形'],
+]);
+objOf('COSMOS_EVOLUTION', Q4K, [
+  ['对象', '宇宙的起源与恒星的演化'],
+  ['依据', '哈勃'],
+  ['要点', '138 亿'],
+  ['注意', 'LIGO'],
+]);
+
+checkEx(M.S4_EXERCISES, 'S4_EXERCISES', 4);
+has(M.S4_EXERCISES[0].answer, 'ω = √(Gm地/r³)', 'S4 第 1 题答案含 ω = √(Gm地/r³)');
+has(M.S4_EXERCISES[1].answer, '340 km', 'S4 第 2 题答案含 340 km');
+has(M.S4_EXERCISES[1].keyPoint, '不要把轨道半径直接当成高度', 'S4 第 2 题要点含不要直接当高度');
+has(M.S4_EXERCISES[2].answer, '三分之一次方', 'S4 第 3 题答案含三分之一次方');
+has(M.S4_EXERCISES[3].answer, '7.3 km/s', 'S4 第 4 题答案含 7.3 km/s');
+
+checkEx(M.S5_EXERCISES, 'S5_EXERCISES', 3);
+has(M.S5_EXERCISES[0].answer, '先到达前壁', 'S5 第 1 题答案含先到达前壁');
+has(M.S5_EXERCISES[0].keyPoint, '同时的相对性', 'S5 第 1 题要点含同时的相对性');
+has(M.S5_EXERCISES[1].answer, '2.1×10⁻⁸', 'S5 第 2 题答案含 2.1×10⁻⁸');
+has(M.S5_EXERCISES[2].answer, '26.0', 'S5 第 3 题答案含 26.0');
+has(M.S5_EXERCISES[2].keyPoint, '静止长度', 'S5 第 3 题要点含静止长度');
+
+checkEx(M.REVIEW_A, 'REVIEW_A', 7);
+has(M.REVIEW_A[0].answer, '第二位', 'A1 答案含第二位');
+has(M.REVIEW_A[0].keyPoint, '不是独立变量', 'A1 要点含不是独立变量');
+has(M.REVIEW_A[1].answer, '赤道', 'A2 答案含赤道');
+has(M.REVIEW_A[2].answer, '0.36', 'A3 答案含 0.36');
+has(M.REVIEW_A[3].answer, '9 比 1', 'A4 答案含 9 比 1');
+has(M.REVIEW_A[4].answer, '16.3', 'A5 答案含 16.3');
+has(M.REVIEW_A[5].answer, '弹簧测力计', 'A6 答案含弹簧测力计');
+has(M.REVIEW_A[6].answer, '1.3×10¹²', 'A7 答案含 1.3×10¹²');
+
+checkEx(M.REVIEW_B, 'REVIEW_B', 6);
+has(M.REVIEW_B[0].answer, '单摆', 'B1 答案含单摆');
+has(M.REVIEW_B[0].answer, '4π² l R²/(G T²)', 'B1 答案含质量表达式');
+has(M.REVIEW_B[1].answer, '3π/G', 'B2 答案含 3π/G');
+has(M.REVIEW_B[2].answer, '7G m m′/(36R²)', 'B3 答案含 7Gmm′/36R²');
+has(M.REVIEW_B[2].keyPoint, '割补法', 'B3 要点含割补法');
+has(M.REVIEW_B[3].answer, '4.0 h', 'B4 答案含 4.0 h');
+has(M.REVIEW_B[4].answer, '1/1700', 'B5 答案含 1/1700');
+has(M.REVIEW_B[5].answer, '367', 'B6 答案含 367');
+has(M.REVIEW_B[5].keyPoint, '角速度差', 'B6 要点含角速度差');
+
+// TERM_LIST
+eq(M.TERM_LIST.length, 15, 'TERM_LIST 15 条');
+for (let i = 0; i < M.TERM_LIST.length; i++) {
+  const t = M.TERM_LIST[i];
+  eq(keysOf(t), TK, `TERM_LIST[${i}] 字段集`);
+  for (const f of ['术语', '定义', '要点', '注意']) nonEmpty(t[f], `TERM_LIST[${i}].${f}`);
+}
+const TERM_NAMES = M.TERM_LIST.map((t) => t['术语']);
+eq(new Set(TERM_NAMES).size, 15, 'TERM_LIST 术语唯一');
+eq(TERM_NAMES[0], '万有引力定律', 'TERM_LIST[0] 万有引力定律');
+eq(TERM_NAMES[4], '第一宇宙速度', 'TERM_LIST[4] 第一宇宙速度');
+eq(TERM_NAMES[9], '引力常量', 'TERM_LIST[9] 引力常量');
+eq(TERM_NAMES[13], '黑洞', 'TERM_LIST[13] 黑洞');
+eq(TERM_NAMES[14], '引力', 'TERM_LIST[14] 引力');
+for (let i = 0; i < 13; i++) ok(TERM_NAMES[i].length >= 3, `TERM_LIST[${i}] 术语 >=3 字`);
+for (let i = 13; i < 15; i++) eq(TERM_NAMES[i].length, 2, `TERM_LIST[${i}] 术语 2 字`);
+has(M.TERM_LIST[0]['定义'], 'F = G m₁m₂/r²', '万有引力定律定义含公式');
+has(M.TERM_LIST[5]['定义'], '11.2 km/s', '第二宇宙速度定义含 11.2');
+has(M.TERM_LIST[8]['要点'], '60 倍', '月—地检验要点含 60 倍');
+
+// NUM_LIST
+eq(M.NUM_LIST.length, 50, 'NUM_LIST 50 条');
+for (let i = 0; i < M.NUM_LIST.length; i++) {
+  const n = M.NUM_LIST[i];
+  eq(keysOf(n), NK, `NUM_LIST[${i}] 字段集`);
+  for (const f of ['对象', '数值', '含义', '注意']) nonEmpty(n[f], `NUM_LIST[${i}].${f}`);
+  ok(!/^[0-9]/.test(n['对象']), `NUM_LIST[${i}] 对象名不以数值开头`);
+}
+const NUM_OBJS = M.NUM_LIST.map((n) => n['对象']);
+eq(new Set(NUM_OBJS).size, 50, 'NUM_LIST 对象名唯一');
+eq(M.NUM_LIST[0]['数值'], '6.67×10⁻¹¹ N·m²/kg²', 'NUM_LIST[0] 引力常量');
+eq(M.NUM_LIST[3]['数值'], '7.9 km/s', 'NUM_LIST[3] 第一宇宙速度');
+eq(M.NUM_LIST[4]['数值'], '11.2 km/s', 'NUM_LIST[4] 第二宇宙速度');
+eq(M.NUM_LIST[5]['数值'], '16.7 km/s', 'NUM_LIST[5] 第三宇宙速度');
+eq(M.NUM_LIST[6]['数值'], '约 36 000 km', 'NUM_LIST[6] 同步卫星高度');
+eq(M.NUM_LIST[19]['数值'], '约 76 年', 'NUM_LIST[19] 哈雷周期');
+eq(M.NUM_LIST[36]['数值'], '约 138 亿年', 'NUM_LIST[36] 宇宙年龄');
+eq(M.NUM_LIST[45]['数值'], '670.5 天', 'NUM_LIST[45] 火星周期');
+eq(M.NUM_LIST[49]['数值'], '约 367 天', 'NUM_LIST[49] 海王星冲日间隔');
+has(M.NUM_LIST[45]['对象'], '火星公转周期', 'NUM_LIST[45] 对象含火星公转周期');

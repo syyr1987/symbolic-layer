@@ -1,0 +1,147 @@
+
+// ── 板块 2：电功层 ──
+
+objOf('ENERGY_CONVERSION', Q4K, [
+  ['对象', '用电器的能量转化'],
+  ['依据', '电热水壶'],
+  ['依据', '内能'],
+  ['要点', '电动机'],
+  ['要点', '机械能'],
+  ['注意', '蓄电池充电'],
+  ['注意', '化学能'],
+  ['注意', '电流做功'],
+]);
+
+objOf('CURRENT_WORK_NATURE', Q4K, [
+  ['对象', '电流做功的实质'],
+  ['依据', '恒定电场'],
+  ['依据', '静电力'],
+  ['要点', '定向移动'],
+  ['注意', '电势能减少'],
+  ['注意', '其他形式的能增加'],
+]);
+
+objOf('ELECTRIC_WORK', Q4K, [
+  ['对象', '电功'],
+  ['依据', 'UIt'],
+  ['要点', '电压'],
+  ['要点', '电流'],
+  ['要点', '通电时间'],
+  ['注意', '电荷量'],
+  ['注意', '任一截面'],
+]);
+
+objOf('ELECTRIC_POWER', Q4K, [
+  ['对象', '电功率'],
+  ['依据', 'W/t'],
+  ['依据', 'UI'],
+  ['要点', '通电时间之比'],
+  ['注意', '焦耳'],
+  ['注意', '瓦特'],
+  ['注意', '之比'],
+]);
+
+objOf('JOULE_LAW', Q4K, [
+  ['对象', '焦耳定律'],
+  ['依据', 'I²Rt'],
+  ['要点', '二次方成正比'],
+  ['要点', '电阻'],
+  ['要点', '通电时间成正比'],
+  ['注意', '焦耳'],
+  ['注意', '实验'],
+  ['注意', '纯电阻'],
+]);
+
+objOf('HEAT_POWER', Q4K, [
+  ['对象', '发热功率'],
+  ['依据', 'I²R'],
+  ['要点', '发热的功率'],
+  ['注意', 'W ＝ Q'],
+  ['注意', '全部变成热'],
+]);
+
+objOf('MOTOR_ENERGY', Q4K, [
+  ['对象', '电动机的能量分配'],
+  ['依据', 'P机'],
+  ['依据', 'P损'],
+  ['要点', 'UI'],
+  ['要点', 'I²R'],
+  ['注意', '摩擦'],
+  ['注意', '空气阻力'],
+  ['注意', '线圈发热'],
+]);
+
+objOf('MOTOR_EXAMPLE', Q4K, [
+  ['对象', '电动机功率例题'],
+  ['依据', '6 Ω'],
+  ['依据', '220 V'],
+  ['依据', '5 A'],
+  ['要点', '150 W'],
+  ['注意', '1 100 W'],
+  ['注意', '950 W'],
+]);
+
+objOf('CHARGING_BATTERY', Q4K, [
+  ['对象', '正在充电的电池'],
+  ['依据', '化学能'],
+  ['要点', '内能'],
+  ['注意', '非纯电阻'],
+  ['注意', '输入功率'],
+  ['注意', '发热功率'],
+]);
+
+objOf('PURE_VS_NONPURE', Q4K, [
+  ['对象', '纯电阻电路与非纯电阻电路'],
+  ['依据', 'W ＝ Q'],
+  ['依据', 'I²Rt'],
+  ['要点', 'W ＞ Q'],
+  ['要点', 'P电 ＝ UI'],
+  ['要点', 'P热 ＝ I²R'],
+  ['注意', '电流做的功是否全部变成热'],
+  ['注意', '电热水器'],
+  ['注意', '电动机'],
+]);
+
+// 电功层 route 三态
+fnObj('electricWorkOf', '电功', Q4K, [['对象', '电功'], ['依据', 'UIt']]);
+fnObj('jouleLawOf', '焦耳定律', Q4K, [['对象', '焦耳定律'], ['依据', 'I²Rt']]);
+fnObj('electricPowerOf', '电功率', Q4K, [['对象', '电功率']]);
+fnObj('heatPowerOf', '发热功率', Q4K, [['对象', '发热功率']]);
+fnObj('motorEnergyOf', '电动机的能量分配', Q4K, [['对象', '电动机的能量分配']]);
+fnObj('motorExampleOf', '电动机功率例题', Q4K, [['对象', '电动机功率例题']]);
+fnObj('chargingBatteryOf', '正在充电的电池', Q4K, [['对象', '正在充电的电池']]);
+fnObj('pureVsNonpureOf', '纯电阻电路与非纯电阻电路', Q4K, [['对象', '纯电阻电路与非纯电阻电路']]);
+fnObj('energyConversionOf', '用电器的能量转化', Q4K, [['对象', '用电器的能量转化']]);
+fnObj('currentWorkNatureOf', '电流做功的实质', Q4K, [['对象', '电流做功的实质']]);
+fnObj('s1IntroOf', '电路中的能量转化', Q4K, [['对象', '12.1']]);
+
+fnEmpty('electricWorkOf', '闭合电路', Q4K, '问的是');
+fnEmpty('jouleLawOf', '光合作用', Q4K, '没有命中');
+fnEmpty('electricPowerOf', '光合作用', Q4K, '没有命中');
+fnEmpty('heatPowerOf', '光合作用', Q4K, '没有命中');
+fnEmpty('motorEnergyOf', '光合作用', Q4K, '没有命中');
+fnEmpty('motorExampleOf', '光合作用', Q4K, '没有命中');
+fnEmpty('chargingBatteryOf', '光合作用', Q4K, '没有命中');
+fnEmpty('pureVsNonpureOf', '光合作用', Q4K, '没有命中');
+fnEmpty('energyConversionOf', '光合作用', Q4K, '没有命中');
+fnEmpty('currentWorkNatureOf', '光合作用', Q4K, '没有命中');
+fnEmpty('s1IntroOf', '光合作用', Q4K, '没有命中');
+for (const fn of ['electricWorkOf', 'jouleLawOf', 'electricPowerOf', 'heatPowerOf', 'motorEnergyOf', 'motorExampleOf', 'chargingBatteryOf', 'pureVsNonpureOf', 'energyConversionOf', 'currentWorkNatureOf', 's1IntroOf']) fnNull(fn);
+
+// 12.1 四题
+checkEx(M.EXERCISES_121, 'EXERCISES_121', 4);
+has(M.EXERCISES_121[0].answer, '正比', '12.1-1 串联正比');
+has(M.EXERCISES_121[0].answer, '反比', '12.1-1 并联反比');
+has(M.EXERCISES_121[1].answer, '加热', '12.1-2 加热状态');
+has(M.EXERCISES_121[1].answer, '保温', '12.1-2 保温状态');
+has(M.EXERCISES_121[1].answer, '1 : 1', '12.1-2 比值');
+has(M.EXERCISES_121[1].answer, '短路', '12.1-2 S 接通短路 R1');
+has(M.EXERCISES_121[2].answer, 'RD', '12.1-3 RD');
+has(M.EXERCISES_121[2].answer, '25 Ω', '12.1-3 25 欧');
+has(M.EXERCISES_121[2].answer, '50 Ω', '12.1-3 50 欧');
+ok(M.EXERCISES_121[2].answer.indexOf('RD ＞ RA ＞ RC ＞ RB') >= 0, '12.1-3 排序正确');
+has(M.EXERCISES_121[3].answer, '165 V', '12.1-4 UA');
+has(M.EXERCISES_121[3].answer, '908 W', '12.1-4 PA');
+has(M.EXERCISES_121[3].answer, '644 W', '12.1-4 并联后 PA');
+has(M.EXERCISES_121[3].answer, '483 W', '12.1-4 并联后 PB');
+has(M.EXERCISES_121[3].keyPoint, '两条输电线', '12.1-4 要点提两条输电线');

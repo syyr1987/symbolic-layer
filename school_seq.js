@@ -17,6 +17,7 @@
 
 import { fmtNum, ratOf } from './solve.js';
 import { makeLawSet } from './sememe_law.js';
+import { calcLaw } from './sememe_calc.js';
 
 /* ══════════ 零、义原法则 ══════════ */
 
@@ -30,6 +31,21 @@ export const setSememes = LAW.setSememes;
 export const getSememes = LAW.getSememes;
 export const lawOf = LAW.lawOf;
 export const lawWhy = LAW.lawWhy;
+
+/** 查义原并算。查不到就抛 —— 不许兜底。 */
+function calc(id, bind) {
+  const L = LAW.lawOf(id);
+  if (!L) throw new Error(`义原库里缺 ${id}`);
+  return calcLaw(L, bind);
+}
+
+/** 等差第 n 项 / 前 n 项和。 */
+const apTerm = (a1, d, n) => calc('seq_ap_term', { a1, d, n });
+const apSum = (a1, d, n) => calc('seq_ap_sum', { a1, d, n }).Sn;
+/** 等比第 n 项 / 前 n 项和。q=1 是退化情况：每项都等于 a1，Sn = n·a1。
+ *  那个分支留在外面 —— 它是公式的适用条件，不是公式。 */
+const gpTerm = (a1, q, n) => calc('seq_gp_term', { a1, q, n });
+const gpSum = (a1, q, n) => (Math.abs(q - 1) < 1e-12 ? n * a1 : calc('seq_gp_sum', { a1, q, n }));
 
 /* ══════════ 一、印多项式 ══════════ */
 
@@ -185,7 +201,17 @@ function normRecur(s) {
   //   第一版就是这样错的，第二版用 (?!\+) 断言救，又把「an+2」也排除了。
   //   断言管不住「同一个字符在不同上下文里意思不同」，只认等号左边才能管住。
   const NEXT = '\u0001';
+  // 「a(n+1) - a(n) = f(n)」先归一成「a(n+1) = a(n) + f(n)」。
+  //   这两个写法是同一件事（移项而已），但下面那条正则只认等号右边的 a(n)，
+  //   不先移项的话，差写在左边的题一条都进不来 —— 而累加法几乎都写在左边。
+  //   移项放在最前面：此时 a(n) 还没被归一成 a(n)，写法和用户输入一致，好匹配。
+  const AN1 = 'a\\s*_?\\{?\\(?n\\s*\\+\\s*1\\)?\\}?';
+  const AN  = 'a\\s*_?\\{?\\(?n\\)?\\}?';
   return String(s).replace(/\s+/g, '')
+    // 右边以 '-' 开头时不能再补 '+'，否则拼出「+-n」这种双符号，后面解析全乱。
+    //   分两步：先处理「后面不是减号」的，剩下的自然是「后面是减号」的。
+    .replace(new RegExp(`${AN1}\\s*-\\s*${AN}\\s*[=＝]\\s*(?!-)`, 'g'), 'a(n+1)=a(n)+')
+    .replace(new RegExp(`${AN1}\\s*-\\s*${AN}\\s*[=＝]`, 'g'), 'a(n+1)=a(n)')
     .replace(/a_?\{?\(?n\+1\)?\}?[=＝]/g, NEXT + '=')
     .replace(/a_?\{?\(?n\)?\}?/g, 'a(n)')
     .replace(new RegExp(NEXT, 'g'), 'a(n+1)');
@@ -237,42 +263,66 @@ function recurSeq(text) {
   // 尾巴要截到第一个标点为止 —— 不然「+n，求an」里的「，求a(n)」会被当成式子的一部分，
   //   连 a(n+1)=a(n)+n 都会被判成「差是一次式 + 常数」。
   const tail = norm.slice(m.index + m[0].length).split(/[，,。；;？?）)]/)[0];
-  let accC = null;
-  if (p === 1) {
-    let tm = /^\*?n(?![0-9^])/.exec(tail);
-    if (tm) accC = q === 0 ? 1 : q;                 // 「+2n」：系数已被 m[2] 吃掉
-    else {
-      tm = /^([+-])(\d*\.?\d*)\*?n(?![0-9^])/.exec(tail);
-      if (tm) { const c = tm[2] === '' ? 1 : Number(tm[2]); accC = tm[1] === '-' ? -c : c; }
-    }
-    // 匹配完 n 后面还有东西（比如 +2n+3）：差是「一次式 + 常数」，累加要另算
-    if (accC !== null && tail.slice(tm[0].length).replace(/^\s+/, '') !== '') accC = 'partial';
-  }
-  if (accC === 'partial') {
-    return { ok: false, kind: 'not_implemented',
-      reason: '递推的差是「c·n + d」这种一次式，累加时要求 Σ(c·k+d)，这条还没做。'
-        + '目前能做的是差为常数、差为 c·n、以及一阶线性 a(n+1)=p·a(n)+q' };
-  }
-  if (accC !== null) {
-    const L = lawOf('seq_recur_accumulate');
-    if (!L) {
+  // 差是多项式：解析成系数，逐次幂查 sum_power 的闭式。
+  //   这一步替代了原来「只认 c·n」「只认 c·n+d」的硬编码 ——
+  //   幂和公式是知识（Σk = m(m+1)/2 之类），按次数查表是执行。
+  //   一次式和二次式走同一条路，不分开写：分开写就是两套。
+  //
+  //   只认多项式，不认 2^n / sin n：那些的求和闭式不在幂和公式里。
+  //   报缺比瞎算好 —— 2^n 被当成 2n 答出 a(n)=1+(n-1)·2 这种事，比不答严重得多。
+  // 差表达式整段取出来再解析，不能复用 tail。
+  //   tail 是 m[2] 吃掉数字之后剩下的部分：2n 里 m[2] 吃掉「2」，tail 只剩「n」，
+  //   于是 n 的系数被当成常数项 q 拿走 —— 按 tail 解析会把 2n 读成 n，系数凭空少一半。
+  //   m[2] 那个 q 只对「差是纯常数」有意义（等差那条分支在用），多项式一律看原文。
+  const RA = 'a(n+1)=a(n)';
+  const diffTail = norm.slice(norm.indexOf(RA) + RA.length)
+    .split(/[，,。；;？?）)]/)[0].replace(/^\+/, '');
+  const accPoly = p === 1 && diffTail !== '' ? parsePoly(diffTail) : null;
+  const isPolyDiff = !!accPoly && accPoly.some((c, i) => i > 0 && c !== 0);
+  if (isPolyDiff) {
+    const L_SUM = lawOf('seq_sum_power');
+    if (!L_SUM) {
       return { ok: false, kind: 'not_implemented',
-        reason: '义原库里缺「累加法」这条法则，递推求通项算不出来' };
+        reason: '义原库里缺「幂和公式」这条法则，累加求通项算不出来' };
     }
+    // 幂和模板代入 m = n-1 之后要化简：(n-1)+1 就是 n，2(n-1)+1 就是 2n-1。
+    //   这不是通用化简器 —— 模板里的子式全是一次的，一次式化简是初等的，
+    //   写死这两个形状比引一个符号化简器便宜，也不会误伤别的式子。
+    const simpPow = t => String(t)
+      .replace(/\(\(n-1\)\+1\)/g, 'n')
+      .replace(/\(2\*\(n-1\)\+1\)/g, '(2n-1)')
+      .replace(/\(n-1\)\*\(n-1\)/g, '(n-1)^2');
+    const pieces = [];
+    for (let dd = 0; dd < accPoly.length; dd++) {
+      const co = accPoly[dd];
+      if (co === 0) continue;
+      // calcLaw 在缺闭式时是抛异常而不是返回 null —— 它不知道调用方要怎么解释这件事。
+      //   这里接住并转成报缺：超纲的次数（4 次以上要 Bernoulli 数）不该以异常形式穿到题面。
+      let tpl;
+      try {
+        tpl = simpPow(calcLaw(L_SUM, { d: dd, m: 'n-1' }));
+      } catch (e) {
+        return { ok: false, kind: 'not_implemented',
+          reason: `差的式子里有 n^${dd} 次项，${e.message}。`
+            + '高中累加只用到 0~3 次幂和，更高次要用 Bernoulli 数，超纲没建' };
+      }
+      const coTxt = co === 1 ? '' : co === -1 ? '-' : `${fmtNum(co)}·`;
+      pieces.push(`${coTxt}${tpl}`);
+    }
+    const sumBody = pieces.join(' + ').replace(/\+ -/g, '- ');
+    // 首项是负数时不能拼「1 + -3·…」：加号和负号挤在一起，既难看也容易被下游当成分隔符。
+    //   这里只决定接哪根线，不碰 sumBody 本身 —— 它的符号已经由系数定好了。
+    const a1Txt = sumBody.startsWith('-')
+      ? `${fmtNum(a1)} ${sumBody.replace(/^-/, '- ')}`
+      : `${fmtNum(a1)} + ${sumBody}`;
     const why = lawWhy('seq_recur_accumulate');
-    const c = accC;
-    const dTxt = c === 1 ? 'n' : c === -1 ? '-n' : `${fmtNum(c)}n`;
-    // 系数并进运算符，不印「+ -3」—— 符号位和运算符是两件事，但写出来是一件事
-    const ac = Math.abs(c);
-    const sgn = c < 0 ? '-' : '+';
-    const sumTxt = ac === 1 ? 'n(n-1)/2' : ac === 2 ? 'n(n-1)' : `${fmtNum(ac)}·n(n-1)/2`;
-    const cTxt = ac === 1 ? '' : `${fmtNum(ac)}·`;
+    const whySum = lawWhy('seq_sum_power');
     return {
-      ok: true, kind: '递推数列', a1, c, formula: `a(n) = ${fmtNum(a1)} ${sgn} ${sumTxt}`,
-      text: `a(n+1) - a(n) = ${dTxt}，差不是常数，所以不是等差数列 —— 不能套 d 的公式。`
-        + `但差是 n 的一次式，可以累加：a(n) = a1 ${sgn} ${cTxt}(1+2+…+(n-1))`
-        + ` = ${fmtNum(a1)} ${sgn} ${sumTxt}`
-        + (why ? `（依据：${why}）` : ''),
+      ok: true, kind: '递推数列', a1,
+      formula: `a(n) = ${a1Txt}`,
+      text: `a(n+1) - a(n) = ${diffTail}，差不是常数，所以不是等差数列 —— 不能套 d 的公式。`
+        + `但差是 n 的多项式，可以累加：a(n) = a1 + Σ(差的幂和) = ${a1Txt}`
+        + (why ? `（依据：${why}${whySum ? ' ← ' + whySum : ''}）` : ''),
     };
   }
 
@@ -287,10 +337,15 @@ function recurSeq(text) {
     // 差里还有别的东西（n²、2^n、sin n …）—— 那不是常数列，也不是等差。
     //   不判这一层的话，a(n+1)=a(n)+n² 会被答成「常数列，a(n)=1」，
     //   错得比报缺彻底 —— 报缺至少知道自己没做。
-    if (q === 0 && tail !== '') {
+    // 判据是「尾巴非空」而不是「q===0 且尾巴非空」。
+    //   原来卡了 q===0，于是 a(n+1)=a(n)+2^n 被漏过去：正则从「+2^n」里切走「+2」当公差，
+    //   剩下「^n」当尾巴，q=2 不等于 0，一路当等差数列答出 a(n)=1+(n-1)·2。
+    //   差是 2^n，答成 2n —— 比报缺错得彻底。尾巴非空就说明 m[2] 切下来的不是纯常数。
+    if (tail !== '') {
+      const diffTxt2 = q === 0 ? tail.replace(/^\+/, '') : `${fmtNum(q)}${tail}`;
       return { ok: false, kind: 'not_implemented',
-        reason: `递推的差是「${tail.replace(/^\+/, '')}」这种形状，累加要先把 Σ${tail.replace(/^\+/, '')} 算出来，这条还没做。`
-          + '目前能做的是差为常数、差为 c·n、以及一阶线性 a(n+1)=p·a(n)+q' };
+        reason: `递推的差是「${diffTxt2}」这种形状，累加要先把 Σ(${diffTxt2}) 算出来，这条还没做。`
+          + '目前能做的是差为常数、差为 c·n+d（一次式）、以及一阶线性 a(n+1)=p·a(n)+q' };
     }
     kind = '等差';
     ans = `a(n) = ${fmtNum(a1)} + (n-1)·${fmtNum(q)}`;
@@ -316,18 +371,56 @@ function recurSeq(text) {
     detail = `配成等比：a(n+1) ${c < 0 ? '+' : '-'} ${fmtNum(Math.abs(c))} = ${fmtNum(p)}(a(n) ${c < 0 ? '+' : '-'} ${fmtNum(Math.abs(c))})，`
       + `所以 {a(n) ${c < 0 ? '+' : '-'} ${fmtNum(Math.abs(c))}} 是公比 ${fmtNum(p)} 的等比数列`;
     const why = lawWhy('seq_recur_linear');
+    // a(n) = base·p^(n-1) + c 的求和 = 等比部分 + 常数部分。
+    //   常数部分每项都加 c，n 项就是 c·n —— 这是分组求和，不是新知识。
+    const wantSumLin = /前\s*n\s*项和|求和|S\s*\(?\s*n\s*\)?/i.test(text);
+    const tailLin = wantSumLin ? `。所以 ${linearSumStr(base, p, c)}` : '';
     return {
       ok: true, kind: '递推数列', p, q, c, a1, formula: ans,
-      text: `${detail}，首项 ${fmtNum(base)}，所以 ${ans}` + (why ? `（依据：${why}）` : ''),
+      text: `${detail}，首项 ${fmtNum(base)}，所以 ${ans}${tailLin}` + (why ? `（依据：${why}）` : ''),
     };
   }
 
   // 验算：把 n=1 代回去必须等于 a1。不等就是公式写错了，宁可报错也不给错的答案。
   const chk = kind === '等差' ? a1 + 0 * q : a1;
+  // 题面还问 Sn 时补一段 —— 参数已经在手上：p=1 时公差就是 q，q=0 时公比就是 p。
+  //   回题面再抠一遍是重复劳动，而且题面里连「等差」「等比」这两个词都没有，
+  //   那正是这一支要推出来的东西。
+  const sumTail = kind === '等差' ? recurSumTail(text, 'ap', a1, q)
+    : kind === '等比' ? recurSumTail(text, 'gp', a1, p) : '';
   return {
     ok: true, kind: '递推数列', p, q, a1, formula: ans,
-    text: `${detail}，首项 a1 = ${fmtNum(a1)}，所以 ${ans}`,
+    text: `${detail}，首项 a1 = ${fmtNum(a1)}，所以 ${ans}${sumTail}`,
   };
+}
+
+/** 题面问「前 n 项和」时，给递推这条路补一句 Sn。
+ *
+ *  `recurSeq` 从 a(n+1) = p·a(n) + q 里解出 p 和 q 的时候，Sn 的参数也已经在手上了：
+ *    p = 1 → 公差 d = q
+ *    q = 0 → 公比就是 p
+ *
+ *  原来这一支是断的：`recurSeq` 只给通项，题面问 Sn 时问句核对
+ *  （school.js 的 auditAsk）发现答案里没有 `S(n) =`，报「这一块（递推数列）算不出它」。
+ *  报缺不算错 —— 但那是「参数明明都有却不往下算」，差的是一座桥。
+ *
+ *  算不出来时返回空串，让 auditAsk 照旧报缺。不在这里造一个假答案：
+ *  「补不上就报缺」和「补不上就编」之间没有中间态。
+ */
+function recurSumTail(text, type, a1, dq) {
+  const mNum = /S\s*\(?\s*(\d+)\s*\)?/.exec(text);
+  const wantGen = /前\s*n\s*项和|求和|S\s*\(?\s*n\s*\)?/i.test(text);
+  if (!mNum && !wantGen) return '';
+  try {
+    if (wantGen) return `。所以 ${type === 'ap' ? apSumStr(a1, dq) : gpSumStr(a1, dq)}`;
+    // 只要具体某一项（求 S5、S10）：直接代数字算，别给通式 ——
+    //   问「S5 是多少」答一句「Sn = 2^n - 1」，等于没回答 5。
+    const n0 = Number(mNum[1]);
+    const v = type === 'ap' ? apSum(a1, dq, n0) : gpSum(a1, dq, n0);
+    return `。所以 S${n0} = ${fmtNum(v)}`;
+  } catch (e) {
+    return '';
+  }
 }
 
 
@@ -451,6 +544,190 @@ function fMul(x, y) { return mkF(x.n * y.n, x.d * y.d); }
 function fDiv(x, y) { return mkF(x.n * y.d, x.d * y.n); }
 function fStr(x) { return x.d === 1 ? String(x.n) : `${x.n}/${x.d}`; }
 function fNum(x) { return x.n / x.d; }
+
+/** 把 n(n+k)、(n+a)(n+b) 这类乘积展开成多项式字符串，好让 parsePoly 读。
+ *
+ *  只展开这几种形状 —— 它们是高中「分组求和」题里通项的标准写法。
+ *  不去引通用展开器：n 的二次乘积只有这几种，写死比引一个表达式系统便宜，
+ *  也不会在别的式子上误伤。
+ */
+/** 从题面切出通项表达式。
+ *
+ *  不能只按标点切：「an=n的前n项和」里通项后面直接跟「的前」，中间没有标点，
+ *  按标点切会把「n的前n项和」整个当成通项，parsePoly 读不了，整条题就掉回
+ *  「要说明是等差数列还是等比数列」—— 而通项给得清清楚楚。
+ */
+function cutBody(s) {
+  return String(s).split(/的前|求|，|,|。|；|;|？|\?/)[0];
+}
+
+/** 系数乘式子的印法：1 不印、-1 只印负号、分数写成「n²/2」。
+ *
+ *  分数不能直接拼在前面：fmtNum(1/2) 是「1/2」，拼成「1/2n²」读起来像 1/(2n²)，
+ *  和 (1/2)·n² 不是同一个式子。分子是 1 时干脆不写。
+ */
+function coefTxt(c, v) {
+  if (c === 1) return v;
+  if (c === -1) return `-${v}`;
+  const s = fmtNum(c);
+  if (s.includes('/')) {
+    const [p, q] = s.split('/');
+    const num = p === '1' ? '' : p === '-1' ? '-' : p;
+    return `${num}${v}/${q}`;
+  }
+  return `${s}${v}`;
+}
+
+function expandProd(s) {
+  let t = String(s);
+  // n(n+k) / n(n-k)
+  t = t.replace(/n\s*\(\s*n\s*([+-])\s*(\d+)\s*\)/g,
+    (_, sg, k) => `n^2${sg}${k}n`);
+  // (n+a)(n+b)
+  t = t.replace(/\(\s*n\s*([+-])\s*(\d+)\s*\)\s*\(\s*n\s*([+-])\s*(\d+)\s*\)/g,
+    (_, s1, a, s2, b) => {
+      const A = (s1 === '-' ? -1 : 1) * Number(a);
+      const B = (s2 === '-' ? -1 : 1) * Number(b);
+      const sum = A + B, prod = A * B;
+      const sumTxt = sum === 0 ? '' : `${sum > 0 ? '+' : '-'}${Math.abs(sum) === 1 ? '' : Math.abs(sum)}n`;
+      const prodTxt = prod === 0 ? '' : `${prod > 0 ? '+' : '-'}${Math.abs(prod)}`;
+      return `n^2${sumTxt}${prodTxt}`;
+    });
+  return t;
+}
+
+/** 幂和模板代入具体上界之后的化简：只处理固定几种形状。
+ *
+ *  ((n)) → n、2*n → 2n、n*(...) → n(...)。
+ *  这不是通用化简器 —— 模板里的子式形状是固定的，写死这几种比引符号化简器便宜，
+ *  而且不会把别处的东西改坏。
+ */
+function simpSum(t) {
+  return String(t)
+    .replace(/\(n\)/g, 'n')
+    .replace(/(\d)\*n/g, '$1n')
+    .replace(/([a-z])\*\(/g, '$1(')
+    .replace(/\)\*\(/g, ')(');
+}
+
+/** 分组求和：通项是 n 的多项式时，拆成各次幂分别查幂和闭式，再按系数加权相加。
+ *
+ *  这不是新算法 —— 它是 sum_power 的 linearity 在「n 项和」上的用法。
+ *  和累加法的差别只有上界：累加是 Σ_{k=1}^{n-1}（m = n-1），求和是 Σ_{k=1}^{n}（m = n）。
+ *  同一条义原，两个上界。所以这里不另写展开逻辑，只负责「把通项读成系数」。
+ */
+function polySum(text) {
+  const t = String(text).replace(/\s+/g, '');
+  if (!/前\s*n\s*项和|求和|Sn/i.test(text)) return null;
+  // 通项：an = <表达式>，切到标点为止
+  const m = /\ba\s*_?\{?\(?n\)?\}?\s*[=＝](.+)/.exec(t);
+  if (!m) return null;
+  const body = expandProd(cutBody(m[1]));
+  const poly = parsePoly(body);
+  if (!poly) return null;
+  // 必须有一次以上的项 —— 纯常数通项是常数列，等差那条分支也能算，不抢
+  if (!poly.some((c, i) => i > 0 && c !== 0)) return null;
+
+  const L_SUM = lawOf('seq_sum_power');
+  if (!L_SUM) {
+    return { ok: false, kind: 'not_implemented',
+      reason: '义原库里缺「幂和公式」这条法则，分组求和算不出来' };
+  }
+  const terms = poly.map((c, i) => ({ d: i, c })).filter(x => x.c !== 0);
+  let bodyTxt;
+  try {
+    bodyTxt = simpSum(calcLaw(L_SUM, { terms, m: 'n' }));
+  } catch (e) {
+    return { ok: false, kind: 'not_implemented',
+      reason: `通项里有 n 的高次项，${e.message}。高中求和只用到 0~3 次幂和，更高次要 Bernoulli 数，超纲没建` };
+  }
+  // 逐项列出来：分组求和的答案要能看出「拆成哪几组、每组用什么公式」
+  const pieceTxt = terms.map(x => {
+    const one = simpSum(calcLaw(L_SUM, { d: x.d, m: 'n' }));
+    const co = x.c === 1 ? '' : x.c === -1 ? '-' : `${fmtNum(x.c)}·`;
+    return `${co}${one}`;
+  }).join(' + ').replace(/\+ -/g, '- ');
+
+  const whySum = lawWhy('seq_sum_power');
+  return {
+    ok: true, kind: '分组求和',
+    formula: `Sn = ${bodyTxt}`,
+    // 单项时 pieceTxt 和 bodyTxt 是同一个东西，印两遍等于没说 —— 只印一遍。
+    text: `通项是 n 的多项式，拆成各次幂分别求和再加（分组求和）：`
+      + (pieceTxt === bodyTxt ? `Sn = ${bodyTxt}` : `Sn = ${pieceTxt} = ${bodyTxt}`)
+      + (whySum ? `（依据：${whySum}）` : ''),
+  };
+}
+
+/** 通项直接写成 q^n 形状时，它就是等比数列 —— 题面不必再说「等比」。
+ *
+ *  认三种常见写法：q^n、c·q^(n-1)、q^(n+k)。
+ *  首项按定义算：a1 = c·q^(1+k)，不靠题面另给。
+ */
+function gpFromTerm(text) {
+  const t = String(text).replace(/\s+/g, '');
+  const m = /\ba\s*_?\{?\(?n\)?\}?\s*[=＝](.+)/.exec(t);
+  if (!m) return null;
+  const body = cutBody(m[1]);
+  // 底数必须是数字：q 是字母时不认 —— 那可能是待求的量，不是已知公比
+  // 乘号要认三种：* 、· （中文间隔号，中文题面里最常见）、×
+  const mm = /^(\d+(?:\.\d+)?)?[·*×]?(\d+(?:\.\d+)?)\^[(]?n([+-]\d+)?[)]?$/.exec(body);
+  if (!mm) return null;
+  const c = mm[1] === undefined || mm[1] === '' ? 1 : Number(mm[1]);
+  const q = Number(mm[2]);
+  const k = mm[3] ? Number(mm[3]) : 0;
+  if (q === 0 || q === 1) return null;   // q=1 是常数列，交给等差那条，不抢
+  const a1 = c * Math.pow(q, 1 + k);
+  return { a1, q, c, k };
+}
+
+/** 倒序相加：把 Sn 正着写一遍、倒着写一遍，两式相加。
+ *
+ *  它不是新算法 —— 它是等差数列求和公式（seq_ap_sum）的推导方法。
+ *  所以答案照样从义原取，这里只负责把「为什么是这个公式」说清楚。
+ *  题面点名「倒序相加法」时，学生要的往往不是结果，是那个过程。
+ */
+function reverseAdd(text) {
+  const t = String(text).replace(/\s+/g, '');
+  if (!/倒序相加|倒序求和/.test(t)) return null;
+  if (!/前\s*n\s*项和|求和|Sn/i.test(text)) return null;
+  // 通项必须是一次式 —— 倒序相加成立的前提是「首尾两项之和恒定」，
+  //   这等价于通项是等差（一次式）。二次以上首尾和会随位置变，倒过来加没有用。
+  const m = /\ba\s*_?\{?\(?n\)?\}?\s*[=＝](.+)/.exec(t);
+  if (!m) return null;
+  const poly = parsePoly(expandProd(cutBody(m[1])));
+  if (!poly) return null;
+  if (poly.some((c, i) => i > 2) || (poly.length > 2 && poly[2] !== 0)) {
+    return { ok: false, kind: 'not_implemented',
+      reason: '倒序相加要求通项是一次式（等差数列）—— 首尾两项之和才恒定。'
+        + '通项是二次以上时首尾和随位置变，倒过来加消不掉，这类题要用分组求和' };
+  }
+  const d = poly[1] || 0;              // 公差
+  const a1 = (poly[0] || 0) + d;       // a1 = 通项在 n=1 处的值 = 常数项 + 公差
+  if (d === 0) {
+    return { ok: false, kind: 'not_implemented',
+      reason: '通项是常数，倒序相加没有可抵消的东西 —— 常数列直接 Sn = n·a1' };
+  }
+  const L_AP = lawOf('seq_ap_sum');
+  if (!L_AP) {
+    return { ok: false, kind: 'not_implemented',
+      reason: '义原库里缺「等差数列前n项和」这条法则' };
+  }
+  const anTxt = `${fmtNum(a1)}+(n-1)·${fmtNum(d)}`;
+  // 闭式直接从义原的 form 读，不在这里重新展开一遍
+  const formTxt = String(L_AP.form || 'Sₙ = n(a₁+aₙ)/2');
+  const whyAP = lawWhy('seq_ap_sum');
+  return {
+    ok: true, kind: '倒序相加',
+    formula: `Sn = n(${fmtNum(a1)} + ${anTxt})/2 = ${coefTxt(d / 2, 'n²')}${a1 - d / 2 === 0 ? '' : (a1 - d / 2 > 0 ? ' + ' : ' - ') + coefTxt(Math.abs(a1 - d / 2), 'n')}`,
+    text: `通项 a(n) = ${m[1]}，是一次式（等差数列），首项 a1 = ${fmtNum(a1)}，公差 d = ${fmtNum(d)}。`
+      + `倒序相加：Sn = a1 + a2 + … + an，倒过来写 Sn = an + … + a1，`
+      + `两式相加得 2Sn = n(a1 + an)，所以 ${formTxt.split('=').pop().trim()}`
+      + ` = n(${fmtNum(a1)} + ${anTxt})/2`
+      + ` = ${coefTxt(d / 2, 'n²')}${a1 - d / 2 === 0 ? '' : (a1 - d / 2 > 0 ? ' + ' : ' - ') + coefTxt(Math.abs(a1 - d / 2), 'n')}`
+      + (whyAP ? `（依据：${whyAP}）` : ''),
+  };
+}
 
 /** 裂项相消：Σ 1/((An+B)(An+D))，两个因子同斜率。
  *
@@ -614,26 +891,41 @@ export function askSequence(raw) {
   // 求和技巧：先试裂项，再试错位相减。
   //   两者的判据不同 —— 裂项看「分母是两个同斜率的一次因子」，错位相减看「等差乘等比」，
   //   所以不会互相抢；但顺序还是定死，免得以后改正则时打架。
+  // 倒序相加排在分组求和前面：通项是一次式时两者都能算，
+  //   但题面点名「倒序相加法」时，要的是那个过程，不是结果。
+  const rev = reverseAdd(text);
+  if (rev) return rev;
+  const ps = polySum(text);
+  if (ps) return ps;
+
   const tel = telescopingSum(text);
   if (tel) return tel;
   const ags = arithoGeoSum(text);
   if (ags) return ags;
 
-  // 通项是 n 的多项式（n²、n(n+1)、n²+n）—— 那是分组求和：拆成 Σn² 和 Σn 分别求和。
-  //   不能让它落到下面那句「要说明是等差还是等比」上，那句话是给「没给通项」的题说的，
-  //   而这里通项给得清清楚楚，缺的是求和方法。
-  if (/\ba\s*_?\{?\(?n\)?\}?\s*[=＝]/.test(String(text).replace(/\s+/g, ''))
-      && /n\s*(?:\^\s*2|²)|\(\s*n\s*[+-]\s*\d+\s*\)/.test(String(text).replace(/\s+/g, ''))) {
-    return { ok: false, kind: 'not_implemented',
-      reason: '分组求和还没做 —— 通项是 n 的多项式时，要拆成 Σn² 和 Σn 分别求和，'
-        + '这条链还没写。目前能做的求和是：等差、等比前 n 项和，裂项相消，错位相减' };
+  // 分组求和 / 倒序相加已在上面接上（polySum / reverseAdd），不再落到这里。
+  //   原来这两条报缺的理由是「通项不是等差等比两种形状」—— 现在形状认得出，
+  //   缺的是「怎么拆、怎么加」，而那是 sum_power 的 linearity，已经有了。
+  // 通项写成 q^n 形状时，本身就是等比 —— 题面不必再说「等比」。
+  //   原来自报「要说明是等差数列还是等比数列」，而通项给得清清楚楚，是答非所问。
+  const gpT = gpFromTerm(text);
+  if (gpT && /前\s*n\s*项和|求和|Sn/i.test(text)) {
+    const L_GP = lawOf('seq_gp_sum');
+    if (!L_GP) {
+      return { ok: false, kind: 'not_implemented',
+        reason: '义原库里缺「等比数列前n项和」这条法则' };
+    }
+    const whyGP = lawWhy('seq_gp_sum');
+    return {
+      ok: true, kind: '等比数列前 n 项和', a1: gpT.a1, q: gpT.q,
+      formula: gpSumStr(gpT.a1, gpT.q),
+      text: `通项 an = ${cutBody(/\ba\s*_?\{?\(?n\)?\}?\s*[=＝](.+)/.exec(String(text).replace(/\s+/g, ''))[1])}`
+        + ` 是等比数列：a1 = ${fmtNum(gpT.a1)}，公比 q = ${fmtNum(gpT.q)}。`
+        + `所以 ${gpSumStr(gpT.a1, gpT.q)}`
+        + (whyGP ? `（依据：${whyGP}）` : ''),
+    };
   }
 
-  // 分组求和、倒序相加是真没做 —— 它们的通项不是上面两种形状
-  if (/分组求和|倒序相加/.test(text)) {
-    return { ok: false, kind: 'not_implemented',
-      reason: '分组求和 / 倒序相加还没做。目前能做的求和是：等差、等比前 n 项和，裂项相消，错位相减' };
-  }
   const isAP = /等差/.test(text);
   const isGP = /等比/.test(text);
   if (!isAP && !isGP) {
@@ -664,25 +956,23 @@ export function askSequence(raw) {
   }
   if ((m = /a\s*_?\s*(\d+)\s*(?:的值|是多少)?\s*(?:[？?。]|$)/.exec(text)) && Number(m[1]) > 1) {
     const n = Number(m[1]);
-    const v = isAP ? a1 + (n - 1) * step : a1 * Math.pow(step, n - 1);
+    const v = isAP ? apTerm(a1, step, n) : gpTerm(a1, step, n);
     return { ok: true, text: `a${n} = ${fmtNum(v)}`, kind: `${kind}第 n 项`, value: v,
              a1, step, index: n };
   }
   if ((m = /S\s*_?\s*(\d+)\s*(?:的值|是多少)?\s*(?:[？?。]|$)/.exec(text)) && Number(m[1]) > 1) {
     const n = Number(m[1]);
-    const v = isAP ? n * a1 + n * (n - 1) / 2 * step
-                   : (Math.abs(step - 1) < 1e-12 ? n * a1 : a1 * (1 - Math.pow(step, n)) / (1 - step));
+    const v = isAP ? apSum(a1, step, n) : gpSum(a1, step, n);
     return { ok: true, text: `S${n} = ${fmtNum(v)}`, kind: `${kind}前 n 项和`, value: v,
              a1, step, index: n };
   }
   if ((m = /前\s*(\d+)\s*项和/.exec(text))) {
     const n = Number(m[1]);
-    const v = isAP ? n * a1 + n * (n - 1) / 2 * step
-                   : (Math.abs(step - 1) < 1e-12 ? n * a1 : a1 * (1 - Math.pow(step, n)) / (1 - step));
+    const v = isAP ? apSum(a1, step, n) : gpSum(a1, step, n);
     return { ok: true, text: `S${n} = ${fmtNum(v)}`, kind: `${kind}前 n 项和`, value: v, a1, step, index: n };
   }
   if (/前\s*n\s*项和|求和|Sn/.test(text)) {
-    return { ok: true, text: isAP ? `Sn = ${apSumStr(a1, step)}` : gpSumStr(a1, step),
+    return { ok: true, text: isAP ? apSumStr(a1, step) : gpSumStr(a1, step),
              kind: `${kind}前 n 项和`, a1, step };
   }
   // 通项公式
@@ -691,9 +981,35 @@ export function askSequence(raw) {
            note: !isAP && sol.signAmb ? 'q 取了正根，若题面还有符号条件可以定死另一支' : undefined };
 }
 
-/** 等差 Sn = n·a1 + n(n-1)d/2 = (d/2)n² + (a1 - d/2)n */
+/** 等差 Sn = n·a1 + n(n-1)d/2 = (d/2)n² + (a1 - d/2)n
+ *
+ *  返回带 `Sn = ` 前缀，和 gpSumStr 对齐。
+ *  原来这里只返回纯多项式、由调用方自己补前缀，而 gpSumStr 自带前缀 ——
+ *  两个同签名的函数前缀规则不一样，新调用方（recurSumTail）就漏了，
+ *  印出来是一句光秃秃的「n^2」，题面问的 Sn 一个字都没有。
+ */
 function apSumStr(a1, d) {
-  return polyStr(d / 2, a1 - d / 2, 0);
+  // Sn = n·a1 + n(n-1)d/2 = (d/2)n² + (a1-d/2)n —— 这两个系数也是那条公式，
+  //   所以它们和 Sn 一样从义原取，不在这里重新展开一遍。
+  //   n 传 0 是占位：c2/c1 不依赖 n，而 symbols 要求 n 必须在。
+  const { c2, c1 } = calc('seq_ap_sum', { a1, d, n: 0 });
+  return `Sn = ${polyStr(c2, c1, 0)}`;
+}
+
+/** 一阶线性 a(n) = base·p^(n-1) + c 的前 n 项和。
+ *
+ *  拆成两段：等比部分走 gpSumStr，常数部分每项都加 c、n 项就是 c·n。
+ *  这不是新知识 —— 等比求和和分组相加都是现成的，硬编一个闭式反而会和
+ *  `seq_gp_sum` 那份实现各自演化。
+ */
+function linearSumStr(base, p, c) {
+  const gp = gpSumStr(base, p).replace(/^Sn = /, '');
+  if (Math.abs(c) < 1e-12) return `Sn = ${gp}`;
+  // 系数 1 不写数字 —— 「- 1n」读起来像 1 乘 n，写「- n」才是数学写法
+  const cAbs = Math.abs(c);
+  const cNum = Math.abs(cAbs - 1) < 1e-12 ? '' : fmtNum(cAbs);
+  const cTxt = `${c < 0 ? ' - ' : ' + '}${cNum}n`;
+  return `Sn = ${gp}${cTxt}`;
 }
 
 function gpTermStr(a1, q) {
@@ -704,9 +1020,50 @@ function gpTermStr(a1, q) {
 
 function gpSumStr(a1, q) {
   if (Math.abs(q - 1) < 1e-12) return `Sn = ${fmtNum(a1)}n`;
-  // 系数是 1 时不写出来 —— 「1(1 - q^n)」里的 1 是纯噪音
-  const k = Math.abs(a1 - 1) < 1e-12 ? '' : fmtNum(a1);
-  return `Sn = ${k}(1 - ${fmtNum(q)}^n)/(1 - ${fmtNum(q)})`;
+  // 先把 a1/(q-1) 吸收成一个系数，只留下 (q^n - 1) 或 (1 - q^n)。
+  //   不吸收的话分母会停在「(2 - 1)」这种明明是 1 却没算的状态 —— 读者还得自己化简一次。
+  //   q>1 用 q^n-1（分母正），q<1 用 1-q^n（分母正），两种是同一个式子的等价写法。
+  const q1 = q > 1 ? q - 1 : 1 - q;
+  const k = a1 / q1;
+  const kTxt = Math.abs(k - 1) < 1e-12 ? '' : Math.abs(k + 1) < 1e-12 ? '-' : fmtNum(k);
+  const body = q > 1 ? `${fmtNum(q)}^n - 1` : `1 - ${fmtNum(q)}^n`;
+  // 系数是 1 时不套括号 —— 「Sn = (2^n - 1)」那对括号不表达任何东西。
+  //   负号要留：Sn = -(2^n - 1) 和 Sn = -2^n - 1 差得远，靠括号定作用域。
+  if (kTxt === '') return `Sn = ${body}`;
+  return `Sn = ${kTxt}(${body})`;
 }
 
 export const CONCEPTS = ['等差数列', '等比数列', '通项公式', '前n项和'];
+
+/* ══════════ probeAll：观察用，不是产品路径 ══════════
+ *
+ * 为什么单独一个函数、不改 askSequence：askSequence 是「先到先得」，跑完就返回，
+ *   后面的 handler 根本没被调用过。想知道一道题有几条路能接、接出来分别是什么，
+ *   只能绕过 first-match 把每条都跑一遍。
+ *
+ * 零行为变化：askSequence 一个字没动，这只是多了一个导出。
+ *   观察完可以直接删掉这个函数，不留痕迹。
+ *
+ * 注意：这里按「不看准入条件、直接调」的方式跑。真实调度里有些 handler
+ *   前面挂着准入正则（比如立体几何的 proveText 只在出现「证明」时才调），
+ *   所以 probeAll 报「它接了」不等于「真实路径上它会接」—— 它只说明
+ *   「如果让它接，它会给出这个答案」。这正是观察多解需要的信息。
+ */
+export function probeAll(raw) {
+  const text = String(raw).trim();
+  const HS = [
+    ['recurSeq', recurSeq], ['fromSn', fromSn], ['reverseAdd', reverseAdd],
+    ['polySum', polySum], ['telescopingSum', telescopingSum], ['arithoGeoSum', arithoGeoSum],
+    ['gpFromTerm', gpFromTerm],
+  ];
+  const out = [];
+  for (const [id, fn] of HS) {
+    let r;
+    try { r = fn(text); }
+    catch (e) { r = { ok: false, kind: 'throw', reason: String(e && e.message || e) }; }
+    // 这个板块的准入还内联在 askSequence 的 if 链里，probeAll 拿不到 ——
+    //   gated 恒 true 表示「没有可判的准入」，不代表「真实路径一定放行」。
+    out.push({ id, gated: true, r });
+  }
+  return out;
+}

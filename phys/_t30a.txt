@@ -1,0 +1,150 @@
+import * as M from './phys_g1_u8.mjs';
+
+let pass = 0;
+const fails = [];
+const ok = (c, label) => { if (c) pass++; else fails.push(label); };
+const eq = (a, b, label) => ok(a === b, `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+const has = (x, sub, label) => ok(String(x == null ? '' : x).includes(sub), `${label}（缺「${sub}」）`);
+const arr = (x, label) => ok(Array.isArray(x) && x.length > 0, `${label}（非空数组）`);
+const nonEmpty = (x, label) => ok(typeof x === 'string' && x.length > 0, `${label}（空字符串）`);
+const keysOf = (x) => (x ? Object.keys(x).join(',') : 'null');
+
+const LFK = '层,核心问题,判据,边界';
+const LFE = '层,核心问题,判据,边界,说明';
+const EXK = 'no,question,answer,keyPoint';
+const TK = '术语,定义,要点,注意';
+const NK = '对象,数值,含义,注意';
+const TPK = 'q,a,why,ok';
+const Q4K = '对象,依据,要点,注意';
+
+const lf = (q, layer, kws) => {
+  const r = M.layerOf(q);
+  ok(r != null, `layerOf(${q}) 非空`);
+  eq(r && r['层'], layer, `layerOf(${q}) 层名`);
+  eq(keysOf(r), LFK, `layerOf(${q}) 字段集`);
+  for (const k of kws) has(r && r['判据'], k, `layerOf(${q}) 判据含 ${k}`);
+};
+const lfe = (q, hintSub) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFE, `layerOf(${q}) EMPTY 字段集`);
+  has(r && r['说明'], hintSub, `layerOf(${q}) 说明含 ${hintSub}`);
+};
+const objOf = (name, fields, kws) => {
+  const o = M[name];
+  ok(o != null, `${name} 存在`);
+  eq(keysOf(o), fields, `${name} 字段集`);
+  const filled = (x) =>
+    typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number';
+  for (const f of fields.split(',')) ok(filled(o && o[f]), `${name}.${f} 非空`);
+  for (const [f, k] of kws) has(o && o[f], k, `${name}.${f} 含 ${k}`);
+};
+const fnObj = (fn, q, fields, kws) => {
+  const r = M[fn](q);
+  ok(r != null, `${fn}(${q}) 非空`);
+  eq(keysOf(r), fields, `${fn}(${q}) 字段集`);
+  for (const [f, k] of kws) has(r && r[f], k, `${fn}(${q}).${f} 含 ${k}`);
+};
+const fnEmpty = (fn, q, fields, hintSub) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields + ',说明', `${fn}(${q}) EMPTY 字段集`);
+  has(r && r['说明'], hintSub, `${fn}(${q}) 说明含 ${hintSub}`);
+};
+const fnNull = (fn) => {
+  eq(M[fn](''), null, `${fn} 空串 null`);
+  eq(M[fn](null), null, `${fn} null`);
+  eq(M[fn](undefined), null, `${fn} undefined`);
+  eq(M[fn]('   '), null, `${fn} 纯空白`);
+};
+const checkEx = (list, name, n) => {
+  eq(list.length, n, `${name} ${n} 题`);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    eq(keysOf(e), EXK, `${name}[${i}] 字段集`);
+    eq(e.no, i + 1, `${name}[${i}] 题号连续`);
+    nonEmpty(e.question, `${name}[${i}] 题干非空`);
+    nonEmpty(e.answer, `${name}[${i}] 答案非空`);
+    nonEmpty(e.keyPoint, `${name}[${i}] 要点非空`);
+    ok(/[。？]$/.test(e.question), `${name}[${i}] 题干带句末标点`);
+  }
+};
+
+// ── 板块 0 导出清单与函数类型 ─────────────────────────
+const EXPECT_OBJ = [
+  'UNIT_OPENING', 'LAYERS', 'UNIT_SKELETON', 'CONCEPT_MAP',
+  'S1_INTRO', 'S2_INTRO', 'S3_INTRO', 'S4_INTRO', 'S5_INTRO',
+  'WORK_DEFINE', 'WORK_POS_NEG', 'TOTAL_WORK', 'POWER_DEFINE', 'POWER_FV', 'RATED_POWER',
+  'GRAVITY_WORK', 'GRAV_POTENTIAL_ENERGY', 'GRAV_WORK_EP', 'GRAV_PE_RELATIVITY',
+  'ELASTIC_POTENTIAL_ENERGY', 'SURFACE_WORK',
+  'KINETIC_ENERGY', 'KINETIC_THEOREM', 'KINETIC_EXAMPLE_AIRPLANE', 'KINETIC_EXAMPLE_RAM',
+  'DEDUCTIVE_REASONING',
+  'GALILEO_INCLINE', 'ENERGY_CONVERSION', 'MECHANICAL_ENERGY', 'CONSERVATION_DERIVE',
+  'CONSERVATION_LAW', 'CONSERVATION_EXAMPLE_PENDULUM', 'CONSERVATION_MEANING',
+  'EXP_IDEA', 'EXP_MEASURE', 'EXP_CASE_FREEFALL', 'EXP_CASE_AIRTRACK',
+  'CROSS_LAYER', 'CHAPTER_SUMMARY',
+  'S1_EXERCISES', 'S2_EXERCISES', 'S3_EXERCISES', 'S4_EXERCISES', 'S5_EXERCISES', 'REVIEW_A', 'REVIEW_B',
+  'TERM_LIST', 'NUM_LIST', 'TRAPS_PROP', 'TRAPS_INTER', 'TRAPS_COMP', 'TRAPS',
+  'Q4F', 'LFF', 'TF', 'NMF',
+];
+const EXPECT_FN = ['layerOf', 'crossLayerOf', 'exerciseOf', 'termOf', 'numberOf', 'trapOf'];
+
+eq(EXPECT_OBJ.length, 56, 'EXPECT_OBJ 56 项');
+eq(EXPECT_FN.length, 6, 'EXPECT_FN 6 项');
+eq(Object.keys(M).length, 91, '导出总数 91');
+for (const k of EXPECT_OBJ) ok(k in M, `导出含 ${k}`);
+for (const k of EXPECT_FN) ok(k in M, `导出含函数 ${k}`);
+
+const OBJ_FNS = [
+  'workDefineOf', 'workPosNegOf', 'totalWorkOf', 'powerDefineOf', 'powerFvOf', 'ratedPowerOf',
+  'gravityWorkOf', 'gravPotentialEnergyOf', 'gravWorkEpOf', 'gravPeRelativityOf',
+  'elasticPotentialEnergyOf', 'surfaceWorkOf',
+  'kineticEnergyOf', 'kineticTheoremOf', 'kineticExampleAirplaneOf', 'kineticExampleRamOf',
+  'deductiveReasoningOf',
+  'galileoInclineOf', 'energyConversionOf', 'mechanicalEnergyOf', 'conservationDeriveOf',
+  'conservationLawOf', 'conservationExamplePendulumOf', 'conservationMeaningOf',
+  'expIdeaOf', 'expMeasureOf', 'expCaseFreefallOf', 'expCaseAirtrackOf',
+  'chapterSummaryOf',
+];
+eq(OBJ_FNS.length, 29, 'OBJ_FNS 29 项');
+for (const k of OBJ_FNS) eq(typeof M[k], 'function', `${k} 是函数`);
+for (const k of EXPECT_FN) eq(typeof M[k], 'function', `${k} 是函数`);
+
+eq(M.Q4F.join(','), '对象,依据,要点,注意', 'Q4F 内容');
+eq(M.LFF.join(','), '层,核心问题,判据,边界', 'LFF 内容');
+eq(M.TF.join(','), '术语,定义,要点,注意', 'TF 内容');
+eq(M.NMF.join(','), '对象,数值,含义,注意', 'NMF 内容');
+
+// COVER 函数锚点（显式列表，不能用 map）
+const COVER_FN = [
+  M.workDefineOf, M.workPosNegOf, M.totalWorkOf, M.powerDefineOf, M.powerFvOf, M.ratedPowerOf,
+  M.gravityWorkOf, M.gravPotentialEnergyOf, M.gravWorkEpOf, M.gravPeRelativityOf,
+  M.elasticPotentialEnergyOf, M.surfaceWorkOf,
+  M.kineticEnergyOf, M.kineticTheoremOf, M.kineticExampleAirplaneOf, M.kineticExampleRamOf,
+  M.deductiveReasoningOf,
+  M.galileoInclineOf, M.energyConversionOf, M.mechanicalEnergyOf, M.conservationDeriveOf,
+  M.conservationLawOf, M.conservationExamplePendulumOf, M.conservationMeaningOf,
+  M.expIdeaOf, M.expMeasureOf, M.expCaseFreefallOf, M.expCaseAirtrackOf,
+  M.chapterSummaryOf,
+  M.layerOf, M.crossLayerOf, M.exerciseOf, M.termOf, M.numberOf, M.trapOf,
+];
+eq(COVER_FN.length, 35, 'COVER_FN 35 个函数锚点');
+for (let i = 0; i < COVER_FN.length; i++) eq(typeof COVER_FN[i], 'function', `COVER_FN[${i}] 是函数`);
+
+// COVER 对象锚点（显式列表）
+const COVER_OBJ = [
+  M.UNIT_OPENING, M.LAYERS, M.UNIT_SKELETON, M.CONCEPT_MAP,
+  M.S1_INTRO, M.S2_INTRO, M.S3_INTRO, M.S4_INTRO, M.S5_INTRO,
+  M.WORK_DEFINE, M.WORK_POS_NEG, M.TOTAL_WORK, M.POWER_DEFINE, M.POWER_FV, M.RATED_POWER,
+  M.GRAVITY_WORK, M.GRAV_POTENTIAL_ENERGY, M.GRAV_WORK_EP, M.GRAV_PE_RELATIVITY,
+  M.ELASTIC_POTENTIAL_ENERGY, M.SURFACE_WORK,
+  M.KINETIC_ENERGY, M.KINETIC_THEOREM, M.KINETIC_EXAMPLE_AIRPLANE, M.KINETIC_EXAMPLE_RAM,
+  M.DEDUCTIVE_REASONING,
+  M.GALILEO_INCLINE, M.ENERGY_CONVERSION, M.MECHANICAL_ENERGY, M.CONSERVATION_DERIVE,
+  M.CONSERVATION_LAW, M.CONSERVATION_EXAMPLE_PENDULUM, M.CONSERVATION_MEANING,
+  M.EXP_IDEA, M.EXP_MEASURE, M.EXP_CASE_FREEFALL, M.EXP_CASE_AIRTRACK,
+  M.CROSS_LAYER, M.CHAPTER_SUMMARY,
+  M.S1_EXERCISES, M.S2_EXERCISES, M.S3_EXERCISES, M.S4_EXERCISES, M.S5_EXERCISES, M.REVIEW_A, M.REVIEW_B,
+  M.TERM_LIST, M.NUM_LIST, M.TRAPS_PROP, M.TRAPS_INTER, M.TRAPS_COMP, M.TRAPS,
+  M.Q4F, M.LFF, M.TF, M.NMF,
+];
+eq(COVER_OBJ.length, 56, 'COVER_OBJ 56 个对象锚点');
+for (let i = 0; i < COVER_OBJ.length; i++) ok(COVER_OBJ[i] != null, `COVER_OBJ[${i}] 非空`);

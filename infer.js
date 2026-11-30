@@ -13,7 +13,9 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { render as renderSay } from './say.js';
-import { buildGraph, findPath, renderPath, findAbsence, renderAbsence, lineage, branchOf } from './chain.js';
+import { buildGraph, findPath, renderPath, findAbsence, renderAbsence, lineage, branchOf, crossOf, mathFormOf, formCensus, SYM_ZH, contrastOf } from './chain.js';
+import { traceOrbit } from './solar_trace.js';
+import { setSememes as setPhysSememes } from './school_phys.js';
 import * as leftBrain from './sememe_vector.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -39,6 +41,16 @@ function leftBrainHint(word, sl) {
 export function createInferencer(opts = {}) {
   const R = createReasoner(opts);
   const { isA, disjoint, lca, rel, relsOf, zh, sememes, sl } = R;
+
+  // 物理法则集要拿义原库才建得起来 —— 不注入的话 calcPhys 一条法则都找不到，
+  //   报「库里没有物理法则 phys_xxx」。这种错不抛异常，只会静默算出 null，
+  //   所以必须在建实例时无条件注入一次。
+  setPhysSememes(sememes);
+
+  // 中文名 → 义原 ID 的索引，第一次问归属时建。
+  //   同一个中文名挂着多个义原（勾股定理、动量、面积都这样），
+  //   分词只 pick 到一个，另一条链可能才是通到分科的那条。
+  let ZH_IX = null;
 
 
   /**
@@ -627,6 +639,52 @@ export function createInferencer(opts = {}) {
   }
 
   function judgeWithChain(sent, noAsk = false) {
+    // 区别 —— 「质量和重量有什么区别」「正弦和余弦的区别」。
+    //   必须抢在最前面，原因和谱系段一样：这类句子带「和」「的」「是」，
+    //   掉进任何一条陈述句判定都会被读成「X 是 Y」或谓词结构，答出「不满足要求」。
+    //   区别既不是分类也不是因果：两者不是上下位，谁也不产生谁。
+    //   区别是「在哪一分岔」，必须写在义原身上（vs 字段），否则每次回答都是临时编。
+    {
+      const s10 = sent.replace(/[？?。！!]/g, '');
+      let mA = /^(.*?)(?:和|与|跟)(.*?)有什么(?:区别|不同|差异|差别)/.exec(s10);
+      if (!mA) mA = /^(.*?)(?:和|与|跟)(.*?)(?:怎么|如何)(?:区分|分辨)/.exec(s10);
+      if (!mA) mA = /^(.*?)(?:和|与|跟)(.*?)(?:之间)?(?:的)?(?:区别|不同|差异|差别)/.exec(s10);
+      const a10 = mA && mA[1] ? mA[1].replace(/^(请问|那么|所以|那)/, '').trim() : '';
+      const b10 = mA && mA[2] ? mA[2].replace(/[的了吗呢]$/, '').trim() : '';
+      if (a10 && b10) {
+        const g10 = causalGraph();
+        const ct10 = contrastOf(g10, a10, b10, { sememes });
+        if (ct10) {
+          return { ok: true, pred: 'contrast', schema: 'contrast', r: ct10, G: g10,
+                   say: renderSay({ schema: 'contrast', r: ct10, G: g10 }) };
+        }
+      }
+    }
+
+    // 太阳系 —— 「地球公转周期是多少」「地球绕太阳一圈要多久」。
+    //   这一段不引入任何新知识：走的是万有引力→向心力→线速度→周期四条已有法则。
+    //   行星的质量和轨道半径是外部实测参数，挂在义原的 facts 上，不是算出来的。
+    //   为什么值得单独一段：地面上的题参数是人给的、答案当场能看见；
+    //     太阳系离一亿公里以上，它给的答案却要跟天文观测对得上 —— 对上了才算真会算。
+    {
+      const s11 = sent.replace(/[？?。！!]/g, '');
+      let m11 = /^(.*?)(?:绕太阳|绕日)?(?:的)?(?:公转)(?:周期|速度|轨道半径)(?:是|为|有|要|需要)?(?:多少|多长|多久|几[天年])/.exec(s11);
+      if (!m11) m11 = /^(.*?)(?:绕太阳|绕日)(?:转|跑)?(?:一圈|一周)(?:要|需要)?(?:多久|多长时间|多少天|多少年)/.exec(s11);
+      if (!m11) m11 = /^(.*?)(?:的)?(?:公转)?(?:周期|轨道速度)(?:是|为)(?:多少|多长|多久)/.exec(s11);
+      const sub11 = m11 && m11[1] ? m11[1].replace(/^(请问|那么|所以|那)/, '').trim() : '';
+      if (sub11) {
+        const a11 = R.analyze(sub11);
+        const w11 = ((a11 && a11.words) || []).filter(w => w.pick);
+        const hit11 = w11.length ? w11[w11.length - 1].pick : null;
+        // 整串先试，分词后试 —— 和 mathform 段同一个道理。
+        const tr11 = traceOrbit(sememes, sub11) || (hit11 && traceOrbit(sememes, hit11));
+        if (tr11 && tr11.ok) {
+          return { ok: true, pred: 'solar', schema: 'solar', r: tr11, G: causalGraph(),
+                   say: renderSay({ schema: 'solar', r: tr11, G: causalGraph() }) };
+        }
+      }
+    }
+
     // 谱系 —— 「拓扑学从哪来」「抽象代数是怎么来的」。
     //   这不是因果也不是分类，问的是历史来路，要走 math_lineage 那张图。
     //   必须抢在最前面，两个原因：
@@ -679,10 +737,121 @@ export function createInferencer(opts = {}) {
       const g6 = causalGraph();
       const o6 = { sememes, mathLineage: sl.mathLineage };
       // 概念节点缺失时（如「微积分」义原库里只有 knowledge|知识）按中文名再兜一次
-      const br6 = (hit6 && branchOf(g6, hit6, o6)) || branchOf(g6, bare6, o6);
+      let br6 = (hit6 && branchOf(g6, hit6, o6)) || branchOf(g6, bare6, o6);
+      // 同名兜底：一个中文名可能挂着两个义原。
+      //   勾股定理既是 theorem|定理 下的 pythagorean_theorem（这条链不通分科），
+      //   也是 triangle|三角形 下的 thm_pythagoras（这条通几何）。
+      //   分词只 pick 到一个，走不通就以为「没有归属」—— 缺的是哪条链能走，不是这个知识没有。
+      if (!br6) {
+        const cn6 = (hit6 && sememes[hit6] && sememes[hit6].zh) || bare6;
+        if (cn6) {
+          if (!ZH_IX) {
+            ZH_IX = new Map();
+            for (const k in sememes) {
+              const z = sememes[k] && sememes[k].zh;
+              if (!z) continue;
+              if (!ZH_IX.has(z)) ZH_IX.set(z, []);
+              ZH_IX.get(z).push(k);
+            }
+          }
+          for (const sib of (ZH_IX.get(cn6) || [])) {
+            if (sib === hit6) continue;
+            const b6 = branchOf(g6, sib, o6);
+            if (b6 && (b6.branch || b6.cross)) { br6 = b6; break; }
+          }
+        }
+      }
       if (br6) {
         return { ok: true, pred: 'branch', schema: 'branch', r: br6, G: g6,
                  say: renderSay({ schema: 'branch', r: br6, G: g6 }) };
+      }
+      // 问句认出来了，可这个词不在分科表里 —— 不能放它掉下去。
+      //   下面 belong 句式会把它读成「X 属于[分支]」，判 isA(X, 分支) = false，
+      //   答「不对，简谐运动不是分支」。这是把「查不到它的分科」说成了
+      //   「它不是分支」—— 前者是知识边界，后者是分类判断，两句话不是一回事。
+      //   物理概念问数学分科尤其容易撞上：简谐运动的 up 走「运动」那条链，
+      //   根本不通数学，branchOf 必然返回 null。
+      const miss6 = { kind: 'branch', X: hit6 || bare6, branch: null, unknown: true };
+      return { ok: null, pred: 'branch', schema: 'branch', r: miss6, G: g6,
+               say: renderSay({ schema: 'branch', r: miss6, G: g6 }) };
+    }
+
+    // 跨领域 —— 「简谐运动用到什么数学」「余弦和物理什么关系」。
+    //   这既不是归属（简谐运动不归数学任何一科），也不是谱系（数学史里没有物理节点）。
+    //   问的是两门课在哪一处接上，走 core/cross_index.json 那张表。
+    //   放在归属后面：问「属于哪个分支」的句子先被上面截走，不会落到这里。
+    {
+      const s7 = sent.replace(/[？?。！!]/g, '');
+      let m7 = /^(.*?)(?:和|与)(?:数学|物理)(?:有什么|是什么|的)?(?:关系|接点|联系)/.exec(s7);
+      if (!m7) m7 = /^(.*?)(?:用到|用了|用)(?:什么|哪些|哪)(?:数学|数学工具|数学知识)/.exec(s7);
+      if (!m7) m7 = /^(.*?)(?:靠)(?:什么|哪些)数学/.exec(s7);
+      if (!m7) m7 = /^(.*?)在物理里(?:怎么|如何)(?:用|用上|用得到|派上用场)/.exec(s7);
+      const head7 = m7 && m7[1] ? m7[1].replace(/^(请问|那么|所以|那)/, '').trim() : '';
+      if (head7) {
+        const a7 = R.analyze(head7);
+        const w7 = ((a7 && a7.words) || []).filter(w => w.pick);
+        const hit7 = w7.length ? w7[w7.length - 1].pick : null;
+        const g7 = causalGraph();
+        const o7 = { sememes, crossIndex: sl.crossIndex, mathLineage: sl.mathLineage };
+        const cr7 = (hit7 && crossOf(g7, hit7, o7)) || crossOf(g7, head7, o7);
+        if (cr7) {
+          return { ok: true, pred: 'cross', schema: 'cross', r: cr7, G: g7,
+                   say: renderSay({ schema: 'cross', r: cr7, G: g7 }) };
+        }
+      }
+    }
+
+    // 数学形式 —— 「简谐运动的数学形式是什么」「余弦是哪条法则的关系式」。
+    //   上一段（cross）问「两门课在哪接上」，答的是 why，给人看。
+    //   这一段问「这条关系落在哪一类数学结构上」，答的是结构名，能拿去算。
+    //   物理不是一堆概念，是几个属性之间的数学关系 ——
+    //   加速度、速度、时间、位移这四个量本身不含数学，含数学的是 v=v0+at 这个式子。
+    //   所以桥不在概念上，在关系上。放在 cross 后面：讲道理的问法先被上面截走。
+    {
+      const s9 = sent.replace(/[？?。！!]/g, '');
+      // 力学总账先截 —— 问的是分布，不是某一个对象。
+      if (/^力学.*(?:几类|多少类|哪些|什么).*(?:数学|结构|函数)/.test(s9)
+        || /^力学(?:的)?(?:法则|定律|公式).*(?:数学结构|几类|多少类)/.test(s9)) {
+        const cen = formCensus({ sememes });
+        if (cen && cen.total) {
+          return { ok: true, pred: 'census', schema: 'census', r: cen, G: causalGraph(),
+                   say: renderSay({ schema: 'census', r: cen, G: causalGraph() }) };
+        }
+      }
+      let m9 = /^(.*?)(?:的)?(?:数学形式|数学结构|函数形式|关系式)(?:是|为|属于)(?:什么|啥|哪一类|哪种|哪类)/.exec(s9);
+      if (!m9) m9 = /^(.*?)(?:是|属于)(?:什么|哪种|哪一类|哪类)(?:数学)?(?:函数|数学结构|关系式)/.exec(s9);
+      if (!m9) m9 = /^(.*?)(?:落到|对应)(?:哪一类|哪种|什么)(?:数学|函数|结构)/.exec(s9);
+      if (!m9) m9 = /^(.*?)(?:是|对应|属于)(?:哪条|哪些|哪个|什么)(?:物理)?(?:法则|定律|公式|关系式)/.exec(s9);
+      const head9 = m9 && m9[1] ? m9[1].replace(/^(请问|那么|所以|那)/, '').trim() : '';
+      if (head9) {
+        // 「匀变速直线运动的位移和时间」—— 整串拿去查必然落空。
+        //   真主语是「匀变速直线运动」，「的位移和时间」是在指定要哪两个量之间的关系。
+        //   这正是「物理是几个属性之间有数学关系」的落点：问的不是概念，是量对。
+        let subj9 = head9, qty9 = null;
+        const mq9 = /^(.+?)的(.+)$/.exec(head9);
+        if (mq9) {
+          const parts = mq9[2].split(/和|与|跟|、/).map(s => s.trim()).filter(Boolean);
+          // 只有切出来的每段都是物理量名、且不止一段时才认这个切法。
+          //   「匀变速直线运动的位移和时间」—— 两个量，是真在指定量对，切。
+          //   「斜面上的支持力」—— 只有「支持力」一个量，这是「修饰语+的+中心词」，
+          //     中心词本身就是主语，切了就把主语切没了（问支持力答成「上」）。
+          const QTY = new Set(Object.values(SYM_ZH));
+          if (parts.length >= 2 && parts.every(p => QTY.has(p))) {
+            subj9 = mq9[1].trim(); qty9 = parts;
+          }
+        }
+        const a9 = R.analyze(subj9);
+        const w9 = ((a9 && a9.words) || []).filter(w => w.pick);
+        const hit9 = w9.length ? w9[w9.length - 1].pick : null;
+        const g9 = causalGraph();
+        const o9 = { sememes, qty: qty9 };
+        // 整串先试，分词结果后试 —— 分词会把「重力沿斜面的分量」切成「斜面」，
+        //   于是问分量答成斜面，主语整个错了。整串能精确命中义原时，那个才是主语。
+        const mf9 = mathFormOf(g9, subj9, o9) || (hit9 && mathFormOf(g9, hit9, o9));
+        if (mf9) {
+          return { ok: true, pred: 'mathform', schema: 'mathform', r: mf9, G: g9,
+                   say: renderSay({ schema: 'mathform', r: mf9, G: g9 }) };
+        }
       }
     }
 
@@ -984,6 +1153,27 @@ export function createInferencer(opts = {}) {
         j.say = `对。${j.subj}不是${zz(idt.bState)}的${j.obj}。${j.subj}和${j.obj}是同一种物质，只是形态不同。`;
       }
     }
+    // 「X 的轨迹是 Y」—— 跨领域的同一性，不是分类。
+    //   轨迹不是抛物线的一种，轨迹的形式才是抛物线。走 isA 会答「轨迹是信息」——
+    //   主语被切成「轨迹」了，真正的主语是「平抛运动的轨迹」。
+    //   答案在 cross_index 的 form_is 边上：那条边说的就是「X 的形式是 Y」。
+    if (j && j.ok === false && (j.pred === 'is' || j.pred === 'isA')) {
+      const s8 = String(sent).replace(/[？?。！!]/g, '');
+      const mcf = /^(.+?)的(轨迹|图像|形式|曲线)是(.+)$/.exec(s8);
+      if (mcf) {
+        const A8 = mcf[1].trim(), K8 = mcf[2], B8 = mcf[3].trim();
+        const g8 = causalGraph();
+        const o8 = { sememes, crossIndex: sl.crossIndex };
+        const cA = crossOf(g8, A8, o8);
+        const hit8 = cA && cA.links.find(l => l.rel === 'form_is'
+          && (g8.zh(l.other) === B8 || String(l.other).split('|')[1] === B8));
+        if (hit8) {
+          return { ...j, ok: true,
+            say: `对。${A8}的${K8}就是${B8}。${hit8.why}` };
+        }
+      }
+    }
+
     if (!j || j.ok === null || j.ok === undefined) return j;
 
     const { SU, O, pred, roleOk, subj, obj, qual } = j;

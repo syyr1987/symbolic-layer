@@ -1,0 +1,166 @@
+// 物理测试层 · 必修3 第十二章 电能 能量守恒定律
+// 对应事实层 phys_g1_u12.mjs（1090 行 / 125 导出 = 54 函数 + 71 常量）
+
+import * as M from './phys_g1_u12.mjs';
+
+let pass = 0;
+const fails = [];
+const ok = (c, label) => { if (c) pass++; else fails.push(label); };
+const eq = (a, b, label) => ok(a === b, `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+const has = (x, sub, label) => ok(String(x == null ? '' : x).includes(sub), `${label}（缺「${sub}」）`);
+const arr = (x, label) => ok(Array.isArray(x) && x.length > 0, `${label}（非空数组）`);
+const nonEmpty = (x, label) => ok(typeof x === 'string' && x.length > 0, `${label}（空字符串）`);
+const keysOf = (x) => (x ? Object.keys(x).join(',') : 'null');
+
+const LFK = '层,核心问题,判据,边界';
+const LFE = '层,核心问题,判据,边界,说明';
+const EXK = 'no,question,answer,keyPoint';
+const TK = '术语,定义,要点,注意';
+const NK = '对象,数值,含义,注意';
+const TPK = 'q,a,why,ok';
+const Q4K = '对象,依据,要点,注意';
+const Q4E = '对象,依据,要点,注意,说明';
+
+const ALL_TRAPS = [...M.TRAPS_ELECTRIC, ...M.TRAPS_CIRCUIT, ...M.TRAPS_ENERGY];
+
+const lf = (q, layer, kq, kj, kb) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFK, `layerOf(${q}) 字段集`);
+  eq(r && r['层'], layer, `layerOf(${q}) 层`);
+  for (const k of kq) has(r && r['核心问题'], k, `layerOf(${q}).核心问题`);
+  for (const k of kj) has(r && r['判据'], k, `layerOf(${q}).判据`);
+  for (const k of kb) has(r && r['边界'], k, `layerOf(${q}).边界`);
+};
+const lfe = (q, hintSub) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFE, `layerOf(${q}) 未命中字段集`);
+  for (const f of ['层', '核心问题', '判据', '边界']) eq(r && r[f], null, `layerOf(${q}).${f} null`);
+  has(r && r['说明'], hintSub, `layerOf(${q}).说明`);
+};
+const objOf = (name, fields, kws) => {
+  const o = M[name];
+  ok(o != null, `${name} 存在`);
+  eq(keysOf(o), fields, `${name} 字段集`);
+  const filled = (x) => (typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number');
+  for (const f of fields.split(',')) ok(filled(o && o[f]), `${name}.${f} 非空`);
+  for (const [f, k] of kws) has(o && o[f], k, `${name}.${f} 含 ${k}`);
+};
+const fnObj = (fn, q, fields, kws) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields, `${fn}(${q}) 字段集`);
+  const filled = (x) => (typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number');
+  for (const f of fields.split(',')) ok(filled(r && r[f]), `${fn}(${q}).${f} 非空`);
+  for (const [f, k] of kws) has(r && r[f], k, `${fn}(${q}).${f} 含 ${k}`);
+  return r;
+};
+const fnEmpty = (fn, q, fields, hintSub) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields + ',说明', `${fn}(${q}) 未命中字段集`);
+  for (const f of fields.split(',')) eq(r && r[f], null, `${fn}(${q}).${f} null`);
+  has(r && r['说明'], hintSub, `${fn}(${q}).说明`);
+};
+const fnNull = (fn) => {
+  eq(M[fn](''), null, `${fn} 空串 null`);
+  eq(M[fn](null), null, `${fn} null`);
+  eq(M[fn](undefined), null, `${fn} undefined`);
+  eq(M[fn]('   '), null, `${fn} 纯空白`);
+};
+const checkEx = (list, name, n) => {
+  eq(list.length, n, `${name} ${n} 题`);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    eq(keysOf(e), EXK, `${name}[${i}] 字段集`);
+    eq(e.no, i + 1, `${name}[${i}] 题号连续`);
+    nonEmpty(e.question, `${name}[${i}] 题干非空`);
+    nonEmpty(e.answer, `${name}[${i}] 答案非空`);
+    nonEmpty(e.keyPoint, `${name}[${i}] 要点非空`);
+    ok(/[。？]$/.test(e.question), `${name}[${i}] 题干带句末标点`);
+  }
+};
+
+// ── 板块 0：导出清单与函数类型 ──
+
+const EXPECT_FN = [
+  'energyConversionOf', 'currentWorkNatureOf', 'electricWorkOf', 'electricPowerOf', 'jouleLawOf',
+  'heatPowerOf', 'motorEnergyOf', 'motorExampleOf', 'chargingBatteryOf', 'pureVsNonpureOf', 's1IntroOf',
+  'closedCircuitOf', 'nonElectrostaticOf', 'emfOf', 'emfMeaningOf', 'closedOhmLawOf', 'emfDecomposeOf',
+  'terminalVoltageOf', 'uiGraphClosedOf', 'openCircuitOf', 'shortCircuitOf', 'ohmmeterOf',
+  'measureEmfOf', 'measureDataOf', 'measureOldBatteryOf', 'fruitBatteryOf', 'measureNoAmmeterOf',
+  's2IntroOf', 's3IntroOf', 'measurePrincipleOf', 'measureAverageOf', 'measureAxisOf', 'measureShortCurrentOf',
+  'energyConservationOf', 'energyDirectionOf', 'energyDissipationOf', 'energyQualityOf',
+  'fossilEnergyOf', 'renewableOf', 'solarEnergyOf', 'hydroPowerOf', 'windPowerOf',
+  'nuclearFissionOf', 'nuclearFusionOf', 'energyHistoryOf', 'energyPollutionOf', 'sustainableOf', 's4IntroOf',
+  'layerOf', 'crossLayerOf', 'exerciseOf', 'termOf', 'numberOf', 'trapOf',
+];
+
+const EXPECT_OBJ = [
+  'Q4F', 'LFF', 'TF', 'NMF',
+  'UNIT_OPENING', 'LAYERS', 'UNIT_SKELETON', 'CONCEPT_MAP',
+  'ENERGY_CONVERSION', 'CURRENT_WORK_NATURE', 'ELECTRIC_WORK', 'ELECTRIC_POWER', 'JOULE_LAW',
+  'HEAT_POWER', 'MOTOR_ENERGY', 'MOTOR_EXAMPLE', 'CHARGING_BATTERY', 'PURE_VS_NONPURE', 'S1_INTRO',
+  'CLOSED_CIRCUIT', 'NON_ELECTROSTATIC', 'EMF', 'EMF_MEANING', 'CLOSED_OHM_LAW', 'EMF_DECOMPOSE',
+  'TERMINAL_VOLTAGE', 'UI_GRAPH_CLOSED', 'OPEN_CIRCUIT', 'SHORT_CIRCUIT', 'OHMMETER',
+  'MEASURE_EMF', 'MEASURE_DATA', 'MEASURE_OLD_BATTERY', 'FRUIT_BATTERY', 'MEASURE_NO_AMMETER',
+  'S2_INTRO', 'S3_INTRO', 'MEASURE_PRINCIPLE', 'MEASURE_AVERAGE', 'MEASURE_AXIS', 'MEASURE_SHORT_CURRENT',
+  'ENERGY_CONSERVATION', 'ENERGY_DIRECTION', 'ENERGY_DISSIPATION', 'ENERGY_QUALITY',
+  'FOSSIL_ENERGY', 'RENEWABLE', 'SOLAR_ENERGY', 'HYDRO_POWER', 'WIND_POWER',
+  'NUCLEAR_FISSION', 'NUCLEAR_FUSION', 'ENERGY_HISTORY', 'ENERGY_POLLUTION', 'SUSTAINABLE', 'S4_INTRO',
+  'CROSS_LAYER', 'CHAPTER_SUMMARY',
+  'EXERCISES_121', 'EXERCISES_122', 'EXERCISES_123', 'EXERCISES_124',
+  'EXERCISES_REVIEW_A', 'EXERCISES_REVIEW_B',
+  'TERM_LIST', 'NUM_LIST', 'TRAPS_ELECTRIC', 'TRAPS_CIRCUIT', 'TRAPS_ENERGY',
+  'ROUTES', 'HINT',
+];
+
+const allKeys = Object.keys(M).sort();
+eq(allKeys.length, EXPECT_FN.length + EXPECT_OBJ.length, '导出总数');
+for (const n of EXPECT_FN) {
+  ok(allKeys.includes(n), `导出缺函数 ${n}`);
+  eq(typeof M[n], 'function', `${n} 是函数`);
+}
+for (const n of EXPECT_OBJ) {
+  ok(allKeys.includes(n), `导出缺常量 ${n}`);
+  ok(typeof M[n] !== 'function', `${n} 是常量`);
+}
+
+// 四字段常量内容
+eq(M.Q4F.join(','), Q4K, 'Q4F 内容');
+eq(M.LFF.join(','), LFK, 'LFF 内容');
+eq(M.TF.join(','), TK, 'TF 内容');
+eq(M.NMF.join(','), NK, 'NMF 内容');
+eq(M.Q4F.length, 4, 'Q4F 四项');
+eq(M.LFF.length, 4, 'LFF 四项');
+eq(M.TF.length, 4, 'TF 四项');
+eq(M.NMF.length, 4, 'NMF 四项');
+
+// COVER 函数锚点：54 个函数全部被真实调用
+const COVER = [
+  M.energyConversionOf, M.currentWorkNatureOf, M.electricWorkOf, M.electricPowerOf, M.jouleLawOf,
+  M.heatPowerOf, M.motorEnergyOf, M.motorExampleOf, M.chargingBatteryOf, M.pureVsNonpureOf, M.s1IntroOf,
+  M.closedCircuitOf, M.nonElectrostaticOf, M.emfOf, M.emfMeaningOf, M.closedOhmLawOf, M.emfDecomposeOf,
+  M.terminalVoltageOf, M.uiGraphClosedOf, M.openCircuitOf, M.shortCircuitOf, M.ohmmeterOf,
+  M.measureEmfOf, M.measureDataOf, M.measureOldBatteryOf, M.fruitBatteryOf, M.measureNoAmmeterOf,
+  M.s2IntroOf, M.s3IntroOf, M.measurePrincipleOf, M.measureAverageOf, M.measureAxisOf, M.measureShortCurrentOf,
+  M.energyConservationOf, M.energyDirectionOf, M.energyDissipationOf, M.energyQualityOf,
+  M.fossilEnergyOf, M.renewableOf, M.solarEnergyOf, M.hydroPowerOf, M.windPowerOf,
+  M.nuclearFissionOf, M.nuclearFusionOf, M.energyHistoryOf, M.energyPollutionOf, M.sustainableOf, M.s4IntroOf,
+  M.layerOf, M.crossLayerOf, M.exerciseOf, M.termOf, M.numberOf, M.trapOf,
+];
+eq(COVER.length, 54, 'COVER 锚点数');
+for (let i = 0; i < COVER.length; i++) eq(typeof COVER[i], 'function', `COVER[${i}] 是函数`);
+
+// COVER_OBJ 对象锚点：48 个 Q4 对象 + 2 个贯通对象
+const COVER_OBJ = [
+  M.ENERGY_CONVERSION, M.CURRENT_WORK_NATURE, M.ELECTRIC_WORK, M.ELECTRIC_POWER, M.JOULE_LAW,
+  M.HEAT_POWER, M.MOTOR_ENERGY, M.MOTOR_EXAMPLE, M.CHARGING_BATTERY, M.PURE_VS_NONPURE, M.S1_INTRO,
+  M.CLOSED_CIRCUIT, M.NON_ELECTROSTATIC, M.EMF, M.EMF_MEANING, M.CLOSED_OHM_LAW, M.EMF_DECOMPOSE,
+  M.TERMINAL_VOLTAGE, M.UI_GRAPH_CLOSED, M.OPEN_CIRCUIT, M.SHORT_CIRCUIT, M.OHMMETER,
+  M.MEASURE_EMF, M.MEASURE_DATA, M.MEASURE_OLD_BATTERY, M.FRUIT_BATTERY, M.MEASURE_NO_AMMETER,
+  M.S2_INTRO, M.S3_INTRO, M.MEASURE_PRINCIPLE, M.MEASURE_AVERAGE, M.MEASURE_AXIS, M.MEASURE_SHORT_CURRENT,
+  M.ENERGY_CONSERVATION, M.ENERGY_DIRECTION, M.ENERGY_DISSIPATION, M.ENERGY_QUALITY,
+  M.FOSSIL_ENERGY, M.RENEWABLE, M.SOLAR_ENERGY, M.HYDRO_POWER, M.WIND_POWER,
+  M.NUCLEAR_FISSION, M.NUCLEAR_FUSION, M.ENERGY_HISTORY, M.ENERGY_POLLUTION, M.SUSTAINABLE, M.S4_INTRO,
+  M.CROSS_LAYER, M.CHAPTER_SUMMARY,
+];
+eq(COVER_OBJ.length, 50, 'COVER_OBJ 锚点数');
+for (let i = 0; i < COVER_OBJ.length; i++) eq(keysOf(COVER_OBJ[i]), Q4K, `COVER_OBJ[${i}] 字段集`);

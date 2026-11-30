@@ -1,17 +1,28 @@
+# ── 教材原文与 PDF：有版权，绝不入库 ──
+ingest/
+raw/
+*.pdf
+
 # ── 数据：体积大、可由 build/ 重建，不进版本控制 ──
 core/senses.json
 core/sememe_index.json
 core/xinhua_chars.json
 core/sememe_roles.json
-raw/
 lexicon/
 domain/
 _history/
 
-# ── 备份：用 git 历史代替，或进 archive/ ──
+# ── 备份：用 git 历史代替 ──
 *.bak
 *.bak_*
+*.bak.*
+core/*.bak*
 archive/
+_archive/
+
+# ── 截图与临时产物 ──
+shots/
+.runtime/
 
 # ── 一次性脚本：用完即弃 ──
 scratch/
@@ -20,3 +31,7 @@ scratch/
 node_modules/
 .DS_Store
 *.log
+
+# ── 一次性补丁脚本（含本地绝对路径）──
+_patch_rule_rc30.py
+build/gen_business_block.py

@@ -1,0 +1,89 @@
+
+// ── 板块 6 查询函数 ───────────────────────────────────
+const OBJ_PROBE = [
+  ['workDefineOf', '功的定义'], ['workPosNegOf', '正功'], ['totalWorkOf', '总功'],
+  ['powerDefineOf', '功率的定义'], ['powerFvOf', 'P=Fv'], ['ratedPowerOf', '额定功率'],
+  ['gravityWorkOf', '重力做功'], ['gravPotentialEnergyOf', '重力势能'], ['gravWorkEpOf', 'Ep1−Ep2'],
+  ['gravPeRelativityOf', '参考平面'], ['elasticPotentialEnergyOf', '弹性势能'], ['surfaceWorkOf', '曲面'],
+  ['kineticEnergyOf', '动能的表达式'], ['kineticTheoremOf', '动能定理'],
+  ['kineticExampleAirplaneOf', '飞机'], ['kineticExampleRamOf', '打夯'],
+  ['deductiveReasoningOf', '演绎'], ['galileoInclineOf', '伽利略'],
+  ['energyConversionOf', '相互转化'], ['mechanicalEnergyOf', '机械能是什么'],
+  ['conservationDeriveOf', '推导'], ['conservationLawOf', '机械能守恒定律'],
+  ['conservationExamplePendulumOf', '摆长'], ['conservationMeaningOf', '守恒定律的意义'],
+  ['expIdeaOf', '实验思路'], ['expMeasureOf', '物理量的测量'],
+  ['expCaseFreefallOf', '打点计时器'], ['expCaseAirtrackOf', '气垫导轨'],
+  ['chapterSummaryOf', '本章主线'],
+];
+eq(OBJ_PROBE.length, 29, 'OBJ_PROBE 29 项');
+for (const [fn, q] of OBJ_PROBE) {
+  const r = M[fn](q);
+  eq(keysOf(r), Q4K, `${fn}(${q}) 命中字段集`);
+  nonEmpty(r && r['对象'], `${fn}(${q}) 对象非空`);
+  const e = M[fn]('XYZQQQ');
+  eq(keysOf(e), Q4K + ',说明', `${fn} 未命中落 EMPTY`);
+  nonEmpty(e && e['说明'], `${fn} 未命中说明非空`);
+}
+for (const [fn] of OBJ_PROBE) fnNull(fn);
+for (const fn of EXPECT_FN) fnNull(fn);
+
+// layerOf
+lf('机械能守恒', '守恒层', ['守恒', '打点计时器', '光电门', '气垫导轨', '纸带', '遮光条', '验证']);
+lf('重力势能', '能量层', ['重力势能', '弹性势能', '动能定理', '参考平面', '位能', 'mgh', '½mv²']);
+lf('功率', '功层', ['功和功率', '正功', '负功', '总功', '焦耳', '瓦特', '额定功率', '换挡', '牵引力', '标量']);
+lf('打点计时器', '守恒层', ['机械能', '守恒']);
+lf('动能定理', '能量层', ['动能']);
+lf('换挡', '功层', ['功率']);
+lfe('XYZQQQ', '未匹配到任何一层');
+lfe('热力学第一定律', '未匹配到任何一层');
+
+// crossLayerOf
+eq(keysOf(M.crossLayerOf('三层贯通')), Q4K, 'crossLayerOf 命中字段集');
+eq(M.crossLayerOf('三层贯通'), M.CROSS_LAYER, 'crossLayerOf 命中 CROSS_LAYER');
+eq(keysOf(M.crossLayerOf('推理链')), Q4K, 'crossLayerOf 同义命中');
+fnEmpty('crossLayerOf', 'XYZQQQ', Q4K, '未匹配');
+
+// exerciseOf 全量
+const TAG = { S1_EXERCISES: '8.1', S2_EXERCISES: '8.2', S3_EXERCISES: '8.3', S4_EXERCISES: '8.4', S5_EXERCISES: '8.5', REVIEW_A: '复习A', REVIEW_B: '复习B' };
+const EX = [['S1_EXERCISES', M.S1_EXERCISES], ['S2_EXERCISES', M.S2_EXERCISES], ['S3_EXERCISES', M.S3_EXERCISES], ['S4_EXERCISES', M.S4_EXERCISES], ['S5_EXERCISES', M.S5_EXERCISES], ['REVIEW_A', M.REVIEW_A], ['REVIEW_B', M.REVIEW_B]];
+let exTotal = 0;
+for (const [nm, list] of EX) {
+  for (const e of list) {
+    exTotal++;
+    const key = TAG[nm] + '-' + e.no;
+    eq(M.exerciseOf(key), e, `exerciseOf(${key}) 命中`);
+  }
+}
+eq(exTotal, 37, '习题合计 37 题');
+eq(keysOf(M.exerciseOf('8.1-8')), EXK + ',说明', 'exerciseOf 题号越界落 EMPTY');
+has(M.exerciseOf('8.1-8')['说明'], '7', 'exerciseOf 题号越界说明含题数');
+eq(M.exerciseOf('马拉雪橇'), M.S1_EXERCISES[0], 'exerciseOf 关键词命中 8.1-1');
+eq(M.exerciseOf('沿不同斜面'), M.S2_EXERCISES[0], 'exerciseOf 关键词命中 8.2-1');
+eq(M.exerciseOf('子弹'), M.S3_EXERCISES[2], 'exerciseOf 关键词命中 8.3-3');
+eq(M.exerciseOf('喷泉'), M.S4_EXERCISES[5], 'exerciseOf 关键词命中 8.4-6');
+eq(M.exerciseOf('托盘和砝码'), M.S5_EXERCISES[1], 'exerciseOf 关键词命中 8.5-2');
+eq(M.exerciseOf('半圆形导轨'), M.REVIEW_A[5], 'exerciseOf 关键词命中 复习A-6');
+eq(M.exerciseOf('风力发电机'), M.REVIEW_B[2], 'exerciseOf 关键词命中 复习B-3');
+fnEmpty('exerciseOf', 'XYZQQQ', EXK, '未匹配到任何一道题');
+
+// termOf 全量
+for (const t of M.TERM_LIST) eq(M.termOf(t['术语']), t, `termOf(${t['术语']}) 命中`);
+eq(M.termOf('什么是机械能守恒定律')['术语'], '机械能守恒定律', 'termOf 输入含术语');
+eq(M.termOf('重力势')['术语'], '重力势能', 'termOf 术语含输入');
+eq(M.termOf('XYZQQQ'), null, 'termOf 未命中 null');
+
+// numberOf 全量
+for (const n of M.NUM_LIST) eq(M.numberOf(n['对象']), n, `numberOf(${n['对象']}) 命中`);
+eq(M.numberOf('功的单位焦耳')['数值'], '1 J = 1 N·m', 'numberOf 对象含输入');
+eq(M.numberOf('2 000 J')['对象'], '例题 1 中拉力做的功（8.1）', 'numberOf 数值精确');
+eq(M.numberOf('例题1中拉力做的功（8.1）是多少')['数值'], '2 000 J', 'numberOf 输入含对象');
+eq(M.numberOf('1 800')['对象'], '例题 2 中汽车受到的阻力（8.1）', 'numberOf 数值包含');
+eq(M.numberOf('XYZQQQ'), null, 'numberOf 未命中 null');
+
+// trapOf 全量
+for (const t of M.TRAPS) eq(M.trapOf(t['q']), t, `trapOf(${t['q'].slice(0, 14)}…) 命中`);
+eq(M.trapOf('功是矢量')['ok'], false, 'trapOf 题干含输入');
+eq(M.trapOf('判断：功是矢量，既有大小又有方向。')['ok'], false, 'trapOf 输入含题干');
+eq(M.trapOf('对')['a'], '对', 'trapOf 四值「对」');
+eq(M.trapOf('错')['a'], '错', 'trapOf 四值「错」');
+eq(M.trapOf('XYZQQQ'), null, 'trapOf 未命中 null');

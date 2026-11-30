@@ -1,0 +1,285 @@
+
+// ── 板块 3：闭合层 ──
+
+objOf('CLOSED_CIRCUIT', Q4K, [
+  ['对象', '闭合电路'],
+  ['依据', '导线'],
+  ['依据', '电源'],
+  ['依据', '用电器'],
+  ['要点', '外电路'],
+  ['要点', '内电路'],
+  ['注意', '内阻'],
+  ['注意', '串联'],
+]);
+
+objOf('NON_ELECTROSTATIC', Q4K, [
+  ['依据', '正电荷'],
+  ['依据', '负极'],
+  ['依据', '正极'],
+  ['依据', '静电力方向相反'],
+  ['要点', '化学作用'],
+  ['要点', '电磁作用'],
+  ['注意', '非静电力做功'],
+  ['注意', '电势能'],
+]);
+
+objOf('EMF', Q4K, [
+  ['对象', '电动势'],
+  ['依据', 'W/q'],
+  ['要点', '非静电力所做的功'],
+  ['要点', '电荷量之比'],
+  ['注意', '伏特'],
+  ['注意', '跟外电路无关'],
+  ['注意', '体积'],
+]);
+
+objOf('EMF_MEANING', Q4K, [
+  ['对象', '电动势的数值意义'],
+  ['依据', '1 C'],
+  ['依据', '负极'],
+  ['依据', '正极'],
+  ['要点', '本领'],
+  ['注意', '电场强度'],
+]);
+
+objOf('CLOSED_OHM_LAW', Q4K, [
+  ['对象', '闭合电路的欧姆定律'],
+  ['依据', 'I ＝ E/(R＋r)'],
+  ['要点', '成正比'],
+  ['要点', '成反比'],
+  ['注意', '能量守恒'],
+  ['注意', '不是部分电路欧姆定律的推广'],
+]);
+
+objOf('EMF_DECOMPOSE', Q4K, [
+  ['对象', '电动势的分解'],
+  ['依据', 'U外'],
+  ['依据', 'U内'],
+  ['要点', 'IR'],
+  ['要点', 'Ir'],
+  ['注意', '电势降落之和'],
+]);
+
+objOf('TERMINAL_VOLTAGE', Q4K, [
+  ['对象', '路端电压'],
+  ['依据', 'U ＝ E － Ir'],
+  ['要点', '外电阻 R 减小'],
+  ['要点', '电流 I 增大'],
+  ['要点', '路端电压 U 减小'],
+  ['注意', '负载'],
+  ['注意', '外电路的电势降落'],
+]);
+
+objOf('UI_GRAPH_CLOSED', Q4K, [
+  ['对象', '闭合电路的 U-I 图像'],
+  ['依据', '直线'],
+  ['要点', '纵轴截距'],
+  ['要点', '电动势'],
+  ['要点', '斜率绝对值'],
+  ['要点', '内阻'],
+  ['注意', '断路'],
+  ['注意', '短路电流'],
+]);
+
+objOf('OPEN_CIRCUIT', Q4K, [
+  ['对象', '断路'],
+  ['依据', '外电路断开'],
+  ['依据', '电流 I 为 0'],
+  ['要点', 'U ＝ E'],
+  ['注意', '测量电源的电动势'],
+]);
+
+objOf('SHORT_CIRCUIT', Q4K, [
+  ['对象', '电源短路'],
+  ['依据', 'R ＝ 0'],
+  ['依据', 'I ＝ E/r'],
+  ['要点', '内阻 r 很小'],
+  ['要点', '铅蓄电池'],
+  ['要点', '干电池'],
+  ['注意', '烧坏电源'],
+  ['注意', '火灾'],
+  ['注意', '绝对不允许'],
+]);
+
+objOf('OHMMETER', Q4K, [
+  ['对象', '电阻表的原理'],
+  ['依据', 'Ig'],
+  ['依据', 'RΩ'],
+  ['依据', 'Rx'],
+  ['要点', 'Rg'],
+  ['要点', '总电阻'],
+  ['注意', '一一对应'],
+  ['注意', '刻度不均匀'],
+]);
+
+objOf('MEASURE_EMF', Q4K, [
+  ['对象', '测量电动势和内阻的思路'],
+  ['依据', 'E ＝ U ＋ Ir'],
+  ['依据', '两组 U、I'],
+  ['要点', '电压表'],
+  ['要点', '电流表'],
+  ['要点', '滑动变阻器'],
+  ['注意', '误差'],
+  ['注意', 'U-I 图像'],
+]);
+
+objOf('MEASURE_DATA', Q4K, [
+  ['对象', 'U-I 图像处理实验数据'],
+  ['依据', '纵轴取 U'],
+  ['依据', '横轴取 I'],
+  ['要点', '交点'],
+  ['要点', '电动势'],
+  ['要点', '斜率绝对值'],
+  ['注意', '电压轴起点'],
+  ['注意', '不从 0 开始'],
+]);
+
+objOf('MEASURE_OLD_BATTERY', Q4K, [
+  ['对象', '参考案例一'],
+  ['依据', '滑动变阻器'],
+  ['依据', '多组 U 和 I'],
+  ['要点', 'U-I 图像'],
+  ['注意', '干电池'],
+  ['注意', '内阻'],
+]);
+
+objOf('FRUIT_BATTERY', Q4K, [
+  ['对象', '参考案例二'],
+  ['依据', '铜片'],
+  ['依据', '锌片'],
+  ['依据', '梨'],
+  ['依据', '正极'],
+  ['依据', '负极'],
+  ['要点', '电阻箱'],
+  ['注意', '内阻'],
+  ['注意', '迅速'],
+]);
+
+objOf('MEASURE_NO_AMMETER', Q4K, [
+  ['对象', '无电流表时的测法'],
+  ['依据', '电阻箱'],
+  ['依据', '电压表'],
+  ['要点', 'I ＝ U/R'],
+  ['要点', 'U-I 图像'],
+  ['注意', '电阻箱两端电压'],
+  ['注意', '路端电压'],
+]);
+
+objOf('MEASURE_PRINCIPLE', Q4K, [
+  ['对象', '实验原理与器材'],
+  ['依据', 'E ＝ U ＋ Ir'],
+  ['要点', '两组数据'],
+  ['注意', '电压表'],
+  ['注意', '电流表'],
+  ['注意', '滑动变阻器'],
+  ['注意', '并联'],
+  ['注意', '干路'],
+]);
+
+objOf('MEASURE_AVERAGE', Q4K, [
+  ['对象', '多组联立求平均'],
+  ['依据', '若干组联立方程'],
+  ['要点', '平均值'],
+  ['注意', '误差'],
+  ['注意', '多次测量'],
+]);
+
+objOf('MEASURE_AXIS', Q4K, [
+  ['对象', '坐标轴起点的调整'],
+  ['依据', '很小区域'],
+  ['依据', '电压轴'],
+  ['依据', '起点'],
+  ['要点', '分散'],
+  ['注意', '物理意义不变'],
+  ['注意', '截距'],
+]);
+
+objOf('MEASURE_SHORT_CURRENT', Q4K, [
+  ['对象', '由直线求短路电流'],
+  ['依据', 'U 轴交点'],
+  ['依据', '电源电动势'],
+  ['要点', '短路电流'],
+  ['要点', 'I短'],
+  ['注意', 'r ＝ E/I短'],
+  ['注意', '斜率'],
+]);
+
+// 闭合层 route 三态
+fnObj('closedCircuitOf', '闭合电路', Q4K, [['对象', '闭合电路']]);
+fnObj('nonElectrostaticOf', '非静电力', Q4K, [['对象', '非静电力']]);
+fnObj('emfOf', '电动势', Q4K, [['对象', '电动势'], ['依据', 'W/q']]);
+fnObj('emfMeaningOf', '电动势的数值意义', Q4K, [['对象', '电动势的数值意义']]);
+fnObj('closedOhmLawOf', '闭合电路的欧姆定律', Q4K, [['对象', '闭合电路的欧姆定律']]);
+fnObj('emfDecomposeOf', '电动势的分解', Q4K, [['对象', '电动势的分解']]);
+fnObj('terminalVoltageOf', '路端电压与负载的关系', Q4K, [['对象', '路端电压']]);
+fnObj('uiGraphClosedOf', '闭合电路的 U-I 图像', Q4K, [['对象', '闭合电路的 U-I 图像']]);
+fnObj('openCircuitOf', '断路', Q4K, [['对象', '断路']]);
+fnObj('shortCircuitOf', '电源短路', Q4K, [['对象', '电源短路']]);
+fnObj('ohmmeterOf', '电阻表的原理', Q4K, [['对象', '电阻表的原理']]);
+fnObj('measureEmfOf', '测量电动势和内阻的思路', Q4K, [['对象', '测量电动势和内阻的思路']]);
+fnObj('measureDataOf', 'U-I 图像处理实验数据', Q4K, [['对象', 'U-I 图像处理实验数据']]);
+fnObj('measureOldBatteryOf', '参考案例一：测干电池', Q4K, [['对象', '参考案例一']]);
+fnObj('fruitBatteryOf', '参考案例二：测水果电池', Q4K, [['对象', '参考案例二']]);
+fnObj('measureNoAmmeterOf', '无电流表时的测法', Q4K, [['对象', '无电流表时的测法']]);
+fnObj('measurePrincipleOf', '实验原理与器材', Q4K, [['对象', '实验原理与器材']]);
+fnObj('measureAverageOf', '多组联立求平均', Q4K, [['对象', '多组联立求平均']]);
+fnObj('measureAxisOf', '坐标轴起点的调整', Q4K, [['对象', '坐标轴起点的调整']]);
+fnObj('measureShortCurrentOf', '由直线求短路电流', Q4K, [['对象', '由直线求短路电流']]);
+fnObj('s2IntroOf', '12.2 闭合电路的欧姆定律', Q4K, [['对象', '12.2']]);
+fnObj('s3IntroOf', '电池电动势和内阻的测量', Q4K, [['对象', '12.3']]);
+
+fnEmpty('closedCircuitOf', '光合作用', Q4K, '没有命中');
+fnEmpty('nonElectrostaticOf', '光合作用', Q4K, '没有命中');
+fnEmpty('emfOf', '光合作用', Q4K, '没有命中');
+fnEmpty('emfMeaningOf', '光合作用', Q4K, '没有命中');
+fnEmpty('closedOhmLawOf', '光合作用', Q4K, '没有命中');
+fnEmpty('emfDecomposeOf', '光合作用', Q4K, '没有命中');
+fnEmpty('terminalVoltageOf', '光合作用', Q4K, '没有命中');
+fnEmpty('uiGraphClosedOf', '光合作用', Q4K, '没有命中');
+fnEmpty('openCircuitOf', '光合作用', Q4K, '没有命中');
+fnEmpty('shortCircuitOf', '光合作用', Q4K, '没有命中');
+fnEmpty('ohmmeterOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureEmfOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureDataOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureOldBatteryOf', '光合作用', Q4K, '没有命中');
+fnEmpty('fruitBatteryOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureNoAmmeterOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measurePrincipleOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureAverageOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureAxisOf', '光合作用', Q4K, '没有命中');
+fnEmpty('measureShortCurrentOf', '光合作用', Q4K, '没有命中');
+fnEmpty('s2IntroOf', '光合作用', Q4K, '没有命中');
+fnEmpty('s3IntroOf', '光合作用', Q4K, '没有命中');
+for (const fn of ['closedCircuitOf', 'nonElectrostaticOf', 'emfOf', 'emfMeaningOf', 'closedOhmLawOf', 'emfDecomposeOf', 'terminalVoltageOf', 'uiGraphClosedOf', 'openCircuitOf', 'shortCircuitOf', 'ohmmeterOf', 'measureEmfOf', 'measureDataOf', 'measureOldBatteryOf', 'fruitBatteryOf', 'measureNoAmmeterOf', 'measurePrincipleOf', 'measureAverageOf', 'measureAxisOf', 'measureShortCurrentOf', 's2IntroOf', 's3IntroOf']) fnNull(fn);
+
+// 12.2 七题
+checkEx(M.EXERCISES_122, 'EXERCISES_122', 7);
+has(M.EXERCISES_122[0].answer, 'V·A', '12.2-1 单位 V·A');
+has(M.EXERCISES_122[0].answer, '电源的总功率', '12.2-1 总功率');
+has(M.EXERCISES_122[1].answer, '1.6 Ω', '12.2-2 每节内阻');
+has(M.EXERCISES_122[1].keyPoint, '别漏乘 2', '12.2-2 要点提乘 2');
+has(M.EXERCISES_122[2].answer, '16.7 A', '12.2-3 短路电流');
+has(M.EXERCISES_122[3].answer, '0.5 Ω', '12.2-4 内阻');
+has(M.EXERCISES_122[3].answer, '3.7 V', '12.2-4 并联路端电压');
+has(M.EXERCISES_122[3].answer, '4.3 V', '12.2-4 串联路端电压');
+has(M.EXERCISES_122[4].answer, '5 节', '12.2-5 最少节数');
+has(M.EXERCISES_122[4].answer, '10 Ω', '12.2-5 分压电阻');
+has(M.EXERCISES_122[5].answer, '并联', '12.2-6 并联');
+has(M.EXERCISES_122[5].answer, 'Ir 增大', '12.2-6 内压降增大');
+has(M.EXERCISES_122[5].answer, '路端电压减小', '12.2-6 路端电压减小');
+has(M.EXERCISES_122[6].answer, '37 W·h', '12.2-7 额定能量');
+has(M.EXERCISES_122[6].answer, '可以带上飞机', '12.2-7 结论');
+
+// 12.3 三题
+checkEx(M.EXERCISES_123, 'EXERCISES_123', 3);
+has(M.EXERCISES_123[0].answer, '2.0 V', '12.3-1 电动势约值');
+has(M.EXERCISES_123[0].answer, '0.08 Ω', '12.3-1 内阻约值');
+has(M.EXERCISES_123[0].answer, '作图拟合', '12.3-1 注明作图拟合');
+has(M.EXERCISES_123[1].answer, '电阻箱', '12.3-2 电阻箱');
+has(M.EXERCISES_123[1].answer, 'I ＝ U/R', '12.3-2 电流由 U/R 反算');
+has(M.EXERCISES_123[1].keyPoint, '改接在电阻箱两端', '12.3-2 要点改接');
+has(M.EXERCISES_123[2].answer, '0.828', '12.3-3 第一组电压');
+has(M.EXERCISES_123[2].answer, '220 μA', '12.3-3 最大电流');
+has(M.EXERCISES_123[2].answer, '0.95 V', '12.3-3 电动势约值');
+has(M.EXERCISES_123[2].answer, '1.2×10³ Ω', '12.3-3 内阻约值');
+has(M.EXERCISES_123[2].keyPoint, '减去 Rg', '12.3-3 要点减电流表内阻');

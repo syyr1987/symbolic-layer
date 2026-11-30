@@ -1,0 +1,295 @@
+// ══ 查询函数 ═══════════════════════════════════════════
+export function keplerFirstOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/开普勒第一|轨道定律|椭圆轨道|椭圆的一个焦点/.test(s)) return KEPLER_FIRST;
+  return EMPTY(K(KEPLER_FIRST), '未匹配到开普勒第一定律，请给出开普勒第一定律、轨道定律、椭圆轨道或焦点等关键词。');
+}
+
+export function keplerSecondOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/开普勒第二|面积定律|等面积|近日点|远日点|扫过的面积/.test(s)) return KEPLER_SECOND;
+  return EMPTY(K(KEPLER_SECOND), '未匹配到开普勒第二定律，请给出开普勒第二定律、面积定律、近日点、远日点或扫过的面积等关键词。');
+}
+
+export function keplerThirdOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/开普勒第三|周期定律|半长轴|a³\/T²|r³\/T²/.test(s)) return KEPLER_THIRD;
+  return EMPTY(K(KEPLER_THIRD), '未匹配到开普勒第三定律，请给出开普勒第三定律、周期定律、半长轴或 a³/T² 等关键词。');
+}
+
+export function ellipseDrawOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/绘制椭圆|画椭圆|图钉|细绳/.test(s)) return ELLIPSE_DRAW;
+  return EMPTY(K(ELLIPSE_DRAW), '未匹配到绘制椭圆，请给出绘制椭圆、画椭圆、图钉或细绳等关键词。');
+}
+
+export function circularApproxOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/圆轨道近似|按圆处理|近似为圆|中学阶段/.test(s)) return CIRCULAR_APPROX;
+  return EMPTY(K(CIRCULAR_APPROX), '未匹配到圆轨道近似，请给出圆轨道近似、按圆处理、近似为圆或中学阶段等关键词。');
+}
+
+export function planetLawHistoryOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/地心说|日心说|托勒密|哥白尼|第谷|本轮|均轮/.test(s)) return PLANET_LAW_HISTORY;
+  return EMPTY(K(PLANET_LAW_HISTORY), '未匹配到人类对行星运动规律的认识，请给出地心说、日心说、托勒密、哥白尼、第谷、本轮或均轮等关键词。');
+}
+
+export function planetSunForceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/行星与太阳|太阳对行星的引力|4π²km/.test(s)) return PLANET_SUN_FORCE;
+  return EMPTY(K(PLANET_SUN_FORCE), '未匹配到行星与太阳间的引力，请给出行星与太阳、太阳对行星的引力或 4π²km 等关键词。');
+}
+
+export function monthEarthTestOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/月—地检验|月地检验|60倍|苹果/.test(s)) return MONTH_EARTH_TEST;
+  return EMPTY(K(MONTH_EARTH_TEST), '未匹配到月—地检验，请给出月—地检验、月地检验、60 倍或苹果等关键词。');
+}
+
+export function universalGravitationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/万有引力定律|Gm₁m₂|m₁m₂|自然哲学的数学原理/.test(s)) return UNIVERSAL_GRAVITATION;
+  return EMPTY(K(UNIVERSAL_GRAVITATION), '未匹配到万有引力定律，请给出万有引力定律、Gm₁m₂ 或自然哲学的数学原理等关键词。');
+}
+
+export function gravConstantOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/引力常量|卡文迪什|扭秤|石英丝/.test(s)) return GRAV_CONSTANT;
+  return EMPTY(K(GRAV_CONSTANT), '未匹配到引力常量，请给出引力常量、卡文迪什、扭秤或石英丝等关键词。');
+}
+
+export function weighEarthOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/称量地球|地球的质量|gR²\/G/.test(s)) return WEIGH_EARTH;
+  return EMPTY(K(WEIGH_EARTH), '未匹配到称量地球的质量，请给出称量地球、地球的质量或 gR²/G 等关键词。');
+}
+
+export function weighSunOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/计算天体|太阳的质量|中心天体|4π²r³/.test(s)) return WEIGH_SUN;
+  return EMPTY(K(WEIGH_SUN), '未匹配到计算天体的质量，请给出计算天体、太阳的质量、中心天体或 4π²r³ 等关键词。');
+}
+
+export function discoverNeptuneOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/海王星|笔尖下|亚当斯|勒维耶|伽勒|天王星/.test(s)) return DISCOVER_NEPTUNE;
+  return EMPTY(K(DISCOVER_NEPTUNE), '未匹配到发现未知天体，请给出海王星、笔尖下、亚当斯、勒维耶、伽勒或天王星等关键词。');
+}
+
+export function halleyPredictOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/哈雷|彗星|76年/.test(s)) return HALLEY_PREDICT;
+  return EMPTY(K(HALLEY_PREDICT), '未匹配到预言哈雷彗星回归，请给出哈雷、彗星或 76 年等关键词。');
+}
+
+export function cosmicVelocityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/宇宙速度|7\.9|11\.2|16\.7|环绕速度/.test(s)) return COSMIC_VELOCITY;
+  return EMPTY(K(COSMIC_VELOCITY), '未匹配到三个宇宙速度，请给出宇宙速度、7.9、11.2、16.7 或环绕速度等关键词。');
+}
+
+export function satelliteOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/人造卫星|同步卫星|东方红|36000|静止卫星/.test(s)) return SATELLITE;
+  return EMPTY(K(SATELLITE), '未匹配到人造地球卫星，请给出人造卫星、同步卫星、东方红、36 000 或静止卫星等关键词。');
+}
+
+export function mannedSpaceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/载人航天|航天员|加加林|杨利伟|空间站|神舟|天和/.test(s)) return MANNED_SPACE;
+  return EMPTY(K(MANNED_SPACE), '未匹配到载人航天与太空探索，请给出载人航天、航天员、加加林、杨利伟、空间站、神舟或天和等关键词。');
+}
+
+export function blackHoleOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/黑洞|2Gm|拉普拉斯/.test(s)) return BLACK_HOLE;
+  return EMPTY(K(BLACK_HOLE), '未匹配到黑洞，请给出黑洞、2Gm 或拉普拉斯等关键词。');
+}
+
+export function relativityPostulateOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/相对论|爱因斯坦|光速不变|同时的相对性|迈克耳孙|绝对时空观/.test(s)) return RELATIVITY_POSTULATE;
+  return EMPTY(K(RELATIVITY_POSTULATE), '未匹配到爱因斯坦的两个假设，请给出相对论、爱因斯坦、光速不变、同时的相对性、迈克耳孙或绝对时空观等关键词。');
+}
+
+export function timeDilationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/时间延缓|时间膨胀|Δτ|μ子|铯原子钟/.test(s)) return TIME_DILATION;
+  return EMPTY(K(TIME_DILATION), '未匹配到时间延缓，请给出时间延缓、时间膨胀、Δτ、μ 子或铯原子钟等关键词。');
+}
+
+export function lengthContractionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/长度收缩|尺缩|l₀/.test(s)) return LENGTH_CONTRACTION;
+  return EMPTY(K(LENGTH_CONTRACTION), '未匹配到长度收缩，请给出长度收缩、尺缩或 l₀ 等关键词。');
+}
+
+export function newtonLimitOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/牛顿力学的局限|适用范围|量子力学|普朗克常量|微观粒子|特殊情形/.test(s)) return NEWTON_LIMIT;
+  return EMPTY(K(NEWTON_LIMIT), '未匹配到牛顿力学的成就与局限性，请给出牛顿力学的局限、适用范围、量子力学、普朗克常量、微观粒子或特殊情形等关键词。');
+}
+
+export function cosmosEvolutionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/宇宙的起源|大爆炸|恒星|白矮星|中子星|膨胀|微波背景|哈勃/.test(s)) return COSMOS_EVOLUTION;
+  return EMPTY(K(COSMOS_EVOLUTION), '未匹配到宇宙的起源与恒星的演化，请给出宇宙的起源、大爆炸、恒星、白矮星、中子星、膨胀或微波背景等关键词。');
+}
+
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/宇宙速度|人造卫星|同步卫星|载人航天|航天员|空间站|黑洞|时间延缓|长度收缩|相对论|量子力学|牛顿力学的局限|逃逸速度/.test(s)) return LAYERS[2];
+  if (/万有引力|引力常量|卡文迪什|月—地检验|月地检验|扭秤|称量|天体质量|海王星|哈雷彗星|引力/.test(s)) return LAYERS[1];
+  if (/开普勒|椭圆|半长轴|等面积|近日点|远地点|周期|轨道半径|地心说|日心说|行星绕太阳/.test(s)) return LAYERS[0];
+  return EMPTY(K(LAYERS[0]), '未匹配到任何一层，本层划分只覆盖描述层的行星运动、力学层的万有引力与天体质量、应用层的航天与时空观三类内容。');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/贯通|三层|主线|推理链|链条/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '未匹配到三层的贯通，请给出贯通、三层、主线、推理链或链条等关键词。');
+}
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const g = [
+    ['7.1', S1_EXERCISES],
+    ['7.2', S2_EXERCISES],
+    ['7.3', S3_EXERCISES],
+    ['7.4', S4_EXERCISES],
+    ['7.5', S5_EXERCISES],
+    ['复习A', REVIEW_A],
+    ['复习B', REVIEW_B],
+  ];
+  for (const [tag, list] of g) {
+    const pat = tag.replace('.', '\\.') + '-(\\d+)';
+    const m = s.match(new RegExp(pat));
+    if (m) {
+      const no = Number(m[1]);
+      let hit = null;
+      for (const e of list) if (e.no === no) hit = e;
+      if (hit) return hit;
+      return EMPTY(K(list[0]), '题号超出该组范围，本组共有 ' + list.length + ' 题。');
+    }
+  }
+  const kw = [
+    [/开普勒第三定律计算火星|天文单位/, S1_EXERCISES[0]],
+    [/近地点.*远地点|哪点的速度比较大/, S1_EXERCISES[1]],
+    [/无法在实验室验证|实验室中验证/, S1_EXERCISES[2]],
+    [/吸在一起|两个人接近/, S2_EXERCISES[0]],
+    [/麦哲伦云/, S2_EXERCISES[1]],
+    [/太阳质量大约是月球质量/, S2_EXERCISES[2]],
+    [/木卫二/, S2_EXERCISES[3]],
+    [/月球的质量是7\.3|最多能举起/, S3_EXERCISES[0]],
+    [/高山上的自由落体加速度/, S3_EXERCISES[1]],
+    [/估算地球的质量/, S3_EXERCISES[2]],
+    [/哈雷彗星轨道的半长轴|非常扁的椭圆/, S3_EXERCISES[3]],
+    [/轨道半径增大2倍|轨道半径增大到2倍/, S4_EXERCISES[0]],
+    [/神舟五号|14圈/, S4_EXERCISES[1]],
+    [/同步卫星的向心加速度/, S4_EXERCISES[2]],
+    [/金星/, S4_EXERCISES[3]],
+    [/闪光同时到达|前壁后壁/, S5_EXERCISES[0]],
+    [/手表|8km\/s的飞船/, S5_EXERCISES[1]],
+    [/火箭以3km\/s|静止时长30m/, S5_EXERCISES[2]],
+    [/第二位同学|说错了的同学/, REVIEW_A[0]],
+    [/发射场|靠近赤道/, REVIEW_A[1]],
+    [/你所受太阳的引力/, REVIEW_A[2]],
+    [/飞行器在地球与月球之间/, REVIEW_A[3]],
+    [/海王星的质量是地球的17倍/, REVIEW_A[4]],
+    [/钩码|弹簧测力计/, REVIEW_A[5]],
+    [/中子星的质量大约与太阳/, REVIEW_A[6]],
+    [/刻度尺和一块秒表|单摆/, REVIEW_B[0]],
+    [/行星的平均密度/, REVIEW_B[1]],
+    [/挖去/, REVIEW_B[2]],
+    [/三颗位置适当|三颗同步卫星/, REVIEW_B[3]],
+    [/潮汐/, REVIEW_B[4]],
+    [/冲日/, REVIEW_B[5]],
+  ];
+  for (const [re, e] of kw) if (re.test(s)) return e;
+  return EMPTY(K(S1_EXERCISES[0]), '未匹配到任何一道题，请给出题号如 7.1-1、复习A-3，或题干中的关键词。');
+}
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (t['术语'] === s) return t;
+  for (const t of TERM_LIST) if (t['术语'].includes(s)) return t;
+  for (const t of TERM_LIST) if (s.includes(t['术语'])) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n['对象']) === s) return n;
+  for (const n of NUM_LIST) if (N(n['对象']).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n['数值']) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n['对象']))) return n;
+  for (const n of NUM_LIST) if (N(n['数值']).includes(s)) return n;
+  return null;
+}
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t.q) === s) return t;
+  for (const t of TRAPS) if (N(t.q).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t.q))) return t;
+  return null;
+}

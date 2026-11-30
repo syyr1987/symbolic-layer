@@ -1,0 +1,156 @@
+
+// ── 板块 5 守恒层（8.4 + 8.5）+ 复习 + 术语表 + 数值表 ─
+objOf('GALILEO_INCLINE', Q4K, [
+  ['对象', '伽利略'],
+  ['依据', '伽利略'],
+  ['要点', '高度'],
+  ['注意', '守恒量'],
+]);
+has(M.GALILEO_INCLINE['依据'], '竖直高度', 'GALILEO_INCLINE 依据含竖直高度');
+has(M.GALILEO_INCLINE['注意'], '不是要证明机械能守恒定律本身', 'GALILEO_INCLINE 注意含边界');
+
+objOf('ENERGY_CONVERSION', Q4K, [
+  ['对象', '相互转化'],
+  ['依据', '重力对物体做正功'],
+  ['注意', '做正功'],
+]);
+has(M.ENERGY_CONVERSION['要点'], '弹性势能', 'ENERGY_CONVERSION 要点含弹性势能');
+
+objOf('MECHANICAL_ENERGY', Q4K, [
+  ['对象', '机械能'],
+  ['要点', '机械能'],
+  ['注意', '总称'],
+]);
+has(M.MECHANICAL_ENERGY['要点'], '转化', 'MECHANICAL_ENERGY 要点含转化');
+
+objOf('CONSERVATION_DERIVE', Q4K, [
+  ['对象', '定量推导'],
+  ['依据', '光滑曲面'],
+  ['要点', '½mv₂²'],
+  ['注意', '动能定理'],
+]);
+has(M.CONSERVATION_DERIVE['要点'], '½mv₁² + mgh₁', 'CONSERVATION_DERIVE 要点含守恒式');
+
+objOf('CONSERVATION_LAW', Q4K, [
+  ['对象', '机械能守恒定律'],
+  ['依据', '保持不变'],
+  ['要点', '只有重力或弹力做功'],
+  ['注意', '只受'],
+]);
+has(M.CONSERVATION_LAW['要点'], '能量守恒定律在力学范围内的表现形式', 'CONSERVATION_LAW 要点含教材定位');
+has(M.CONSERVATION_LAW['注意'], '不是「只受重力或弹力」', 'CONSERVATION_LAW 注意含条件辨析');
+
+objOf('CONSERVATION_EXAMPLE_PENDULUM', Q4K, [
+  ['对象', '摆'],
+  ['要点', '√(2gl(1 − cos θ))'],
+  ['注意', 'mg(l − l cos θ)'],
+]);
+has(M.CONSERVATION_EXAMPLE_PENDULUM['依据'], '最大偏角', 'CONSERVATION_EXAMPLE_PENDULUM 依据含最大偏角');
+
+objOf('CONSERVATION_MEANING', Q4K, [
+  ['对象', '守恒定律的意义'],
+  ['要点', '守恒量'],
+  ['注意', '守恒条件'],
+]);
+has(M.CONSERVATION_MEANING['依据'], '初状态和末状态', 'CONSERVATION_MEANING 依据含初末状态');
+
+objOf('EXP_IDEA', Q4K, [
+  ['对象', '实验思路'],
+  ['依据', '只有重力或弹力做功'],
+  ['要点', '减小阻力'],
+  ['注意', '阻力可以忽略'],
+]);
+has(M.EXP_IDEA['依据'], '自由下落', 'EXP_IDEA 依据含自由下落');
+
+objOf('EXP_MEASURE', Q4K, [
+  ['对象', '物理量的测量'],
+  ['依据', '质量'],
+  ['要点', '表格'],
+  ['注意', '约掉'],
+]);
+has(M.EXP_MEASURE['依据'], '高度', 'EXP_MEASURE 依据含高度');
+has(M.EXP_MEASURE['依据'], '速度', 'EXP_MEASURE 依据含速度');
+
+objOf('EXP_CASE_FREEFALL', Q4K, [
+  ['对象', '自由下落'],
+  ['依据', '打点计时器'],
+  ['要点', 'Δx/Δt'],
+  ['注意', '自我循环'],
+]);
+has(M.EXP_CASE_FREEFALL['要点'], '中间时刻', 'EXP_CASE_FREEFALL 要点含中间时刻');
+has(M.EXP_CASE_FREEFALL['注意'], '重力势能的减少量略大于动能的增加量', 'EXP_CASE_FREEFALL 注意含误差方向');
+
+objOf('EXP_CASE_AIRTRACK', Q4K, [
+  ['对象', '参考案例 2'],
+  ['依据', '气垫导轨'],
+  ['要点', '光电门'],
+  ['注意', '水平气垫导轨'],
+]);
+has(M.EXP_CASE_AIRTRACK['依据'], '气泵', 'EXP_CASE_AIRTRACK 依据含气泵');
+
+checkEx(M.S4_EXERCISES, 'S4_EXERCISES', 6);
+has(M.S4_EXERCISES[0]['answer'], 'B、D', 'S4_EXERCISES[0] 答案含 B、D');
+has(M.S4_EXERCISES[1]['answer'], '½mv₂² − ½mv₁²', 'S4_EXERCISES[1] 答案含动能定理式');
+has(M.S4_EXERCISES[2]['answer'], '15 m/s', 'S4_EXERCISES[2] 答案含 15 m/s');
+has(M.S4_EXERCISES[3]['answer'], '3mgh', 'S4_EXERCISES[3] 答案含 3mgh');
+has(M.S4_EXERCISES[4]['answer'], '弹性势能', 'S4_EXERCISES[4] 答案含弹性势能');
+has(M.S4_EXERCISES[5]['answer'], '49 m/s', 'S4_EXERCISES[5] 答案含 49 m/s');
+
+checkEx(M.S5_EXERCISES, 'S5_EXERCISES', 2);
+has(M.S5_EXERCISES[0]['answer'], '交流电源', 'S5_EXERCISES[0] 答案含交流电源');
+has(M.S5_EXERCISES[0]['answer'], '刻度尺', 'S5_EXERCISES[0] 答案含刻度尺');
+has(M.S5_EXERCISES[1]['answer'], 'mgl', 'S5_EXERCISES[1] 答案含 mgl');
+
+checkEx(M.REVIEW_A, 'REVIEW_A', 6);
+has(M.REVIEW_A[0]['answer'], '6.3', 'REVIEW_A[0] 答案含 6.3');
+has(M.REVIEW_A[1]['answer'], '2.4×10⁴', 'REVIEW_A[1] 答案含 2.4×10⁴');
+has(M.REVIEW_A[2]['answer'], '−μmgx cos θ', 'REVIEW_A[2] 答案含摩擦力做功');
+has(M.REVIEW_A[3]['answer'], 'f = P/v', 'REVIEW_A[3] 答案含 f = P/v');
+has(M.REVIEW_A[4]['answer'], 'v₀²/(2g)', 'REVIEW_A[4] 答案含 v₀²/(2g)');
+has(M.REVIEW_A[5]['answer'], '½mv₁²', 'REVIEW_A[5] 答案含 ½mv₁²');
+
+checkEx(M.REVIEW_B, 'REVIEW_B', 7);
+has(M.REVIEW_B[0]['answer'], 'mgl(1 − cos θ)', 'REVIEW_B[0] 答案含 mgl(1 − cos θ)');
+has(M.REVIEW_B[1]['answer'], '1∶2', 'REVIEW_B[1] 答案含 1∶2');
+has(M.REVIEW_B[2]['answer'], '7.5×10³', 'REVIEW_B[2] 答案含 7.5×10³');
+has(M.REVIEW_B[3]['answer'], 'h/μ − h·cot θ', 'REVIEW_B[3] 答案含 x 表达式');
+has(M.REVIEW_B[4]['answer'], 'l − mg/k', 'REVIEW_B[4] 答案含 l − mg/k');
+has(M.REVIEW_B[5]['answer'], '2vA', 'REVIEW_B[5] 答案含 2vA');
+has(M.REVIEW_B[6]['answer'], '2.0×10⁶', 'REVIEW_B[6] 答案含 2.0×10⁶');
+
+// TERM_LIST 全量
+arr(M.TERM_LIST, 'TERM_LIST 非空');
+eq(M.TERM_LIST.length, 27, 'TERM_LIST 27 条');
+const termSeen = new Set();
+for (let i = 0; i < M.TERM_LIST.length; i++) {
+  const t = M.TERM_LIST[i];
+  eq(keysOf(t), TK, `TERM_LIST[${i}] 字段集`);
+  nonEmpty(t['术语'], `TERM_LIST[${i}] 术语非空`);
+  nonEmpty(t['定义'], `TERM_LIST[${i}] 定义非空`);
+  nonEmpty(t['要点'], `TERM_LIST[${i}] 要点非空`);
+  nonEmpty(t['注意'], `TERM_LIST[${i}] 注意非空`);
+  ok(!termSeen.has(t['术语']), `TERM_LIST[${i}] 术语唯一（${t['术语']}）`);
+  termSeen.add(t['术语']);
+}
+has(termSeen.has('机械能守恒定律') ? '有' : '无', '有', 'TERM_LIST 含机械能守恒定律');
+has(termSeen.has('动能定理') ? '有' : '无', '有', 'TERM_LIST 含动能定理');
+has(termSeen.has('参考平面') ? '有' : '无', '有', 'TERM_LIST 含参考平面');
+has(termSeen.has('光电门') ? '有' : '无', '有', 'TERM_LIST 含光电门');
+has(termSeen.has('气垫导轨') ? '有' : '无', '有', 'TERM_LIST 含气垫导轨');
+has(termSeen.has('演绎推理') ? '有' : '无', '有', 'TERM_LIST 含演绎推理');
+
+// NUM_LIST 全量
+arr(M.NUM_LIST, 'NUM_LIST 非空');
+eq(M.NUM_LIST.length, 70, 'NUM_LIST 70 条');
+const numSeen = new Set();
+for (let i = 0; i < M.NUM_LIST.length; i++) {
+  const n = M.NUM_LIST[i];
+  eq(keysOf(n), NK, `NUM_LIST[${i}] 字段集`);
+  nonEmpty(n['对象'], `NUM_LIST[${i}] 对象非空`);
+  nonEmpty(n['数值'], `NUM_LIST[${i}] 数值非空`);
+  nonEmpty(n['含义'], `NUM_LIST[${i}] 含义非空`);
+  nonEmpty(n['注意'], `NUM_LIST[${i}] 注意非空`);
+  ok(!numSeen.has(n['对象']), `NUM_LIST[${i}] 对象唯一（${n['对象']}）`);
+  ok(!/^[0-9]/.test(n['对象']), `NUM_LIST[${i}] 对象名不以数值开头（${n['对象']}）`);
+  numSeen.add(n['对象']);
+}

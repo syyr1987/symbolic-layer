@@ -64,7 +64,12 @@ export function rat(v) {
 export function num(a, b = F0, n = 1) {
   if (isZeroF(b)) return { a, b: F0, n: 1 };
   const { out, inner } = squareFree(n);
-  return { a, b: mulF(b, F(out)), n: inner };
+  const nb = mulF(b, F(out));
+  // 根号被完全提出（√4 = 2、√9 = 3）时，inner 是 1 —— 这时已经**没有根号**了。
+  //   不折进整数部分的话会得到 0 + 2√1 这种表示：数值看着对，但它和真正的 2
+  //   相加时会被 align 当成「2√n」去对齐，变成 2 + 2√n。那不是印法问题，是数值错。
+  if (inner === 1) return { a: addF(a, nb), b: F0, n: 1 };
+  return { a, b: nb, n: inner };
 }
 
 /** 纯根号：√n */
@@ -149,7 +154,11 @@ export function str(x) {
     if (one) return '√' + x.n;
     if (negOne) return '-√' + x.n;
     if (x.b.d === 1) return `${x.b.n}√${x.n}`;
-    return x.b.n === 1 ? `√${x.n}/${x.b.d}` : `${x.b.n}√${x.n}/${x.b.d}`;
+    // 系数是 ±1 时不要印出 1 —— "-1√2/2" 既不规范，parse 也读不回来。
+    //   符号必须留着：str 是给人看的，-√2/2 和 √2/2 是两个不同的数。
+    const sign = x.b.n < 0 ? '-' : '';
+    const coef = Math.abs(x.b.n) === 1 ? '' : String(Math.abs(x.b.n));
+    return `${sign}${coef}√${x.n}/${x.b.d}`;
   };
   if (isZeroF(x.a)) return radPart();
   const bNeg = x.b.n < 0;
@@ -157,14 +166,38 @@ export function str(x) {
   return `${fStr(x.a)} ${bNeg ? '-' : '+'} ${body}`;
 }
 
-/** 解析 "1.732"、"√3"、"1+√3"、"2/3" 这类写法 */
+/** 解析 "1.732"、"√3"、"1+√3"、"1-√3"、"√2/2"、"2√3/3" 这类写法。
+ *
+ *  这里有个必须守住的性质：parse(str(x)) 要和 x 是同一个数。
+ *   str() 印出来的形状有四种 —— √3、2√3、√2/2、2√3/3，外加 1±√3 这种带整数部分的。
+ *   原来只认 c√n（而且不认减号、不认 √n/d），于是 str 印出来的东西自己读不回来。
+ *   这在单个模块里看不出问题，一跨模块传坐标就断 —— 而且报的是「解析不了」，看不出源头。
+ */
 export function parse(s, n = 1) {
-  const t = String(s).trim();
+  // 内部空格先去掉 —— str() 印 1-√3 时是带空格的 "1 - √3"。
+  const t = String(s).replace(/\s+/g, '');
   if (/^[-\d./]+$/.test(t)) return rat(parseF(t));
-  const m = t.match(/^(-?[\d./]*)(?:\+)?√(\d+)$/);
+  // a ± b√n（b 只会是 1 —— str 印这一支时系数必然省掉了）：
+  //   "1+√3" 里的 1 是**整数部分**，不是 √3 的系数。
+  //   原来把它当系数吃进 num(F0, c, n)，1+√3 就退化成 √3 了。
+  const m0 = t.match(/^(-?[\d./]*)([+-])√(\d+)$/);
+  if (m0) {
+    const a = m0[1] === '' || m0[1] === '-' ? F0 : parseF(m0[1]);
+    const b = m0[2] === '-' ? F(-1) : F1;
+    return num(a, b, Number(m0[3]));
+  }
+  // c√n：c 可以是分数（1/2√3）、整数（2√3），也可以省掉（√3）或只带负号（-√3）
+  const m = t.match(/^(-?[\d./]*)√(\d+)$/);
   if (m) {
-    const c = m[1] === '' || m[1] === '+' ? F1 : m[1] === '-' ? F(-1) : parseF(m[1]);
+    const c = m[1] === '' ? F1 : m[1] === '-' ? F(-1) : parseF(m[1]);
     return num(F0, c, Number(m[2]));
+  }
+  // √n/d、b√n/d —— 同一个数的另一种写法（1/2√2 印成 √2/2）。两种都得认。
+  const m2 = t.match(/^(-?)(?:(\d+))?√(\d+)\/(\d+)$/);
+  if (m2) {
+    const sign = m2[1] === '-' ? -1 : 1;
+    const coef = m2[2] ? Number(m2[2]) : 1;
+    return num(F0, F(sign * coef, Number(m2[4])), Number(m2[3]));
   }
   throw new Error(`「${s}」解析不了`);
 }

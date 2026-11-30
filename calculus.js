@@ -57,9 +57,14 @@ function lex(src) {
       } else out.push({ k: 'num', v: F(Number(t)) });
       i = j; continue;
     }
-    if (/[a-zA-Z]/.test(c)) {
+    if (/[a-zA-Z_]/.test(c)) {
       let j = i;
-      while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
+      // 下划线是标识符的一部分 —— 物理义原的符号名全是 F_ab / v_avg / sq_a 这种写法
+      //   （两个量之间的差、某个量的平均、某条边的平方）。不收下划线的话，
+      //   一条「F_ab = -F_ba」在数学引擎里会被拆成 F、_、ab 三段，
+      //   报「看不懂的字符：「_」」—— 全库 572 条 calc 出口里有 105 条卡在这。
+      //   下划线不进首字符：数学表达式里 _ 不作开头，而物理符号也从不以下划线起头。
+      while (j < s.length && /[a-zA-Z0-9_]/.test(s[j])) j++;
       // 「log2(」「log3(」这类带底数的对数：底数紧贴在函数名后面。
       //   不收的话 log2(x-1) 会被拆成 log × 2 × (x-1)，变量表里多出一个 log，
       //   定义域算成「变量不止一个」—— 报错还算好的，更常见是静默算成另一道题。
@@ -458,20 +463,16 @@ const D = { x: null };  // 当前对谁求导
 let SEM = null;
 let CALC_IDX = null;
 
-// 演算记忆的钩子。用注入而不是直接 import ——
-//   memory.js 要 import calculus.js 的 parse/simp，直接互相 import 会成环。
-//   不接也能跑，只是记不住：这条链路必须在「没记忆」时也成立。
-let MEMORY = null;
-export function setMemoryHooks(h) { MEMORY = h; }
-
-// 从定义推的钩子。同样用注入：definition.js 要 import 本文件的 parse/isNum，
-//   直接互相 import 会成环。不接也能跑，只是证明链停在「依据某法则」，落不到定义。
-let DEFINITION = null;
-export function setDefinitionHooks(h) { DEFINITION = h; }
 
 /** 注入义原库。换库要重建索引，不然 calc_name 还指着旧的那份。 */
 export function setSememes(s) {
-  SEM = s;
+  // 传进来的可能是整个 sememes.json（带 entries），也可能只是 entries 那张表。
+  //   两种都收 —— 和 sememe_law.js 保持一致。
+  //   不收的话，调用方传整个库进来，索引会去翻 block / version / count 这些顶层字段，
+  //   一条法则都建不起来，报出来却是「义原库里没有 power_rule」——
+  //   看着像库缺条目，其实是形状不对。这个坑 askPlane 栽过一次（2026-11-14），
+  //   同一个形状问题不该让第二个模块再栽一遍。
+  SEM = (s && s.entries && typeof s.entries === 'object') ? s.entries : s;
   CALC_IDX = null;
 }
 
@@ -650,6 +651,18 @@ function diff(n, v, trace) {
     //   不该一个走义原、一个掉进 if-else 兜底（兜底不记依据，用户看到的是「为什么」空白）。
     //   归一放在入口，和 x^(1/2) 认成 sqrt 是同一个做法。
     if (n.n === 'lg') n = { ...n, n: 'log' };
+    /* 反三角两种写法都要认：义原的 calc_name 存的是 asin/acos/atan（计算机惯例），
+       而教材和学生写的都是 arcsin/arccos/arctan。
+
+       不归一的话「arcsin(x)的导数」直接报「缺 arcsin 的求导法则」——
+       而 asin(x) 是通的。同一个东西两种写法，一种能算一种报缺，
+       报缺那句还会让人以为义原库真没这条法则，去找半天找不到。
+
+       和上面 lg→log 是同一个做法：归一放在入口，不放在义原里。
+       义原只该有一个名字，别名是入口的事。 */
+    if (n.n === 'arcsin') n = { ...n, n: 'asin' };
+    if (n.n === 'arccos') n = { ...n, n: 'acos' };
+    if (n.n === 'arctan') n = { ...n, n: 'atan' };
     const u = n.a;
     // 内层不是自变量 ⇒ 这是复合函数，链式法则是主因，得先记下来。
     //   不记这一条，sin(x^2) 的依据就只剩「正弦求导法则、幂函数求导法则」——
@@ -694,55 +707,6 @@ function diff(n, v, trace) {
 
 const PROOF_DEPTH_MAX = 6;
 
-function lineageOf(key, depth = 0, path = new Set(), seen = new Set(), out = []) {
-  // 只在「同一条路径上」防环，不在整棵树里全局去重。
-  //   全局去重会出事：余弦法则和正弦法则都依据导数，正弦先展开把导数占了，
-  //   余弦那边就显示成「余弦法则不依据导数」—— 看着像漏了依据，其实是被人占了位。
-  if (path.has(key) || depth > PROOF_DEPTH_MAX) return out;
-  const n = SEM && SEM[key];
-  if (!n) { out.push({ key, depth, missing: true }); return out; }
-  // 同一个依据在一棵树里只展开一次，后面再遇到就只记一笔「见上」。
-  //   不标的话，一条证明里「导数」会重复出现七八次，看不出层次，只剩噪音。
-  const done = seen.has(key);
-  out.push({
-    key, depth,
-    ref: done,
-    zh: n.zh || key.split('|')[1],
-    note: n.note || '',
-    up: n.up || [],
-    isRule: !!n.form,
-    // 元法则：有 form，但 form 里的占位符套不出来（链式法则的 df 不是占位符）。
-    //   它不是一个能直接套的公式，是十条法则的共同结构 —— 每条法则的 form 里那个 du 就是它。
-    meta: !!n.meta,
-    // 走到底了：不再有 from，或者 from 已经指不出东西
-    terminal: !(n.from && n.from.length),
-  });
-  if (done) return out;
-  seen.add(key);
-  const next = new Set(path); next.add(key);
-  for (const f of n.from || []) lineageOf(f, depth + 1, next, seen, out);
-  return out;
-}
-
-/**
- * 求导 + 证明展开。
- *   返回的 proof 里，每条法则都带一条 chain：它依据什么，那些依据又依据什么。
- *   链尾是「导数」（定义）或某条定理 —— 那就是这条法则的根。
- */
-export function prove(src, v = 'x') {
-  const r = d(src, v);
-  // 每条法则各展开各的 —— 共用一张 seen 会让后面的法则漏掉前面已经走过的依据，
-  //   看着像「幂法则不依据导数」，其实是被人占了位。
-  const proof = r.why.map(w => ({ ...w, chain: lineageOf(w.ruleKey) }));
-  // 证明的根 —— 这条推导最后落在哪几个不可再推的东西上。
-  //   记进记忆：以后问「这条凭什么」不用重走一遍链，根就在记录里。
-  const roots = [...new Set(proof.flatMap(w => w.chain.filter(c => c.terminal).map(c => c.key)))];
-  const mem = MEMORY ? MEMORY.remember(src, v, show(r.ast), r.why.map(w => w.ruleKey), roots) : null;
-  // 从定义推一遍。能推就带上，推不了就带上为什么推不了 ——
-  //   不给的话，证明链只到「依据导数」这句声明，落不到 f'(x)=lim[...]/h 上。
-  const definition = DEFINITION ? DEFINITION.deriveFromDefinition(src, v) : null;
-  return { ...r, proof, roots, mem, definition };
-}
 
 export function d(src, v = 'x', opts = {}) {
   const ast = parse(src);
@@ -758,10 +722,6 @@ export function d(src, v = 'x', opts = {}) {
     seen.add(w.ruleKey);
     return true;
   });
-  // opts.remember === false 时不记 —— 对账过程本身也在算，那些演算不是「我回答过的」，
-  //   记进去会把经验池搅浑：每验一次就多一批「为了验而算」的记录。
-  const mem = (MEMORY && opts.remember !== false)
-    ? MEMORY.remember(src, v, show(out), why.map(w => w.ruleKey), []) : null;
   return {
     input: src,
     var: v,
@@ -771,9 +731,6 @@ export function d(src, v = 'x', opts = {}) {
     // 推导链：这一步用了哪几条法则、每条的依据是什么。
     //   走义原路径时每条法则都会挂依据；空数组表示这一步本来就没用到法则（对常数求导）。
     why,
-    // 记一笔：算过什么、用了哪些法则。注意这里只是「记」，不拿记忆去替代计算 ——
-    //   记忆当缓存用就退化成缓存了，出错了照样返回。每次都算，算完跟记忆比。
-    mem,
   };
 }
 
@@ -782,6 +739,11 @@ export function evalAt(n, env = {}) {
   if (n.t === 'n') return n.v.n / n.v.d;
   if (n.t === 'v') {
     if (n.n === 'e') return Math.E;
+    // pi 和 e 一样是常量，不是变量。
+    //   物理 calc 里角度换弧度写成 theta*pi/180，有 51 条出口带 pi。
+    //   不认 pi 就报「变量 pi 没给值」—— 看着像调用方忘了传参，其实是引擎不认识常量，
+    //   调用方会去传一个 pi 值，然后每条法则各传一份，某条传错了静默算错。
+    if (n.n === 'pi') return Math.PI;
     if (!(n.n in env)) throw new Error(`变量 ${n.n} 没给值`);
     return env[n.n];
   }
@@ -801,7 +763,22 @@ export function evalAt(n, env = {}) {
   }
   if (n.t === 'f') {
     const u = evalAt(n.a, env);
-    const m = { sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, sqrt: Math.sqrt, exp: Math.exp, asin: Math.asin, acos: Math.acos, atan: Math.atan, abs: Math.abs, log2: Math.log2, lg: Math.log10 };
+    /* rad / deg 是角度换算，不是物理专有 —— 三角函数的参数天然要弧度，
+       而教材给的角全是度，这一换算在任何科目里都躲不开。
+       原来只有物理求值器里才有，于是 19 条三角类 calc 在数学引擎里全报
+       「不认识的函数 rad」—— 报的是「函数不存在」，看着像义原写错了名字，
+       其实是引擎少了一个本该有的换算。
+
+       fact 同理：阶乘是组合计数的基本运算，不是哪个科目私有的。 */
+    const m = {
+      sin: Math.sin, cos: Math.cos, tan: Math.tan,
+      ln: Math.log, log: Math.log10, log2: Math.log2, lg: Math.log10,
+      sqrt: Math.sqrt, exp: Math.exp,
+      asin: Math.asin, acos: Math.acos, atan: Math.atan, abs: Math.abs,
+      rad: x => x * Math.PI / 180,
+      deg: x => x * 180 / Math.PI,
+      fact: x => { let r = 1; for (let i = 2; i <= x; i++) r *= i; return r; },
+    };
     if (!m[n.n]) throw new Error(`不认识的函数 ${n.n}`);
     return m[n.n](u);
   }
@@ -809,14 +786,6 @@ export function evalAt(n, env = {}) {
 }
 
 /** 数值验算：中心差分 */
-export function checkByNumeric(src, v = 'x', at = 1) {
-  const f = parse(src);
-  const g = simp(diff(f, v));
-  const h = 1e-6;
-  const num = (evalAt(f, { [v]: at + h }) - evalAt(f, { [v]: at - h })) / (2 * h);
-  const sym = evalAt(g, { [v]: at, e: Math.E });
-  return { at, numeric: num, symbolic: sym, ok: Math.abs(num - sym) < 1e-4 };
-}
 
 // 供 integrate.js / limit.js 复用：AST 构造器 + 分数运算 + 化简
 export {

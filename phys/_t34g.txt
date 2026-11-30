@@ -1,0 +1,102 @@
+
+// ── 板块 6：查询函数逐分支 ──
+
+// exerciseOf：题号正则分支
+eq(M.exerciseOf('12.1-1'), M.EXERCISES_121[0], 'exerciseOf 12.1-1');
+eq(M.exerciseOf('12.1-4'), M.EXERCISES_121[3], 'exerciseOf 12.1-4');
+eq(M.exerciseOf('12.2-1'), M.EXERCISES_122[0], 'exerciseOf 12.2-1');
+eq(M.exerciseOf('12.2-7'), M.EXERCISES_122[6], 'exerciseOf 12.2-7');
+eq(M.exerciseOf('12.3-1'), M.EXERCISES_123[0], 'exerciseOf 12.3-1');
+eq(M.exerciseOf('12.3-3'), M.EXERCISES_123[2], 'exerciseOf 12.3-3');
+eq(M.exerciseOf('12.4-1'), M.EXERCISES_124[0], 'exerciseOf 12.4-1');
+eq(M.exerciseOf('12.4-6'), M.EXERCISES_124[5], 'exerciseOf 12.4-6');
+eq(M.exerciseOf('A组1'), M.EXERCISES_REVIEW_A[0], 'exerciseOf A组1');
+eq(M.exerciseOf('A组7'), M.EXERCISES_REVIEW_A[6], 'exerciseOf A组7');
+eq(M.exerciseOf('A-1'), M.EXERCISES_REVIEW_A[0], 'exerciseOf A-1');
+eq(M.exerciseOf('A-7'), M.EXERCISES_REVIEW_A[6], 'exerciseOf A-7');
+eq(M.exerciseOf('A1'), M.EXERCISES_REVIEW_A[0], 'exerciseOf A1');
+eq(M.exerciseOf('B组1'), M.EXERCISES_REVIEW_B[0], 'exerciseOf B组1');
+eq(M.exerciseOf('B-3'), M.EXERCISES_REVIEW_B[2], 'exerciseOf B-3');
+eq(M.exerciseOf('B5'), M.EXERCISES_REVIEW_B[4], 'exerciseOf B5');
+eq(M.exerciseOf('12.1－1'), M.EXERCISES_121[0], 'exerciseOf 全角连字符');
+eq(M.exerciseOf('12.2—3'), M.EXERCISES_122[2], 'exerciseOf 长破折号');
+eq(M.exerciseOf('12.1 - 1'), M.EXERCISES_121[0], 'exerciseOf 带空格');
+
+// exerciseOf：题干精确分支
+for (const g of [M.EXERCISES_121, M.EXERCISES_122, M.EXERCISES_123, M.EXERCISES_124, M.EXERCISES_REVIEW_A, M.EXERCISES_REVIEW_B]) {
+  for (const e of g) eq(M.exerciseOf(e.question), e, `exerciseOf 题干精确「${e.question.slice(0, 10)}…」`);
+}
+
+// exerciseOf：题干包含分支
+has(M.exerciseOf(M.EXERCISES_122[0].question + '请回答').answer, 'V·A', 'exerciseOf 查询含题干');
+
+// exerciseOf：EMPTY 分支
+ok(M.exerciseOf('12.1-5')['说明'] != null, 'exerciseOf 12.1 越界 EMPTY');
+ok(M.exerciseOf('12.2-8')['说明'] != null, 'exerciseOf 12.2 越界 EMPTY');
+ok(M.exerciseOf('12.3-4')['说明'] != null, 'exerciseOf 12.3 越界 EMPTY');
+ok(M.exerciseOf('12.4-7')['说明'] != null, 'exerciseOf 12.4 越界 EMPTY');
+ok(M.exerciseOf('A组8')['说明'] != null, 'exerciseOf A 组越界 EMPTY');
+ok(M.exerciseOf('B组6')['说明'] != null, 'exerciseOf B 组越界 EMPTY');
+ok(M.exerciseOf('12.9-1')['说明'] != null, 'exerciseOf 节号不存在 EMPTY');
+ok(M.exerciseOf('光合作用')['说明'] != null, 'exerciseOf 无题 EMPTY');
+has(M.exerciseOf('12.1-5')['说明'], '没有第 5 题', 'exerciseOf 越界说明');
+has(M.exerciseOf('光合作用')['说明'], '12.1-1', 'exerciseOf 未命中说明给格式提示');
+fnNull('exerciseOf');
+
+// termOf：精确 / 查询含术语 / 术语含查询 / null
+for (const t of M.TERM_LIST) {
+  eq(M.termOf(t['术语']), t, `termOf 精确「${t['术语']}」`);
+  eq(M.termOf(`什么是${t['术语']}`), t, `termOf 查询含术语「${t['术语']}」`);
+}
+ok(M.termOf('电') !== null, 'termOf 术语含查询非 null');
+ok(M.termOf('电')['术语'].indexOf('电') >= 0, 'termOf 术语含查询结果含查询字');
+eq(M.termOf('光合作用'), null, 'termOf 无命中 null');
+eq(M.termOf('量子纠缠'), null, 'termOf 量子纠缠 null');
+fnNull('termOf');
+
+// numberOf：五级
+for (const n of M.NUM_LIST) {
+  eq(M.numberOf(n['对象']), n, `numberOf 一级对象精确「${n['对象']}」`);
+  eq(M.numberOf(`${n['对象']}是多少`), n, `numberOf 四级查询含对象「${n['对象']}」`);
+}
+eq(M.numberOf('干电池'), M.NUM_LIST.find((n) => n['对象'].indexOf('干电池') >= 0), 'numberOf 二级对象含查询');
+eq(M.numberOf('1 J'), M.NUM_LIST.find((n) => n['数值'] === '1 J'), 'numberOf 三级数值精确');
+eq(M.numberOf('1 J'), M.NUM_LIST.find((n) => n['数值'] === '1 J'), 'numberOf 三级数值精确复核');
+eq(M.numberOf('1.5'), M.NUM_LIST.find((n) => n['数值'].includes('1.5')), 'numberOf 五级数值含查询');
+eq(M.numberOf('光合作用'), null, 'numberOf 无命中 null');
+eq(M.numberOf('量子纠缠'), null, 'numberOf 量子纠缠 null');
+fnNull('numberOf');
+
+// trapOf：五级
+for (const t of ALL_TRAPS) eq(M.trapOf(t.q), t, `trapOf 精确「${t.q.slice(0, 10)}…」`);
+eq(M.trapOf('对')['a'], '对', 'trapOf 对');
+eq(M.trapOf('错')['a'], '错', 'trapOf 错');
+ok(M.trapOf('电动机') !== null, 'trapOf 题干含查询非 null');
+ok(M.trapOf('电动机')['q'].indexOf('电动机') >= 0, 'trapOf 题干含查询结果含查询字');
+eq(M.trapOf('光合作用'), null, 'trapOf 无命中 null');
+eq(M.trapOf('量子纠缠'), null, 'trapOf 量子纠缠 null');
+fnNull('trapOf');
+
+// ROUTES / HINT 全量校验
+eq(M.ROUTES.length, 48, 'ROUTES 48 条');
+eq(new Set(M.ROUTES.map((r) => r.key)).size, 48, 'ROUTES key 唯一');
+eq(new Set(M.ROUTES.map((r) => r.name)).size, 48, 'ROUTES name 唯一');
+let nTerms = 0;
+for (const r of M.ROUTES) {
+  nonEmpty(r.key, 'ROUTES key 非空');
+  nonEmpty(r.name, `ROUTES「${r.key}」name 非空`);
+  arr(r.terms, `ROUTES「${r.key}」terms`);
+  arr(r.res, `ROUTES「${r.key}」res`);
+  nTerms += r.terms.length;
+  for (const re of r.res) ok(re instanceof RegExp, `ROUTES「${r.key}」res 是正则`);
+  const fn = M[r.key.toLowerCase().replace(/_([a-z])/g, (m, c) => c.toUpperCase()) + 'Of'];
+  eq(typeof fn, 'function', `ROUTES「${r.key}」有对应函数`);
+  ok(fn(r.name) != null && fn(r.name)['说明'] === undefined, `ROUTES「${r.key}」name 能命中自己`);
+}
+eq(nTerms, 99, 'ROUTES 词数 99');
+eq(Object.keys(M.HINT).length, 48, 'HINT 48 条');
+for (const r of M.ROUTES) nonEmpty(M.HINT[r.key], `HINT「${r.key}」非空`);
+for (const k of Object.keys(M.HINT)) ok(M.ROUTES.some((r) => r.key === k), `HINT 键「${k}」有对应 route`);
+
+// 三态一致性：所有 route 函数在空输入下都返回 null
+for (const fn of EXPECT_FN) fnNull(fn);

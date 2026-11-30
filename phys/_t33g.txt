@@ -1,0 +1,101 @@
+// ── 6. 查询函数 ──
+// 6.1 layerOf
+fnNull('layerOf');
+lf('电流层', '电流层', ['电流有多大'], ['q/t', 'neSv'], ['阻碍']);
+lf('电阻层', '电阻层', ['阻碍'], ['游标卡尺', '螺旋测微器', 'Ω·m'], ['组合']);
+lf('电路层', '电路层', ['等效'], ['多用电表', '欧姆调零', '选择开关'], ['重新定义']);
+lf('电源', '电流层', ['电流'], ['q/t'], ['阻碍']);
+lf('电阻率', '电阻层', ['阻碍'], ['电阻率'], ['组合']);
+lf('串联', '电路层', ['等效'], ['串联'], ['重新定义']);
+lf('电压表', '电路层', ['等效'], ['电压表'], ['重新定义']);
+lf('电阻', '电阻层', ['阻碍'], ['电阻'], ['组合']);
+lf('电流', '电流层', ['电流'], ['电流'], ['阻碍']);
+lfe('随便', '没有命中任何一层的判据');
+
+// 6.2 crossLayerOf
+fnNull('crossLayerOf');
+fnObj('crossLayerOf', '三层怎么串', Q4K, [['对象', '三层'], ['要点', '链'], ['注意', '电阻率']]);
+fnObj('crossLayerOf', '本章主线', Q4K, [['对象', '主线'], ['依据', 'I ＝ q/t'], ['注意', '第十二章']]);
+fnEmpty('crossLayerOf', '随便', Q4K, '问的不是三层关系');
+
+// 6.3 exerciseOf
+fnNull('exerciseOf');
+fnObj('exerciseOf', '11.1-1', EXK, [['answer', '1.6×10⁻⁴']]);
+fnObj('exerciseOf', '11.2-5', EXK, [['answer', '16R/9']]);
+fnObj('exerciseOf', '11.3-1', EXK, [['answer', '3.275 mm']]);
+fnObj('exerciseOf', '11.4-4', EXK, [['answer', '90 000 Ω']]);
+fnObj('exerciseOf', '11.5-5', EXK, [['answer', '接近电源电压']]);
+fnObj('exerciseOf', 'A-6', EXK, [['answer', '17.5 Ω']]);
+fnObj('exerciseOf', 'B-3', EXK, [['answer', '5.6 Ω']]);
+fnObj('exerciseOf', '鸟两爪', EXK, [['answer', '5.7×10⁻⁶']]);
+fnObj('exerciseOf', '脂肪测量仪', EXK, [['answer', '脂肪']]);
+eq(M.exerciseOf('11.2-5').no, 5, 'exerciseOf(11.2-5).no === 5');
+eq(M.exerciseOf('A-6').no, 6, 'exerciseOf(A-6).no === 6');
+fnEmpty('exerciseOf', '11.1-9', EXK, '没有命中任何一道练习');
+fnEmpty('exerciseOf', '随便', EXK, '没有命中任何一道练习');
+
+// 6.4 termOf
+fnNull('termOf');
+eq(M.termOf('电阻率') && M.termOf('电阻率')['术语'], '电阻率', 'termOf 精确 电阻率');
+eq(M.termOf('导体的电阻率与温度') && M.termOf('导体的电阻率与温度')['术语'], '电阻率', 'termOf 长词优先 电阻率');
+eq(M.termOf('伏安特性曲线的斜率') && M.termOf('伏安特性曲线的斜率')['术语'], '伏安特性曲线', 'termOf 长词优先 伏安特性曲线');
+eq(M.termOf('螺旋测微器的读数') && M.termOf('螺旋测微器的读数')['术语'], '螺旋测微器', 'termOf 长词优先 螺旋测微器');
+eq(M.termOf('伏安') && M.termOf('伏安')['术语'], '伏安特性曲线', 'termOf 术语包含查询');
+eq(M.termOf('随便'), null, 'termOf 未命中 null');
+
+// 6.5 numberOf
+fnNull('numberOf');
+eq(M.numberOf('铜的电阻率') && M.numberOf('铜的电阻率')['数值'], '1.7×10⁻⁸ Ω·m', 'numberOf 对象精确');
+eq(M.numberOf('铝') && M.numberOf('铝')['数值'], '2.9×10⁻⁸ Ω·m', 'numberOf 对象包含查询');
+eq(M.numberOf('0.5 mm') && M.numberOf('0.5 mm')['数值'], '0.5 mm', 'numberOf 数值精确');
+eq(M.numberOf('铜的电阻率表') && M.numberOf('铜的电阻率表')['数值'], '1.7×10⁻⁸ Ω·m', 'numberOf 查询包含对象');
+eq(M.numberOf('0.01') && M.numberOf('0.01')['数值'], '0.01 mm', 'numberOf 数值包含查询');
+eq(M.numberOf('随便'), null, 'numberOf 未命中 null');
+
+// 6.6 trapOf
+fnNull('trapOf');
+eq(M.trapOf('对') && M.trapOf('对')['a'], '对', 'trapOf 对');
+eq(M.trapOf('错') && M.trapOf('错')['a'], '错', 'trapOf 错');
+eq(M.trapOf(ALL_TRAPS[0]['q']) && M.trapOf(ALL_TRAPS[0]['q'])['q'], ALL_TRAPS[0]['q'], 'trapOf 题干精确');
+eq(M.trapOf(ALL_TRAPS[0]['q'].slice(0, 8)) && M.trapOf(ALL_TRAPS[0]['q'].slice(0, 8))['q'], ALL_TRAPS[0]['q'], 'trapOf 查询包含题干');
+eq(M.trapOf('随便'), null, 'trapOf 未命中 null');
+
+// 6.7 55 个 route 函数：正向用自己 name 查自己、反查用别人的词查自己
+const ROUTE_FN = {
+  POWER_SOURCE: 'powerSourceOf', STEADY_FIELD: 'steadyFieldOf', STEADY_CURRENT: 'steadyCurrentOf',
+  CURRENT_DEF: 'currentDefOf', CURRENT_DIRECTION: 'currentDirectionOf', CURRENT_UNIT: 'currentUnitOf',
+  CURRENT_MICRO: 'currentMicroOf', DRIFT_SPEED: 'driftSpeedOf', FIELD_SETUP_SPEED: 'fieldSetupSpeedOf',
+  BATTERY_CAPACITY: 'batteryCapacityOf',
+  RESISTANCE: 'resistanceOf', UI_IMAGE: 'uiImageOf',
+  RESISTANCE_LAW_EXPERIMENT: 'resistanceLawExperimentOf', RESISTANCE_LAW: 'resistanceLawOf',
+  RESISTIVITY: 'resistivityOf', RESISTIVITY_TABLE: 'resistivityTableOf',
+  RESISTIVITY_TEMP: 'resistivityTempOf', SUPERCONDUCTOR: 'superconductorOf',
+  VI_CHARACTERISTIC: 'viCharacteristicOf', NONLINEAR_ELEMENT: 'nonlinearElementOf',
+  VERNIER_CALIPER: 'vernierCaliperOf', VERNIER_PRINCIPLE: 'vernierPrincipleOf',
+  VERNIER_READING: 'vernierReadingOf', MICROMETER: 'micrometerOf',
+  MICROMETER_PRINCIPLE: 'micrometerPrincipleOf', MICROMETER_READING: 'micrometerReadingOf',
+  RESISTIVITY_MEASURE: 'resistivityMeasureOf', AMMETER_CONNECTION: 'ammeterConnectionOf',
+  ACCUMULATION_METHOD: 'accumulationMethodOf', TOOL_CHOICE: 'toolChoiceOf',
+  SERIES_CURRENT: 'seriesCurrentOf', PARALLEL_CURRENT: 'parallelCurrentOf',
+  SERIES_VOLTAGE: 'seriesVoltageOf', PARALLEL_VOLTAGE: 'parallelVoltageOf',
+  SERIES_RESISTANCE: 'seriesResistanceOf', PARALLEL_RESISTANCE: 'parallelResistanceOf',
+  VOLTAGE_DIVIDER: 'voltageDividerOf', SERIES_DIVIDER: 'seriesDividerOf',
+  GALVANOMETER: 'galvanometerOf', VOLTMETER_CONVERT: 'voltmeterConvertOf',
+  AMMETER_CONVERT: 'ammeterConvertOf', METER_CONVERT_EXAMPLE: 'meterConvertExampleOf',
+  METER_SCALE_MULTIPLE: 'meterScaleMultipleOf',
+  MULTIMETER: 'multimeterOf', MULTIMETER_DIAL: 'multimeterDialOf',
+  MULTIMETER_PREP: 'multimeterPrepOf', MEASURE_VOLTAGE: 'measureVoltageOf',
+  MEASURE_CURRENT: 'measureCurrentOf', MEASURE_RESISTANCE: 'measureResistanceOf',
+  OHM_ZERO: 'ohmZeroOf', MULTIMETER_RULES: 'multimeterRulesOf',
+  DIGITAL_MULTIMETER: 'digitalMultimeterOf', FAULT_DETECTION: 'faultDetectionOf',
+  CROSS_LAYER: 'crossLayerObjectOf', CHAPTER_SUMMARY: 'chapterSummaryOf',
+};
+eq(Object.keys(ROUTE_FN).length, 55, 'ROUTE_FN 55 项');
+for (const r of M.ROUTES) {
+  const fn = ROUTE_FN[r.key];
+  ok(typeof M[fn] === 'function', `route 函数 ${fn} 存在`);
+  const o = M[fn](r.name);
+  eq(keysOf(o), Q4K, `${fn}(${r.name}) 命中自己`);
+  if (r.key !== 'MULTIMETER') fnEmpty(fn, '多用电表', Q4K, '问的是「多用电表」');
+  fnNull(fn);
+}

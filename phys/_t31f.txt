@@ -1,0 +1,232 @@
+
+// ── 6. TERM_LIST 全量 ──
+const TERMS = [
+  ['电荷', '琥珀'], ['电荷量', '电荷的多少'], ['摩擦起电', '使物体带电的方式'], ['正电荷', '玻璃棒'],
+  ['负电荷', '橡胶棒'], ['自由电子', '外层电子'], ['导体', '自由移动的电荷'], ['绝缘体', '几乎不存在'],
+  ['静电感应', '靠近带电体'], ['感应起电', '利用静电感应'], ['验电器', '金属箔'], ['静电计', '指针'],
+  ['电荷守恒定律', '既不会创生'], ['元电荷', '最小电荷量'], ['比荷', '电子的质量'],
+  ['点电荷', '大得多'], ['库仑定律', '静止点电荷'], ['静电力', '库仑力'], ['静电力常量', '比例系数'],
+  ['库仑扭秤', '细银丝'], ['电场', '看不见摸不着'], ['静电场', '静止电荷产生的电场'], ['试探电荷', '体积都很小'],
+  ['场源电荷', '激发电场的带电体'], ['电场强度', '电荷量之比'], ['电场线', '切线方向'], ['匀强电场', '大小相等、方向相同'],
+  ['静电平衡', '自由电子不再定向移动'], ['空气的电离', '正负电荷分离'], ['尖端放电', '从尖端失去'],
+  ['电晕', '绿色光晕'], ['静电屏蔽', '处处为 0'], ['静电除尘', '收集器'], ['静电喷漆', '沉积在表面'],
+  ['静电复印', '有机光导体鼓'],
+];
+eq(M.TERM_LIST.length, 35, 'TERM_LIST 35 条');
+eq(TERMS.length, 35, 'TERMS 清单 35 条');
+for (let i = 0; i < TERMS.length; i++) {
+  const t = M.TERM_LIST[i];
+  eq(keysOf(t), TK, `TERM_LIST[${i}] 字段集`);
+  eq(t['术语'], TERMS[i][0], `TERM_LIST[${i}] 术语`);
+  has(t['定义'], TERMS[i][1], `TERM_LIST[${i}].定义`);
+  nonEmpty(t['要点'], `TERM_LIST[${i}].要点`);
+  nonEmpty(t['注意'], `TERM_LIST[${i}].注意`);
+}
+
+// ── 7. NUM_LIST 全量 ──
+const NUMS = [
+  ['元电荷 e 的公认值', '1.602 176 634×10⁻¹⁹ C'],
+  ['元电荷 e 的计算取值', '1.60×10⁻¹⁹ C'],
+  ['电子的质量 me', '9.11×10⁻³¹ kg'],
+  ['电子的比荷 e/me', '1.76×10¹¹ C/kg'],
+  ['静电力常量 k', '9.0×10⁹ N·m²/C²'],
+  ['两个 1 C 点电荷相距 1 m 的静电力', '9.0×10⁹ N'],
+  ['梳子与衣袖摩擦后所带的电荷量', '不到百万分之一库仑'],
+  ['闪电前云层中积累的电荷量', '可达几百库仑'],
+  ['例题 1 中氢原子核与电子的距离', '5.3×10⁻¹¹ m'],
+  ['例题 1 中电子与质子之间的静电力', '8.2×10⁻⁸ N'],
+  ['例题 1 中电子与质子之间的万有引力', '3.6×10⁻⁴⁷ N'],
+  ['例题 1 中静电力与万有引力之比', '2.3×10³⁹'],
+  ['例题 2 中等边三角形的边长', '50 cm'],
+  ['例题 2 中每个点电荷的电荷量', '2.0×10⁻⁶ C'],
+  ['例题 2 中每个点电荷受到的单个静电力', '0.144 N'],
+  ['例题 2 中每个点电荷受到的合力', '0.25 N'],
+  ['练习 9.1-2 中 A 带上的电荷量', '-1.0×10⁻⁸ C'],
+  ['练习 9.1-2 中转移的电子数', '6.25×10¹⁰ 个'],
+  ['练习 9.2-1 中球 B 最终带的电荷量', '3q/8'],
+  ['练习 9.2-3 中 C 与 A、B 接触后 A、B 间的静电力', 'F/8'],
+  ['练习 9.2-3 中距离加倍后 A、B 间的静电力', 'F/32'],
+  ['练习 9.2-4 中每个电荷受到的合力', '(2√2 + 1)kq²/(2a²)'],
+  ['练习 9.2-5 中悬线的长度', '13 cm'],
+  ['练习 9.2-5 中两球平衡时的距离', '10 cm'],
+  ['练习 9.2-5 中每个小球的质量', '0.6 g'],
+  ['练习 9.2-5 中每个小球所带的电荷量', '5.3×10⁻⁸ C'],
+  ['练习 9.3-2 中 A 点与 B 点的电场强度之比', '1/n'],
+  ['练习 9.3-2 中 A 点与 C 点的电场强度之比', 'n'],
+  ['练习 9.3-6 中小球的质量', '1.0×10⁻³ kg'],
+  ['练习 9.3-6 中小球所带的电荷量', '2.0×10⁻⁸ C'],
+  ['练习 9.3-6 中悬线与竖直方向的夹角', '30°'],
+  ['练习 9.3-6 中匀强电场的电场强度', '2.9×10⁵ N/C'],
+  ['练习 9.3-7 中 Q1 的电荷量', '4.0×10⁻⁸ C'],
+  ['练习 9.3-7 中 Q2 的电荷量', '-1.0×10⁻⁸ C'],
+  ['练习 9.3-7 中两电荷的坐标', '0 和 6 cm'],
+  ['练习 9.3-7 中电场强度为 0 的位置', 'x ＝ 12 cm'],
+  ['练习 9.3-7 中电场强度沿 x 正方向的区域', '0 < x < 12 cm'],
+  ['复习 A-4 中第三个小球距 Q 的距离', '0.1 m'],
+  ['复习 A-4 中第三个小球的电荷量', '9Q/16'],
+  ['复习 A-5 中绝缘线的长度', '2.0 m'],
+  ['复习 A-5 中小球的质量', '4.5×10⁻³ kg'],
+  ['复习 A-5 中小球偏离竖直位置的距离', '2.0 cm'],
+  ['复习 A-5 中两板间的电场强度', '1.5×10⁵ N/C'],
+  ['复习 A-5 中小球的电荷量', '3.0×10⁻⁹ C'],
+  ['复习 A-6 中感应电荷在 O 点产生的电场强度', 'kq/(R + l/2)²'],
+  ['复习 B-2 中两球的最大静电力', 'kQ²/(4r²)'],
+  ['复习 B-3 中 B 点电荷的电荷量', '-2√2q'],
+  ['复习 B-4 中带电薄板在 B 点产生的电场强度', 'kq/(9d²)'],
+  ['复习 B-4 中 B 点的合电场强度', '10kq/(9d²)'],
+  ['复习 B-5 中 q 所受静电力 F1', '2kQqx/(x² + l²/4) 的 3/2 次方'],
+  ['复习 B-5 中 q 所受静电力 F2', 'kQql/(x² + l²/4) 的 3/2 次方'],
+  ['复习 B-5 中 F2 大于 F1 的条件', 'x < l/2'],
+  ['复习 B-6 中 A 点的电场强度', '40 N/C'],
+  ['复习 B-6 中 B 点的电场强度', '2.5 N/C'],
+  ['复习 B-6 中 A、B 的电场强度之比', '16'],
+  ['复习 B-6 中 Q 的坐标', '0.2 m'],
+];
+eq(M.NUM_LIST.length, 56, 'NUM_LIST 56 条');
+eq(NUMS.length, 56, 'NUMS 清单 56 条');
+for (let i = 0; i < NUMS.length; i++) {
+  const n = M.NUM_LIST[i];
+  eq(keysOf(n), NK, `NUM_LIST[${i}] 字段集`);
+  eq(n['对象'], NUMS[i][0], `NUM_LIST[${i}] 对象`);
+  eq(n['数值'], NUMS[i][1], `NUM_LIST[${i}] 数值`);
+  nonEmpty(n['含义'], `NUM_LIST[${i}].含义`);
+  nonEmpty(n['注意'], `NUM_LIST[${i}].注意`);
+  ok(!/^[0-9]/.test(n['对象']), `NUM_LIST[${i}] 对象名不以数值开头`);
+}
+
+// ── 8. TRAPS 全量 ──
+eq(M.TRAPS_PROP.length, 13, 'TRAPS_PROP 13 条');
+eq(M.TRAPS_INTER.length, 12, 'TRAPS_INTER 12 条');
+eq(M.TRAPS_FIELD.length, 12, 'TRAPS_FIELD 12 条');
+const GROUPS = [['TRAPS_PROP', M.TRAPS_PROP, 3], ['TRAPS_INTER', M.TRAPS_INTER, 5], ['TRAPS_FIELD', M.TRAPS_FIELD, 5]];
+const ALLQ = [];
+for (const [name, arr, rightCnt] of GROUPS) {
+  let r = 0;
+  for (let i = 0; i < arr.length; i++) {
+    const t = arr[i];
+    eq(keysOf(t), TPK, `${name}[${i}] 字段集`);
+    ok(t['a'] === '对' || t['a'] === '错', `${name}[${i}] a 只能是 对/错`);
+    eq(t['ok'], t['a'] === '对', `${name}[${i}] ok 与 a 一致`);
+    nonEmpty(t['q'], `${name}[${i}] 题干非空`);
+    nonEmpty(t['why'], `${name}[${i}] 理由非空`);
+    ok(t['why'].length >= 6, `${name}[${i}] 理由长度 >= 6`);
+    ok(/[。？]$/.test(t['q']), `${name}[${i}] 题干带句末标点`);
+    if (t['a'] === '对') r++;
+    ALLQ.push(t['q']);
+  }
+  eq(r, rightCnt, `${name} 判「对」${rightCnt} 条`);
+}
+eq(ALLQ.length, 37, 'TRAPS 合计 37 条');
+eq(new Set(ALLQ).size, 37, 'TRAPS 题干唯一 37 条');
+eq(ALLQ.filter((q) => M.TRAPS_PROP.some((t) => t.q === q)).length, 13, 'TRAPS_PROP 题干可回溯');
+
+// ── 9. 查询函数逐分支 ──
+const Q_0 = ['带多少', '电荷从哪来到哪去'];
+const J_0 = ['电荷', '起电', '元电荷', '比荷', '验电器', '守恒', '导体', '绝缘体'];
+const B_0 = ['不管电荷之间有多大的力', '也不管这个力靠什么传递'];
+const Q_1 = ['有多大的力', '沿什么方向'];
+const J_1 = ['库仑', '点电荷', '静电力常量', '扭秤', '平方反比'];
+const B_1 = ['只管两个点电荷之间的力怎么算', '不解释这个力靠什么传递'];
+const Q_2 = ['靠什么传递', '这个位置的场有多强', '导体放进电场会变成什么样'];
+const J_2 = ['电场', '场强', '电场线', '匀强', '静电平衡', '尖端放电', '静电屏蔽'];
+const B_2 = ['只管场的描述与导体在场中的行为', '不再回到库仑定律逐个算力'];
+lf('电荷层', '电荷层', Q_0, J_0, B_0);
+lf('作用层', '作用层', Q_1, J_1, B_1);
+lf('场层', '场层', Q_2, J_2, B_2);
+for (const q of ['电荷量', '电荷守恒定律', '元电荷', '静电感应', '验电器', '自由电子', '电荷']) lf(q, '电荷层', [], J_0, []);
+for (const q of ['库仑定律', '点电荷', '扭秤', '平方反比', '静电力常量', '静电力']) lf(q, '作用层', [], J_1, []);
+for (const q of ['电场强度', '电场线', '匀强电场', '静电平衡', '尖端放电', '静电屏蔽', '静电除尘', '避雷针', '电荷的分布', '点电荷的电场']) lf(q, '场层', [], J_2, []);
+lfe('光合作用', '没有命中任何一层的判据');
+lfe('阿基米德原理', '没有命中任何一层的判据');
+fnNull('layerOf');
+
+const cl = M.crossLayerOf('三层');
+eq(keysOf(cl), Q4K, 'crossLayerOf(三层) 字段集');
+eq(cl['对象'], '三层怎么串', 'crossLayerOf(三层) 对象');
+has(cl['要点'], '库仑定律', 'crossLayerOf(三层).要点');
+has(cl['要点'], 'E ＝ F/q', 'crossLayerOf(三层).要点');
+has(cl['注意'], '电荷 → 力 → 场', 'crossLayerOf(三层).注意');
+has(cl['注意'], '力的传递者', 'crossLayerOf(三层).注意');
+eq(M.crossLayerOf('推理链')['对象'], '三层怎么串', 'crossLayerOf(推理链)');
+eq(M.crossLayerOf('跨层')['对象'], '三层怎么串', 'crossLayerOf(跨层)');
+const cs = M.crossLayerOf('主线');
+eq(keysOf(cs), Q4K, 'crossLayerOf(主线) 字段集');
+eq(cs['对象'], '本章主线', 'crossLayerOf(主线) 对象');
+has(cs['要点'], '电荷 → 力 → 场', 'crossLayerOf(主线).要点');
+eq(M.crossLayerOf('总结')['对象'], '本章主线', 'crossLayerOf(总结)');
+eq(M.crossLayerOf('这一章')['对象'], '本章主线', 'crossLayerOf(这一章)');
+fnEmpty('crossLayerOf', '光合作用', Q4K, '问的不是三层关系或本章主线');
+fnNull('crossLayerOf');
+
+const EXF = 'no,question,answer,keyPoint';
+fnObj('exerciseOf', '9.1-1', EXF, [['question', '金属门把手']]);
+fnObj('exerciseOf', '9.1-4', EXF, [['question', '元电荷']]);
+fnObj('exerciseOf', '9.2-1', EXF, [['question', '3q/8']]);
+fnObj('exerciseOf', '9.2-5', EXF, [['question', '13 cm']]);
+fnObj('exerciseOf', '9.3-1', EXF, [['question', '不放试探电荷']]);
+fnObj('exerciseOf', '9.3-7', EXF, [['question', '4.0×10⁻⁸ C']]);
+fnObj('exerciseOf', '9.4-5', EXF, [['question', '话筒线']]);
+fnObj('exerciseOf', 'A-1', EXF, [['question', '两片金属箔会张开']]);
+fnObj('exerciseOf', 'A组6', EXF, [['question', '导体棒原来不带电']]);
+fnObj('exerciseOf', 'B-1', EXF, [['question', '永动机']]);
+fnObj('exerciseOf', 'B组6', EXF, [['question', '图 9-9 乙']]);
+fnObj('exerciseOf', '9.1－2', EXF, [['question', '-1.0×10⁻⁸ C']]);
+fnObj('exerciseOf', '门把手', EXF, [['question', '金属门把手']]);
+fnObj('exerciseOf', '虚线1', EXF, [['question', '虚线 1']]);
+fnObj('exerciseOf', '球心相距', EXF, [['question', '球心相距 3r']]);
+fnObj('exerciseOf', '正方形的每个顶点', EXF, [['question', '每个顶点']]);
+fnObj('exerciseOf', '13cm', EXF, [['question', '13 cm']]);
+fnObj('exerciseOf', '重力场', EXF, [['question', '重力场']]);
+fnObj('exerciseOf', '绝缘轻绳', EXF, [['question', '绝缘轻绳']]);
+fnObj('exerciseOf', '印刷厂', EXF, [['question', '印刷厂']]);
+fnObj('exerciseOf', '话筒线', EXF, [['question', '话筒线']]);
+fnObj('exerciseOf', '偏角分别为', EXF, [['question', '偏角分别为']]);
+fnObj('exerciseOf', '永动机', EXF, [['question', '永动机']]);
+fnObj('exerciseOf', '正方形的四个顶点', EXF, [['question', '四个顶点']]);
+fnObj('exerciseOf', '带电薄板', EXF, [['question', '带电薄板']]);
+fnObj('exerciseOf', '中垂线上', EXF, [['question', '中垂线']]);
+fnEmpty('exerciseOf', '9.1-9', EXF, '没有命中任何一道练习');
+fnEmpty('exerciseOf', '9.9-1', EXF, '没有命中任何一道练习');
+fnEmpty('exerciseOf', '光合作用', EXF, '没有命中任何一道练习');
+fnNull('exerciseOf');
+
+for (let i = 0; i < M.TERM_LIST.length; i++) {
+  const t = M.TERM_LIST[i];
+  eq(M.termOf(t['术语']), t, `termOf 精确 ${t['术语']}`);
+  eq(M.termOf('什么是' + t['术语']), t, `termOf 包含 ${t['术语']}`);
+}
+eq(M.termOf('电场线'), M.TERM_LIST[25], 'termOf 电场线 不抢静电场的场');
+eq(M.termOf('静电力常量'), M.TERM_LIST[18], 'termOf 静电力常量 不抢静电力');
+eq(M.termOf('电荷守恒定律'), M.TERM_LIST[12], 'termOf 电荷守恒定律 不抢电荷');
+eq(M.termOf('静电屏蔽'), M.TERM_LIST[31], 'termOf 静电屏蔽');
+eq(M.termOf('光合作用'), null, 'termOf 未命中 null');
+eq(M.termOf('呼吸作用'), null, 'termOf 未命中 null 2');
+fnNull('termOf');
+
+for (let i = 0; i < M.NUM_LIST.length; i++) {
+  const n = M.NUM_LIST[i];
+  eq(M.numberOf(n['对象']), n, `numberOf 按对象名 ${n['对象']}`);
+}
+eq(M.numberOf('静电力常量 k'), M.NUM_LIST[4], 'numberOf 静电力常量 k');
+eq(M.numberOf('9.0×10⁹ N·m²/C²'), M.NUM_LIST[4], 'numberOf 按数值');
+eq(M.numberOf('光合作用'), null, 'numberOf 未命中 null');
+fnNull('numberOf');
+
+for (const [name, arr] of GROUPS) {
+  for (const t of arr) {
+    eq(M.trapOf(t['q']), t, `trapOf 精确 ${t['q'].slice(0, 10)}`);
+    eq(M.trapOf('判断：' + t['q']), t, `trapOf 输入含题干 ${t['q'].slice(0, 10)}`);
+  }
+}
+ok(M.trapOf('对') !== null && M.trapOf('对')['ok'] === true, 'trapOf 对 返回判对的条目');
+ok(M.trapOf('错') !== null && M.trapOf('错')['ok'] === false, 'trapOf 错 返回判错的条目');
+eq(M.trapOf('光合作用'), null, 'trapOf 未命中 null');
+fnNull('trapOf');
+
+// ── 10. 汇总 ──
+console.log(`${pass} / ${pass + fails.length} 通过`);
+if (fails.length) {
+  for (const f of fails.slice(0, 30)) console.log('  ✗ ' + f);
+  process.exit(1);
+}
+console.log('全部通过 ✔');

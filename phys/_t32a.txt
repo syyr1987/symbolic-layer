@@ -1,0 +1,187 @@
+// 物理事实层测试 · 必修3 第十章 静电场中的能量
+import * as M from './phys_g1_u10.mjs';
+
+let pass = 0;
+const fails = [];
+const ok = (c, label) => { if (c) pass++; else fails.push(label); };
+const eq = (a, b, label) => ok(a === b, `${label}（期望 ${JSON.stringify(b)}，实际 ${JSON.stringify(a)}）`);
+const has = (x, sub, label) => ok(String(x == null ? '' : x).includes(sub), `${label}（缺「${sub}」）`);
+const arr = (x, label) => ok(Array.isArray(x) && x.length > 0, `${label}（非空数组）`);
+const nonEmpty = (x, label) => ok(typeof x === 'string' && x.length > 0, `${label}（空字符串）`);
+const keysOf = (x) => (x ? Object.keys(x).join(',') : 'null');
+
+const LFK = '层,核心问题,判据,边界';
+const LFE = '层,核心问题,判据,边界,说明';
+const EXK = 'no,question,answer,keyPoint';
+const TK = '术语,定义,要点,注意';
+const NK = '对象,数值,含义,注意';
+const TPK = 'q,a,why,ok';
+const Q4K = '对象,依据,要点,注意';
+
+const ALL_TRAPS = [...M.TRAPS_ENERGY, ...M.TRAPS_POTENTIAL, ...M.TRAPS_APPLY];
+
+const lf = (q, layer, kq, kj, kb) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFK, `layerOf(${q}) 字段集`);
+  eq(r && r['层'], layer, `layerOf(${q}) 层`);
+  for (const k of kq) has(r && r['核心问题'], k, `layerOf(${q}).核心问题`);
+  for (const k of kj) has(r && r['判据'], k, `layerOf(${q}).判据`);
+  for (const k of kb) has(r && r['边界'], k, `layerOf(${q}).边界`);
+};
+const lfe = (q, hintSub) => {
+  const r = M.layerOf(q);
+  eq(keysOf(r), LFE, `layerOf(${q}) 未命中字段集`);
+  for (const f of ['层', '核心问题', '判据', '边界']) eq(r && r[f], null, `layerOf(${q}).${f} null`);
+  has(r && r['说明'], hintSub, `layerOf(${q}).说明`);
+};
+const objOf = (name, fields, kws) => {
+  const o = M[name];
+  ok(o != null, `${name} 存在`);
+  eq(keysOf(o), fields, `${name} 字段集`);
+  const filled = (x) => (typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number');
+  for (const f of fields.split(',')) ok(filled(o && o[f]), `${name}.${f} 非空`);
+  for (const [f, k] of kws) has(o && o[f], k, `${name}.${f} 含 ${k}`);
+};
+const fnObj = (fn, q, fields, kws) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields, `${fn}(${q}) 字段集`);
+  const filled = (x) => (typeof x === 'string' ? x.length > 0 : Array.isArray(x) ? x.length > 0 : typeof x === 'number');
+  for (const f of fields.split(',')) ok(filled(r && r[f]), `${fn}(${q}).${f} 非空`);
+  for (const [f, k] of kws) has(r && r[f], k, `${fn}(${q}).${f} 含 ${k}`);
+  return r;
+};
+const fnEmpty = (fn, q, fields, hintSub) => {
+  const r = M[fn](q);
+  eq(keysOf(r), fields + ',说明', `${fn}(${q}) 未命中字段集`);
+  for (const f of fields.split(',')) eq(r && r[f], null, `${fn}(${q}).${f} null`);
+  has(r && r['说明'], hintSub, `${fn}(${q}).说明`);
+};
+const fnNull = (fn) => {
+  eq(M[fn](''), null, `${fn} 空串 null`);
+  eq(M[fn](null), null, `${fn} null`);
+  eq(M[fn](undefined), null, `${fn} undefined`);
+  eq(M[fn]('   '), null, `${fn} 纯空白`);
+};
+const checkEx = (list, name, n) => {
+  eq(list.length, n, `${name} ${n} 题`);
+  for (let i = 0; i < list.length; i++) {
+    const e = list[i];
+    eq(keysOf(e), EXK, `${name}[${i}] 字段集`);
+    eq(e.no, i + 1, `${name}[${i}] 题号连续`);
+    nonEmpty(e.question, `${name}[${i}] 题干非空`);
+    nonEmpty(e.answer, `${name}[${i}] 答案非空`);
+    nonEmpty(e.keyPoint, `${name}[${i}] 要点非空`);
+    ok(/[。？]$/.test(e.question), `${name}[${i}] 题干带句末标点`);
+  }
+};
+
+// ── 0. 导出清单与函数类型 ──
+const EXPECT_OBJ = [
+  'Q4F', 'LFF', 'TF', 'NMF',
+  'UNIT_OPENING', 'LAYERS', 'UNIT_SKELETON', 'CONCEPT_MAP',
+  'S1_INTRO', 'S2_INTRO', 'S3_INTRO', 'S4_INTRO', 'S5_INTRO',
+  'WORK_PATH_INDEPENDENT', 'WORK_CALC_UNIFORM', 'ELECTRIC_POTENTIAL_ENERGY', 'WORK_EP_RELATION',
+  'ZERO_POTENTIAL_ENERGY', 'EP_SHARED', 'ELECTRIC_POTENTIAL', 'POTENTIAL_UNIT',
+  'POTENTIAL_DECREASE_ALONG_LINE', 'POTENTIAL_SCALAR_ZERO',
+  'POTENTIAL_DIFFERENCE', 'POTENTIAL_DIFFERENCE_SIGN', 'WORK_POTENTIAL_RELATION',
+  'POTENTIAL_MORE_IMPORTANT', 'EQUIPOTENTIAL_SURFACE', 'EQUIPOTENTIAL_PERP',
+  'EQUIPOTENTIAL_EXAMPLES', 'U_E_RELATION', 'E_U_D', 'UNIT_VM_NC', 'EQUIPOTENTIAL_DENSITY',
+  'CAPACITOR', 'CAPACITOR_CHARGE_DISCHARGE', 'CAPACITOR_ENERGY_CONVERT', 'CAPACITANCE',
+  'CAPACITANCE_UNIT', 'BREAKDOWN_VOLTAGE', 'PARALLEL_PLATE_CAP', 'DIELECTRIC',
+  'CAPACITOR_TYPES', 'SUPER_CAPACITOR', 'PARTICLE_ACCELERATION', 'ACCELERATION_METHODS',
+  'PARTICLE_DEFLECTION', 'DEFLECTION_FORMULA', 'LINEAR_ACCELERATOR', 'OSCILLOSCOPE', 'VAN_DE_GRAAFF',
+  'CROSS_LAYER', 'CHAPTER_SUMMARY',
+  'S1_EXERCISES', 'S2_EXERCISES', 'S3_EXERCISES', 'S4_EXERCISES', 'S5_EXERCISES', 'REVIEW_A', 'REVIEW_B',
+  'TERM_LIST', 'NUM_LIST', 'TRAPS_ENERGY', 'TRAPS_POTENTIAL', 'TRAPS_APPLY', 'ROUTES',
+];
+const EXPECT_FN = [
+  'workPathIndependentOf', 'workCalcUniformOf', 'electricPotentialEnergyOf', 'workEpRelationOf',
+  'zeroPotentialEnergyOf', 'epSharedOf', 'electricPotentialOf', 'potentialUnitOf',
+  'potentialDecreaseAlongLineOf', 'potentialScalarZeroOf',
+  'potentialDifferenceOf', 'potentialDifferenceSignOf', 'workPotentialRelationOf',
+  'potentialMoreImportantOf', 'equipotentialSurfaceOf', 'equipotentialPerpOf',
+  'equipotentialExamplesOf', 'uERelationOf', 'eUDOf', 'unitVmNcOf', 'equipotentialDensityOf',
+  'capacitorOf', 'capacitorChargeDischargeOf', 'capacitorEnergyConvertOf', 'capacitanceOf',
+  'capacitanceUnitOf', 'breakdownVoltageOf', 'parallelPlateCapOf', 'dielectricOf',
+  'capacitorTypesOf', 'superCapacitorOf', 'particleAccelerationOf', 'accelerationMethodsOf',
+  'particleDeflectionOf', 'deflectionFormulaOf', 'linearAcceleratorOf', 'oscilloscopeOf', 'vanDeGraaffOf',
+  'crossLayerObjectOf', 'chapterSummaryOf',
+  'layerOf', 'crossLayerOf', 'exerciseOf', 'termOf', 'numberOf', 'trapOf',
+];
+const COVER = [
+  M.workPathIndependentOf, M.workCalcUniformOf, M.electricPotentialEnergyOf, M.workEpRelationOf,
+  M.zeroPotentialEnergyOf, M.epSharedOf, M.electricPotentialOf, M.potentialUnitOf,
+  M.potentialDecreaseAlongLineOf, M.potentialScalarZeroOf,
+  M.potentialDifferenceOf, M.potentialDifferenceSignOf, M.workPotentialRelationOf,
+  M.potentialMoreImportantOf, M.equipotentialSurfaceOf, M.equipotentialPerpOf,
+  M.equipotentialExamplesOf, M.uERelationOf, M.eUDOf, M.unitVmNcOf, M.equipotentialDensityOf,
+  M.capacitorOf, M.capacitorChargeDischargeOf, M.capacitorEnergyConvertOf, M.capacitanceOf,
+  M.capacitanceUnitOf, M.breakdownVoltageOf, M.parallelPlateCapOf, M.dielectricOf,
+  M.capacitorTypesOf, M.superCapacitorOf, M.particleAccelerationOf, M.accelerationMethodsOf,
+  M.particleDeflectionOf, M.deflectionFormulaOf, M.linearAcceleratorOf, M.oscilloscopeOf, M.vanDeGraaffOf,
+  M.crossLayerObjectOf, M.chapterSummaryOf,
+  M.layerOf, M.crossLayerOf, M.exerciseOf, M.termOf, M.numberOf, M.trapOf,
+];
+const COVER_OBJ = [
+  M.Q4F, M.LFF, M.TF, M.NMF,
+  M.UNIT_OPENING, M.LAYERS, M.UNIT_SKELETON, M.CONCEPT_MAP,
+  M.S1_INTRO, M.S2_INTRO, M.S3_INTRO, M.S4_INTRO, M.S5_INTRO,
+  M.WORK_PATH_INDEPENDENT, M.WORK_CALC_UNIFORM, M.ELECTRIC_POTENTIAL_ENERGY, M.WORK_EP_RELATION,
+  M.ZERO_POTENTIAL_ENERGY, M.EP_SHARED, M.ELECTRIC_POTENTIAL, M.POTENTIAL_UNIT,
+  M.POTENTIAL_DECREASE_ALONG_LINE, M.POTENTIAL_SCALAR_ZERO,
+  M.POTENTIAL_DIFFERENCE, M.POTENTIAL_DIFFERENCE_SIGN, M.WORK_POTENTIAL_RELATION,
+  M.POTENTIAL_MORE_IMPORTANT, M.EQUIPOTENTIAL_SURFACE, M.EQUIPOTENTIAL_PERP,
+  M.EQUIPOTENTIAL_EXAMPLES, M.U_E_RELATION, M.E_U_D, M.UNIT_VM_NC, M.EQUIPOTENTIAL_DENSITY,
+  M.CAPACITOR, M.CAPACITOR_CHARGE_DISCHARGE, M.CAPACITOR_ENERGY_CONVERT, M.CAPACITANCE,
+  M.CAPACITANCE_UNIT, M.BREAKDOWN_VOLTAGE, M.PARALLEL_PLATE_CAP, M.DIELECTRIC,
+  M.CAPACITOR_TYPES, M.SUPER_CAPACITOR, M.PARTICLE_ACCELERATION, M.ACCELERATION_METHODS,
+  M.PARTICLE_DEFLECTION, M.DEFLECTION_FORMULA, M.LINEAR_ACCELERATOR, M.OSCILLOSCOPE, M.VAN_DE_GRAAFF,
+  M.CROSS_LAYER, M.CHAPTER_SUMMARY,
+  M.S1_EXERCISES, M.S2_EXERCISES, M.S3_EXERCISES, M.S4_EXERCISES, M.S5_EXERCISES, M.REVIEW_A, M.REVIEW_B,
+  M.TERM_LIST, M.NUM_LIST, M.TRAPS_ENERGY, M.TRAPS_POTENTIAL, M.TRAPS_APPLY,
+];
+
+eq(Object.keys(M).length, 112, '导出总数 112');
+eq(EXPECT_OBJ.length, 66, 'EXPECT_OBJ 66 项');
+eq(EXPECT_FN.length, 46, 'EXPECT_FN 46 项');
+eq(COVER.length, 46, 'COVER 46 项');
+eq(COVER_OBJ.length, 65, 'COVER_OBJ 65 项');
+for (const k of EXPECT_OBJ) ok(M[k] !== undefined && typeof M[k] !== 'function', `导出 ${k} 存在且非函数`);
+for (const k of EXPECT_FN) ok(typeof M[k] === 'function', `导出 ${k} 是函数`);
+for (const f of COVER) ok(typeof f === 'function', 'COVER 项是函数');
+for (const o of COVER_OBJ) ok(o !== undefined, 'COVER_OBJ 项存在');
+const fnNames = Object.keys(M).filter((k) => typeof M[k] === 'function');
+eq(fnNames.length, 46, '实测函数 46 个');
+for (const k of fnNames) ok(EXPECT_FN.includes(k), `实测函数 ${k} 在清单内`);
+const objNames = Object.keys(M).filter((k) => typeof M[k] !== 'function');
+eq(objNames.length, 66, '实测非函数 66 个');
+for (const k of objNames) ok(EXPECT_OBJ.includes(k), `实测非函数 ${k} 在清单内`);
+
+// 四字段常量内容
+eq(M.Q4F.join(','), '对象,依据,要点,注意', 'Q4F 内容');
+eq(M.LFF.join(','), '层,核心问题,判据,边界', 'LFF 内容');
+eq(M.TF.join(','), '术语,定义,要点,注意', 'TF 内容');
+eq(M.NMF.join(','), '对象,数值,含义,注意', 'NMF 内容');
+for (const f of M.Q4F) nonEmpty(f, `Q4F 项 ${f}`);
+for (const f of M.LFF) nonEmpty(f, `LFF 项 ${f}`);
+for (const f of M.TF) nonEmpty(f, `TF 项 ${f}`);
+for (const f of M.NMF) nonEmpty(f, `NMF 项 ${f}`);
+
+// ROUTES 路由表自检：同一个词不能归属两个对象，否则又退化成短词抢长词
+eq(M.ROUTES.length, 40, 'ROUTES 40 项');
+{
+  const own = new Map();
+  for (const r of M.ROUTES) {
+    ok(typeof r.key === 'string' && r.key.length > 0, `ROUTES ${r.key} key 非空`);
+    ok(typeof r.name === 'string' && r.name.length > 0, `ROUTES ${r.key} name 非空`);
+    arr(r.terms, `ROUTES ${r.key} terms 非空`);
+    for (const t of r.terms) {
+      const tt = String(t).replace(/\s/g, '');
+      if (!own.has(tt)) own.set(tt, []);
+      own.get(tt).push(r.key);
+    }
+  }
+  const dup = [...own.entries()].filter(([, ks]) => new Set(ks).size > 1);
+  eq(dup.length, 0, 'ROUTES 零重复归属');
+  ok(own.size >= 150, `ROUTES 词总数 ${own.size} >= 150`);
+}

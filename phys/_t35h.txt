@@ -1,0 +1,43 @@
+
+// 7.1 三组判断题逐条
+eq(M.TRAPS_MAGNET.length, 20, 'TRAPS_MAGNET 20 条');
+eq(M.TRAPS_INDUCTION.length, 15, 'TRAPS_INDUCTION 15 条');
+eq(M.TRAPS_WAVE.length, 20, 'TRAPS_WAVE 20 条');
+eq(ALL_TRAPS.length, 55, 'TRAPS 合计 55 条');
+for (const t of ALL_TRAPS) {
+  eq(keysOf(t), TPK, `判断题 ${t.q.slice(0, 10)} 字段集`);
+  nonEmpty(t.q, `判断题题干非空`);
+  nonEmpty(t.why, `判断题 ${t.q.slice(0, 10)}.why 非空`);
+  ok(t.a === '对' || t.a === '错', `判断题 ${t.q.slice(0, 10)}.a 是 对/错`);
+  eq(t.ok, t.a === '对', `判断题 ${t.q.slice(0, 10)}.ok 与 a 一致`);
+  eq(M.trapOf(t.q), t, `trapOf 查回 ${t.q.slice(0, 10)}`);
+}
+const tq = ALL_TRAPS.map((t) => t.q);
+eq(new Set(tq).size, 55, '判断题题干唯一');
+for (const g of [M.TRAPS_MAGNET, M.TRAPS_INDUCTION, M.TRAPS_WAVE]) {
+  const y = g.filter((t) => t.a === '对').length;
+  const n = g.filter((t) => t.a === '错').length;
+  ok(y > 0 && n > 0, `每组都有对与错（对 ${y} 错 ${n}）`);
+}
+eq(ALL_TRAPS.filter((t) => t.a === '对').length, 28, '全库 28 条对');
+eq(ALL_TRAPS.filter((t) => t.a === '错').length, 27, '全库 27 条错');
+
+// 7.2 trapOf 各分支
+eq(M.trapOf('对')['a'], '对', 'trapOf 对 落第一条对');
+eq(M.trapOf('错')['a'], '错', 'trapOf 错 落第一条错');
+eq(M.trapOf(M.TRAPS_MAGNET[0].q), M.TRAPS_MAGNET[0], 'trapOf 精确第一条');
+eq(M.trapOf('判断：' + M.TRAPS_INDUCTION[0].q), M.TRAPS_INDUCTION[0], 'trapOf 查询包含题干');
+eq(M.trapOf('磁极'), M.TRAPS_MAGNET[0], 'trapOf 题干包含查询（磁极）');
+eq(M.trapOf(''), null, 'trapOf 空 null');
+eq(M.trapOf(null), null, 'trapOf null');
+eq(M.trapOf('   '), null, 'trapOf 纯空白 null');
+eq(M.trapOf('光合作用'), null, 'trapOf 未命中 null');
+
+// 8. 汇总
+console.log(`${pass} / ${pass + fails.length} 通过`);
+if (fails.length) {
+  console.log('失败项：');
+  for (const f of fails) console.log('  ✗ ' + f);
+  process.exit(1);
+}
+console.log('全部通过 ✔');

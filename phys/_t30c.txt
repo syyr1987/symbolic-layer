@@ -1,0 +1,179 @@
+
+// ── 板块 2 功层（8.1）常量逐字段 + 习题 ───────────────
+objOf('WORK_DEFINE', Q4K, [
+  ['对象', '功'],
+  ['依据', 'F₂'],
+  ['要点', 'W = Fl cos α'],
+  ['注意', '夹角'],
+]);
+has(M.WORK_DEFINE['要点'], '标量', 'WORK_DEFINE 要点含标量');
+has(M.WORK_DEFINE['要点'], '焦耳', 'WORK_DEFINE 要点含焦耳');
+has(M.WORK_DEFINE['注意'], '不是力与水平方向的夹角', 'WORK_DEFINE 注意含夹角辨析');
+
+objOf('WORK_POS_NEG', Q4K, [
+  ['对象', '正功和负功'],
+  ['要点', 'π/2'],
+  ['注意', '不表示方向'],
+]);
+has(M.WORK_POS_NEG['要点'], 'W > 0', 'WORK_POS_NEG 要点含 W > 0');
+has(M.WORK_POS_NEG['要点'], 'W < 0', 'WORK_POS_NEG 要点含 W < 0');
+
+objOf('TOTAL_WORK', Q4K, [
+  ['对象', '总功'],
+  ['依据', '代数和'],
+  ['要点', '两种算法等价'],
+  ['注意', '相消'],
+]);
+has(M.TOTAL_WORK['注意'], '2 000 J', 'TOTAL_WORK 注意含例题 1 拉力做功');
+
+objOf('POWER_DEFINE', Q4K, [
+  ['对象', '功率'],
+  ['要点', 'P = W/t'],
+  ['注意', '平均功率'],
+]);
+has(M.POWER_DEFINE['要点'], '瓦特', 'POWER_DEFINE 要点含瓦特');
+has(M.POWER_DEFINE['要点'], '1 W = 1 J/s', 'POWER_DEFINE 要点含 1 W = 1 J/s');
+
+objOf('POWER_FV', Q4K, [
+  ['对象', '功率与速度的关系'],
+  ['要点', 'P = Fv'],
+  ['注意', '换挡'],
+]);
+has(M.POWER_FV['注意'], '成反比', 'POWER_FV 注意含成反比');
+has(M.POWER_FV['要点'], '平均速度', 'POWER_FV 要点含平均速度');
+
+objOf('RATED_POWER', Q4K, [
+  ['对象', '额定功率与实际功率'],
+  ['依据', '额定功率'],
+  ['要点', '实际功率'],
+  ['注意', '长时间工作的上限'],
+]);
+
+checkEx(M.S1_EXERCISES, 'S1_EXERCISES', 7);
+has(M.S1_EXERCISES[0]['answer'], '17.3', 'S1_EXERCISES[0] 答案含 17.3');
+has(M.S1_EXERCISES[0]['keyPoint'], 'cos α', 'S1_EXERCISES[0] 要点含 cos α');
+has(M.S1_EXERCISES[1]['answer'], '1.0×10⁵', 'S1_EXERCISES[1] 答案含 1.0×10⁵');
+has(M.S1_EXERCISES[2]['answer'], '6.0×10³', 'S1_EXERCISES[2] 答案含 6.0×10³');
+has(M.S1_EXERCISES[3]['answer'], '错在第二步', 'S1_EXERCISES[3] 答案含错在第二步');
+has(M.S1_EXERCISES[4]['answer'], '3.7×10⁻²', 'S1_EXERCISES[4] 答案含 3.7×10⁻²');
+has(M.S1_EXERCISES[5]['answer'], '3.0×10³', 'S1_EXERCISES[5] 答案含 3.0×10³');
+has(M.S1_EXERCISES[6]['keyPoint'], '恒定功率启动', 'S1_EXERCISES[6] 要点含恒定功率启动');
+
+// ── 板块 3 能量层（8.2）常量逐字段 + 习题 ─────────────
+objOf('GRAVITY_WORK', Q4K, [
+  ['对象', '重力做功'],
+  ['依据', 'mg cos θ'],
+  ['要点', '路径无关'],
+  ['注意', '重力势能能够定义的前提'],
+]);
+has(M.GRAVITY_WORK['依据'], 'mgh₁ − mgh₂', 'GRAVITY_WORK 依据含 mgh₁ − mgh₂');
+
+objOf('GRAV_POTENTIAL_ENERGY', Q4K, [
+  ['对象', '重力势能'],
+  ['要点', 'Ep = mgh'],
+  ['注意', '系统'],
+]);
+has(M.GRAV_POTENTIAL_ENERGY['要点'], '焦耳', 'GRAV_POTENTIAL_ENERGY 要点含焦耳');
+has(M.GRAV_POTENTIAL_ENERGY['注意'], '参考平面', 'GRAV_POTENTIAL_ENERGY 注意含参考平面');
+
+objOf('GRAV_WORK_EP', Q4K, [
+  ['对象', '重力做功与重力势能变化的关系'],
+  ['依据', 'Ep1 − Ep2'],
+  ['注意', '方向极易写反'],
+]);
+has(M.GRAV_WORK_EP['要点'], 'W_G > 0', 'GRAV_WORK_EP 要点含 W_G > 0');
+has(M.GRAV_WORK_EP['要点'], 'W_G < 0', 'GRAV_WORK_EP 要点含 W_G < 0');
+
+objOf('GRAV_PE_RELATIVITY', Q4K, [
+  ['对象', '重力势能的相对性'],
+  ['依据', '参考平面'],
+  ['要点', '差值'],
+  ['注意', '负值'],
+]);
+has(M.GRAV_PE_RELATIVITY['要点'], '不影响', 'GRAV_PE_RELATIVITY 要点含不影响');
+
+objOf('ELASTIC_POTENTIAL_ENERGY', Q4K, [
+  ['对象', '弹性势能'],
+  ['要点', '弹性势能'],
+  ['注意', '½kx²'],
+]);
+has(M.ELASTIC_POTENTIAL_ENERGY['依据'], '弹性形变', 'ELASTIC_POTENTIAL_ENERGY 依据含弹性形变');
+has(M.ELASTIC_POTENTIAL_ENERGY['要点'], '劲度系数', 'ELASTIC_POTENTIAL_ENERGY 要点含劲度系数');
+
+objOf('SURFACE_WORK', Q4K, [
+  ['对象', '曲面'],
+  ['依据', 'Δh₁'],
+  ['要点', '代数和'],
+  ['注意', '微元'],
+]);
+has(M.SURFACE_WORK['要点'], 'mgh₁ − mgh₂', 'SURFACE_WORK 要点含 mgh₁ − mgh₂');
+
+checkEx(M.S2_EXERCISES, 'S2_EXERCISES', 4);
+has(M.S2_EXERCISES[0]['answer'], 'mgh', 'S2_EXERCISES[0] 答案含 mgh');
+has(M.S2_EXERCISES[1]['answer'], '−mgh', 'S2_EXERCISES[1] 答案含 −mgh');
+has(M.S2_EXERCISES[2]['answer'], '错', 'S2_EXERCISES[2] 答案含判断结果');
+has(M.S2_EXERCISES[3]['answer'], '−4', 'S2_EXERCISES[3] 答案含 −4');
+
+// ── 板块 4 能量层（8.3）+ 贯通与小结 ─────────────────
+objOf('KINETIC_ENERGY', Q4K, [
+  ['对象', '动能'],
+  ['依据', '½mv₂²'],
+  ['要点', 'Ek = ½mv²'],
+  ['注意', '二次方'],
+]);
+has(M.KINETIC_ENERGY['要点'], '标量', 'KINETIC_ENERGY 要点含标量');
+has(M.KINETIC_ENERGY['依据'], 'F = ma', 'KINETIC_ENERGY 依据含 F = ma');
+
+objOf('KINETIC_THEOREM', Q4K, [
+  ['对象', '动能定理'],
+  ['依据', 'Ek2'],
+  ['要点', '动能定理'],
+  ['注意', '加速度和时间'],
+]);
+has(M.KINETIC_THEOREM['要点'], '代数和', 'KINETIC_THEOREM 要点含代数和');
+has(M.KINETIC_THEOREM['要点'], '曲线运动', 'KINETIC_THEOREM 要点含曲线运动');
+
+objOf('KINETIC_EXAMPLE_AIRPLANE', Q4K, [
+  ['对象', '喷气式飞机'],
+  ['要点', '1.04×10⁵ N'],
+  ['注意', '1/50'],
+]);
+has(M.KINETIC_EXAMPLE_AIRPLANE['依据'], '7.0×10⁴ kg', 'KINETIC_EXAMPLE_AIRPLANE 依据含质量');
+has(M.KINETIC_EXAMPLE_AIRPLANE['要点'], 'mv²/(2l)', 'KINETIC_EXAMPLE_AIRPLANE 要点含 mv²/(2l)');
+
+objOf('KINETIC_EXAMPLE_RAM', Q4K, [
+  ['对象', '打夯'],
+  ['要点', '2.4 m/s'],
+  ['注意', '牛顿第三定律'],
+]);
+has(M.KINETIC_EXAMPLE_RAM['要点'], '7.7×10³ N', 'KINETIC_EXAMPLE_RAM 要点含冲击力');
+has(M.KINETIC_EXAMPLE_RAM['要点'], '576 N', 'KINETIC_EXAMPLE_RAM 要点含合力 576 N');
+
+objOf('DEDUCTIVE_REASONING', Q4K, [
+  ['对象', '演绎推理'],
+  ['依据', '演绎推理'],
+  ['注意', '归纳'],
+]);
+has(M.DEDUCTIVE_REASONING['依据'], '一般原理', 'DEDUCTIVE_REASONING 依据含一般原理');
+
+checkEx(M.S3_EXERCISES, 'S3_EXERCISES', 5);
+has(M.S3_EXERCISES[0]['answer'], '4', 'S3_EXERCISES[0] 答案含 4 倍');
+has(M.S3_EXERCISES[1]['answer'], '300', 'S3_EXERCISES[1] 答案含 300');
+has(M.S3_EXERCISES[2]['answer'], '320', 'S3_EXERCISES[2] 答案含 320');
+has(M.S3_EXERCISES[3]['answer'], '3.5', 'S3_EXERCISES[3] 答案含 3.5');
+has(M.S3_EXERCISES[4]['answer'], '100', 'S3_EXERCISES[4] 答案含 100');
+
+objOf('CROSS_LAYER', Q4K, [
+  ['对象', '三层的贯通'],
+  ['要点', '令其相等'],
+  ['注意', '同一条推理链'],
+]);
+has(M.CROSS_LAYER['依据'], '验证', 'CROSS_LAYER 依据含验证');
+
+objOf('CHAPTER_SUMMARY', Q4K, [
+  ['对象', '本章主线'],
+  ['要点', '五个节'],
+  ['注意', '只有重力或弹力做功'],
+]);
+has(M.CHAPTER_SUMMARY['依据'], '功率', 'CHAPTER_SUMMARY 依据含功率');
+has(M.CHAPTER_SUMMARY['要点'], '8.5', 'CHAPTER_SUMMARY 要点含 8.5');

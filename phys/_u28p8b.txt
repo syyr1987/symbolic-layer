@@ -1,0 +1,268 @@
+// ── 查询函数：描述层 ───────────────────────────────────────
+
+export function circularMotionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/圆周运动|轨迹是圆/.test(s)) return CIRCULAR_MOTION;
+  return EMPTY(K(CIRCULAR_MOTION), '可问圆周运动、匀速圆周运动、线速度、角速度、周期与转速。');
+}
+
+export function uniformCircularOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/匀速圆周运动|速率不变/.test(s)) return UNIFORM_CIRCULAR;
+  return EMPTY(K(UNIFORM_CIRCULAR), '可问匀速圆周运动、变速运动、速率不变。');
+}
+
+export function linearVelocityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/线速度|弧长与时间|切线方向/.test(s)) return LINEAR_VELOCITY;
+  return EMPTY(K(LINEAR_VELOCITY), '可问线速度、弧长、切线方向。');
+}
+
+export function angularVelocityOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/角速度|弧度每秒|转过的角/.test(s)) return ANGULAR_VELOCITY;
+  return EMPTY(K(ANGULAR_VELOCITY), '可问角速度、弧度、转过的角。');
+}
+
+export function periodRotationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/周期|转速|转每秒|转每分/.test(s)) return PERIOD_ROTATION;
+  return EMPTY(K(PERIOD_ROTATION), '可问周期、转速、转每秒、转每分。');
+}
+
+export function vOmegaROf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/v=ωr|线速度与角速度的关系|与半径的乘积/.test(s)) return V_OMEGA_R;
+  return EMPTY(K(V_OMEGA_R), '可问 v 与 ω 的关系、同轴与皮带传动的区别。');
+}
+
+export function example61Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/旋转木马|例题1|圆周的半径为4.0m/.test(s)) return EXAMPLE_61;
+  return EMPTY(K(EXAMPLE_61), '可问旋转木马这道例题。');
+}
+
+// ── 查询函数：力学层 ───────────────────────────────────────
+
+export function centripetalForceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/向心力|指向圆心的力/.test(s)) return CENTRIPETAL_FORCE;
+  return EMPTY(K(CENTRIPETAL_FORCE), '可问向心力、指向圆心的合力。');
+}
+
+export function centripetalSourceOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/来源|引力提供|合力提供|飞椅|漏斗/.test(s)) return CENTRIPETAL_SOURCE;
+  return EMPTY(K(CENTRIPETAL_SOURCE), '可问向心力的来源、飞椅、漏斗。');
+}
+
+export function feelCentripetalOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/感受向心力|沙袋|手举过头顶/.test(s)) return FEEL_CENTRIPETAL;
+  return EMPTY(K(FEEL_CENTRIPETAL), '可问感受向心力的沙袋实验。');
+}
+
+export function experimentCentripetalOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/演示器|变速塔轮|标尺|弹簧测力套筒|挡板/.test(s)) return EXPERIMENT_CENTRIPETAL;
+  return EMPTY(K(EXPERIMENT_CENTRIPETAL), '可问向心力演示器、变速塔轮、标尺。');
+}
+
+export function fnFormulaOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/mω²r|mv²\/r|向心力的大小/.test(s)) return FN_FORMULA;
+  return EMPTY(K(FN_FORMULA), '可问向心力的大小、mω²r、mv²/r。');
+}
+
+export function variableCircularOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/变速圆周|切向分力|法向分力/.test(s)) return VARIABLE_CIRCULAR;
+  return EMPTY(K(VARIABLE_CIRCULAR), '可问变速圆周运动、切向分力、法向分力。');
+}
+
+export function generalCurveOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/一般曲线运动|分割|小段/.test(s)) return GENERAL_CURVE;
+  return EMPTY(K(GENERAL_CURVE), '可问一般曲线运动、分割成小段。');
+}
+
+export function centripetalAccelerationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/向心加速度/.test(s)) return CENTRIPETAL_ACCELERATION;
+  return EMPTY(K(CENTRIPETAL_ACCELERATION), '可问向心加速度的方向与大小。');
+}
+
+export function anDeriveOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/推导|运动学方法|速度变化量|矢量三角形/.test(s)) return AN_DERIVE;
+  return EMPTY(K(AN_DERIVE), '可问向心加速度公式的推导、速度变化量。');
+}
+
+export function example63Of(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/圆锥摆|例题2|夹角为θ/.test(s)) return EXAMPLE_63;
+  return EMPTY(K(EXAMPLE_63), '可问圆锥摆这道例题。');
+}
+
+// ── 查询函数：应用层 ───────────────────────────────────────
+
+export function trainTurnOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/火车|轮缘|外轨|内轨|弯道/.test(s)) return TRAIN_TURN;
+  return EMPTY(K(TRAIN_TURN), '可问火车转弯、轮缘、外轨与内轨。');
+}
+
+export function archBridgeOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/拱形桥|凹形路面|腾空/.test(s)) return ARCH_BRIDGE;
+  return EMPTY(K(ARCH_BRIDGE), '可问拱形桥、凹形路面、腾空。');
+}
+
+export function weightlessSpacecraftOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/失重|航天员|座舱|宇宙飞船/.test(s)) return WEIGHTLESS_SPACECRAFT;
+  return EMPTY(K(WEIGHTLESS_SPACECRAFT), '可问航天器中的失重现象、航天员、座舱。');
+}
+
+export function centrifugalMotionOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/离心运动|远离圆心|沿切线方向飞出/.test(s)) return CENTRIFUGAL_MOTION;
+  return EMPTY(K(CENTRIFUGAL_MOTION), '可问离心运动、远离圆心、沿切线飞出。');
+}
+
+export function centrifugalApplicationOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/脱水|离心机|无缝钢管|洗衣机/.test(s)) return CENTRIFUGAL_APPLICATION;
+  return EMPTY(K(CENTRIFUGAL_APPLICATION), '可问脱水、离心机、无缝钢管。');
+}
+
+export function centrifugalHarmOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/砂轮|破裂|侧滑|酿成事故/.test(s)) return CENTRIFUGAL_HARM;
+  return EMPTY(K(CENTRIFUGAL_HARM), '可问砂轮破裂、汽车侧滑、离心运动的危害。');
+}
+
+// ── 查询函数：层、贯通、习题、术语、数值、判断 ─────────────────
+
+export function layerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/火车|轮缘|外轨|内轨|拱形桥|凹形路面|失重|离心运动|脱水|离心机|砂轮|空间站|赛道|无缝钢管/.test(s)) return LAYERS[2];
+  if (/向心力|向心加速度|指向圆心|效果力|mω²r|mv²\/r|变速圆周|一般曲线|演示器|沙袋|圆锥摆/.test(s)) return LAYERS[1];
+  if (/圆周运动|线速度|角速度|周期|转速|弧长|弧度|v=ωr|切线/.test(s)) return LAYERS[0];
+  return EMPTY(K(LAYERS[0]), '可问圆周运动、线速度、角速度、周期与转速、向心力、向心加速度、火车转弯、拱形桥、离心运动。');
+}
+
+export function crossLayerOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  if (/三层|贯通|描述层|力学层|应用层|跨层/.test(s)) return CROSS_LAYER;
+  return EMPTY(K(CROSS_LAYER), '可问三层贯通、描述层、力学层、应用层。');
+}
+
+const EX_GROUPS = [
+  [S1_EXERCISES, '6.1'],
+  [S2_EXERCISES, '6.2'],
+  [S3_EXERCISES, '6.3'],
+  [S4_EXERCISES, '6.4'],
+  [REVIEW_A, '复习A'],
+  [REVIEW_B, '复习B'],
+];
+
+export function exerciseOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  const m = s.match(/^(6\.[1-4]|复习A|复习B)-?(\d+)$/);
+  if (m) {
+    const tag = m[1];
+    const no = Number(m[2]);
+    for (const g of EX_GROUPS) {
+      if (g[1] !== tag) continue;
+      const hit = g[0].find((e) => e.no === no);
+      if (hit) return hit;
+    }
+  }
+  for (const g of EX_GROUPS) for (const e of g[0]) if (N(e.question).includes(s)) return e;
+  return EMPTY(['no', 'question', 'answer', 'keyPoint'], '可问题号如 6.1-1、6.4-5、复习A-1、复习B-7。');
+}
+
+export function termOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TERM_LIST) if (N(t['术语']) === s) return t;
+  for (const t of TERM_LIST) if (N(t['术语']).includes(s)) return t;
+  for (const t of TERM_LIST) if (s.includes(N(t['术语']))) return t;
+  return null;
+}
+
+export function numberOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const n of NUM_LIST) if (N(n.对象) === s) return n;
+  for (const n of NUM_LIST) if (N(n.对象).includes(s)) return n;
+  for (const n of NUM_LIST) if (N(n.数值) === s) return n;
+  for (const n of NUM_LIST) if (s.includes(N(n.对象))) return n;
+  for (const n of NUM_LIST) if (N(n.数值).includes(s)) return n;
+  return null;
+}
+
+export function trapOf(q) {
+  if (q === '' || q === null || q === undefined) return null;
+  const s = N(q);
+  if (!s) return null;
+  for (const t of TRAPS) if (N(t.q) === s) return t;
+  for (const t of TRAPS) if (N(t.q).includes(s)) return t;
+  for (const t of TRAPS) if (s.includes(N(t.q))) return t;
+  return null;
+}

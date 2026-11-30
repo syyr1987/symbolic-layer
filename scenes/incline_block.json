@@ -1,0 +1,22 @@
+{
+  "id": "incline_block",
+  "world": "science:physics:classical",
+  "title": "斜面上的木块",
+  "objects": [
+    { "id": "ground", "kind": "地面", "geom": { "type": "line", "from": [-1, 0], "to": [6, 0] } },
+    { "id": "incline", "kind": "斜面", "angleLabel": "θ", "angle": 30, "length": 5, "geom": { "type": "line", "from": [0, 0] } },
+    { "id": "block", "kind": "物块", "mass": "m", "on": "incline", "at": 0.5, "geom": { "type": "rect", "size": [0.72, 0.46] } }
+  ],
+  "frame": {
+    "kind": "沿斜面建系",
+    "origin": "block",
+    "axes": { "x": "沿斜面向下", "y": "垂直斜面向外" }
+  },
+  "forces": [
+    { "on": "block", "kind": "重力", "label": "G", "expr": "m·g", "dir": "down", "len": 1.55 },
+    { "on": "block", "kind": "支持力", "label": "N", "dir": { "normal_to": "incline", "out": 1 }, "len": 1.3 },
+    { "on": "block", "kind": "摩擦力", "label": "f", "expr": "f", "dir": { "along": "incline", "sense": "up" }, "len": 1.05 }
+  ],
+  "givens": { "m": "2 kg" },
+  "asks": ["物块的加速度 a"]
+}
