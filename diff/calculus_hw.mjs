@@ -20,8 +20,8 @@ import { parse } from '../calculus.js';
 // ─────────────────────────── 图外：编译 ───────────────────────────
 
 /** 节点类型编码。顺序固定，mask 表按这个顺序铺。 */
-const T_N = 0, T_V = 1, T_ADD = 2, T_MUL = 3, T_POW = 4, T_FN = 5;
-const N_TYPE = 6;
+const T_N = 0, T_V = 1, T_ADD = 2, T_MUL = 3, T_POW = 4, T_FN = 5, T_F2 = 6;
+const N_TYPE = 7;
 
 /** 函数表：下标 → 实现。图内靠函数指针数组调用，不做名字查找。 */
 const FNS = [
@@ -41,6 +41,16 @@ const FN_NAME = {
   rad: 13, deg: 14,
   fact: 15,
 };
+
+/* 二元函数表。min/max 用 (a+b∓|a-b|)/2 —— 这条恒等式没有比较，两边同一条公式，
+ *   正是图内要的形状。Math.min 也能算对，但它内部就是一条分支；
+ *   在这个文件里「能不能算对」不是唯一标准，「跑的时间一不一样」也是。 */
+const FNS2 = [
+  (a, b) => (a + b - Math.abs(a - b)) / 2,   // min
+  (a, b) => (a + b + Math.abs(a - b)) / 2,   // max
+  (a, b) => Math.log(b) / Math.log(a),       // logb(底, 真数)
+];
+const F2_NAME = { min: 0, max: 1, logb: 2 };
 
 /**
  * AST → 扁平节点表。
@@ -80,6 +90,12 @@ export function compile(ast) {
         fi = FN_NAME[n.n];
         break;
       }
+      case 'f2': {
+        type = T_F2;
+        if (!(n.n in F2_NAME)) throw new Error(`编译：不认识的二元函数 ${n.n}`);
+        fi = F2_NAME[n.n];
+        break;
+      }
       default: throw new Error(`编译：看不懂的节点 ${n.t}`);
     }
 
@@ -98,19 +114,21 @@ export function compile(ast) {
   const num = new Float64Array(N);
   const varIdx = new Int32Array(N).fill(0);   // 无效时指向 0，env 尾部有哨兵
   const fnIdx = new Int32Array(N).fill(0);    // 无效时指向 0，乘 mask 后无害
+  const f2Idx = new Int32Array(N).fill(0);    // 同上
   const isFact = new Float64Array(N);
 
   for (let i = 0; i < N; i++) {
     const d = nodes[i];
     mask[i * N_TYPE + d.type] = 1;
-    left[i] = d.L;
-    right[i] = d.R;
+    left[i] = d.L < 0 ? N : d.L;   // 叶子指向哨兵 N，图内不用判越界
+    right[i] = d.R < 0 ? N : d.R;
     num[i] = d.num;
     if (d.vi >= 0) varIdx[i] = d.vi;
-    if (d.fi >= 0) { fnIdx[i] = d.fi; if (d.fi === 15) isFact[i] = 1; }
+    if (d.fi >= 0 && d.type === T_FN) { fnIdx[i] = d.fi; if (d.fi === 15) isFact[i] = 1; }
+    if (d.fi >= 0 && d.type === T_F2) f2Idx[i] = d.fi;
   }
 
-  return { n: N, mask, left, right, num, varIdx, fnIdx, isFact, varNames };
+  return { n: N, mask, left, right, num, varIdx, fnIdx, f2Idx, isFact, varNames };
 }
 
 // ─────────────────────────── 图内：连续算子 ───────────────────────────
@@ -205,16 +223,44 @@ function factHW(x) {
  * 看起来浪费，但它是**固定开销**：不论表达式长什么样，每个节点都是同样的 6 项加。
  * 这就是可微编程要的东西 —— 运行时间不随数据变。
  */
-export function evalHW(c, env = {}, out) {
-  const N = c.n;
-  const val = out || new Float64Array(N);
-
-  // env 转数组，尾部补哨兵 0（varIdx 无效时指向它）
+/** 变量绑定。图外，允许分支。
+ *
+ *   缺变量必须抛错，不能当 0。原版 evalAt 就是抛的（`变量 a 没给值`），
+ *   可微版早期写成 `typeof x === 'number' ? x : 0` —— 表达式照算，缺的量被
+ *   静默当成 0 代进去，算出一个看着正常的错数。这类不一致最坏：
+ *   对撞只比对数值，两边都「有值」，分不出哪边是错的。
+ *
+ *   单独成函数不只是为了 lint 好过：它标出的是「图内 / 图外」的真正边界 ——
+ *   绑定是离散的（有没有这个键），求值是连续的。混在一个函数里，
+ *   看代码的人分不清哪一行在图上。
+ *
+ *   循环次数只跟变量个数有关，跟数值无关 —— 所以它即使被划进图内，
+ *   也不违反「运行时间不随数据变」。划到图外是因为它是离散判断，不是连续运算。 */
+export function bindEnv(c, env) {
   const envArr = new Float64Array(c.varNames.length + 1);
   for (let i = 0; i < c.varNames.length; i++) {
-    const x = env[c.varNames[i]];
-    envArr[i] = typeof x === 'number' ? x : 0;
+    const name = c.varNames[i];
+    const x = env[name];
+    if (typeof x !== 'number') throw new Error(`变量 ${name} 没给值`);
+    envArr[i] = x;
   }
+  return envArr;
+}
+
+export function evalHW(c, env = {}, out) {
+  const N = c.n;
+  const val = out || new Float64Array(N + 1);   // +1 是哨兵格，val[N] 恒 0
+  val[N] = 0;
+
+  // env 转数组，尾部补哨兵 0（varIdx 无效时指向它）
+  /* 变量绑定在**图外**做，所以这里允许有分支 —— 图内的禁令是「运行时间不随数据变」，
+   *   而这段的循环次数只跟变量个数有关，跟数值无关。
+   *
+   *   缺变量必须抛错，不能当 0。原版 evalAt 就是抛的（`变量 a 没给值`），
+   *   可微版早期写成 `typeof x === 'number' ? x : 0` —— 表达式照算，缺的量被
+   *   静默当成 0 代进去，算出一个看着正常的错数。这类不一致最坏：
+   *   对撞只比对数值，两边都「有值」，分不出哪边是错的。 */
+  const envArr = bindEnv(c, env);
 
   for (let i = 0; i < N; i++) {
     const base = i * N_TYPE;
@@ -224,11 +270,12 @@ export function evalHW(c, env = {}, out) {
     const mm = c.mask[base + T_MUL];
     const mp = c.mask[base + T_POW];
     const mf = c.mask[base + T_FN];
+    const m2 = c.mask[base + T_F2];
 
-    const L = c.left[i], R = c.right[i];
-    // 子节点读值。越界返回 0（图外已保证不越界，这里是兜底，不是逻辑）
-    const a = (L >= 0 && L < i) ? val[L] : 0;
-    const b = (R >= 0 && R < i) ? val[R] : 0;
+    // 子节点下标在 compile 期就定死了，且一定小于自己（后序）。
+    //   叶子指向哨兵 N，读到 0。没有比较，没有三元。
+    const a = val[c.left[i]];
+    const b = val[c.right[i]];
 
     // 不能写成 `FNS[fnI] ? FNS[fnI](a) : factHW(a)` —— 三元是分支，运行时间会随节点类型变。
     //   统一走表，fact 位置放占位函数，两条路都算完再按 mask 选。
@@ -252,13 +299,23 @@ export function evalHW(c, env = {}, out) {
     //   Math.pow(a, mp)：mp=0 → a^0=1，mp=1 → a。
     const aSafe = Math.pow(a, mp);
     const bSafe = Math.pow(b, mp);   // b=Inf 时 b*mp 会给 NaN，必须同样用 pow 门
+    // 二元函数的两个参数同样要门。min/max 对 ±Infinity 不产生 NaN，但 0*(-Inf) 是 NaN，
+    //   所以 Inf 也挡不住 —— 只有 Math.pow 门能。logb 更直接：b<=0 就给 NaN。
+    //
+    // ⚠ 底数必须用原始的 a、b，不能用 aSafe / bSafe。
+    //   aSafe 已经被幂的 mask 改过了（mp=0 时它恒等于 1），拿它当二元函数的参数，
+    //   m2=1 时送进去的也是 1 —— min(x,2) 会算成 min(1,2)=1，x 被悄悄换掉。
+    //   这个错不报错、只算错，而且只在「同一个节点既是 f2 又不是幂」时出现。
+    const aF2 = Math.pow(a, m2);
+    const bF2 = Math.pow(b, m2);
     val[i] =
       mn * c.num[i]
       + mv * envArr[c.varIdx[i]]
       + ma * (a + b)
       + mm * (a * b)
       + mp * powHW(aSafe, bSafe)
-      + mf * factVal;
+      + mf * factVal
+      + m2 * FNS2[c.f2Idx[i]](aF2, bF2);
   }
 
   return val[N - 1];
@@ -272,7 +329,7 @@ export function evalStrHW(src, env = {}) {
 /** 批量：同一表达式，多个 env。图内一遍扫完，这是扁平化最大的收益。 */
 export function evalBatchHW(c, envs) {
   const out = new Float64Array(envs.length);
-  const buf = new Float64Array(c.n);
+  const buf = new Float64Array(c.n + 1);   // +1 是哨兵格
   for (let i = 0; i < envs.length; i++) out[i] = evalHW(c, envs[i], buf);
   return out;
 }

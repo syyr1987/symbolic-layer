@@ -36,6 +36,15 @@ const ADD = (a, b) => ({ t: '+', a, b });
 const MUL = (a, b) => ({ t: '*', a, b });
 const POW = (a, b) => ({ t: '^', a, b });
 const FN = (n, a) => ({ t: 'f', n, a });
+/* 二元函数节点。为什么单开一个 t 而不是复用 'f' 挂两个子节点：
+ *   'f' 的下游（diff / simp / show）全都假设只有一个子节点，加个 b 字段
+ *   会让那三处静默忽略第二个参数 —— 化简时把 min(a,b) 印成 min(a)，
+ *   不报错，只是结果少了一半。单开类型，下游不认就抛错，改一处是一处。
+ *
+ * 为什么多参要先展开成二元树：图内求值不能按参数个数做变长循环，
+ *   那等于「运行时间随数据变」。二元节点个数在图外就定死了。
+ *   min(a,b,c) → min(min(a,b), c)，三个参数两个节点，顺序确定。 */
+const F2 = (n, a, b) => ({ t: 'f2', n, a, b });
 const NEG = a => MUL(N(-1), a);
 
 /* ══════════ 词法 ══════════ */
@@ -76,7 +85,10 @@ function lex(src) {
       out.push({ k: 'id', v: s.slice(i, j) });
       i = j; continue;
     }
-    if ('+-*/^()'.includes(c)) { out.push({ k: c }); i++; continue; }
+    // 逗号只出现在多参函数里（min/max/log/P/C）。不进 lex 的话，
+    //   min(1,2) 会在「,」处报「看不懂的字符」—— 而这条错误信息指向的是词法，
+    //   看代码的人会以为是表达式写错了，其实是词法少收了一个字符。
+    if ('+-*/^(),'.includes(c)) { out.push({ k: c }); i++; continue; }
     throw new Error(`看不懂的字符：「${c}」`);
   }
   return out;
@@ -144,12 +156,40 @@ function parse(src) {
       p++;
       const name = t.v;
       if (peek() && peek().k === '(') {
-        p++; const arg = expr(); eat(')');
-        return FN(name, arg);
+        p++;
+        const args = [expr()];
+        while (peek() && peek().k === ',') { p++; args.push(expr()); }
+        eat(')');
+        return makeCall(name, args);
       }
       return V(name);
     }
     throw new Error(`这里不该出现 ${t.k}`);
+  }
+
+  /* 函数调用 → AST。单参走 'f'，多参按函数名展开成二元树。
+   *
+   *   为什么不在 parse 里就拒绝多参：多参函数是真实的表达需求
+   *   （坐标求角要 max(min(...)) 两级钳位，三角形三边关系要三路 min）。
+   *   拒绝它们等于把这几条义原永远留在兜底求值器里，两套求值器就撤不掉。
+   *
+   *   为什么 P/C 展开不了：它们的参数个数由 k 决定，k 是变量时展开不成定长树。
+   *   报错而不是悄悄降级 —— 降级一次，整条链的结果就不可信。 */
+  function makeCall(name, args) {
+    if (args.length === 1) return FN(name, args[0]);
+    const fold2 = (op) => {
+      let a = args[0];
+      for (let i = 1; i < args.length; i++) a = F2(op, a, args[i]);
+      return a;
+    };
+    if (name === 'min') return fold2('min');
+    if (name === 'max') return fold2('max');
+    if (name === 'log' && args.length === 2) return F2('logb', args[0], args[1]);
+    if (name === 'P' || name === 'C') {
+      throw new Error(`${name}(${args.length} 参) 的参数个数由 k 决定，k 不是常数就展不成定长树 —— ` +
+        `这条留在兜底求值器里算，不要进数学引擎`);
+    }
+    throw new Error(`${name}() 收了 ${args.length} 个参数，但引擎不认识多参形式的它`);
   }
 
   const r = expr();
@@ -782,6 +822,18 @@ export function evalAt(n, env = {}) {
     if (!m[n.n]) throw new Error(`不认识的函数 ${n.n}`);
     return m[n.n](u);
   }
+  if (n.t === 'f2') {
+    const a = evalAt(n.a, env), b = evalAt(n.b, env);
+    /* min/max 写成 (a+b∓|a-b|)/2 而不是 Math.min/Math.max：
+     *   图内版本要无分支，而这条恒等式在两边都是同一个公式，没有比较。
+     *   这里仍用 Math.min/Math.max —— 它是原版，快，且和恒等式逐位一致
+     *   （|a-b| 精确时两者数学等价；浮点上 Math.min 不会引入额外舍入）。 */
+    if (n.n === 'min') return Math.min(a, b);
+    if (n.n === 'max') return Math.max(a, b);
+    // log(底, 真数) —— 底数在前，跟题面 log2(8) 的读法一致。
+    if (n.n === 'logb') return Math.log(b) / Math.log(a);
+    throw new Error(`不认识的二元函数 ${n.n}`);
+  }
   throw new Error('求值：看不懂的节点');
 }
 
@@ -790,7 +842,7 @@ export function evalAt(n, env = {}) {
 // 供 integrate.js / limit.js 复用：AST 构造器 + 分数运算 + 化简
 export {
   parse, simp, show, pretty, diff,
-  N, NF, V, ADD, MUL, POW, FN, NEG,
+  N, NF, V, ADD, MUL, POW, FN, F2, NEG,
   F, F0, F1, fadd, fsub, fmul, fdiv, fneg, fisz, fone, fstr,
   isNum,
 };

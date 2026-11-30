@@ -35,8 +35,20 @@ function extractFns(src) {
   let m;
   while ((m = re.exec(src))) {
     const name = m[1];
-    // 从函数名往后找第一个 `{`（参数里没有对象字面量，可以直接找）
-    const start = src.indexOf('{', re.lastIndex);
+    /* 先跳过参数表，再从 `)` 之后找函数体的 `{`。
+     *
+     *   原来直接 indexOf('{') —— 参数里有默认对象值时（`evalHW(c, env = {}, out)`）
+     *   找的是那个 `{}`，深度一进一出就闭合，切出来的 body 是空的。
+     *   空 body 自然查不出任何分支，于是这个函数被当成「干净」放过去。
+     *   这个错不报错，只是把检查静默跳过 —— 比报错更坏。 */
+    const pOpen = src.indexOf('(', re.lastIndex);
+    if (pOpen < 0) continue;
+    let pd = 0, k = pOpen;
+    for (; k < src.length; k++) {
+      if (src[k] === '(') pd++;
+      else if (src[k] === ')') { pd--; if (pd === 0) break; }
+    }
+    const start = src.indexOf('{', k);
     if (start < 0) continue;
     re.lastIndex = start + 1;
     let depth = 1, i = start + 1;
