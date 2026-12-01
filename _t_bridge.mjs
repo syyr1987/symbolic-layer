@@ -99,18 +99,22 @@ const rate = eat / all.length;
 console.log(`  calc 出口 ${all.length} 条，数学引擎能吃 ${eat} 条（${(rate * 100).toFixed(1)}%）`);
 ok('覆盖率 ≥ 96%', rate >= 0.96, `${(rate * 100).toFixed(1)}%`);
 
-/* 剩下这些不是词法问题，是两种别的东西，所以不设「必须为零」：
-     · calc 出口本身不是字符串而是对象（{expr, from} 那种带出处标注的）
-     · 多参函数 max/min/atan2/log(b,x)/P(n,k) —— FN 是单参结构 {t:'f', n, a}，
-       全库 30+ 处都假设这一点，为 6 条表达式改结构不划算。
-       max/min/atan2 本来也不是纯代数（带分支和象限），归物理求值器更合适。 */
-const byKind = { obj: 0, multi: 0, other: 0 };
+/* 剩下这些都不是「引擎做不到」，是三种本来就该留在兜底的东西：
+     · obj  —— calc 出口本身不是字符串，是 {expr, from} 那种带出处标注的对象
+     · byK  —— P(n,k) / C(n,k)：参数个数由 k 决定，k 是变量就展不成定长树。
+               引擎明确抛错拒绝，不是读不懂 —— 这类必须留在兜底。
+     · other —— 真正的漏网。这个必须是 0。
+
+   阶段 3 之后多参函数（min/max/log(b,x)/atan2）全进主路径了，
+   所以 multi 这一类已经归零，保留计数器只是为了留痕。 */
+const byKind = { obj: 0, multi: 0, byK: 0, other: 0 };
 for (const [, , expr, msg] of bad) {
   if (/^[[{]/.test(expr)) byKind.obj++;
   else if (msg.includes('「,」')) byKind.multi++;
+  else if (msg.includes('由 k 决定')) byKind.byK++;
   else byKind.other++;
 }
-console.log(`  剩 ${bad.length} 条：对象形式 ${byKind.obj} / 多参函数 ${byKind.multi} / 其它 ${byKind.other}`);
+console.log(`  剩 ${bad.length} 条：对象形式 ${byKind.obj} / 多参函数 ${byKind.multi} / 参数个数随 k ${byKind.byK} / 其它 ${byKind.other}`);
 ok('剩下的都是结构问题不是词法问题', byKind.other === 0, `${byKind.other} 条其它`);
 
 // ═══════════════════════════════════════════════

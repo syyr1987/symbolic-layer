@@ -49,8 +49,9 @@ const FNS2 = [
   (a, b) => (a + b - Math.abs(a - b)) / 2,   // min
   (a, b) => (a + b + Math.abs(a - b)) / 2,   // max
   (a, b) => Math.log(b) / Math.log(a),       // logb(底, 真数)
+  (a, b) => Math.atan2(a, b),                // atan2(y, x)：两参都要，化简成 atan(y/x) 会丢象限
 ];
-const F2_NAME = { min: 0, max: 1, logb: 2 };
+const F2_NAME = { min: 0, max: 1, logb: 2, atan2: 3 };
 
 /**
  * AST → 扁平节点表。
@@ -332,4 +333,158 @@ export function evalBatchHW(c, envs) {
   const buf = new Float64Array(c.n + 1);   // +1 是哨兵格
   for (let i = 0; i < envs.length; i++) out[i] = evalHW(c, envs[i], buf);
   return out;
+}
+
+// ─────────────────────────── 反向模式：梯度 ───────────────────────────
+
+/* 单参数函数的导数表。下标与 FNS 一一对应 —— 两张表分开写而不是塞进一个对象，
+ *   是为了让「哪个函数没写导数」在表长度上就对不上，而不是运行时静默给 undefined。
+ *
+ *   fact 的导数是 0：阶乘是离散的，定义域上根本没有导数。
+ *     给 0 不是「当作常数」，是「这个方向没有定义」—— 但梯度必须是个数，
+ *     0 表示「改一点点这个输入，输出不变」，在阶乘这种阶梯函数上正是事实。 */
+const FNS_D = [
+  Math.cos,                                          // sin
+  x => -Math.sin(x),                                 // cos
+  x => 1 / (Math.cos(x) * Math.cos(x)),              // tan
+  x => 1 / x,                                        // ln
+  x => 1 / (x * Math.LN10),                          // log
+  x => 1 / (x * Math.LN2),                           // log2
+  x => 1 / (x * Math.LN10),                          // lg
+  x => 1 / (2 * Math.sqrt(x)),                       // sqrt
+  Math.exp,                                          // exp
+  x => 1 / Math.sqrt(1 - x * x),                     // asin
+  x => -1 / Math.sqrt(1 - x * x),                    // acos
+  x => 1 / (1 + x * x),                              // atan
+  x => Math.sign(x),                                 // abs（0 处给 0，是合法次梯度）
+  () => Math.PI / 180,                               // rad
+  () => 180 / Math.PI,                               // deg
+  () => 0,                                           // fact
+];
+
+/* 二元函数的偏导。min/max 用 step 判大小 —— 它在 a=b 处返回 0，
+ *   于是 min 把梯度全给 a、max 全给 b。次梯度本来就取区间里任一点，
+ *   取端点合法；而且这样做没有分支，和 FNS2 的写法一致。
+ *
+ *   logb(底, 真数) = ln(b)/ln(a)：
+ *     ∂/∂a = -ln(b) / (a·ln²a)
+ *     ∂/∂b = 1 / (b·ln a) */
+const F2_DL = [
+  (a, b) => 1 - step(a - b),                                          // min
+  (a, b) => step(a - b),                                              // max
+  (a, b) => -Math.log(b) / (a * Math.log(a) * Math.log(a)),           // logb
+  (a, b) => b / (a * a + b * b),                                      // atan2：∂/∂y = x/(x²+y²)
+];
+const F2_DR = [
+  (a, b) => step(a - b),                                              // min
+  (a, b) => 1 - step(a - b),                                          // max
+  (a, b) => 1 / (b * Math.log(a)),                                    // logb
+  (a, b) => -a / (a * a + b * b),                                     // atan2：∂/∂x = −y/(x²+y²)
+];
+
+/**
+ * 前向算值 + 反向算梯度。
+ *
+ * 为什么必须反向而不是前向：前向要对每个变量各跑一遍图（n 个变量 n 遍），
+ *   反向一遍就把全部偏导算齐。物理公式常有 3~5 个符号，差 3~5 倍。
+ *
+ * 为什么倒序遍历就够：compile 是后序遍历，子节点下标恒小于父节点。
+ *   从 N-1 往下走，处理某个节点时它的全部「上游」都已经把伴随贡献加进来了。
+ *   这和前向「子先父后」正好相反，但同一个顺序数组两用。
+ *
+ * ⚠ 伴随累加必须用 +=，不能是 =。共享子表达式（x*x 里的两个 x）会从两条路
+ *   各收到一份贡献，写成 = 就只剩后到的那一份 —— 结果是 x 的梯度少一半，
+ *   而且不报错。
+ */
+export function gradHW(c, env) {
+  const N = c.n;
+  const val = new Float64Array(N + 1);
+  val[N] = 0;
+  const envArr = bindEnv(c, env);
+
+  // ── 前向：和 evalHW 逐字一致 ──
+  for (let i = 0; i < N; i++) {
+    const base = i * N_TYPE;
+    const mn = c.mask[base + T_N];
+    const mv = c.mask[base + T_V];
+    const ma = c.mask[base + T_ADD];
+    const mm = c.mask[base + T_MUL];
+    const mp = c.mask[base + T_POW];
+    const mf = c.mask[base + T_FN];
+    const m2 = c.mask[base + T_F2];
+    const a = val[c.left[i]];
+    const b = val[c.right[i]];
+
+    const fnI = c.fnIdx[i];
+    const mf_ = c.isFact[i];
+    const fnVal = FNS[fnI](Math.pow(a, 1 - mf_));
+    const fv = factHW(Math.pow(a, mf_));
+    const factVal = mf_ * fv + (1 - mf_) * fnVal;
+
+    const aSafe = Math.pow(a, mp);
+    const bSafe = Math.pow(b, mp);
+    const aF2 = Math.pow(a, m2);
+    const bF2 = Math.pow(b, m2);
+    val[i] =
+      mn * c.num[i]
+      + mv * envArr[c.varIdx[i]]
+      + ma * (a + b)
+      + mm * (a * b)
+      + mp * powHW(aSafe, bSafe)
+      + mf * factVal
+      + m2 * FNS2[c.f2Idx[i]](aF2, bF2);
+  }
+
+  // ── 反向 ──
+  const g = new Float64Array(N + 1);
+  g[N - 1] = 1;   // 输出对自身导数为 1
+
+  for (let i = N - 1; i >= 0; i--) {
+    const base = i * N_TYPE;
+    const ma = c.mask[base + T_ADD];
+    const mm = c.mask[base + T_MUL];
+    const mp = c.mask[base + T_POW];
+    const mf = c.mask[base + T_FN];
+    const m2 = c.mask[base + T_F2];
+    const gi = g[i];
+    const a = val[c.left[i]];
+    const b = val[c.right[i]];
+
+    // 加法和乘法：偏导就是 1 / 对方的值
+    let dL = ma + mm * b;
+    let dR = ma + mm * a;
+
+    // 幂：∂(a^b)/∂a = b·a^(b-1)，∂(a^b)/∂b = a^b·ln a
+    //   两个式子都要门：mp=0 时 aP=bP=1，分别给出 1 和 0，乘 mp 后归零。
+    //   ∂/∂b 用 val[i] 而不是重算 powHW —— 但 val[i] 可能是 Inf，
+    //   直接乘 ln 会给 NaN，所以同样要 Math.pow 门。
+    const aP = Math.pow(a, mp), bP = Math.pow(b, mp);
+    const zP = Math.pow(val[i], mp);
+    dL += mp * (bP * Math.pow(aP, bP - 1));
+    dR += mp * (zP * Math.log(aP));
+
+    // 单参函数：参数也要门，否则 sin(1) 之外的函数会把 Inf/NaN 拉进梯度
+    const fnI = c.fnIdx[i];
+    const mf_ = c.isFact[i];
+    const aFn = Math.pow(a, mf_);   // fact 节点用原值，其余用 1
+    const aFs = Math.pow(a, 1 - mf_);   // 普通函数节点用原值，fact 用 1
+    dL += mf * (mf_ * 0 + (1 - mf_) * FNS_D[fnI](aFs));
+
+    // 二元函数
+    const aF2 = Math.pow(a, m2), bF2 = Math.pow(b, m2);
+    dL += m2 * F2_DL[c.f2Idx[i]](aF2, bF2);
+    dR += m2 * F2_DR[c.f2Idx[i]](aF2, bF2);
+
+    // 累加到子节点（哨兵格吸收一切，写进去也没人读）
+    g[c.left[i]] += gi * dL;
+    g[c.right[i]] += gi * dR;
+  }
+
+  // 变量节点的伴随汇总。同一个变量在表达式里出现多次时，每个出现处都是一份贡献。
+  const grad = {};
+  const envGrad = new Float64Array(c.varNames.length + 1);
+  for (let i = 0; i < N; i++) envGrad[c.varIdx[i]] += g[i] * c.mask[i * N_TYPE + T_V];
+  for (let i = 0; i < c.varNames.length; i++) grad[c.varNames[i]] = envGrad[i];
+
+  return { value: val[N - 1], grad };
 }

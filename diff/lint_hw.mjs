@@ -22,7 +22,7 @@ const TARGETS = [
   {
     file: './calculus_hw.mjs',
     inGraph: [
-      'step', 'select', 'isIntHW', 'powHW', 'factHW', 'evalHW',
+      'step', 'select', 'isIntHW', 'powHW', 'factHW', 'evalHW', 'gradHW',
     ],
   },
 ];

@@ -185,6 +185,10 @@ function parse(src) {
     if (name === 'min') return fold2('min');
     if (name === 'max') return fold2('max');
     if (name === 'log' && args.length === 2) return F2('logb', args[0], args[1]);
+  /* atan2(y, x) 两参都要，不能化简成 atan(y/x)：atan 值域是 (-π/2, π/2)，
+   *   象限信息丢了。辅助角公式算 φ 时，a<0 的情况会差 π —— 错一半的角度。
+   *   参数顺序照原样保留（第一参是 y），和物理求值器 callFn 的 Math.atan2(args[0], args[1]) 一致。 */
+  if (name === 'atan2' && args.length === 2) return F2('atan2', args[0], args[1]);
     if (name === 'P' || name === 'C') {
       throw new Error(`${name}(${args.length} 参) 的参数个数由 k 决定，k 不是常数就展不成定长树 —— ` +
         `这条留在兜底求值器里算，不要进数学引擎`);
@@ -832,6 +836,7 @@ export function evalAt(n, env = {}) {
     if (n.n === 'max') return Math.max(a, b);
     // log(底, 真数) —— 底数在前，跟题面 log2(8) 的读法一致。
     if (n.n === 'logb') return Math.log(b) / Math.log(a);
+  if (n.n === 'atan2') return Math.atan2(a, b);   // a=y, b=x
     throw new Error(`不认识的二元函数 ${n.n}`);
   }
   throw new Error('求值：看不懂的节点');

@@ -31,6 +31,9 @@ const EXPRS = [
   'log(2,8)', 'log(10,1000)', 'log(x,100)',
   'deg(acos(max(-1,min(1,x))))',
   'min(a+b-c, a+c-b, b+c-a)',
+  // atan2：辅助角公式的 φ 靠它判象限。化简成 atan(y/x) 会在 x<0 时差 π，
+  //   所以要单独验它，而且必须带 x<0 的 env（ENVS 里 x=-3 那组）。
+  'atan2(y,x)', 'atan2(1,x)', 'deg(atan2(y,x))',
 ];
 
 const ENVS = [
