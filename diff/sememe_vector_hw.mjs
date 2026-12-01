@@ -26,8 +26,24 @@ const CP_MIN = 0x4e00;
 const CP_MAX = 0x9fff;
 const CP_N = CP_MAX - CP_MIN + 1;
 
-/** 字符偏移表：码点 → 9 维偏移。末尾留一块全零区，给非法码点落脚。 */
-const CH_TABLE = (() => {
+/**
+ * 字符偏移表：码点 → 9 维偏移。末尾留一块全零区，给非法码点落脚。
+ *
+ * ⚠ 惰性建，不在模块顶层执行。
+ *   原因：sememe_vector.js 要 import 本模块（把建表接进 classify），
+ *   本模块又 import sememe_vector.js 拿 AXES/DIM/CHAR_HINTS/vecOf —— 循环依赖。
+ *   ESM 处理循环依赖的方式是「先让 A 的依赖求值完，再执行 A 的模块体」，
+ *   所以本模块顶层执行时，sememe_vector.js 的 const 全在 TDZ。
+ *   原来这里是个立即执行的 IIFE，一碰 DIM 就报
+ *   「Cannot access 'DIM' before initialization」。
+ *   改成惰性之后，顶层只声明函数，一个 sememe_vector 的导出都不碰；
+ *   live binding 保证第一次真正调用时读到的是已初始化的值。
+ *
+ *   第一次调用慢（建 20992 行表），之后 O(1)。这是建表成本，属于图外的一次性开销。
+ */
+let _CH_TABLE = null;
+function chTable() {
+  if (_CH_TABLE) return _CH_TABLE;
   const T = new Float64Array((CP_N + 1) * DIM); // +1 块零区
   for (const [ch, h] of Object.entries(CHAR_HINTS)) {
     // CHAR_HINTS 里混了多字键（如 `方_向`），原版逐字查 CHAR_HINTS[ch] 永远查不到它们，
@@ -39,10 +55,13 @@ const CH_TABLE = (() => {
     const base = (cp - CP_MIN) * DIM;
     for (let j = 0; j < DIM; j++) T[base + j] = h[AXES[j].key] || 0;
   }
+  _CH_TABLE = T;
   return T;
-})();
+}
 
-const ZERO_OFF = CP_N * DIM;
+// 零区起点 = CP_N * DIM。不写成顶层常量 —— 顶层执行时 DIM 还在 TDZ（循环依赖，见 chTable）。
+//   也不写死 188928，那是把 AXES 长度抄成字面量，加一根轴就错。
+//   直接在 encodeWord 里算：那是函数体，调用时 DIM 已经初始化好了。
 
 /**
  * 图外：词 → 定长偏移数组。
@@ -55,7 +74,7 @@ export function encodeWord(word) {
   const out = new Int32Array(chars.length);
   for (let i = 0; i < chars.length; i++) {
     const cp = chars[i].codePointAt(0);
-    out[i] = (cp >= CP_MIN && cp <= CP_MAX) ? (cp - CP_MIN) * DIM : ZERO_OFF;
+    out[i] = (cp >= CP_MIN && cp <= CP_MAX) ? (cp - CP_MIN) * DIM : CP_N * DIM;
   }
   return out;
 }
@@ -84,9 +103,10 @@ export function select(m, a, b) {
 export function charDeltaHW(offs, out = new Float64Array(DIM)) {
   for (let j = 0; j < DIM; j++) out[j] = 0;
   const K = offs.length;
+  const T = chTable();   // 第一次调用建表，之后 O(1) 直接返回
   for (let i = 0; i < K; i++) {
     const off = offs[i];
-    for (let j = 0; j < DIM; j++) out[j] += CH_TABLE[off + j];
+    for (let j = 0; j < DIM; j++) out[j] += T[off + j];
   }
   return out;
 }

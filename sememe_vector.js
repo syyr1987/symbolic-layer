@@ -49,6 +49,65 @@ export const AXES = [
 
 export const DIM = AXES.length;
 
+// ─────────────────────── 可微内核接入（2026-12-01）───────────────────────
+//
+// 这一段把 diff/sememe_vector_hw.mjs 的坐标表接进生产路径。
+//
+// 为什么要接：classify 原来每条词都做一次 `Object.keys(S).find(...)`，
+//   而 recall 对池子里每个词都调一次 classify —— 这是 O(n²)，
+//   4361 条的库上单次 recall 要扫几百万次。
+//   建表版一次算完全部 4361 条坐标（17.3 ms），之后每次查都是 O(1)。
+//
+// 为什么用 WeakMap 而不是按内容 hash 缓存：
+//   库对象在运行期是只读的（JSON 加载完就不再改），引用不变就等于内容不变。
+//   按引用判断既准确又不用每次算 hash —— 算 hash 本身要遍历 4361 条，
+//   那就把省下的时间又花回去了。
+//   调用方如果每次传新对象（{...S}），缓存会失效 —— 那种情况本来就该重建，
+//   因为新对象可能改了内容，按引用判断是保守正确的。
+import * as hw from './diff/sememe_vector_hw.mjs';
+
+/** 轴 key → 在 Float64Array 里的下标（顺序同 AXES） */
+const AXIS_POS = {};
+for (let i = 0; i < AXES.length; i++) AXIS_POS[AXES[i].key] = i;
+
+/** 轴 key → 大类中文名。和原 classify 里的 CLASS_OF 逐字一致。 */
+const CLASS_ZH = {
+  spa: '空间类', dyn: '动作类', qty: '数量类', ent: '实体类',
+  dis: '离散类', cmp: '复合类', tmp: '时间类', hum: '人文类', abs: '抽象类',
+};
+
+/** 库对象 → 坐标表。同一份库只建一次。 */
+const _tblCache = new WeakMap();
+
+function tableOf(S) {
+  let t = _tblCache.get(S);
+  if (t) return t;
+  t = hw.buildVecTable(S);
+  // zh → key 反查。原版是 Object.keys(S).find(k => S[k].zh === word)，
+  //   语义是「第一个匹配」。这里保持同样的先到先得 —— 重名时后来的不覆盖。
+  t.zhIdx = new Map();
+  for (const k of Object.keys(S)) {
+    const node = S[k];
+    if (!node || !node.zh) continue;
+    if (!t.zhIdx.has(node.zh)) t.zhIdx.set(node.zh, k);
+  }
+  _tblCache.set(S, t);
+  return t;
+}
+
+/** 建表统计，给 bench / 诊断用 */
+export function hwStats(S) {
+  const t = tableOf(S);
+  return { n: t.n, dim: t.dim };
+}
+
+/** 对象形式坐标 → Float64Array（顺序同 AXES）。给 hw 内核用。 */
+function toArr(v) {
+  const out = new Float64Array(DIM);
+  for (let j = 0; j < DIM; j++) out[j] = v[AXES[j].key] || 0;
+  return out;
+}
+
 /** 每个轴的值域都是 -1 ~ +1，0 表示说不清 */
 const V = (abs, dyn, qty, spa, tmp, ent, dis, cmp, hum) => ({ abs, dyn, qty, spa, tmp, ent, dis, cmp, hum });
 
@@ -328,20 +387,38 @@ export function nearest(vec, S, opts = {}) {
   const n = opts.n || 5;
   const minScore = opts.minScore == null ? 0.9 : opts.minScore;
   const pool = opts.pool || mathPool(S);
-  const cache = opts.cache || new Map();
+  // 2026-12-01：走预建表。
+  //   原来是 `vecOf(k, S, cache)` —— cache 由调用方传，不传就是新建的 Map，
+  //   于是池子里 705 个词的坐标链每轮都要重算一遍。
+  //   表里已经是算好的坐标，这里只做数组读 + 点积。
+  const t = tableOf(S);
+  const q = toArr(vec);
+  const buf = new Float64Array(DIM);
 
   const scored = [];
   for (const k of pool) {
-    const v = vecOf(k, S, cache);
-    const s = cosine(vec, v);
+    const i = t.idx.get(k);
+    if (i === undefined) continue;
+    const s = hw.cosineHW(q, hw.vecAt(t, i, buf));
     if (s >= minScore) scored.push({ key: k, zh: (S[k] && S[k].zh) || k, score: s });
   }
   scored.sort((a, b) => b.score - a.score);
   return scored.slice(0, n);
 }
 
-/** 数学层：数学对象子树 + 运算子树 + 数子树（去重） */
+/**
+ * 数学层：数学对象子树 + 运算子树 + 数子树（去重）
+ *
+ * 2026-12-01：加 WeakMap 缓存。
+ *   原来每次调用都做一遍全库遍历 + 四棵子树 walk —— 4361 条上量出来 1.94 ms，
+ *   而 recall 每次都调它一次。池子只跟库内容有关，跟查询词无关，缓存是白拿的。
+ *   和 tableOf 一样按对象引用判断：库是只读的，引用不变就等于内容不变。
+ */
+const _poolCache = new WeakMap();
+
 export function mathPool(S) {
+  const hit = _poolCache.get(S);
+  if (hit) return hit;
   const kids = {};
   for (const [k, v] of Object.entries(S)) {
     if (!v || !v.up) continue;
@@ -364,7 +441,9 @@ export function mathPool(S) {
   for (const r of ['math_object|数学对象', 'operation|运算', 'number|数', 'space|空间']) {
     if (S[r]) walk(r);
   }
-  return [...seen].filter(k => !SPACE_SKIP.has((S[k] && S[k].zh) || ''));
+  const out = [...seen].filter(k => !SPACE_SKIP.has((S[k] && S[k].zh) || ''));
+  _poolCache.set(S, out);
+  return out;
 }
 
 /**
@@ -481,16 +560,28 @@ export function recall(word, S, opts = {}) {
   if (dual) for (const k of same) if (lastChar(zhOf(k)) === dual) push(k, '对偶', 2);
 
   // ③ 向量兜底
-  const v = inLibKey ? vecOf(inLibKey, S) : vecOfWord(word, S);
-  const cache = opts.cache || new Map();
+  //   2026-12-01：改走预建表。
+  //   `same` 通常上百条，原来每条都 vecOf 递归建链（cache 是新建的 Map，
+  //   等于每条词都把它的祖先链重算一遍）。表里现成的，只做数组读。
+  const t = tableOf(S);
+  const vArr = (inLibKey && t.idx.has(inLibKey))
+    ? hw.vecAt(t, t.idx.get(inLibKey))
+    : toArr(vecOfWord(word, S));
+  const buf = new Float64Array(DIM);
   const rest = same
     .filter(k => !out.some(x => x.key === k))
-    .map(k => ({ k, d: euclid(v, vecOf(k, S, cache)) }))
+    .map(k => {
+      const i = t.idx.get(k);
+      return i === undefined ? { k, d: Infinity } : { k, d: hw.euclidHW(vArr, hw.vecAt(t, i, buf)) };
+    })
     .sort((a, b) => a.d - b.d)
     .slice(0, Math.max(0, n - out.length));
   for (const r of rest) push(r.k, '向量', 1);
 
-  return { word, cls: c.cls, inLib: !!inLibKey, vec: v, hits: out.slice(0, n) };
+  // vec 保持对象形式：它是公开返回字段，调用方可能按 key 取轴。
+  const vecObj = {};
+  for (let j = 0; j < DIM; j++) vecObj[AXES[j].key] = vArr[j];
+  return { word, cls: c.cls, inLib: !!inLibKey, vec: vecObj, hits: out.slice(0, n) };
 }
 
 /** 把一个坐标翻译成人话 —— 右脑追问「为什么是它」的时候用 */
@@ -523,8 +614,35 @@ export function classify(word, S) {
   // 库里有就走锚点/父链，没有才按字面凑 ——
   //   一开始这里一律用 vecOfWord，结果「配方」在库里明明有锚点，
   //   却被当成生词按字面算，判成了实体类。库里有的词必须走 vecOf。
-  const key = Object.keys(S).find(k => S[k] && S[k].zh === word);
-  const v = key ? vecOf(key, S) : vecOfWord(word, S);
+  //
+  //   2026-12-01：库里有的词改走预建表。
+  //   原来是 Object.keys(S).find(...) 线性扫 + vecOf 递归建链，
+  //   recall 对池子里每个词都调一次 classify，整体是 O(n²)。
+  //   建表版一次算完 4361 条，这里退化成两次 Map 查 + 一次 9 轴扫描。
+  //
+  //   判定顺序必须和原版逐位一致，否则同一个词两版给出不同大类 ——
+  //   collide_vec 的 120 词逐词对撞就是钉这个的。
+  const t = tableOf(S);
+  const key = t.zhIdx.get(word);
+  if (key !== undefined) {
+    const v = hw.vecAt(t, t.idx.get(key));
+    const axis = hw.argmaxClass(hw.classifyScoresHW(v));
+    // 转回对象形式。调用方（recall / viewOf）现在不用 vec，
+    //   但它是公开返回字段，删掉会静默改变别人的行为 —— 保留，代价是 9 次赋值。
+    const vecObj = {};
+    for (let j = 0; j < DIM; j++) vecObj[AXES[j].key] = v[j];
+    return {
+      word,
+      cls: axis ? CLASS_ZH[axis] : '说不清',
+      axis: axis || null,
+      value: axis ? v[AXIS_POS[axis]] : 0,
+      vec: vecObj,
+    };
+  }
+
+  // 生词：库里没有，只能按字面凑。这条路不建表 —— 生词不在表里，
+  //   而按字面凑的坐标不影响任何已有词的分类结果。
+  const v = vecOfWord(word, S);
   // 最显著的轴决定大类。
   //   「实体性」排最后 —— 它几乎没有区分度：只要是名词，实体性都是正的，
   //   拿它当大类，什么词都会判成「实体类」。它是兜底，不是首选。
@@ -535,13 +653,9 @@ export function classify(word, S) {
     if (Math.abs(val) < 0.3) continue;
     if (!best || Math.abs(val) > Math.abs(best.value)) best = { axis: key, value: val };
   }
-  const CLASS_OF = {
-    spa: '空间类', dyn: '动作类', qty: '数量类', ent: '实体类',
-    dis: '离散类', cmp: '复合类', tmp: '时间类', hum: '人文类', abs: '抽象类',
-  };
   return {
     word,
-    cls: best ? CLASS_OF[best.axis] : '说不清',
+    cls: best ? CLASS_ZH[best.axis] : '说不清',
     axis: best ? best.axis : null,
     value: best ? best.value : 0,
     vec: v,
